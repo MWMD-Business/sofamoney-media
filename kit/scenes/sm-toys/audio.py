@@ -12,6 +12,7 @@ V = sys.argv[1]; VO = HERE / f'vo_{V}'
 
 T = dict(n1=.22, slow=.6, freeze=2.45, reveal=2.6, n2=2.7, settle=3.5, tail=3.7, n3=3.9, riser=4.3, scan=5.2, beep=5.6,
          tag=5.7, lock=7.1, hero=7.4, n4=8.1, logo=9.9, loop=10.85, total=11.0)
+T = {k: v * 1.35 for k, v in T.items()}; T['ex'] = T['scan'] + .1   # same slower cut as index.html
 D = T['total']; m = Mix(D); rg = np.random.default_rng(48)
 def load(p):
     x, sr = sf.read(p); x = x.mean(1) if x.ndim > 1 else x
@@ -135,8 +136,8 @@ m.add(T['logo'], fade(warm_pad(T['loop'] - T['logo'], 146.83), .02, .15), .3)
 m.add(T['tail'] - .25, load(SND + 'whoosh.wav'), .45)
 m.add(L - .3, load(SND + 'whoosh.wav')[::-1], .4)
 # ================= narrator =================
-for k in ('n1', 'n2', 'n3', 'n4'):
-    m.add(T[k], vo(k), 1.0, voice=True)
+for k in ('n1', 'n2', 'n3', 'n4', 'ex'):
+    if (VO / f'{k}.wav').exists(): m.add(T[k], vo(k), 1.0, voice=True)
 out = m.render(duck=.6, fade_out=.01); out = hp(out.T, 25).T
 sf.write(str(OUT / f'sm-{V}_audio_raw.wav'), out / np.max(np.abs(out)) * .8, SR)
 for k in ('n1', 'n2', 'n3', 'n4'):

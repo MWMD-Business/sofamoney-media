@@ -27,6 +27,7 @@ canvas{position:absolute;left:0;top:0}
 <div id="relax" class="sh"><div class="a">Relax.</div><div class="b"></div></div>
 <div id="call" class="sh"><div class="n"></div><div class="t"></div></div>
 <div id="punch" class="sh"><div class="a"></div><div class="b"></div></div>
+<div id="exp" class="sh" style="position:absolute;left:60px;right:60px;top:210px;text-align:center;font:800 54px/1.2 Inter;opacity:0">Safe Key: tap it on any phone.<br><span style="color:#FF7A3D">Mom gets your location.</span></div>
 <div id="frz"></div><div id="flash"></div>
 <div class="bar" style="top:0"></div><div class="bar" style="bottom:0"></div></div>
 <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
@@ -40,7 +41,7 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 // timing (same numbers in audio.py)
-const T={n1:.12,freeze:2.45,relax:2.65,keys:3.3,tap:4.6,page:4.85,press:5.6,sent:5.85,parent:6.15,mom:6.4,punch:8.45,total:10.6};
+const T={n1:.12,freeze:3.0,relax:3.2,keys:4.0,ex:4.95,tap:6.3,page:6.6,press:7.9,sent:8.2,parent:8.5,mom:9.3,punch:11.4,total:13.6};   // 30 Nov: slower + explainer
 const VAR=new URLSearchParams(location.search).get('v')||'drain';
 const C={drain:{hook:['POV: your phone just fell','DOWN A','DRAIN.'],relax:"You've got your keys.",who:'MOM',line:"Got it. I'm on my way.",dur:1.22,punch:['PHONE: GONE.','YOU: FINE.']},
  kid:{hook:["POV: your kid's phone died.",'NO PHONE.','NO SIGNAL.'],relax:"She's got her keys.",who:'AVA',line:"Mom, it's me. I'm at the chipper.",dur:1.93,punch:['PANIC:','CANCELLED.']},
@@ -140,7 +141,8 @@ function update(t){window.__t=t;const st=t<T.freeze?t:T.freeze;
 const HK=VAR==='drain'?[[0,.22,.2,.42,0,.12,-.3],[2.45,.2,.16,.34,0,.07,-.3]]:[[0,0,.31,.36,0,.3,0],[2.45,0,.305,.33,0,.3,0]];
 const CK=[...HK,[2.65,...HK[1].slice(1)],[3.3,0,.33,.42,0,.3,0],[4.4,0,.33,.38,.02,.3,0],[4.95,.1,.31,.44,.12,.318,-.02],[6.1,.11,.31,.42,.12,.318,-.02],
  ...(VAR==='kid'?[[6.15,0,.31,.34,0,.3,0],[8.4,0,.31,.33,0,.3,0],[8.9,.15,.55,1.6,0,.25,-.2],[10,.15,.55,1.7,0,.25,-.2]]:VAR==='drain'?[[8.4,.11,.31,.44,.12,.318,-.02],[9.0,.25,.5,.75,0,.02,-.3],[10,.25,.48,.7,0,.02,-.3]]:[[8.4,.11,.31,.44,.12,.318,-.02],[9.0,.2,.6,1.7,0,.3,-.2],[10,.2,.6,1.8,0,.3,-.2]])];
-function cam(t){let i=0;while(i<CK.length-2&&t>CK[i+1][0])i++;const a=CK[i],b=CK[i+1];const k=(VAR==='kid'&&a[0]===6.1)?1:ss((t-a[0])/(b[0]-a[0]));const v=a.map((x,j)=>lerp(x,b[j],k));
+const RM=[[0,0],[2.45,3.0],[2.65,3.2],[3.3,4.0],[4.4,5.9],[4.95,6.65],[6.1,8.45],[6.15,8.5],[8.4,11.35],[8.9,11.9],[9.0,12.0],[10,13.6]];CK.forEach(k=>{const r=RM.find(x=>Math.abs(x[0]-k[0])<1e-6);if(r)k[0]=r[1]});
+function cam(t){let i=0;while(i<CK.length-2&&t>CK[i+1][0])i++;const a=CK[i],b=CK[i+1];const k=(VAR==='kid'&&a[0]===8.45)?1:ss((t-a[0])/(b[0]-a[0]));const v=a.map((x,j)=>lerp(x,b[j],k));
  const sh=t<T.freeze?.5:0;return {pos:[v[1]+Math.sin(t*1.3)*.003+Math.sin(t*31)*.0015*sh,v[2]+Math.cos(t*1.1)*.002,v[3]],look:[v[4],v[5],v[6]]}}
 // post
 const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));
@@ -153,7 +155,7 @@ const $=id=>document.getElementById(id);C.hook.forEach((x,i)=>$('hook').children
 $('punch').children[0].textContent=C.punch[0];$('punch').children[1].textContent=C.punch[1];
 function dom(t){$('hook').style.opacity=t<T.relax?1:0;$('hook').children[1].style.transform=`scale(${1+.04*Math.sin(t*4)})`;
  const rk=t>=T.relax&&t<T.keys+.6;$('relax').style.opacity=rk?clamp((t-T.relax)/.06)*(1-clamp((t-T.keys-.4)/.2)):0;$('relax').style.transform=`scale(${rk?1.2-.2*eob((t-T.relax)/.3):1})`;
- $('frz').style.opacity=t>=T.freeze&&t<T.relax?1:0;const ck=t>=T.mom-.05&&t<T.mom+C.dur+.3;$('call').style.opacity=ck?1:0;
+ $('exp').style.opacity=t>=T.ex&&t<T.mom-.1?Math.min(1,(t-T.ex)/.15):0;$('frz').style.opacity=t>=T.freeze&&t<T.relax?1:0;const ck=t>=T.mom-.05&&t<T.mom+C.dur+.3;$('call').style.opacity=ck?1:0;
  const pk=t>=T.punch;$('punch').style.opacity=pk?clamp((t-T.punch)/.06):0;$('punch').style.transform=`scale(${pk?1.2-.2*eob((t-T.punch)/.3):1})`;
  $('flash').style.opacity=Math.max(t>=T.tap&&t<T.tap+.06?.35:0,t>=T.punch&&t<T.punch+.06?.3:0,VAR==='kid'&&t>=T.parent&&t<T.parent+.06?.3:0)}
 window.renderAt=function(t){const c=cam(t);camera.position.set(...c.pos);camera.lookAt(...c.look);update(t);grade.uniforms.time.value=t;

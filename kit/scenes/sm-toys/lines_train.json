@@ -22,5 +22,11 @@
   "voice": "am_fenrir",
   "text": "Next stop, fourteen hundred euro.",
   "speed": 1.0
+ },
+ {
+  "id": "ex",
+  "voice": "am_fenrir",
+  "text": "Sofa Money scans the stuff in your home, and shows what it could be worth.",
+  "speed": 1.05
  }
 ]

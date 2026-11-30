@@ -8,7 +8,7 @@ sys.path.insert(0, str(KIT / 'tools'))
 from sfx import *
 from scipy.signal import resample_poly
 V = sys.argv[1]; VO = HERE / f'vo_{V}'
-T = dict(n1=.15, freeze=2.45, relax=2.65, open=3.5, f1=4.4, f2=5.0, f3=5.6, punch=7.2, total=9.8)
+T = dict(n1=.15, freeze=3.0, relax=3.2, open=4.6, f1=7.6, f2=10.8, f3=15.1, punch=18.5, total=20.0)
 D = T['total']; m = Mix(D); rg = np.random.default_rng(307)
 def load(p):
     x, sr = sf.read(str(p)); x = x.mean(1) if x.ndim > 1 else x
@@ -46,6 +46,9 @@ m.add(T['relax'], v307('relax'), 2.4, voice=True)
 m.add(T['open'], glitch(.25), .6); sh = shimmer(.8); m.add(T['open'] + .1, sh * np.linspace(1, .4, len(sh)), .3)   # digital shimmer, no key clicks
 if V == 'bus': m.add(T['open'], lp(noise(.4), 2500) * env(int(.4 * SR), .02, .3), .5)                             # folder flap
 for k in ('f1', 'f2', 'f3'): m.add(T[k], boom(.8, 55), .5); m.add(T[k], thud(80), .6); m.add(T[k], blip(1400, .05), .3)
-m.add(T['punch'], boom(1.6, 46), .8); m.add(T['punch'], glitch(.15), .5); m.add(T['punch'] + .05, v307('punch'), 2.4, voice=True)
+m.add(T['punch'], boom(1.6, 46), .8); m.add(T['punch'], glitch(.15), .5); 
+for i in (1, 2, 3):
+    if (VO / f'e{i}.wav').exists(): m.add(T[f'f{i}'] + .1, v307(f'e{i}'), 2.4, voice=True)
+if V != 'red': m.add(T['punch'] + .05, v307('punch'), 2.4, voice=True)   # red ends on the name card, no punch line
 out = m.render(duck=.6, fade_out=.05); out = hp(out.T, 25).T
 sf.write(str(OUT / f'p3-{V}_audio_raw.wav'), out / np.max(np.abs(out)) * .8, SR); print('ok', V)

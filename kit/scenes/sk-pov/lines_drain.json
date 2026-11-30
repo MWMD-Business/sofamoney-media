@@ -22,5 +22,11 @@
   "voice": "am_michael",
   "text": "The phone, though? Still down there.",
   "speed": 1.05
+ },
+ {
+  "id": "ex",
+  "voice": "am_michael",
+  "text": "It's called Safe Key. Tap it on any phone, and Mom gets your location.",
+  "speed": 1.05
  }
 ]

@@ -8,7 +8,7 @@
  {
   "id": "relax",
   "voice": "am_puck",
-  "text": "Relax. Just hold to talk.",
+  "text": "Relax. There's an app for this.",
   "speed": 1.05
  },
  {
@@ -40,5 +40,11 @@
   "voice": "am_puck",
   "text": "Eight for eight.",
   "speed": 1.0
+ },
+ {
+  "id": "ex",
+  "voice": "am_puck",
+  "text": "NexTalk turns your phone into a walkie-talkie for your crew.",
+  "speed": 1.05
  }
 ]

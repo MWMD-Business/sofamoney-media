@@ -8,7 +8,7 @@ sys.path.insert(0, str(KIT / 'tools'))
 from sfx import *
 from scipy.signal import resample_poly
 V = sys.argv[1]; VO = HERE / f'vo_{V}'
-T = dict(n1=.12, freeze=2.45, relax=2.65, keys=3.3, tap=4.6, page=4.85, press=5.6, sent=5.85, parent=6.15, mom=6.4, punch=8.45, total=10.6)
+T = dict(n1=.12, freeze=3.0, relax=3.2, keys=4.0, ex=4.95, tap=6.3, page=6.6, press=7.9, sent=8.2, parent=8.5, mom=9.3, punch=11.4, total=13.6)
 D = T['total']; m = Mix(D)
 def load(p):
     x, sr = sf.read(str(p)); x = x.mean(1) if x.ndim > 1 else x
@@ -51,6 +51,7 @@ L = D - T['keys']; m.add(T['keys'], drone(L, 41.2) * .6, .35); m.add(T['tap'] - 
 m.add(T['tap'], chime(2.2, 523.25), .55); m.add(T['tap'] + .08, chime(2.0, 784), .35); m.add(T['tap'], boom(1.5, 46), .7); m.add(T['tap'], braam(1.6), .35)
 m.add(T['page'], whoosh, .3); m.add(T['press'], click(), .8); m.add(T['sent'], chime(1.2, 1046.5), .4)
 if V == 'kid': m.add(T['parent'], blip(1600, .06), .5); m.add(T['parent'] + .1, blip(2100, .06), .4)
+if (VO / 'ex.wav').exists(): m.add(T['ex'], deep('ex'), 2.4, voice=True)
 m.add(T['mom'] - .15, click(), .4); m.add(T['mom'], phone('mom'), 2.4, voice=True)
 m.add(T['punch'], boom(2.0, 44), .8); m.add(T['punch'], braam(1.5), .3); m.add(T['punch'] + .05, deep('punch'), 2.4, voice=True)
 out = m.render(duck=.65, fade_out=.05); out = hp(out.T, 25).T

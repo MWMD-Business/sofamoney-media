@@ -8,7 +8,7 @@ sys.path.insert(0, str(KIT / 'tools'))
 from sfx import *
 from scipy.signal import resample_poly
 V = sys.argv[1]; VO = HERE / f'vo_{V}'
-T = dict(n1=.2, freeze=2.45, relax=2.65, app=3.4, press=4.2, you=4.35, release=5.75, c1=5.95, c2=6.75, c3=7.55, all=8.2, punch=8.7, total=10.2)
+T = dict(n1=.2, freeze=3.0, relax=3.2, app=4.2, ex=4.8, press=7.9, you=8.05, release=9.45, c1=9.65, c2=10.45, c3=11.25, all=11.9, punch=12.5, total=14.0)
 NC = {'mates': 3, 'chat': 3, 'vnote': 1}[V]
 D = T['total']; m = Mix(D)
 def load(p):
@@ -43,6 +43,7 @@ m.add(0, hook, .8); m.add(0, boom(1.6, 40), .5)
 m.add(T['n1'], vo('n1'), 2.4, voice=True)
 # ---- twist: silence, "Relax." then the app
 m.add(T['relax'], vo('relax'), 2.4, voice=True)
+if (VO / 'ex.wav').exists(): m.add(T['ex'], vo('ex'), 2.4, voice=True)
 m.add(T['app'] - .1, whoosh, .5); m.add(T['app'], shimmer(1.0), .2)
 bpm = 120; b = 60 / bpm; L = D - T['app']; bed = np.zeros(int(round(L * SR)))
 for i in range(int(L / (b / 2))):

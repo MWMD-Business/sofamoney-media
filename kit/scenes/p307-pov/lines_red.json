@@ -8,7 +8,7 @@
  {
   "id": "relax",
   "voice": "am_echo",
-  "text": "Relax. It's not a virus. It's a business.",
+  "text": "Relax. It's not a virus. It's Project three oh seven. We build apps.",
   "speed": 1.0
  },
  {
@@ -16,5 +16,23 @@
   "voice": "am_echo",
   "text": "Your antivirus is confused.",
   "speed": 0.95
+ },
+ {
+  "id": "e1",
+  "voice": "am_echo",
+  "text": "File one. Sofa Money finds money in your home.",
+  "speed": 1.0
+ },
+ {
+  "id": "e2",
+  "voice": "am_echo",
+  "text": "File two. It's called Safe Key. One tap, and Mom gets your location.",
+  "speed": 1.0
+ },
+ {
+  "id": "e3",
+  "voice": "am_echo",
+  "text": "File three. NexTalk. A walkie-talkie for your crew.",
+  "speed": 1.0
  }
 ]
