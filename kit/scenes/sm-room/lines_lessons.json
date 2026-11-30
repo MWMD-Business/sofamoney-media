@@ -1,0 +1,38 @@
+[
+ {
+  "id": "n1",
+  "voice": "am_fenrir",
+  "text": "Driving lessons cost nine hundred euro. You have nothing.",
+  "speed": 1.05
+ },
+ {
+  "id": "s1",
+  "voice": "am_fenrir",
+  "text": "Check the sofa.",
+  "speed": 1.0
+ },
+ {
+  "id": "n2",
+  "voice": "am_fenrir",
+  "text": "Relax. Look around.",
+  "speed": 0.95
+ },
+ {
+  "id": "ex",
+  "voice": "am_fenrir",
+  "text": "Sofa Money scans your room, and shows what your things could be worth.",
+  "speed": 1.05
+ },
+ {
+  "id": "n3",
+  "voice": "am_fenrir",
+  "text": "Nine hundred? You've got twelve hundred and forty.",
+  "speed": 1.05
+ },
+ {
+  "id": "n4",
+  "voice": "am_fenrir",
+  "text": "Sofa Money. Link in bio.",
+  "speed": 1.0
+ }
+]

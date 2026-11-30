@@ -18,7 +18,7 @@ SCRATCH, BACK0, SCAN0, TOTAL, ENDIN, LOOP = 4.52, 4.9, 5.7, 9.7, 11.5, 13.85
 POPS = [6.2, 6.7, 7.2, 7.7, 8.2, 8.7]
 V = sys.argv[1] if len(sys.argv) > 1 else 'friday'; VOD = HERE / f'vo_{V}'
 K = 1.25   # the reel plays at 1/1.25 speed (index.html); the bed is stretched to match, voices are placed on the slow clock
-VO = {'n1': .05, 's1': 3.75, 'n2': 6.13, 'ex': 7.45, 'n3': 12.35, 'n4': 15.0}
+VO = {'n1': .05, 's1': 3.75, 'n2': 6.13, 'ex': 7.45, 'n3': 12.35, 'n4': 15.45}
 
 mus = np.zeros((N, 2)); fx = np.zeros((N, 2)); vox = np.zeros(N)
 
