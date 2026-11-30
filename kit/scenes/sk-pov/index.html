@@ -1,0 +1,165 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Safe Key POV fake-outs (10.0 s story; the Project 307 tag is joined on after). ?v=drain|kid|town
+     Wet night street. Hook mid-disaster -> freeze -> "Relax. You've got your keys." -> keyring with the glowing orange tag
+     taps a mate's phone -> help page -> "Location sent to Mom" -> Mom on the phone -> punch line. -->
+<style>
+@font-face{font-family:Inter;font-weight:800;src:url(/node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2)}
+@font-face{font-family:Inter;font-weight:500;src:url(/node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2)}
+@font-face{font-family:Mono;font-weight:500;src:url(/node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2)}
+@font-face{font-family:Grot;font-weight:700;src:url(/node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2)}
+html,body{margin:0;background:#000;width:1080px;height:1920px;overflow:hidden}
+canvas{position:absolute;left:0;top:0}
+#ov{position:absolute;inset:0;pointer-events:none;font-family:Inter;color:#fff;--a:#FF7A3D}
+.sh{text-shadow:0 6px 30px #000,0 2px 6px #000}
+#hook{position:absolute;top:200px;left:50px;right:50px;text-align:center}
+#hook .a{font-size:60px;font-weight:800;line-height:1.1}#hook .b{font:700 150px/1 Grot;color:var(--a);margin-top:10px;letter-spacing:-.02em}#hook .c{font:700 76px/1.05 Grot;margin-top:6px}
+#relax{position:absolute;top:230px;left:0;right:0;text-align:center;opacity:0}#relax .a{font:700 190px/1 Grot;letter-spacing:-.02em}#relax .b{font-weight:800;font-size:64px;color:var(--a);margin-top:8px}
+#punch{position:absolute;top:240px;left:40px;right:40px;text-align:center;opacity:0}#punch .a{font:700 140px/1 Grot;color:var(--a);letter-spacing:-.02em}#punch .b{font:700 96px/1.05 Grot;margin-top:6px}
+#call{position:absolute;left:70px;right:70px;top:210px;text-align:center;opacity:0}
+#call .n{display:inline-block;font:500 28px Mono;letter-spacing:.14em;color:#12233F;background:var(--a);padding:6px 18px;border-radius:8px}
+#call .t{font-weight:800;font-size:60px;line-height:1.15;margin-top:14px}
+#frz{position:absolute;inset:140px 0;border:16px solid #fff;opacity:0}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+.bar{position:absolute;left:0;right:0;height:140px;background:#000}
+</style></head><body>
+<div id="ov"><div id="hook" class="sh"><div class="a"></div><div class="b"></div><div class="c"></div></div>
+<div id="relax" class="sh"><div class="a">Relax.</div><div class="b"></div></div>
+<div id="call" class="sh"><div class="n"></div><div class="t"></div></div>
+<div id="punch" class="sh"><div class="a"></div><div class="b"></div></div>
+<div id="frz"></div><div id="flash"></div>
+<div class="bar" style="top:0"></div><div class="bar" style="bottom:0"></div></div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+// timing (same numbers in audio.py)
+const T={n1:.12,freeze:2.45,relax:2.65,keys:3.3,tap:4.6,page:4.85,press:5.6,sent:5.85,parent:6.15,mom:6.4,punch:8.45,total:10.6};
+const VAR=new URLSearchParams(location.search).get('v')||'drain';
+const C={drain:{hook:['POV: your phone just fell','DOWN A','DRAIN.'],relax:"You've got your keys.",who:'MOM',line:"Got it. I'm on my way.",dur:1.22,punch:['PHONE: GONE.','YOU: FINE.']},
+ kid:{hook:["POV: your kid's phone died.",'NO PHONE.','NO SIGNAL.'],relax:"She's got her keys.",who:'AVA',line:"Mom, it's me. I'm at the chipper.",dur:1.93,punch:['PANIC:','CANCELLED.']},
+ town:{hook:['POV: your phone died at','1 AM','IN A TOWN YOU DON\'T KNOW.'],relax:"You've got your keys.",who:'MOM',line:"Stay there. I'm coming.",dur:1.24,punch:['MOM 1.','DEAD PHONE 0.']}}[VAR];
+const W=1080,H=1920,OR=0xFF7A3D;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));const ss=x=>{x=clamp(x);return x*x*x*(x*(x*6-15)+10)};const lerp=(a,b,k)=>a+(b-a)*k;
+const eob=x=>{x=clamp(x);const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}const R=rng(2);
+function ctex(w,h,draw,srgb=true){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;t.userData.draw=draw;return t}
+function redraw(t){const c=t.image;t.userData.draw(c.getContext('2d'),c.width,c.height);t.needsUpdate=true}
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(W,H);renderer.setPixelRatio(1);renderer.toneMapping=THREE.ACESFilmicToneMapping;document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;scene.environmentIntensity=.18;
+scene.background=new THREE.Color(0x05070c);scene.fog=new THREE.FogExp2(0x070a12,.09);
+const camera=new THREE.PerspectiveCamera(34,W/H,0.01,80);scene.add(camera);
+const M=(c,r=.5,m=0,extra={})=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,...extra});
+const add=(m,p)=>{(p||scene).add(m);return m};
+const rbox=(w,h,d,r,mat,p)=>add(new THREE.Mesh(new RoundedBoxGeometry(w,h,d,4,r),mat),p);
+const glowTex=ctex(128,128,(g,w,h)=>{const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.3,'rgba(255,190,120,.5)');gr.addColorStop(1,'rgba(255,150,60,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)});
+const ADD=(c,o=1)=>({color:c,transparent:true,opacity:o,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});
+// ===== wet night street
+const wetR=ctex(512,512,(g,w,h)=>{g.fillStyle='#555';g.fillRect(0,0,w,h);for(let i=0;i<60;i++){const x=R()*w,y=R()*h,r=20+R()*70;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(0,0,0,.9)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}for(let i=0;i<30000;i++){g.fillStyle=`rgba(${R()<.5?255:0},${R()<.5?255:0},${R()<.5?255:0},.12)`;g.fillRect(R()*w,R()*h,2,2)}},false);
+wetR.wrapS=wetR.wrapT=THREE.RepeatWrapping;wetR.repeat.set(6,6);
+const road=add(new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshPhysicalMaterial({color:0x101114,roughness:1,roughnessMap:wetR,metalness:.1,clearcoat:.6,clearcoatRoughness:.08})));road.rotation.x=-Math.PI/2;
+const kerb=add(new THREE.Mesh(new THREE.BoxGeometry(30,.12,.25),M(0x55565a,.85)));kerb.position.set(0,.06,-.75);
+const pave=add(new THREE.Mesh(new THREE.BoxGeometry(30,.12,6),M(0x2a2b2f,.6,.1)));pave.position.set(0,.06,-3.85);
+// drain grate in the road
+const grate=new THREE.Group();scene.add(grate);{const pit=add(new THREE.Mesh(new THREE.BoxGeometry(.5,.01,.32),M(0x010101,1)),grate);pit.position.y=-.005;const steel=M(0x2a2a2c,.45,.9);
+ const fr=(w,d,x,z)=>{const b=add(new THREE.Mesh(new THREE.BoxGeometry(w,.014,d),steel),grate);b.position.set(x,.007,z)};fr(.54,.025,0,-.17);fr(.54,.025,0,.17);fr(.025,.36,-.26,0);fr(.025,.36,.26,0);for(let i=0;i<9;i++)fr(.012,.32,-.2+i*.05,0)}
+grate.position.set(0,0,-.3);
+// street lamps + buildings (out of focus behind)
+const lamps=[[-1.3,-3.2],[2.2,-6.5],[-2.8,-11]];lamps.forEach(([x,z])=>{const p=add(new THREE.Mesh(new THREE.CylinderGeometry(.05,.07,4.6,12),M(0x1a1c20,.5,.6)));p.position.set(x,2.3,z);
+ const hd=add(new THREE.Mesh(new THREE.BoxGeometry(.5,.12,.22),M(0xfff1d8,.4,0,{emissive:0xffc070,emissiveIntensity:4})));hd.position.set(x+.2,4.55,z);
+ const L=add(new THREE.PointLight(0xffb060,14,12,1.6));L.position.set(x+.2,4.4,z);const s=add(new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,...ADD(0xffc080,.8)})));s.position.set(x+.2,4.45,z);s.scale.set(2.4,2.4,1)});
+const winT=ctex(512,256,(g,w,h)=>{g.fillStyle='#07080b';g.fillRect(0,0,w,h);for(let y=10;y<h;y+=34)for(let x=8;x<w;x+=30){if(R()<.35){g.fillStyle=R()<.7?`rgba(255,${170+R()*60|0},90,.9)`:'rgba(140,170,255,.7)';g.fillRect(x,y,18,22)}}});
+for(const[x,z,ry]of[[-3,-14,0],[5,-15,0],[-7,-9,Math.PI/2.4]]){const b=add(new THREE.Mesh(new THREE.PlaneGeometry(8,6),new THREE.MeshBasicMaterial({map:winT,color:0x9a9a9a})));b.position.set(x,3,z);b.rotation.y=ry}
+add(new THREE.HemisphereLight(0x3a4a70,0x050505,.35));
+// ===== phones
+const glass=new THREE.MeshPhysicalMaterial({color:0x0c0c0e,roughness:.12,metalness:.3,clearcoat:1,clearcoatRoughness:.05});const frameM=M(0xb8b4ac,.18,1);
+function makePhone(scr){const g=new THREE.Group();rbox(.64,1.3,.068,.07,frameM,g);rbox(.625,1.285,.072,.065,glass,g);
+ const s=add(new THREE.Mesh(new THREE.PlaneGeometry(.6,1.26),new THREE.MeshBasicMaterial({map:scr,toneMapped:false,color:0xc8c8c8})),g);s.position.z=.0375;const n=rbox(.18,.042,.004,.018,M(0,.4),g);n.position.set(0,.608,.038);
+ for(const[y,h]of[[.33,.09],[.2,.12]]){const k=rbox(.012,h,.03,.005,frameM,g);k.position.set(-.322,y,0)}const cm=rbox(.17,.3,.016,.05,glass,g);cm.position.set(-.18,.43,-.042);g.scale.setScalar(.18);return g}
+// your phone (hook): lock screen / dead / notifications
+const myT=ctex(540,1110,()=>{});myT.userData.draw=(g,w,h)=>{const t=window.__t||0;g.textAlign='center';
+ const dead=VAR==='town'&&t>1.35&&t<T.parent;if(dead){g.fillStyle='#000';g.fillRect(0,0,w,h);if(t<1.7){g.strokeStyle='#e33';g.lineWidth=8;rr(g,190,700,150,70,12);g.stroke();g.fillStyle='#e33';g.fillRect(340,720,10,30);g.fillRect(200,710,20,50)}return}
+ const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#1b2a4a');gr.addColorStop(1,'#0a0f1c');g.fillStyle=gr;g.fillRect(0,0,w,h);
+ g.fillStyle='#fff';g.font='800 128px Inter';g.fillText(VAR==='kid'?'22:47':VAR==='town'?'01:04':'23:18',w/2,640);
+ if(VAR==='town'){g.fillStyle='#ff4a3d';g.font='800 40px Inter';g.fillText('Battery 1%',w/2,740);g.fillStyle='#ccc';g.font='500 28px Inter';g.fillText('Phone will turn off',w/2,785)}
+ if(VAR==='kid'){const card=(y,head,b1,b2,col)=>{rr(g,30,y,w-60,150,30);g.fillStyle='rgba(255,255,255,.14)';g.fill();g.textAlign='left';g.fillStyle=col;g.font='800 28px Inter';g.fillText(head,60,y+50);g.fillStyle='#fff';g.font='800 32px Inter';g.fillText(b1,60,y+95);g.fillStyle='#bbb';g.font='500 26px Inter';g.fillText(b2,60,y+130);g.textAlign='center'};
+  if(t<T.parent){card(700,'AVA','Not delivered','Ava\'s phone is off','#ff6a5a');card(870,'CALL FAILED','Ava','No answer · 4 times','#ff6a5a')}
+  else{const k=eob((t-T.parent)/.35);g.save();g.translate(0,(1-k)*-200);card(360,'SAFE KEY','Location from Ava\'s keyring','Tapped on a friend\'s phone · now','#FF7A3D');
+   rr(g,30,530,w-60,330,30);g.fillStyle='#1c2a3a';g.fill();g.strokeStyle='rgba(255,255,255,.12)';g.lineWidth=3;for(let i=0;i<9;i++){g.beginPath();g.moveTo(30+i*60,530);g.lineTo(80+i*55,860);g.stroke()}for(let i=0;i<5;i++){g.beginPath();g.moveTo(30,560+i*70);g.lineTo(w-30,600+i*55);g.stroke()}
+   g.fillStyle='#FF7A3D';g.beginPath();g.arc(w/2,680,26,Math.PI,0);g.lineTo(w/2,740);g.closePath();g.fill();g.fillStyle='#fff';g.beginPath();g.arc(w/2,680,10,0,7);g.fill();g.fillStyle='#fff';g.font='800 30px Inter';g.fillText('Ava · Main Street chipper',w/2,820);g.restore()}}};
+const my=add(makePhone(myT));
+// the mate's phone: Safe Key help page
+const sT=ctex(540,1110,()=>{});sT.userData.draw=(g,w,h)=>{const t=window.__t||0;g.textAlign='center';
+ if(t<T.page){g.fillStyle='#0d0e12';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='800 120px Inter';g.fillText(VAR==='town'?'01:06':VAR==='kid'?'22:49':'23:19',w/2,300);return}
+ const up=ss((t-T.page)/.3);g.fillStyle='#0d0e12';g.fillRect(0,0,w,h);g.save();g.translate(0,(1-up)*h);
+ g.fillStyle='#F4F1EA';g.fillRect(0,0,w,h);g.fillStyle='#12233F';g.fillRect(0,0,w,190);g.fillStyle='#FF7A3D';g.beginPath();g.arc(74,110,38,0,7);g.fill();g.fillStyle='#12233F';g.font='700 32px Grot';g.fillText('SK',74,122);g.fillStyle='#F4F1EA';g.font='700 48px Grot';g.textAlign='left';g.fillText('Safe Key',130,126);
+ const who=VAR==='kid'?'Ava':'Sam';g.fillStyle='#12233F';g.font='800 52px Inter';g.fillText(who+' needs help.',36,290);g.fillStyle='#55606f';g.font='500 28px Inter';g.fillText('Tap a button:',36,338);
+ const pr=t>T.press&&t<T.press+.25;[['Send my location to Mom',1],['Call Mom',0],['Text Mom',0],['Call Dad',0],['Emergency 112',2]].forEach(([s,k],i)=>{const y=372+i*118;g.save();if(i===0&&pr){g.translate(w/2,y+50);g.scale(.95,.95);g.translate(-w/2,-y-50)}rr(g,30,y,480,100,24);g.fillStyle=k===1?'#FF7A3D':k===2?'#c8352b':'#12233F';g.fill();g.fillStyle='#fff';g.font='800 34px Inter';g.textAlign='center';g.fillText(s,w/2,y+62);g.restore()});
+ if(t>T.press-.15&&t<T.press+.6){const u=clamp((t-T.press+.15)/.75);g.strokeStyle=`rgba(255,255,255,${1-u})`;g.lineWidth=8;g.beginPath();g.arc(w/2,422,30+u*90,0,7);g.stroke()}
+ if(t>T.sent){const k=ss((t-T.sent)/.3);g.globalAlpha=k;rr(g,24,960,492,110,28);g.fillStyle='#1f7a45';g.fill();g.fillStyle='#fff';g.font='800 36px Inter';g.textAlign='center';g.fillText('✓ Location sent to Mom',w/2,1028);g.globalAlpha=1}
+ g.restore()};
+const mate=add(makePhone(sT));
+// keyring: ring, two keys, the Safe Key tag
+const keys=new THREE.Group();scene.add(keys);const steel=M(0xc8c8cc,.22,1),brass=M(0xc9a248,.28,1);
+add(new THREE.Mesh(new THREE.TorusGeometry(.028,.003,12,48),steel),keys);
+function key(mat,rot){const k=new THREE.Group();const bow=add(new THREE.Mesh(new THREE.CylinderGeometry(.016,.016,.004,32),mat),k);bow.rotation.x=Math.PI/2;bow.position.y=-.03;
+ const hole=add(new THREE.Mesh(new THREE.TorusGeometry(.005,.002,8,16),M(0x111111,.5)),k);hole.position.set(0,-.02,.002);const bl=add(new THREE.Mesh(new THREE.BoxGeometry(.008,.055,.003),mat),k);bl.position.y=-.072;
+ for(let i=0;i<4;i++){const tt=add(new THREE.Mesh(new THREE.BoxGeometry(.006,.006,.003),mat),k);tt.position.set(.006,-.06-i*.01,0)}k.rotation.z=rot;keys.add(k);return k}
+key(steel,.35);key(brass,-.25);
+const tagT=ctex(256,256,(g,w,h)=>{g.fillStyle='#FF7A3D';g.fillRect(0,0,w,h);g.fillStyle='#12233F';g.font='700 96px Grot';g.textAlign='center';g.textBaseline='middle';g.fillText('SK',128,142);g.strokeStyle='#12233F';g.lineWidth=8;for(const r of[36,54]){g.beginPath();g.arc(128,66,r,Math.PI*1.25,Math.PI*1.75);g.stroke()}});
+const tagG=new THREE.Group();keys.add(tagG);const tagMat=new THREE.MeshPhysicalMaterial({color:OR,roughness:.35,clearcoat:1,emissive:OR,emissiveIntensity:0});
+{const d=add(new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.006,48),tagMat),tagG);d.rotation.x=Math.PI/2;const f=add(new THREE.Mesh(new THREE.CircleGeometry(.0298,48),new THREE.MeshPhysicalMaterial({map:tagT,roughness:.35,clearcoat:1,emissive:0xffffff,emissiveMap:tagT,emissiveIntensity:0})),tagG);f.position.z=.0031;tagG.userData.f=f}
+tagG.position.set(.002,-.058,.004);tagG.rotation.z=-.05;
+const tagL=add(new THREE.PointLight(OR,0,.8,2),tagG);tagL.position.z=.03;
+const ripples=[];for(let i=0;i<4;i++)ripples.push(add(new THREE.Mesh(new THREE.RingGeometry(.9,1,64),new THREE.MeshBasicMaterial({...ADD(OR,0),side:2})),scene));
+// splash droplets (drain)
+const SN=160,spos=new Float32Array(SN*3),sd=[];for(let i=0;i<SN;i++){const a=R()*6.28;sd.push([Math.cos(a)*(.2+R()*.8),.6+R()*1.2,Math.sin(a)*(.2+R()*.8),R()*.3])}
+const drops=add(new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(spos,3)),new THREE.PointsMaterial({...ADD(0xcfe0ff,.8),size:.006,map:glowTex})));
+// ===== motion
+const P=new THREE.Vector3(0,.3,0);           // where the action happens (chest height is not needed: POV over the road)
+function update(t){window.__t=t;const st=t<T.freeze?t:T.freeze;
+ // your phone
+ if(VAR==='drain'){const k=st/T.freeze;my.visible=t<T.keys||t>=T.punch-.1;if(t<T.keys){my.position.set(.02,lerp(.2,.03,k*k),-.3+.02*Math.sin(k*3));my.rotation.set(-.35-k*.9,.35+k*.5,.25+k*.5)}else{my.position.set(.02,.0,-.3);my.rotation.set(-Math.PI/2,0,.5)}
+  const p=drops.geometry.attributes.position;for(let i=0;i<SN;i++){const d=sd[i],a=Math.max(0,st*.35-d[3]);p.setXYZ(i,d[0]*a,.01+d[1]*a-2.4*a*a,-.3+d[2]*a)}p.needsUpdate=true;drops.visible=t<T.keys}
+ else{drops.visible=false;const show=t<T.keys||(VAR==='kid'&&t>=T.parent);my.visible=show;my.position.set(0,.3,0);my.rotation.set(-.05,.12*Math.sin(t*.5),.02)}
+ // keys swing in, then tap the mate's phone
+ const kin=ss((t-T.keys)/.5);keys.visible=t>=T.keys-.05&&t<T.parent+(VAR==='kid'?0:9);const sw=Math.exp(-(t-T.keys)*1.6)*.6;
+ const tapk=ss((t-T.tap+.35)/.35);keys.position.set(lerp(-.25,lerp(-.03,.06,tapk),kin),lerp(.55,.33,kin)+lerp(0,.04,tapk),lerp(0,.05,tapk));keys.rotation.set(0,lerp(.4,-.2,tapk),Math.sin((t-T.keys)*5)*sw);
+ const glow=t>=T.keys?(.5+.5*Math.sin(t*6))*(1-tapk*.3)+0:0;tagMat.emissiveIntensity=glow*.12;tagG.userData.f.material.emissiveIntensity=glow*.04;tagL.intensity=glow*.03;
+ const min=ss((t-T.tap+.6)/.45);mate.visible=t>=T.tap-.65&&!(VAR==='kid'&&t>=T.parent);mate.position.set(lerp(.5,.13,min),.3,lerp(.05,-.02,min));mate.rotation.set(0,lerp(-.8,-.1,min),0);
+ ripples.forEach((r,i)=>{const u=t-T.tap-i*.12;const k=u>0&&u<1?u:0;r.position.set(keys.position.x+.002,keys.position.y-.058,keys.position.z+.03);r.scale.setScalar(.01+k*.09);r.material.opacity=k>0?(1-k)*.9:0});
+ if(my.visible)redraw(myT);if(mate.visible)redraw(sT)}
+// camera keys per version: [t, x, y, z, lookx, looky, lookz]
+const HK=VAR==='drain'?[[0,.22,.2,.42,0,.12,-.3],[2.45,.2,.16,.34,0,.07,-.3]]:[[0,0,.31,.36,0,.3,0],[2.45,0,.305,.33,0,.3,0]];
+const CK=[...HK,[2.65,...HK[1].slice(1)],[3.3,0,.33,.42,0,.3,0],[4.4,0,.33,.38,.02,.3,0],[4.95,.1,.31,.44,.12,.318,-.02],[6.1,.11,.31,.42,.12,.318,-.02],
+ ...(VAR==='kid'?[[6.15,0,.31,.34,0,.3,0],[8.4,0,.31,.33,0,.3,0],[8.9,.15,.55,1.6,0,.25,-.2],[10,.15,.55,1.7,0,.25,-.2]]:VAR==='drain'?[[8.4,.11,.31,.44,.12,.318,-.02],[9.0,.25,.5,.75,0,.02,-.3],[10,.25,.48,.7,0,.02,-.3]]:[[8.4,.11,.31,.44,.12,.318,-.02],[9.0,.2,.6,1.7,0,.3,-.2],[10,.2,.6,1.8,0,.3,-.2]])];
+function cam(t){let i=0;while(i<CK.length-2&&t>CK[i+1][0])i++;const a=CK[i],b=CK[i+1];const k=(VAR==='kid'&&a[0]===6.1)?1:ss((t-a[0])/(b[0]-a[0]));const v=a.map((x,j)=>lerp(x,b[j],k));
+ const sh=t<T.freeze?.5:0;return {pos:[v[1]+Math.sin(t*1.3)*.003+Math.sin(t*31)*.0015*sh,v[2]+Math.cos(t*1.1)*.002,v[3]],look:[v[4],v[5],v[6]]}}
+// post
+const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));
+composer.addPass(new ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);c.rgb=clamp(c.rgb,0.,40.);if(any(isnan(c.rgb))||any(isinf(c.rgb)))c.rgb=vec3(0.);gl_FragColor=c;}`}));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W/2,H/2),.55,.6,.82));composer.addPass(new OutputPass());
+const grade=new ShaderPass({uniforms:{tDiffuse:{value:null},time:{value:0},desat:{value:0},zoom:{value:1}},vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform sampler2D tDiffuse;uniform float time,desat,zoom;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){vec2 uv=(vUv-.5)/zoom+.5;vec3 c=texture2D(tDiffuse,uv).rgb;c=mix(c,vec3(dot(c,vec3(.3,.59,.11))),desat);c*=vec3(.96,1.,1.06);vec2 d=vUv-.5;d.x*=.56;c*=1.-.65*smoothstep(.3,.95,length(d)*1.3);c+=(h(vUv*vec2(1080.,1920.)+fract(time*7.)*100.)-.5)*.035;gl_FragColor=vec4(c,1.);}`});composer.addPass(grade);
+// overlays
+const $=id=>document.getElementById(id);C.hook.forEach((x,i)=>$('hook').children[i].textContent=x);$('relax').children[1].textContent=C.relax;$('call').children[0].textContent=C.who+' · ON THE PHONE';$('call').children[1].textContent=C.line;
+$('punch').children[0].textContent=C.punch[0];$('punch').children[1].textContent=C.punch[1];
+function dom(t){$('hook').style.opacity=t<T.relax?1:0;$('hook').children[1].style.transform=`scale(${1+.04*Math.sin(t*4)})`;
+ const rk=t>=T.relax&&t<T.keys+.6;$('relax').style.opacity=rk?clamp((t-T.relax)/.06)*(1-clamp((t-T.keys-.4)/.2)):0;$('relax').style.transform=`scale(${rk?1.2-.2*eob((t-T.relax)/.3):1})`;
+ $('frz').style.opacity=t>=T.freeze&&t<T.relax?1:0;const ck=t>=T.mom-.05&&t<T.mom+C.dur+.3;$('call').style.opacity=ck?1:0;
+ const pk=t>=T.punch;$('punch').style.opacity=pk?clamp((t-T.punch)/.06):0;$('punch').style.transform=`scale(${pk?1.2-.2*eob((t-T.punch)/.3):1})`;
+ $('flash').style.opacity=Math.max(t>=T.tap&&t<T.tap+.06?.35:0,t>=T.punch&&t<T.punch+.06?.3:0,VAR==='kid'&&t>=T.parent&&t<T.parent+.06?.3:0)}
+window.renderAt=function(t){const c=cam(t);camera.position.set(...c.pos);camera.lookAt(...c.look);update(t);grade.uniforms.time.value=t;
+ const fz=t>=T.freeze&&t<T.relax;grade.uniforms.desat.value=fz?.85:0;let zm=1;if(t<.35)zm=1.06-.06*ss(t/.35);if(fz)zm=1.05;if(t>=T.tap&&t<T.tap+.3)zm=1+.06*(1-ss((t-T.tap)/.3));if(t>=T.punch&&t<T.punch+.35)zm=1+.08*(1-ss((t-T.punch)/.35));grade.uniforms.zoom.value=zm;
+ composer.render();dom(t)};
+await Promise.all(['800 40px Inter','500 40px Inter','500 40px Mono','700 40px Grot'].map(f=>document.fonts.load(f)));
+redraw(tagT);redraw(winT);
+window.ready=true;
+</script></body></html>

@@ -1,0 +1,26 @@
+[
+ {
+  "id": "n1",
+  "voice": "am_fenrir",
+  "text": "That was a twenty million euro train.",
+  "speed": 1.15
+ },
+ {
+  "id": "n2",
+  "voice": "am_fenrir",
+  "text": "Relax. It's a toy.",
+  "speed": 1.0
+ },
+ {
+  "id": "n3",
+  "voice": "am_fenrir",
+  "text": "From nineteen seventy-eight.",
+  "speed": 1.0
+ },
+ {
+  "id": "n4",
+  "voice": "am_fenrir",
+  "text": "Next stop, fourteen hundred euro.",
+  "speed": 1.0
+ }
+]

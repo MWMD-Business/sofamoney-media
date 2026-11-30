@@ -1,0 +1,58 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Project 307 end tag (5.0 s). ?file=0|1|2|3 highlights that file (0 = none, stamp says CLASSIFIED).
+     Joined onto the end of every Safe Key, NexTalk and Project 307 reel (never Sofa Money). -->
+<style>
+@font-face{font-family:Mono;font-weight:500;src:url(/node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2)}
+@font-face{font-family:Mono;font-weight:800;src:url(/node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-800-normal.woff2)}
+@font-face{font-family:Anton;src:url(/node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2)}
+html,body{margin:0;background:#000;width:1080px;height:1920px;overflow:hidden;font-family:Mono;color:#e8e8e8}
+#scr{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 45%,#140404 0%,#050101 60%,#000 100%);overflow:hidden;transform-origin:50% 50%}
+#scr:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 2px,rgba(0,0,0,0) 2px 5px);pointer-events:none}
+#vig{position:absolute;inset:0;background:radial-gradient(90% 65% at 50% 50%,rgba(229,50,45,0) 55%,rgba(229,50,45,.35) 100%)}
+#hud{position:absolute;left:70px;right:70px;top:190px;display:flex;justify-content:space-between;font:800 34px Mono;letter-spacing:.08em}
+#hud i{display:inline-block;width:20px;height:20px;background:#E5322D;margin-right:16px;vertical-align:2px;box-shadow:0 0 14px #E5322D}
+#tc{color:#E5322D}
+#term{position:absolute;left:70px;right:70px;top:330px;font:500 46px/1.6 Mono}
+#cmd{color:#fff}#cmd b{color:#E5322D}
+.row{display:flex;justify-content:space-between;opacity:0;color:#bdbdbd;font-weight:500}.row .o{color:#7a7a7a}
+.row.on{color:var(--c);font-weight:800}.row.on .o{color:var(--c)}
+#stamp{position:absolute;left:50%;top:800px;width:400px;height:400px;margin-left:-200px;border-radius:50%;border:14px solid #E5322D;box-shadow:inset 0 0 0 8px #000,inset 0 0 0 16px #E5322D;color:#E5322D;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0}
+#stamp .a{font:400 46px Anton;letter-spacing:.2em}#stamp .b{font:400 150px/1 Anton}#stamp .c{font:400 40px Anton;letter-spacing:.14em}
+#name{position:absolute;left:0;right:0;top:1290px;text-align:center;opacity:0}#name .a{font:800 84px Mono;letter-spacing:.06em}#name .a b{color:#E5322D}#name .b{font:500 40px Mono;color:#bbb;margin-top:12px}
+#eof{position:absolute;left:0;right:0;top:930px;text-align:center;font:800 50px Mono;letter-spacing:.3em;color:#E5322D;opacity:0}
+#line{position:absolute;left:0;right:0;top:958px;height:4px;background:#fff;opacity:0;box-shadow:0 0 30px #fff}
+.bar{position:absolute;left:0;right:0;height:140px;background:#000;z-index:5}
+</style></head><body>
+<div id="scr"><div id="vig"></div>
+ <div id="hud"><div><i></i>CH.307 · ENCRYPTED</div><div id="tc">03:07:00</div></div>
+ <div id="term"><div id="cmd"><b>&gt;</b> <span id="typed"></span><span id="cur">█</span></div>
+  <div class="row" style="--c:#F5C542"><span>file_001  SOFA MONEY</span><span class="o">OPEN</span></div>
+  <div class="row" style="--c:#FF7A3D"><span>file_002  SAFE KEY</span><span class="o">OPEN</span></div>
+  <div class="row" style="--c:#F2C230"><span>file_003  NEXTALK</span><span class="o">OPEN</span></div></div>
+ <div id="stamp"><div class="a">PROJECT</div><div class="b">307</div><div class="c" id="sf">CLASSIFIED</div></div>
+ <div id="name"><div class="a">PROJECT <b>307</b></div><div class="b">@project307am</div></div>
+</div>
+<div id="line"></div><div id="eof">END OF FILE</div>
+<div class="bar" style="top:0"></div><div class="bar" style="bottom:0"></div>
+<script>
+const F=+(new URLSearchParams(location.search).get('file')||0);
+const T={hud:.15,type:.35,rows:1.05,stamp:2.4,name:3.1,off:4.4,eof:4.6,total:5.0};
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),$=id=>document.getElementById(id);
+const CMD='ls /project307/biz';const rows=[...document.querySelectorAll('.row')];
+if(F){rows[F-1].classList.add('on');rows[F-1].querySelector('.o').textContent='◀ OPEN';$('sf').textContent='FILE 00'+F}
+const h=n=>Math.abs(Math.sin(n*12.9898)*43758.5453)%1;
+window.renderAt=function(t){const s=$('scr');
+ // glitch in: hard flicker + horizontal tear in the first .3 s
+ const g=t<.3?(h(Math.floor(t*60))>.4?1:0):0;s.style.opacity=t<.06?0:(t<.3?.6+.4*g:1);let tf=t<.3?`translateX(${(h(t*99)-.5)*60*g}px) skewX(${(h(t*77)-.5)*8*g}deg)`:'';
+ s.style.filter=t<.3&&g?'hue-rotate(-20deg) saturate(2) contrast(1.4)':'none';
+ $('hud').style.opacity=t>=T.hud?1:0;const fr=Math.floor(t*30)%30;$('tc').textContent='03:07:'+String(Math.floor(t+11)).padStart(2,'0')+':'+String(fr).padStart(2,'0');
+ const n=clamp(Math.floor((t-T.type)/.035),0,CMD.length);$('typed').textContent=t>=T.type?CMD.slice(0,n):'';$('cur').style.opacity=(Math.floor(t*4)%2)?1:0;
+ rows.forEach((r,i)=>{const k=clamp((t-T.rows-i*.22)/.08);r.style.opacity=k;r.style.transform=`translateX(${(1-k)*-20}px)`});
+ const sk=clamp((t-T.stamp)/.12);$('stamp').style.opacity=t>=T.stamp?1:0;$('stamp').style.transform=`rotate(-12deg) scale(${1.8-.8*sk})`;
+ $('name').style.opacity=clamp((t-T.name)/.15);
+ // CRT switch-off: squash to a line, then a dot, then END OF FILE
+ const o=clamp((t-T.off)/.15);if(t>=T.off)tf+=` scaleY(${Math.max(.003,1-o)}) scaleX(${1-.3*clamp((t-T.off-.1)/.1)})`;s.style.transform=tf||'none';s.style.visibility=t>=T.off+.15?'hidden':'visible';s.style.filter=t>=T.off?`brightness(${1+2*o})`:s.style.filter;
+ $('line').style.opacity=t>=T.off+.1&&t<T.eof?1:0;$('eof').style.opacity=t>=T.eof?(Math.floor(t*8)%2?1:.6):0};
+document.fonts.load('500 40px Mono').then(()=>document.fonts.load('800 40px Mono')).then(()=>document.fonts.load('40px Anton')).then(()=>{window.renderAt(0);window.ready=true});
+</script></body></html>

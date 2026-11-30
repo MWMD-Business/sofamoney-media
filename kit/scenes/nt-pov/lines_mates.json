@@ -1,0 +1,44 @@
+[
+ {
+  "id": "n1",
+  "voice": "am_puck",
+  "text": "You rang eight mates. Nobody answered.",
+  "speed": 1.15
+ },
+ {
+  "id": "relax",
+  "voice": "am_puck",
+  "text": "Relax. Just hold to talk.",
+  "speed": 1.05
+ },
+ {
+  "id": "you",
+  "voice": "am_liam",
+  "text": "Who's out tonight?",
+  "speed": 1.05
+ },
+ {
+  "id": "c1",
+  "voice": "am_michael",
+  "text": "I'm in.",
+  "speed": 1.05
+ },
+ {
+  "id": "c2",
+  "voice": "am_eric",
+  "text": "Me too.",
+  "speed": 1.05
+ },
+ {
+  "id": "c3",
+  "voice": "af_bella",
+  "text": "On my way.",
+  "speed": 1.05
+ },
+ {
+  "id": "punch",
+  "voice": "am_puck",
+  "text": "Eight for eight.",
+  "speed": 1.0
+ }
+]

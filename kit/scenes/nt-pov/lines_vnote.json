@@ -1,0 +1,32 @@
+[
+ {
+  "id": "n1",
+  "voice": "am_puck",
+  "text": "Your mate sent you a nine-minute voice note.",
+  "speed": 1.15
+ },
+ {
+  "id": "relax",
+  "voice": "am_puck",
+  "text": "Relax. Just hold to talk.",
+  "speed": 1.05
+ },
+ {
+  "id": "you",
+  "voice": "am_liam",
+  "text": "Chipper?",
+  "speed": 1.05
+ },
+ {
+  "id": "c1",
+  "voice": "am_michael",
+  "text": "Yeah. Two minutes.",
+  "speed": 1.05
+ },
+ {
+  "id": "punch",
+  "voice": "am_puck",
+  "text": "Nine minutes saved.",
+  "speed": 1.0
+ }
+]

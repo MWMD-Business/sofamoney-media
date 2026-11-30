@@ -1,0 +1,44 @@
+[
+ {
+  "id": "n1",
+  "voice": "am_puck",
+  "text": "The group chat changed the plan six times.",
+  "speed": 1.15
+ },
+ {
+  "id": "relax",
+  "voice": "am_puck",
+  "text": "Relax. Just hold to talk.",
+  "speed": 1.05
+ },
+ {
+  "id": "you",
+  "voice": "am_liam",
+  "text": "Chipper. Ten minutes.",
+  "speed": 1.05
+ },
+ {
+  "id": "c1",
+  "voice": "am_michael",
+  "text": "Copy.",
+  "speed": 1.05
+ },
+ {
+  "id": "c2",
+  "voice": "bm_george",
+  "text": "Copy.",
+  "speed": 1.05
+ },
+ {
+  "id": "c3",
+  "voice": "af_bella",
+  "text": "Copy.",
+  "speed": 1.05
+ },
+ {
+  "id": "punch",
+  "voice": "am_puck",
+  "text": "Zero plan changes.",
+  "speed": 1.0
+ }
+]

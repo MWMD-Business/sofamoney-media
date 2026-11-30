@@ -1,0 +1,26 @@
+[
+ {
+  "id": "n1",
+  "voice": "am_fenrir",
+  "text": "That was a five million euro Christmas tree.",
+  "speed": 1.15
+ },
+ {
+  "id": "n2",
+  "voice": "am_fenrir",
+  "text": "Relax. It's plastic.",
+  "speed": 1.12
+ },
+ {
+  "id": "n3",
+  "voice": "am_fenrir",
+  "text": "But the baubles? Nineteen sixty-five.",
+  "speed": 1.0
+ },
+ {
+  "id": "n4",
+  "voice": "am_fenrir",
+  "text": "Merry Christmas to me.",
+  "speed": 1.0
+ }
+]

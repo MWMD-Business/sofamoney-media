@@ -1,0 +1,26 @@
+[
+ {
+  "id": "n1",
+  "voice": "am_fenrir",
+  "text": "That was a twelve million euro F1 car.",
+  "speed": 1.15
+ },
+ {
+  "id": "n2",
+  "voice": "am_fenrir",
+  "text": "Relax. It's a toy.",
+  "speed": 1.0
+ },
+ {
+  "id": "n3",
+  "voice": "am_fenrir",
+  "text": "From nineteen sixty-eight.",
+  "speed": 1.0
+ },
+ {
+  "id": "n4",
+  "voice": "am_fenrir",
+  "text": "Totally worth it.",
+  "speed": 1.0
+ }
+]

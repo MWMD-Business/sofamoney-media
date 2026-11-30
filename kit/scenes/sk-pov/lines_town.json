@@ -1,0 +1,26 @@
+[
+ {
+  "id": "n1",
+  "voice": "am_michael",
+  "text": "Dead phone. One a.m. A town you don't know.",
+  "speed": 1.2
+ },
+ {
+  "id": "relax",
+  "voice": "am_michael",
+  "text": "Relax. You've got your keys.",
+  "speed": 1.05
+ },
+ {
+  "id": "mom",
+  "voice": "af_heart",
+  "text": "Stay there. I'm coming.",
+  "speed": 1.05
+ },
+ {
+  "id": "punch",
+  "voice": "am_michael",
+  "text": "Mom, one. Dead phone, zero.",
+  "speed": 1.05
+ }
+]

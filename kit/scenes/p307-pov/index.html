@@ -1,0 +1,139 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Project 307 POV fake-outs (9.8 s story; the 307 tag is joined on after). ?v=red|bus|walkie
+     Black, white and red only (a file brings its own colour when it opens). JetBrains Mono; Anton only in the stamp.
+     red: monitor in a dark room turns red at 03:07 -> "not a virus, it's a business" -> the 3 files open on screen.
+     bus: a CLASSIFIED folder on a night-bus seat -> "left open on purpose" -> 3 file cards slide out.
+     walkie: a walkie on a desk, unknown channel CH.307 -> "not a hack, it's NexTalk" -> file 003 opens on its screen. -->
+<style>
+@font-face{font-family:Mono;font-weight:500;src:url(/node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2)}
+@font-face{font-family:Mono;font-weight:800;src:url(/node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-800-normal.woff2)}
+@font-face{font-family:Anton;src:url(/node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2)}
+html,body{margin:0;background:#000;width:1080px;height:1920px;overflow:hidden}
+canvas{position:absolute;left:0;top:0}
+#ov{position:absolute;inset:0;pointer-events:none;font-family:Mono;color:#fff}
+.sh{text-shadow:0 6px 30px #000,0 2px 6px #000}
+#hud{position:absolute;left:70px;right:70px;top:160px;display:flex;justify-content:space-between;font:800 30px Mono;letter-spacing:.08em}#hud i{display:inline-block;width:18px;height:18px;background:#E5322D;margin-right:14px;box-shadow:0 0 12px #E5322D}#tc{color:#E5322D}
+#hook{position:absolute;top:240px;left:50px;right:50px;text-align:center}
+#hook .a{font:800 52px/1.15 Mono}#hook .b{font:800 150px/1 Mono;color:#E5322D;margin-top:10px;letter-spacing:-.03em}#hook .c{font:800 64px/1.1 Mono;margin-top:8px}
+#relax{position:absolute;top:240px;left:40px;right:40px;text-align:center;opacity:0}#relax .a{font:800 150px/1 Mono;letter-spacing:-.03em}#relax .b{font:800 52px/1.2 Mono;color:#E5322D;margin-top:14px}
+#punch{position:absolute;top:240px;left:40px;right:40px;text-align:center;opacity:0}#punch .a{font:800 120px/1 Mono;color:#E5322D;letter-spacing:-.03em}#punch .b{font:800 96px/1.05 Mono;margin-top:8px}
+#frz{position:absolute;inset:140px 0;border:16px solid #fff;opacity:0}
+#scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 2px,rgba(0,0,0,0) 2px 5px)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+.bar{position:absolute;left:0;right:0;height:140px;background:#000}
+</style></head><body>
+<div id="ov"><div id="scan"></div><div id="hud"><div><i></i>CH.307 · ENCRYPTED</div><div id="tc">03:07:00</div></div>
+<div id="hook" class="sh"><div class="a"></div><div class="b"></div><div class="c"></div></div>
+<div id="relax" class="sh"><div class="a">RELAX.</div><div class="b"></div></div>
+<div id="punch" class="sh"><div class="a"></div><div class="b"></div></div>
+<div id="frz"></div><div id="flash"></div>
+<div class="bar" style="top:0"></div><div class="bar" style="bottom:0"></div></div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+// timing (same numbers in audio.py)
+const T={n1:.15,freeze:2.45,relax:2.65,open:3.5,f1:4.4,f2:5.0,f3:5.6,punch:7.2,total:9.8};
+const VAR=new URLSearchParams(location.search).get('v')||'red';
+const C={red:{hook:['POV: your screen just turned','RED','AT 03:07 AM.'],relax:"It's not a virus.\nIt's a business.",punch:['ANTIVIRUS:','CONFUSED.']},
+ bus:{hook:['POV: you found a folder marked','CLASSIFIED','ON THE BUS.'],relax:'It was left open\non purpose.',punch:['YOU MISSED','YOUR STOP.']},
+ walkie:{hook:['POV: an unknown channel','CH.307','JUST CALLED YOU.'],relax:"It's not a hack.\nIt's NexTalk.",punch:['OVER','AND OUT.']}}[VAR];
+const FILES=[['001','SOFA MONEY','#F5C542','Know what your stuff is worth.'],['002','SAFE KEY','#FF7A3D','Tap any phone. Reach your family.'],['003','NEXTALK','#F2C230','Hold one button. Your crew hears you.']];
+const W=1080,H=1920,RED=0xE5322D;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));const ss=x=>{x=clamp(x);return x*x*x*(x*(x*6-15)+10)};const lerp=(a,b,k)=>a+(b-a)*k;
+const eob=x=>{x=clamp(x);const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}const R=rng(307);
+const hs=n=>Math.abs(Math.sin(n*12.9898)*43758.5453)%1;
+function ctex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;t.userData.draw=draw;return t}
+function redraw(t){const c=t.image;t.userData.draw(c.getContext('2d'),c.width,c.height);t.needsUpdate=true}
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(W,H);renderer.setPixelRatio(1);renderer.toneMapping=THREE.ACESFilmicToneMapping;document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;scene.environmentIntensity=.12;scene.background=new THREE.Color(0x020202);scene.fog=new THREE.FogExp2(0x030303,.18);
+const camera=new THREE.PerspectiveCamera(34,W/H,0.01,60);scene.add(camera);
+const M=(c,r=.5,m=0,extra={})=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,...extra});
+const add=(m,p)=>{(p||scene).add(m);return m};const box=(w,h,d,mat,x,y,z,p)=>{const b=add(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat),p);b.position.set(x,y,z);return b};
+const rbox=(w,h,d,r,mat,x,y,z,p)=>{const b=add(new THREE.Mesh(new RoundedBoxGeometry(w,h,d,4,r),mat),p);b.position.set(x,y,z);return b};
+// the terminal that every version shows (monitor / walkie screen)
+function termDraw(g,w,h,t,red){g.fillStyle=red?'#1a0000':'#050505';g.fillRect(0,0,w,h);const gl=t<T.freeze&&hs(Math.floor(t*20))>.75;
+ if(t<T.relax){g.fillStyle=gl?'#ff8a80':'#E5322D';g.fillRect(0,0,w,h);g.fillStyle='#000';g.textAlign='center';g.font=`800 ${w*.11}px Mono`;g.fillText('03:07:'+String(Math.floor(t)).padStart(2,'0'),w/2,h*.42);g.font=`800 ${w*.045}px Mono`;g.fillText('CH.307 · ENCRYPTED',w/2,h*.55);
+  if(gl){for(let i=0;i<6;i++){g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,hs(i+t*9)*h,w,4+hs(i*7+t)*16)}}return}
+ g.textAlign='left';g.fillStyle='#fff';g.font=`500 ${w*.035}px Mono`;const cmd='> ls /project307/biz';g.fillText(cmd.slice(0,clamp(Math.floor((t-T.open+.3)/.03),0,cmd.length)),w*.06,h*.14);
+ FILES.forEach(([n,name,col,line],i)=>{const k=clamp((t-T['f'+(i+1)])/.25);if(k<=0)return;const y=h*(.24+i*.22);g.globalAlpha=k;rr(g,w*.05,y,w*.9,h*.18,12);g.fillStyle='#0e0e0e';g.fill();g.strokeStyle=col;g.lineWidth=4;g.stroke();
+  g.fillStyle=col;g.font=`800 ${w*.042}px Mono`;g.fillText('file_'+n+'  '+name,w*.09,y+h*.07);g.fillStyle='#ddd';g.font=`500 ${w*.028}px Mono`;g.fillText(line,w*.09,y+h*.13);g.fillStyle=col;g.textAlign='right';g.font=`800 ${w*.03}px Mono`;g.fillText('OPEN',w*.91,y+h*.07);g.textAlign='left';g.globalAlpha=1})}
+// ===== room (red + walkie): desk, wall
+const desk=new THREE.Group();scene.add(desk);
+{const wood=M(0x1a1512,.6);box(3,.05,1.2,wood,0,-.025,0,desk);box(6,4,.05,M(0x0b0b0b,.9),0,1.5,-.7,desk);add(new THREE.Mesh(new THREE.PlaneGeometry(10,10),M(0x060606,.9)),desk).rotation.x=-Math.PI/2;desk.children.at(-1).position.y=-.8}
+const monT=ctex(960,560,()=>{});const mon=new THREE.Group();scene.add(mon);
+{rbox(.98,.6,.035,.012,M(0x0c0c0c,.4,.4),0,0,0,mon);const s=add(new THREE.Mesh(new THREE.PlaneGeometry(.94,.55),new THREE.MeshBasicMaterial({map:monT,toneMapped:false})),mon);s.position.z=.0185;box(.05,.25,.05,M(0x0c0c0c,.4,.4),0,-.38,-.06,mon);box(.3,.015,.2,M(0x0c0c0c,.4,.4),0,-.5,-.05,mon);
+ box(.6,.02,.18,M(0x111111,.5),0,-.49,.3,mon);const mug=add(new THREE.Mesh(new THREE.CylinderGeometry(.045,.04,.1,24),M(0xdddddd,.4)),mon);mug.position.set(.42,-.45,.25)}
+mon.position.set(0,.51,-.4);monT.userData.draw=(g,w,h)=>termDraw(g,w,h,window.__t||0,true);
+const monL=add(new THREE.PointLight(RED,3,3,1.8));monL.position.set(0,.5,.1);
+// walkie on the desk
+const wk=new THREE.Group();scene.add(wk);const wkT=ctex(360,280,()=>{});
+{const bm=M(0x111111,.5,.2);rbox(.12,.26,.05,.02,bm,0,.13,0,wk);const ant=add(new THREE.Mesh(new THREE.CylinderGeometry(.008,.01,.14,12),bm),wk);ant.position.set(.035,.32,0);
+ const knob=add(new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.02,16),M(0x333333,.4,.5)),wk);knob.position.set(-.03,.27,0);
+ for(let i=0;i<5;i++)box(.08,.006,.002,M(0x000000,.6),0,.07+i*.014,.026,wk);
+ const s=add(new THREE.Mesh(new THREE.PlaneGeometry(.09,.07),new THREE.MeshBasicMaterial({map:wkT,toneMapped:false})),wk);s.position.set(0,.19,.0255);
+ const led=add(new THREE.Mesh(new THREE.SphereGeometry(.006,12,8),new THREE.MeshBasicMaterial({color:0xff2020,toneMapped:false})),wk);led.position.set(-.04,.245,.02);wk.userData.led=led}
+wk.position.set(.05,0,.05);wk.rotation.y=-.3;
+wkT.userData.draw=(g,w,h)=>{const t=window.__t||0;g.fillStyle='#120000';g.fillRect(0,0,w,h);g.textAlign='center';
+ if(t<T.relax){const on=Math.floor(t*4)%2;g.fillStyle=on?'#ff3b30':'#7a1010';g.font='800 64px Mono';g.fillText('CH.307',w/2,120);g.font='800 30px Mono';g.fillStyle='#ff8a80';g.fillText('INCOMING',w/2,190);return}
+ const k=clamp((t-T.f3)/.3);g.fillStyle='#000';g.fillRect(0,0,w,h);g.globalAlpha=Math.max(.25,k);g.fillStyle='#F2C230';g.font='800 50px Mono';g.fillText('NEXTALK',w/2,110);g.font='800 28px Mono';g.fillStyle='#fff';g.fillText('FILE 003 · OPEN',w/2,170);g.globalAlpha=1};
+// ===== night bus (bus version)
+const bus=new THREE.Group();scene.add(bus);const winT=ctex(512,256,()=>{});
+{const seat=M(0x1c1c1e,.95),pole=M(0xb0b0b0,.25,1);add(new THREE.Mesh(new THREE.PlaneGeometry(6,10),M(0x0d0d0d,.8)),bus).rotation.x=-Math.PI/2;bus.children.at(-1).position.y=-.45;
+ for(let r=0;r<5;r++){const z=-r*.85;rbox(.9,.12,.45,.04,seat,0,-.05,z,bus);rbox(.9,.55,.1,.04,seat,0,.25,z-.24,bus);const p=add(new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,2.2,12),pole),bus);p.position.set(.5,.6,z-.3)}
+ const win=add(new THREE.Mesh(new THREE.PlaneGeometry(4.5,.7),new THREE.MeshBasicMaterial({map:winT,toneMapped:false,color:0x888888})),bus);win.position.set(-.5,.65,-1.6);win.rotation.y=Math.PI/2;
+ box(.02,.25,4.5,M(0x111111,.6,.4),-.49,.18,-1.6,bus);add(new THREE.PointLight(0xffffff,.6,4,2),bus).position.set(0,1.4,-.5)}
+winT.userData.draw=(g,w,h)=>{const t=window.__t||0;g.fillStyle='#030303';g.fillRect(0,0,w,h);for(let i=0;i<14;i++){const x=((hs(i)*w*3-t*260*(.6+hs(i+3)))%(w*1.4)+w*1.4)%(w*1.4)-w*.2;const gr=g.createRadialGradient(x,h*(.3+hs(i+9)*.5),0,x,h*(.3+hs(i+9)*.5),30+hs(i+5)*40);gr.addColorStop(0,i%4?'rgba(255,255,255,.9)':'rgba(229,50,45,.9)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)}};
+// the folder + file cards
+const folder=new THREE.Group();bus.add(folder);const fT=ctex(512,360,(g,w,h)=>{g.fillStyle='#0c0c0c';g.fillRect(0,0,w,h);g.strokeStyle='#E5322D';g.lineWidth=12;g.save();g.translate(w/2,h/2+10);g.rotate(-.12);g.strokeRect(-200,-55,400,110);g.fillStyle='#E5322D';g.font='72px Anton';g.textAlign='center';g.fillText('CLASSIFIED',0,26);g.restore();g.fillStyle='#ddd';g.font='800 24px Mono';g.textAlign='left';g.fillText('PROJECT 307 · BIZ',28,48)});
+const cover=new THREE.Group();folder.add(cover);{const c=add(new THREE.Mesh(new THREE.BoxGeometry(.32,.004,.23),[M(0x0c0c0c,.7),M(0x0c0c0c,.7),new THREE.MeshStandardMaterial({map:fT,roughness:.7}),M(0x0c0c0c,.7),M(0x0c0c0c,.7),M(0x0c0c0c,.7)]),cover);c.position.set(0,0,.115)}
+box(.32,.004,.23,M(0x0c0c0c,.7),0,-.004,.115,folder);
+const cards=FILES.map(([n,name,col,line],i)=>{const tx=ctex(512,320,(g,w,h)=>{g.fillStyle='#f2f2f2';g.fillRect(0,0,w,h);g.fillStyle=col;g.fillRect(0,0,w,70);g.fillStyle='#000';g.font='800 40px Mono';g.fillText('FILE '+n,24,50);g.font='800 52px Mono';g.fillText(name,24,160);g.fillStyle='#333';g.font='500 24px Mono';g.fillText(line,24,220);g.strokeStyle='#E5322D';g.lineWidth=6;g.save();g.translate(400,268);g.rotate(-.15);g.strokeRect(-80,-28,160,56);g.fillStyle='#E5322D';g.font='40px Anton';g.textAlign='center';g.fillText('OPEN',0,14);g.restore()});
+ const m=add(new THREE.Mesh(new THREE.PlaneGeometry(.26,.162),new THREE.MeshStandardMaterial({map:tx,roughness:.6,side:2,color:0xaaaaaa})),folder);m.rotation.x=-Math.PI/2;return m});
+folder.position.set(-.05,.012,-.02);folder.rotation.y=.25;
+// visibility per version
+desk.visible=mon.visible=monL.visible=VAR==='red';wk.visible=VAR==='walkie';if(VAR==='walkie'){desk.visible=true}bus.visible=VAR==='bus';
+const wkL=add(new THREE.PointLight(RED,0,1.5,2));wkL.position.set(.05,.3,.25);
+add(new THREE.HemisphereLight(0x555555,0x000000,.25));
+// ===== motion
+function update(t){window.__t=t;
+ if(VAR==='red'){redraw(monT);monL.color.set(t<T.relax?RED:0xffffff);monL.intensity=t<T.relax?(3+(hs(Math.floor(t*20))>.75?2:0)):1.2}
+ if(VAR==='walkie'){redraw(wkT);const on=t<T.relax?Math.floor(t*4)%2:1;wk.userData.led.material.color.set(on?0xff2020:0x220000);wkL.intensity=t<T.relax?.8+on:.4;wk.position.y=t<T.relax?.002*Math.sin(t*90):0}
+ if(VAR==='bus'){redraw(winT);const o=ss((t-T.open)/.6);cover.rotation.z=0;cover.rotation.x=-o*2.6;
+  cards.forEach((m,i)=>{const k=eob(clamp((t-T['f'+(i+1)])/.4));m.visible=k>.01;m.position.set(-.02+i*.03+k*(i-1)*.09,.002+i*.002+k*(.03+i*.004),.115-k*(.02+i*.05));m.rotation.z=k*(i-1)*.12})}}
+// camera keys per version: [t, x, y, z, lookx, looky, lookz]
+const CK={red:[[0,0,.56,1.55,0,.5,-.4],[2.45,0,.55,1.4,0,.5,-.4],[2.65,0,.55,1.4,0,.5,-.4],[3.5,0,.52,2.4,0,.47,-.4],[7.2,0,.52,2.3,0,.47,-.4],[9.8,.2,.7,2.9,0,.45,-.4]],
+ bus:[[0,.05,.7,.4,-.05,0,-.02],[2.45,.04,.62,.34,-.05,0,-.02],[2.65,.04,.62,.34,-.05,0,-.02],[3.5,.02,.9,.5,-.05,0,-.05],[7.2,0,.86,.46,-.05,0,-.05],[9.8,.3,1.0,1.1,-.1,.1,-.4]],
+ walkie:[[0,0,.26,.66,.05,.16,.05],[2.45,0,.24,.56,.05,.17,.05],[2.65,0,.24,.56,.05,.17,.05],[3.5,0,.22,.5,.05,.18,.05],[7.2,0,.22,.48,.05,.18,.05],[9.8,.15,.4,1.1,.05,.15,0]]}[VAR];
+function cam(t){let i=0;while(i<CK.length-2&&t>CK[i+1][0])i++;const a=CK[i],b=CK[i+1];const k=ss((t-a[0])/(b[0]-a[0]));const v=a.map((x,j)=>lerp(x,b[j],k));
+ const sh=t<T.freeze?.5:0;return {pos:[v[1]+Math.sin(t*1.3)*.003+Math.sin(t*31)*.002*sh,v[2]+Math.cos(t*1.1)*.002,v[3]],look:[v[4],v[5],v[6]]}}
+// post
+const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));
+composer.addPass(new ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);c.rgb=clamp(c.rgb,0.,40.);if(any(isnan(c.rgb))||any(isinf(c.rgb)))c.rgb=vec3(0.);gl_FragColor=c;}`}));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W/2,H/2),.5,.5,.85));composer.addPass(new OutputPass());
+const grade=new ShaderPass({uniforms:{tDiffuse:{value:null},time:{value:0},desat:{value:0},zoom:{value:1},glitch:{value:0}},vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform sampler2D tDiffuse;uniform float time,desat,zoom,glitch;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){vec2 uv=(vUv-.5)/zoom+.5;float row=floor(uv.y*60.);uv.x+=glitch*(h(vec2(row,floor(time*20.)))-.5)*.06*step(.8,h(vec2(row*3.,floor(time*20.))));
+ vec3 c=vec3(texture2D(tDiffuse,uv+vec2(glitch*.006,0)).r,texture2D(tDiffuse,uv).g,texture2D(tDiffuse,uv-vec2(glitch*.006,0)).b);c=mix(c,vec3(dot(c,vec3(.3,.59,.11))),desat);vec2 d=vUv-.5;d.x*=.56;c*=1.-.7*smoothstep(.3,.95,length(d)*1.3);c+=(h(vUv*vec2(1080.,1920.)+fract(time*7.)*100.)-.5)*.04;gl_FragColor=vec4(c,1.);}`});composer.addPass(grade);
+// overlays
+const $=id=>document.getElementById(id);C.hook.forEach((x,i)=>$('hook').children[i].textContent=x);$('relax').children[1].innerText=C.relax;$('punch').children[0].textContent=C.punch[0];$('punch').children[1].textContent=C.punch[1];
+function dom(t){$('hook').style.opacity=t<T.relax?1:0;$('hook').children[1].style.transform=`translateX(${t<T.freeze&&hs(Math.floor(t*20))>.75?(hs(t)-.5)*30:0}px)`;
+ const rk=t>=T.relax&&t<T.open+.9;$('relax').style.opacity=rk?clamp((t-T.relax)/.06)*(1-clamp((t-T.open-.7)/.2)):0;$('relax').style.transform=`scale(${rk?1.15-.15*eob((t-T.relax)/.3):1})`;
+ $('frz').style.opacity=t>=T.freeze&&t<T.relax?1:0;$('tc').textContent='03:07:'+String(Math.floor(t+5)).padStart(2,'0')+':'+String(Math.floor(t*30)%30).padStart(2,'0');
+ const pk=t>=T.punch;$('punch').style.opacity=pk?clamp((t-T.punch)/.06):0;$('punch').style.transform=`scale(${pk?1.2-.2*eob((t-T.punch)/.3):1})`;
+ $('flash').style.opacity=Math.max(t>=T.open&&t<T.open+.06?.25:0,t>=T.punch&&t<T.punch+.06?.3:0)}
+window.renderAt=function(t){const c=cam(t);camera.position.set(...c.pos);camera.lookAt(...c.look);update(t);grade.uniforms.time.value=t;
+ const fz=t>=T.freeze&&t<T.relax;grade.uniforms.desat.value=fz?.9:0;grade.uniforms.glitch.value=t<T.freeze?(hs(Math.floor(t*20))>.7?1:.15):(t>=T.open&&t<T.open+.2?1:0);
+ let zm=1;if(t<.35)zm=1.06-.06*ss(t/.35);if(fz)zm=1.05;if(t>=T.punch&&t<T.punch+.35)zm=1+.08*(1-ss((t-T.punch)/.35));grade.uniforms.zoom.value=zm;composer.render();dom(t)};
+await Promise.all(['500 40px Mono','800 40px Mono','40px Anton'].map(f=>document.fonts.load(f)));
+redraw(fT);cards.forEach(m=>redraw(m.material.map));
+window.ready=true;
+</script></body></html>

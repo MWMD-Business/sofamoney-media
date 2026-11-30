@@ -1,0 +1,20 @@
+[
+ {
+  "id": "n1",
+  "voice": "am_echo",
+  "text": "Unknown channel. Three oh seven.",
+  "speed": 1.05
+ },
+ {
+  "id": "relax",
+  "voice": "am_echo",
+  "text": "Relax. It's not a hack. It's NexTalk.",
+  "speed": 1.0
+ },
+ {
+  "id": "punch",
+  "voice": "am_echo",
+  "text": "Over and out.",
+  "speed": 0.95
+ }
+]

@@ -1,0 +1,20 @@
+[
+ {
+  "id": "n1",
+  "voice": "am_echo",
+  "text": "Red screen. Three oh seven a.m.",
+  "speed": 1.1
+ },
+ {
+  "id": "relax",
+  "voice": "am_echo",
+  "text": "Relax. It's not a virus. It's a business.",
+  "speed": 1.0
+ },
+ {
+  "id": "punch",
+  "voice": "am_echo",
+  "text": "Your antivirus is confused.",
+  "speed": 0.95
+ }
+]

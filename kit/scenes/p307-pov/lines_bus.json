@@ -1,0 +1,20 @@
+[
+ {
+  "id": "n1",
+  "voice": "am_echo",
+  "text": "A classified folder. On the bus.",
+  "speed": 1.1
+ },
+ {
+  "id": "relax",
+  "voice": "am_echo",
+  "text": "Relax. It was left open on purpose.",
+  "speed": 1.0
+ },
+ {
+  "id": "punch",
+  "voice": "am_echo",
+  "text": "You missed your stop.",
+  "speed": 0.95
+ }
+]
