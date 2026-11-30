@@ -41,6 +41,8 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 // timing (same numbers in audio.py)
 const T={snap:2.45,slam:2.75,ex:3.1,v1:.35,v2:3.2,v3:5.7,v4:7.9,v5:10.6,v6:13.6,v7:16.35,flip:7.6,unflip:9.5,phone:9.85,tap:10.6,zoom:11.3,press:14.6,sent:14.85,END:16.2,total:19.2};
 const LINES=[['v1',2.11,'This keychain never needs charging.'],['v2',2.24,'Inside: a tiny chip and an antenna.'],['v3',1.91,'No battery.<br>Your phone powers it.'],['v4',2.2,'No chip reader?<br>Scan the code on the back.'],['v5',2.7,'Tap any phone and your<br>family\'s help page opens.'],['v6',2.33,'One tap, and your mom<br>gets your location.']];
+// ?v=2: second hook ("phone just died"), same visuals
+if(new URLSearchParams(location.search).get('v')==='2'){document.getElementById('hook').innerHTML='<div class="a">Your phone just died.</div><div class="b">THIS</div><div class="c">still gets you home.</div>';LINES[0]=['v1',2.3,'']}
 const W=1080,H=1920;
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));const ss=x=>{x=clamp(x);return x*x*x*(x*(x*6-15)+10)};const lerp=(a,b,k)=>a+(b-a)*k;
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}const R=rng(11);

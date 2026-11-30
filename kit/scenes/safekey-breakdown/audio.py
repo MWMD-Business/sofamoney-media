@@ -9,6 +9,7 @@ from scipy.signal import resample_poly
 T = dict(snap=2.45, slam=2.75, ex=3.1, v1=.35, v2=3.2, v3=5.7, v4=7.9, v5=10.6, v6=13.6, v7=16.35, flip=7.6, unflip=9.5,
          phone=9.85, tap=10.6, zoom=11.3, press=14.6, sent=14.85, END=16.2, total=19.2)
 LABELS = [3.35, 3.85, 4.4, 4.8, 8.2]
+V2 = len(sys.argv) > 1 and sys.argv[1] == '2'   # second hook: own first line + file name
 D = T['total']; m = Mix(D)
 def load(p):
     x, sr = sf.read(p); x = x.mean(1) if x.ndim > 1 else x
@@ -45,6 +46,6 @@ m.add(T['press'], click(), .8); m.add(T['sent'], chime(1.2, 1318.5), .4); m.add(
 # end card
 m.add(T['END'] - .9, riser(.9), .35); m.add(T['END'], boom(2.5, 44), .8); m.add(T['END'], chime(2.5, 587.33), .35)
 m.add(T['END'], warm_pad(D - T['END'], 146.83), .35); m.add(T['END'] + .6, load(SND + 'chirp.wav'), .5)
-for k in ('v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7'): m.add(T[k], vo(k), 2.6, voice=True)
+for k in ('v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7'): m.add(T[k], vo('v1b' if V2 and k == 'v1' else k), 2.6, voice=True)
 out = m.render(duck=.65, fade_out=.3); out = hp(out.T, 25).T
-sf.write(str(OUT / 'safekey-breakdown_audio_raw.wav'), out / np.max(np.abs(out)) * .8, SR); print('ok')
+sf.write(str(OUT / (('safekey-v2' if V2 else 'safekey-breakdown') + '_audio_raw.wav')), out / np.max(np.abs(out)) * .8, SR); print('ok')
