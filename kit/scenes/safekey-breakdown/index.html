@@ -93,6 +93,11 @@ const KN=70,shards=add(new THREE.InstancedMesh(new THREE.TetrahedronGeometry(.03
 const flare=add(new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,...ADD(0xffffff,0)})),root);
 // ===== phone
 const ph=add(new THREE.Group(),root);const pb=add(new THREE.Mesh(new RoundedBoxGeometry(.6,1.24,.06,4,.06),M(0x141518,.22,.7)),ph);
+{const fm=M(0xb8b4ac,.18,1);const R_=(w,h,d,r,m,x,y,z)=>{const o=add(new THREE.Mesh(new RoundedBoxGeometry(w,h,d,4,r),m),ph);o.position.set(x,y,z);return o};
+ R_(.612,1.252,.056,.065,fm,0,0,0);const n=R_(.17,.04,.004,.017,M(0,.4),0,.585,.033);
+ R_(.012,.09,.028,.005,fm,-.31,.32,0);R_(.012,.12,.028,.005,fm,-.31,.19,0);R_(.012,.15,.028,.005,fm,.31,.3,0);
+ R_(.16,.29,.014,.048,M(0x141518,.15,.5),-.17,.42,-.036);
+ for(const y of[.49,.35]){const r=add(new THREE.Mesh(new THREE.CylinderGeometry(.054,.054,.016,40),fm),ph);r.rotation.x=Math.PI/2;r.position.set(-.17,y,-.045);const l=add(new THREE.Mesh(new THREE.CylinderGeometry(.042,.042,.018,40),M(0x04050a,.05,.4)),ph);l.rotation.x=Math.PI/2;l.position.set(-.17,y,-.047)}}
 const sTex=ctex(540,1110,()=>{});const scr=add(new THREE.Mesh(new THREE.PlaneGeometry(.56,1.18),new THREE.MeshBasicMaterial({map:sTex,toneMapped:false,color:0xbdbdbd})),ph);scr.position.z=.031;
 const ripples=[];for(let i=0;i<5;i++)ripples.push(add(new THREE.Mesh(new THREE.RingGeometry(.9,1,96),new THREE.MeshBasicMaterial({...ADD(0xff7a3d,0),side:2})),tag));
 sTex.userData.draw=(g,w,h)=>{const t=window.__t||0;
