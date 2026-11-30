@@ -6,8 +6,8 @@ KIT = Path(__file__).resolve().parents[1]; OUT = KIT / 'out'; POSTS = OUT / 'pos
 TIME = {'sofamoney': '2:45 pm', 'safekey': '4:30 pm', 'nextalk': '6:30 pm', 'project307': '8:30 pm'}
 HANDLE = {'sofamoney': '@sofamoney.official', 'safekey': '@safekeytag.official', 'nextalk': '@nextalk.official', 'project307': '@project307am'}
 R = [  # day, account, slug, render name, hook, lines, question, cta, hashtags, pinned
- (1, 'sofamoney', 'train', 'sm-train', 'POV: you just derailed a €20,000,000 train. 🚂💥', ["Relax. It's a toy. From 1978. 👀", 'Then Sofa Money scanned it… next stop: ~€1,400.'],
-  "What's the oldest toy still in your house?", 'Scan your stuff with Sofa Money 👉 link in bio', '#sofamoney #modeltrains #vintagetoys #declutter #pov', 'Be honest: would you have told your mom? 😅'),
+ (1, 'sofamoney', 'friday', 'sm-room-friday', 'POV: you need €500 by Friday. 😬', ['Checked the sofa: €2.40 and the TV remote.', 'Then Sofa Money scanned the room… €1,240. 👀'],
+  "What's the most valuable thing in your room right now?", 'Scan your room with Sofa Money 👉 link in bio', '#sofamoney #sidehustle #declutter #moneytips #pov', 'What would you sell first?'),
  (2, 'sofamoney', 'tree', 'sm-tree', 'POV: you just knocked over a €5,000,000 Christmas tree. 🎄💥', ["Relax. It's plastic.", 'But the baubles are from 1965… Sofa Money says ~€900. 👀'],
   'Have you got old Christmas decorations in the attic?', 'Scan your stuff with Sofa Money 👉 link in bio', '#sofamoney #christmas #vintage #declutter #pov', 'What would you do with an extra €900 this Christmas?'),
  (3, 'sofamoney', 'heli', 'sm-heli', 'POV: you just crashed a €2,000,000 helicopter. 🚁💥', ["Relax. It's a toy. From 1974.", 'Sofa Money scanned it: ~€700. Smooth landing. 😅'],
@@ -24,8 +24,8 @@ R = [  # day, account, slug, render name, hook, lines, question, cta, hashtags, 
   "What's the most times your group chat has changed the plan?", 'NexTalk. Coming soon 👉 link in bio', '#nextalk #project307 #groupchat #friends #pov', 'How many people are in your main group chat?'),
  (3, 'nextalk', 'voicenote', 'nt-vnote', 'POV: your mate just sent you a 9-minute voice note. 😩', ['Relax. Just hold to talk. 📻', '"Chipper?" "Yeah. Two minutes." 3 seconds. Done.'],
   "What's the longest voice note you've ever got?", 'NexTalk. Coming soon 👉 link in bio', '#nextalk #project307 #voicenote #friends #pov', 'Voice notes: love them or skip them?'),
- (1, 'project307', 'redscreen', 'p3-red', 'POV: your screen just turned red at 03:07 AM. 🔴', ["Relax. It's not a virus. It's a business.", 'File 001 Sofa Money · File 002 Safe Key · File 003 NexTalk.'],
-  'Which file would you open first?', 'Follow @project307am for what comes next.', '#project307 #startup #apps #founder #pov', 'Which of the 3 apps would you actually use?'),
+ (1, 'project307', 'redscreen', 'p3-red', 'POV: your screen just turned red at 03:07 AM. 🔴', ["Relax. It's not a virus. It's Project 307. We build apps.", 'File 001 Sofa Money: finds money in your home.\nFile 002 Safe Key: one tap, Mom gets your location.\nFile 003 NexTalk: a walkie-talkie for your crew.'],
+  'Which one would you use first?', 'Follow @project307am for what comes next.', '#project307 #startup #apps #founder #pov', 'Which of the 3 apps would you actually use?'),
  (2, 'project307', 'busfolder', 'p3-bus', 'POV: you found a folder marked CLASSIFIED on the bus. 📁', ['Relax. It was left open on purpose.', 'Inside: File 001, 002, 003. Three apps. One builder.'],
   'Would you have opened it?', 'Follow @project307am for what comes next.', '#project307 #startup #apps #founder #pov', 'What would you build if you had your own file?'),
  (3, 'project307', 'ch307', 'p3-walkie', 'POV: an unknown channel just called you: CH.307. 📻', ["Relax. It's not a hack. It's NexTalk.", 'File 003. Hold one button. Your crew hears you.'],
