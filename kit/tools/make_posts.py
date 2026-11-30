@@ -31,6 +31,14 @@ R = [  # day, account, slug, render name, hook, lines, question, cta, hashtags, 
  (3, 'project307', 'ch307', 'p3-walkie', 'POV: an unknown channel just called you: CH.307. 📻', ["Relax. It's not a hack. It's NexTalk.", 'File 003. Hold one button. Your crew hears you.'],
   'Would you answer an unknown channel?', 'Follow @project307am for what comes next.', '#project307 #nextalk #walkietalkie #apps #pov', 'What would your crew name be?'),
 ]
+# more Sofa Money room-scan versions (same scene, different money problem), one a day after the 3-day batch
+for i, (slug, hook, need) in enumerate([('xmas', 'POV: you need €300 for Christmas presents. 🎁', '€300'), ('concert', "POV: concert tickets are €250 and you're broke. 🎤", '€250'),
+        ('screen', 'POV: you cracked your phone. €180 to fix the screen. 📱', '€180'), ('holiday', 'POV: your mates booked a holiday. €600 each. ✈️', '€600'),
+        ('lessons', 'POV: driving lessons cost €900 and you have nothing. 🚗', '€900'), ('birthday', "POV: it's Mom's birthday tomorrow and you have €0. 🎂", '€0'),
+        ('festival', 'POV: festival tickets are €350 and you have €12. 🎶', '€350'), ('bike', 'POV: you want a new bike. €700, and payday is next month. 🚲', '€700'),
+        ('runners', "POV: the runners you want are €160 and you're skint. 👟", '€160')]):
+    R.append((4 + i, 'sofamoney', slug, f'sm-room-{slug}', hook, ['Checked the sofa: €2.40 and the TV remote.', f'Then Sofa Money scanned the room… {need}? You\'ve got €1,240. 👀'],
+              "What's the most valuable thing in your room right now?", 'Scan your room with Sofa Money 👉 link in bio', '#sofamoney #sidehustle #declutter #moneytips #pov', 'What would you sell first?'))
 POSTS.mkdir(parents=True, exist_ok=True); plan = []
 for day, acc, slug, name, hook, lines, q, cta, tags, pin in R:
     assert len(tags.split()) == 5, (slug, tags)          # Instagram drops the # from the 6th hashtag on
@@ -43,7 +51,7 @@ for day, acc, slug, name, hook, lines, q, cta, tags, pin in R:
     plan.append((day, TIME[acc], HANDLE[acc], d.name)); print('ok', d.name)
 order = list(TIME)
 plan.sort(key=lambda p: (p[0], order.index([k for k, v in HANDLE.items() if v == p[2]][0])))
-md = ['# Posting plan: 12 reels over 3 days', '', 'One reel per account per day. Check the account switcher before every post.', '',
+md = ['# Posting plan', '', 'One reel per account per day. Check the account switcher before every post.', '',
       '| Day | Time | Account | Folder | Caption |', '|---|---|---|---|---|']
 md += [f'| {d} | {t} | {h} | `{f}/` | `{f}/caption.txt` |' for d, t, h, f in plan]
 md += ['', '**Every post:** use cover.jpg, paste the caption (5 hashtags), AI label ON, reply to comments in the first 30 minutes.',
