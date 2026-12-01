@@ -1,0 +1,51 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Daily Tip Story card (1080x1920). ?n=1..14 picks the tip. One per toy reel, posted as a Story after the reel. -->
+<style>
+@font-face{font-family:Inter;font-weight:600;src:url(/node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2)}
+@font-face{font-family:Inter;font-weight:800;src:url(/node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2)}
+@font-face{font-family:Inter;font-weight:900;src:url(/node_modules/@fontsource/inter/files/inter-latin-900-normal.woff2)}
+@font-face{font-family:Grot;font-weight:700;src:url(/node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#070E0A;color:#EEF3EC;font-family:Inter}
+#bg{position:absolute;inset:0;background:radial-gradient(ellipse 900px 700px at 50% 30%,#1C3328 0,#0D1A14 55%,#070E0A 100%)}
+#glow{position:absolute;left:140px;top:250px;width:800px;height:500px;background:radial-gradient(closest-side,rgba(242,193,78,.18),transparent)}
+#top{position:absolute;left:0;right:0;top:230px;display:flex;justify-content:center;align-items:center;gap:22px}
+#top img{width:84px;height:84px;border-radius:22px}
+#top span{font:700 52px Grot;color:#F2C14E}
+#pill{position:absolute;left:50%;top:400px;transform:translateX(-50%);padding:14px 40px;border:3px solid #F2C14E;border-radius:60px;font:800 40px Inter;letter-spacing:.22em;color:#F2C14E}
+#num{position:absolute;left:0;right:0;top:500px;text-align:center;font:700 250px/1 Grot;color:#F2C14E;text-shadow:0 0 60px rgba(242,193,78,.35)}
+#card{position:absolute;left:70px;right:70px;top:820px;padding:56px 56px 60px;background:#15281F;border:2px solid #24402F;border-radius:44px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+#t{font:900 76px/1.08 Inter;letter-spacing:-.01em}
+#t b{color:#F2C14E;font-weight:900}
+#d{margin-top:30px;font:600 44px/1.35 Inter;color:#cfe0d4}
+#foot{position:absolute;left:0;right:0;top:1440px;text-align:center;font:600 36px Inter;color:#9DB5A6}
+</style></head><body>
+<div id="bg"></div><div id="glow"></div>
+<div id="top"><img src="/brand/app-icon.png"><span>Sofa Money</span></div>
+<div id="pill">DAILY TIP</div>
+<div id="num"></div>
+<div id="card"><div id="t"></div><div id="d"></div></div>
+<div id="foot">Money from home. Without leaving the sofa.</div>
+<script>
+// Advice only, no stats: anything factual would need a source on screen (Mohammed's rule).
+const TIPS=[
+ ['Find your <b>forgotten subscriptions.</b>','Scroll last month\'s bank statement. Cancel one thing you never use, today.'],
+ ['Old phones <b>lose value every month.</b>','That one in the drawer? Sell it now while it\'s still worth something.'],
+ ['Shoot by the <b>window.</b>','Daylight photos make your stuff look better, and it sells faster.'],
+ ['Check the <b>drawer for gift cards.</b>','Look at the expiry date and spend it this week, before you forget again.'],
+ ['Keep the <b>original box.</b>','Toys and gadgets in their box usually sell for more.'],
+ ['Price it on what <b>actually sold.</b>','Asking prices are wishes. Check what the same thing really went for.'],
+ ['One drawer. <b>Not the whole house.</b>','Clear one small space today. Small wins add up.'],
+ ['Free trial? <b>Set a reminder.</b>','Put it in your phone for the day before it ends, so it never auto-charges.'],
+ ['Sell small things <b>as a bundle.</b>','"5 old games" sells faster than five separate ads.'],
+ ['Clean it <b>before the photo.</b>','A quick wipe makes old stuff look cared for, and buyers pay for that.'],
+ ['Clear out <b>before Christmas.</b>','Make space before the new stuff arrives. Sell what nobody uses.'],
+ ['Contract ending? <b>Ring and ask.</b>','Call your phone or broadband provider and ask for a better price.'],
+ ['Empty the <b>coin jar.</b>','Count it and bank it, and it stops "disappearing".'],
+ ['Before you bin it, <b>scan it.</b>','Old stuff can be worth more than you think.']];
+const n=Math.min(14,Math.max(1,+new URLSearchParams(location.search).get('n')||1));
+document.getElementById('num').textContent='#'+String(n).padStart(2,'0');
+document.getElementById('t').innerHTML=TIPS[n-1][0];document.getElementById('d').textContent=TIPS[n-1][1];
+window.renderAt=()=>{};
+Promise.all(['600 40px Inter','800 40px Inter','900 40px Inter','700 40px Grot'].map(f=>document.fonts.load(f))).then(()=>document.images[0].decode()).then(()=>window.ready=true);
+</script></body></html>
