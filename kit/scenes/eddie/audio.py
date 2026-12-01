@@ -42,10 +42,10 @@ for t, k in BEATS:
         m.add(t, load(SND + 'nightvision.wav'), .7); m.add(t + .3, load(SND + 'scanbeep.wav'), .6)
         nxt = [b for b, _ in BEATS if b > t][0]; lock = t + .62 * (nxt - t)
         m.add(t + .2, scan_hum(lock - t - .2), .2); m.add(lock, load(SND + 'cash.wav'), .9); m.add(lock, boom(1.0, 50), .3)
-    if k in ('treat', 'crown'): m.add(t, load(SND + 'levelup.wav'), .55); m.add(t + .1, shimmer(1.4), .25)
+    if k in ('treat', 'crown'): m.add(t, load(SND + 'levelup.wav'), .3); m.add(t + .1, shimmer(.8), .1)   # quiet: Eddie talks at +.2
     if k == 'crown': m.add(t + .4, thud(160), .4)
-    if k == 'end': m.add(t, load(SND + 'chirp.wav'), .9); m.add(t, warm_pad(D - t, 261.63), .18)
-for k, t in SAY: m.add(t, load(str(VO / f'{k}.wav')) * .9, 1.0, voice=True)
-out = m.render(duck=.55, fade_out=.15); out = hp(out.T, 25).T
+    if k == 'end': m.add(t - .05, load(SND + 'chirp.wav'), .5)   # nothing under 'Link in bio'
+for k, t in SAY: x = load(str(VO / f'{k}.wav')); m.add(t, x * (.22 / (np.sqrt(np.mean(x ** 2)) + 1e-9)), 1.0, voice=True)   # same loudness every line
+out = m.render(duck=.75, fade_out=.15); out = hp(out.T, 25).T
 sf.write(str(OUT / f'eddie-{EP}_audio_raw.wav'), out / np.max(np.abs(out)) * .8, SR)
 print('ok', EP)
