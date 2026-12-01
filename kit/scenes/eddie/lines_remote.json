@@ -3,35 +3,35 @@
   "id": "r1",
   "voice": "am_puck",
   "text": "Oh. Cool. Cool cool cool.",
-  "speed": 1.25,
+  "speed": 1.15,
   "pitch": 6
  },
  {
   "id": "r2",
   "voice": "am_puck",
   "text": "Looking for this?",
-  "speed": 1.25,
+  "speed": 1.15,
   "pitch": 6
  },
  {
   "id": "r3",
   "voice": "am_puck",
   "text": "I'm not mad. I'm just here.",
-  "speed": 1.25,
+  "speed": 1.15,
   "pitch": 6
  },
  {
   "id": "r4",
   "voice": "am_puck",
   "text": "See? Now I like you again.",
-  "speed": 1.25,
+  "speed": 1.15,
   "pitch": 6
  },
  {
   "id": "r5",
   "voice": "am_puck",
   "text": "Link in bio.",
-  "speed": 1.25,
+  "speed": 1.15,
   "pitch": 6
  }
 ]

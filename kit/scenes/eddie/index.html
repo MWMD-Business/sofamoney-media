@@ -59,7 +59,7 @@ const W=1080,H=1920,Q=new URLSearchParams(location.search),EPN=Q.get('ep')||'spa
 // ---------------- episodes: beats = [t, shot, where Eddie is, phone screen, caption, face]; say = [line id, t, subtitle] ----------------
 const EP={
  spa:{total:14.6,hook:['POV: Euro Eddie wants a','SPA DAY.'],amt:['€340','found in your drawer'],end:'Spoil your Eddie.<br>Scan your stuff.',
-  say:[['s1',.3,'Spa day. <b>Now.</b>'],['s2',3.0,'Okay. No <b>problem.</b>'],['s3',5.0,'Hmm hmm hmmm… <b>la la laaa.</b>'],['s4',9.9,'Now THAT is spoiling. <b>I like you more.</b>'],['s5',12.5,'Link in bio. <b>Spoil me.</b>']],
+  say:[['s1',.3,'Spa day. <b>Right now!</b>'],['s2',3.0,'Okay. No <b>problem.</b>'],['s3',5.0,'Hmm hmm hmmm… <b>la la laaa.</b>'],['s4',9.9,'Now THAT is spoiling. <b>I like you more.</b>'],['s5',12.5,'Link in bio. <b>Now spoil me!</b>']],
   love:[3,1,1,4,5],beats:[[0,'close','table','lock',null,'happy'],[2.6,'wide','table','lock','You: <b>no.</b>','petty'],[4.6,'phone','phone','hum','3 hours later…','happy'],
    [7.4,'scan','side','scan','<b>FINE.</b>','happy'],[9.6,'bath','cup','lock',null,'happy'],[12.2,'end']]},
  remote:{total:14.6,hook:['POV: you binned something','WITHOUT SCANNING IT.'],amt:['€480','found in your attic'],end:'Scan it.<br>Before you bin it.',
@@ -67,7 +67,7 @@ const EP={
   love:[2,1,0,3,5],beats:[[0,'close','table','lock',null,'petty'],[2.8,'remote','remote','lock','Where’s the <b>TV remote?</b>','petty'],[5.2,'remote','remote','notes','He’s not <b>mad.</b>','petty'],
    [7.8,'scan','side','scan',null,'happy'],[10.0,'wide','table','lock',null,'happy'],[12.2,'end']]},
  crown:{total:14.6,hook:["POV: it's Euro Eddie's",'BIRTHDAY.'],amt:['€260','found in your wardrobe'],end:'Spoil your Eddie.<br>Scan your stuff.',
-  say:[['c1',.3,"It's my birthday. Where's my <b>crown?</b>"],['c2',3.4,'Wow. <b>Okay.</b>'],['c3',5.4,'I told <b>everyone.</b>'],['c4',10.0,'Best. Owner. <b>EVER.</b>'],['c5',12.5,'Link in bio. <b>Spoil me.</b>']],
+  say:[['c1',.3,"It's my birthday. Where's my <b>crown?</b>"],['c2',3.4,'Wow. <b>Okay.</b>'],['c3',5.4,'I told <b>everyone.</b>'],['c4',10.0,'Best. Owner. <b>EVER.</b>'],['c5',12.5,'Link in bio. <b>Now spoil me!</b>']],
   love:[3,1,0,3,5],beats:[[0,'close','table','lock',null,'happy'],[3.0,'wide','table','lock','You <b>forgot.</b>','petty'],[5.0,'phone','side','notif','He told <b>everyone.</b>','petty'],
    [7.8,'scan','side','scan',null,'happy'],[9.8,'close','table','lock',null,'happy'],[12.2,'end']]}};
 const E=EP[EPN];let DUR={};try{DUR=await (await fetch(`dur_${EPN}.json`)).json()}catch(e){}
