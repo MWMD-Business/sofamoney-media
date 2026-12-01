@@ -116,6 +116,7 @@ for i in range(int((T['lock'] - T['tag']) / .085)):
 # ================= the drop: price lock =================
 L = T['lock']
 m.add(L, load(SND + 'cash.wav'), .95)
+m.add(L - .1, load(SND + 'pop.wav'), .7, .4)   # Euro Eddie pops up
 m.add(L, boom(2.6, 38), 1.0); m.add(L, braam(1.6), .45); m.add(L + .02, shimmer(1.4), .35)
 m.add(L, beat(T['logo'] - L), .45); m.add(L, bassline(T['logo'] - L), .55)
 # ================= logo + loop tail =================
