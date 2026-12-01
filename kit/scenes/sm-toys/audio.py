@@ -12,7 +12,7 @@ V = sys.argv[1]; VO = HERE / f'vo_{V}'
 
 T = dict(n1=.22, slow=.6, freeze=2.45, reveal=2.6, n2=2.7, settle=3.5, tail=3.7, n3=3.9, riser=4.3, scan=5.2, beep=5.6,
          tag=5.7, lock=7.1, hero=7.4, n4=8.1, logo=9.9, loop=10.85, total=11.0)
-T = {k: v * 1.35 for k, v in T.items()}; T['ex'] = T['scan'] + .1   # same slower cut as index.html
+T = {k: v * 1.35 for k, v in T.items()}; T['ex'] = T['scan'] + .1; T['ln'] = T['logo'] + .12   # same slower cut as index.html
 D = T['total']; m = Mix(D); rg = np.random.default_rng(48)
 def load(p):
     x, sr = sf.read(p); x = x.mean(1) if x.ndim > 1 else x
@@ -93,6 +93,7 @@ if V == 'heli':                                   # rotor chop slowing down
 if V == 'tree':                                   # glass baubles tinkling + a slow jingle
     for i in range(14): m.add(.05 + i * .13, blip(2600 + 400 * (i % 5), .12) * np.exp(-t_(.12) * 30), .2, (i % 3 - 1) * .4)
     for i in range(6): m.add(.4 + i * .3, hp(noise(.08), 6000) * np.exp(-t_(.08) * 40), .3, .3)
+if V in ('police', 'ambulance'): m.add(0, siren(2.2), .22, .25)   # siren winding down in slow-mo
 # record scratch made from the bed itself, then dead silence
 snip = bed[int((FR - .5) * SR):int(FR * SR)]; d = .3; tt = t_(d)
 pos = np.where(tt < .08, .35 + 1.6 * tt, np.where(tt < .18, .478 - 2.2 * (tt - .08), .26 + .8 * (tt - .18) * np.exp(-(tt - .18) * 6)))
@@ -136,9 +137,9 @@ m.add(T['logo'], fade(warm_pad(T['loop'] - T['logo'], 146.83), .02, .15), .3)
 m.add(T['tail'] - .25, load(SND + 'whoosh.wav'), .45)
 m.add(L - .3, load(SND + 'whoosh.wav')[::-1], .4)
 # ================= narrator =================
-for k in ('n1', 'n2', 'n3', 'n4', 'ex'):
+for k in ('n1', 'n2', 'n3', 'n4', 'ex', 'ln'):
     if (VO / f'{k}.wav').exists(): m.add(T[k], vo(k), 1.0, voice=True)
 out = m.render(duck=.6, fade_out=.01); out = hp(out.T, 25).T
 sf.write(str(OUT / f'sm-{V}_audio_raw.wav'), out / np.max(np.abs(out)) * .8, SR)
-for k in ('n1', 'n2', 'n3', 'n4'):
-    print(k, T[k], '->', round(T[k] + len(load(str(VO / f'{k}.wav'))) / SR, 2))
+for k in ('n1', 'n2', 'n3', 'n4', 'ln'):
+    if (VO / f'{k}.wav').exists(): print(k, T[k], '->', round(T[k] + len(load(str(VO / f'{k}.wav'))) / SR, 2))

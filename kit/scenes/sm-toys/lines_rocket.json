@@ -1,0 +1,14 @@
+[
+ {
+  "id": "n4",
+  "voice": "am_fenrir",
+  "text": "To the moon.",
+  "speed": 1.0
+ },
+ {
+  "id": "ln",
+  "voice": "am_fenrir",
+  "text": "Link in bio.",
+  "speed": 1.05
+ }
+]

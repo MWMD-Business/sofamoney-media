@@ -1,0 +1,15 @@
+# 14-day toy-crash batch (Dec). Make voices + audio first, then: tools/render_queue.sh docs/queue-toys.txt
+sm-sleigh scenes/sm-toys?v=sleigh 14.85 out/sm-sleigh_audio_raw.wav
+sm-bus scenes/sm-toys?v=bus 14.85 out/sm-bus_audio_raw.wav
+sm-icecream scenes/sm-toys?v=icecream 14.85 out/sm-icecream_audio_raw.wav
+sm-rocket scenes/sm-toys?v=rocket 14.85 out/sm-rocket_audio_raw.wav
+sm-tank scenes/sm-toys?v=tank 14.85 out/sm-tank_audio_raw.wav
+sm-sub scenes/sm-toys?v=sub 14.85 out/sm-sub_audio_raw.wav
+sm-shuttle scenes/sm-toys?v=shuttle 14.85 out/sm-shuttle_audio_raw.wav
+sm-police scenes/sm-toys?v=police 14.85 out/sm-police_audio_raw.wav
+sm-ambulance scenes/sm-toys?v=ambulance 14.85 out/sm-ambulance_audio_raw.wav
+sm-balloon scenes/sm-toys?v=balloon 14.85 out/sm-balloon_audio_raw.wav
+sm-steamboat scenes/sm-toys?v=steamboat 14.85 out/sm-steamboat_audio_raw.wav
+sm-robot scenes/sm-toys?v=robot 14.85 out/sm-robot_audio_raw.wav
+sm-monster scenes/sm-toys?v=monster 14.85 out/sm-monster_audio_raw.wav
+sm-digger scenes/sm-toys?v=digger 14.85 out/sm-digger_audio_raw.wav

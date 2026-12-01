@@ -49,3 +49,4 @@ All finished files are on GitHub: https://github.com/MWMD-Business/sofamoney-med
 - 24 Nov: didn't like the Eagle One missions. Wants **short story videos**: something interesting happens, then the product.
 - 24-25 Nov: realistic 3D, cinematic (never flat 2D). "Higher quality" = realistic 3D look + bigger sound.
 - He loves **pop-up questions** before every build.
+| - | **14-day toy-crash batch** (1 Dec, for 2-15 Dec): same POV crash template, hook style A (Mohammed picked it from a 2D preview, `previews/hook-options.html`). Santa's sleigh, double-decker, ice cream van, rocket, tank, submarine, space shuttle, police car, ambulance (blue lights + siren), hot-air balloon, steamboat, robot, monster truck, digger. Narrator only on the punch line + "Link in bio." | Scene `sm-toys?v=<toy>`, queue `docs/queue-toys.txt`, posts `tools/make_posts.py toys`. |

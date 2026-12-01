@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hook Options</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@500;700;800;900&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070E0A;--panel:#15281F;--line:#24402F;--gold:#F2C14E;--text:#EEF3EC;--muted:#9DB5A6;--red:#FF4B3E}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:500 15px/1.4 Inter,sans-serif;padding:16px}
+h1{font:700 22px 'Space Grotesk';color:var(--gold);margin:0 0 4px}p.s{color:var(--muted);margin:0 0 14px}
+#toys{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+#toys button{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:20px;padding:6px 12px;font:600 14px Inter;cursor:pointer}
+#toys button.on{background:var(--gold);color:#111;border-color:var(--gold)}
+#row{display:flex;flex-wrap:wrap;gap:18px;justify-content:center}
+.col{display:flex;flex-direction:column;align-items:center;gap:8px;width:270px}
+.col b{font:700 16px 'Space Grotesk';color:var(--gold)}.col small{color:var(--muted);text-align:center;min-height:38px}
+.ph{width:270px;height:480px;border-radius:22px;overflow:hidden;position:relative;border:2px solid var(--line)}
+.st{position:absolute;left:0;top:0;width:1080px;height:1920px;transform:scale(.25);transform-origin:0 0;background:#1a120c;overflow:hidden;font-family:Inter}
+.st>*{position:absolute}
+.bar{left:0;right:0;height:135px;background:#000;z-index:9}
+.room{inset:0;background:radial-gradient(ellipse at 50% 70%,#5a3a22 0,#2a1a10 45%,#0c0805 100%)}
+.red{inset:0;background:radial-gradient(circle at 50% 60%,rgba(255,40,20,.0),rgba(255,30,10,.55));mix-blend-mode:screen}
+.toy{left:50%;top:1030px;transform:translate(-50%,-50%);font-size:300px;line-height:1;filter:drop-shadow(0 30px 30px #000)}
+.spark{left:50%;top:1000px;width:700px;height:700px;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,190,80,.9),rgba(255,90,20,.35) 30%,transparent 60%)}
+.t{left:60px;right:60px;text-align:center;text-shadow:0 6px 24px #000,0 2px 4px #000}
+.a{font:800 64px/1.1 Inter}.big{font:400 190px/1 Anton;color:var(--gold)}.c{font:900 120px/1 Inter}
+.gold{color:var(--gold)}.r{color:var(--red)}
+.brk{border:6px solid var(--gold);border-radius:24px;box-shadow:0 0 40px rgba(242,193,78,.6)}
+.tag{left:50%;transform:translateX(-50%);top:700px;background:#0D1A14;border:4px solid var(--gold);border-radius:60px;padding:22px 48px;text-align:center;white-space:nowrap}
+.tag .n{font:700 40px Inter;color:#cfe0d4}.tag .v{font:700 100px 'Space Grotesk';color:var(--gold)}
+.end{inset:0;background:radial-gradient(circle at 50% 45%,#1C3328,#070E0A 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px}
+.end .w{font:700 120px 'Space Grotesk';color:var(--gold)}.end .btn{background:linear-gradient(#FFD978,#E3AE3B);color:#111;font:900 56px Inter;padding:26px 70px;border-radius:80px}
+.end .h{font:700 46px Inter;color:#cfe0d4}
+.hud{left:80px;top:180px;font:700 40px 'Courier New',monospace;color:var(--gold);letter-spacing:4px}
+.frz{left:80px;top:180px;font:900 54px Inter;color:#fff;background:var(--red);padding:6px 22px;border-radius:10px}
+.note{max-width:860px;margin:22px auto 0;color:var(--muted);font-size:14px}
+.note li{margin:4px 0}
+</style></head><body>
+<h1>Sofa Money · 14-video crash template</h1>
+<p class="s">Low-quality 2D preview, made only to pick a hook style. The real videos will be realistic 3D. Pick a toy, then compare the 3 hooks (each loop lasts 8 seconds).</p>
+<div id="toys"></div>
+<div id="row"></div>
+<ul class="note">
+<li><b>All 3 styles share the same template:</b> 0–2.2 s crash hook, a freeze and a record scratch, "Relax. IT'S A TOY.", "…from 19XX.", the Sofa Money scan and price, the punch line, the end card, then it loops back to the crash.</li>
+<li>The narrator (am_fenrir) only voices the punch line and "Link in bio". Everything else is text and sound.</li>
+<li>Prices are made-up story amounts, as in your other reels. There are no Demo, Example or AI labels.</li>
+</ul>
+<script>
+const D={
+sleigh:{e:'🛷',x:"SANTA'S SLEIGH",l:"Santa's sleigh",n:50e6,yr:1962,v:1200,p:'HO HO<br><span class=gold>HOLD ON.</span>'},
+bus:{e:'🚌',x:'DOUBLE-DECKER',l:'Double-decker',n:1e6,yr:1964,v:950,p:'NEXT STOP:<br><span class=gold>€950.</span>'},
+icecream:{e:'🍦',x:'ICE CREAM VAN',l:'Ice cream van',n:8e5,yr:1967,v:780,p:'THAT\'S<br><span class=gold>SWEET.</span>'},
+rocket:{e:'🚀',x:'ROCKET',l:'Rocket',n:9e7,yr:1957,v:1600,p:'TO THE<br><span class=gold>MOON.</span>'},
+tank:{e:'🪖',x:'TANK',l:'Tank',n:1e7,yr:1963,v:850,p:'MISSION<br><span class=gold>COMPLETE.</span>'},
+sub:{e:'🌊',x:'SUBMARINE',l:'Submarine',n:4e7,yr:1969,v:700,p:'DEEP<br><span class=gold>POCKETS.</span>'},
+shuttle:{e:'🛰️',x:'SPACE SHUTTLE',l:'Space shuttle',n:2e8,yr:1981,v:650,p:'HOUSTON,<br><span class=gold>WE\'RE RICH.</span>'},
+police:{e:'🚓',x:'POLICE CAR',l:'Police car',n:25e4,yr:1966,v:900,p:'CASE<br><span class=gold>CLOSED.</span>'},
+ambulance:{e:'🚑',x:'AMBULANCE',l:'Ambulance',n:4e5,yr:1960,v:750,p:'FULL<br><span class=gold>RECOVERY.</span>'},
+balloon:{e:'🎈',x:'HOT-AIR BALLOON',l:'Hot-air balloon',n:3e6,yr:1968,v:600,p:'PRICES ARE<br><span class=gold>RISING.</span>'},
+steamboat:{e:'🚢',x:'STEAMBOAT',l:'Steamboat',n:6e6,yr:1955,v:1100,p:'FULL STEAM<br><span class=gold>AHEAD.</span>'},
+robot:{e:'🤖',x:'ROBOT',l:'Robot',n:5e6,yr:1956,v:2400,p:'BEEP BOOP.<br><span class=gold>€2,400.</span>'},
+monster:{e:'🛻',x:'MONSTER TRUCK',l:'Monster truck',n:2e6,yr:1985,v:500,p:'MONSTER<br><span class=gold>PROFIT.</span>'},
+digger:{e:'🚜',x:'DIGGER',l:'Digger',n:6e5,yr:1972,v:550,p:'STRUCK<br><span class=gold>GOLD.</span>'}};
+const S=[['A · Classic POV','The Reel 38 formula, your best performer. Everything is on screen in frame 0.'],
+ ['B · Number slam','A giant price counts up first, then "…and you just CRASHED it." The number grabs the eye.'],
+ ['C · Caught','Classic POV, plus "…and Mom saw. 😳" at 1 s. Adds social panic for a second hook.']];
+const eur=n=>'€'+Math.round(n).toLocaleString('en-IE');
+const c01=x=>Math.max(0,Math.min(1,x));
+let cur='sleigh';const T0=performance.now();
+const tb=document.getElementById('toys');
+for(const k in D){const b=document.createElement('button');b.textContent=D[k].e+' '+D[k].l;b.onclick=()=>{cur=k;[...tb.children].forEach(x=>x.classList.toggle('on',x===b))};if(k===cur)b.classList.add('on');tb.appendChild(b)}
+const row=document.getElementById('row');const stages=S.map(([n,d])=>{const c=document.createElement('div');c.className='col';c.innerHTML=`<b>${n}</b><div class=ph><div class=st></div></div><small>${d}</small>`;row.appendChild(c);return c.querySelector('.st')});
+function hook(s,d,t){const red=d.x.length>11?'96px':'120px';
+ if(s===0)return `<div class=t style="top:300px"><div class=a>POV: you just crashed a</div><div class=big>${eur(d.n)}</div><div class=c style="font-size:${red}">${d.x}.</div></div>`;
+ if(s===1){const k=c01(t/.6);return `<div class=t style="top:300px"><div class=a>THIS IS A</div><div class=big style="font-size:210px">${eur(d.n*k*k)}</div><div class=c style="font-size:${red}">${d.x}.</div>${t>.9?`<div class="a r" style="margin-top:30px;font-size:72px">…and you just CRASHED it.</div>`:''}</div>`}
+ return `<div class=t style="top:300px"><div class=a>POV: you just crashed a</div><div class=big>${eur(d.n)}</div><div class=c style="font-size:${red}">${d.x}.</div>${t>1?`<div class=a style="margin-top:30px;font-size:80px">…and Mom saw. 😳</div>`:''}</div>`}
+function frame(s,t){const d=D[cur];let h='<div class=room></div>';
+ const crash=t<2.2,frz=t>=2.2&&t<2.6;
+ if(crash){const sh=(Math.sin(t*90)*14)|0,on=(t*4.4)%1<.4;
+  h+=`<div class=spark style="opacity:${.6+.4*Math.sin(t*30)}"></div><div class=toy style="transform:translate(calc(-50% + ${sh}px),-50%) rotate(${-12+sh/3}deg)">${d.e}</div><div class=red style="opacity:${on?1:.3}"></div>`+hook(s,d,t)}
+ else if(frz)h+=`<div class=toy style="filter:grayscale(1) drop-shadow(0 30px 30px #000);transform:translate(-50%,-50%) rotate(-12deg)">${d.e}</div><div class=frz>⏸ FREEZE</div>`+hook(s,d,2.2).replace('class=t','class=t style="filter:grayscale(1)"');
+ else if(t<7){h+=`<div class=toy style="font-size:${t<4.6?220:260}px">${d.e}</div>`;
+  if(t<3.6)h+=`<div class=t style="top:360px"><div class=a>Relax.</div><div class=c>IT'S A TOY.</div></div>`;
+  else if(t<4.6)h+=`<div class=t style="top:360px"><div class=a>…from</div><div class=big>${d.yr}.</div></div>`;
+  else{h+=`<div class=hud>● SOFA MONEY · SCAN</div><div class=brk style="left:320px;top:810px;width:440px;height:440px"></div>`;
+   const lock=t>=5.6;h+=`<div class=tag style="transform:translateX(-50%) scale(${lock?1+.25*Math.exp(-(t-5.6)*9):1})"><div class=n>Vintage toy ${d.l.toLowerCase()}</div><div class=v>~${lock?eur(d.v):eur(1000+((t*30|0)*7919%8999))}</div></div>`;
+   if(t>=6)h+=`<div class=t style="top:1330px"><div class=c style="font-size:110px">${d.p}</div></div>`}}
+ else h+=`<div class=end><div class=w>Sofa Money</div><div class=btn>LINK IN BIO</div><div class=h>@sofamoney.official</div></div>`;
+ return h+'<div class=bar style="top:0"></div><div class=bar style="bottom:0"></div>'}
+(function loop(){const t=((performance.now()-T0)/1000)%8;stages.forEach((el,i)=>el.innerHTML=frame(i,t));requestAnimationFrame(loop)})();
+</script></body></html>

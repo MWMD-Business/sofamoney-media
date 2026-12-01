@@ -90,10 +90,26 @@ import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniform
 const W=1080,H=1920;
 const Q=new URLSearchParams(location.search);
 const VAR=Q.get('v')||'train';
-const C={train:{hook:['POV: you just derailed a','€20,000,000','TRAIN.'],toy:'IT\'S A TOY.',yr:['…from','1978.'],name:'Vintage model train',val:'~€1,400',stamp:'1978',punch:'<div>NEXT STOP:</div><div><span>€1,400.</span></div>'},
+let C={train:{hook:['POV: you just derailed a','€20,000,000','TRAIN.'],toy:'IT\'S A TOY.',yr:['…from','1978.'],name:'Vintage model train',val:'~€1,400',stamp:'1978',punch:'<div>NEXT STOP:</div><div><span>€1,400.</span></div>'},
  tree:{hook:['POV: you just knocked over a','€5,000,000','XMAS TREE.'],toy:'IT\'S PLASTIC.',yr:['…but the baubles are from','1965.'],name:'Vintage glass baubles',val:'~€900',stamp:'1965',punch:'<div>MERRY XMAS</div><div>TO <span>ME.</span></div>'},
- heli:{hook:['POV: you just crashed a','€2,000,000','HELICOPTER.'],toy:'IT\'S A TOY.',yr:['…from','1974.'],name:'Vintage toy helicopter',val:'~€700',stamp:'1974',punch:'<div>SMOOTH</div><div><span>LANDING.</span></div>'}}[VAR];
-{const h=document.querySelectorAll('#hook div');C.hook.forEach((x,i)=>h[i].textContent=x);document.querySelector('#toy .b').textContent=C.toy;const y=document.querySelectorAll('#year div');y[0].textContent=C.yr[0];y[1].textContent=C.yr[1];
+ heli:{hook:['POV: you just crashed a','€2,000,000','HELICOPTER.'],toy:'IT\'S A TOY.',yr:['…from','1974.'],name:'Vintage toy helicopter',val:'~€700',stamp:'1974',punch:'<div>SMOOTH</div><div><span>LANDING.</span></div>'}};
+{const K=(a,n,x,y,nm,v,p,blue)=>({hook:['POV: you just crashed '+a,n,x],toy:"IT'S A TOY.",yr:['…from',y+'.'],name:nm,val:v,stamp:y,punch:p,blue}),P2=(a,b)=>`<div>${a}</div><div><span>${b}</span></div>`;
+ Object.assign(C,{sleigh:K('a','€50,000,000',"SANTA'S SLEIGH.",'1962','Vintage tin sleigh','~€1,200',P2('HO HO','HOLD ON.')),
+  bus:K('a','€1,000,000','DOUBLE-DECKER.','1964','Vintage tin bus','~€950',P2('NEXT STOP:','€950.')),
+  icecream:K('an','€800,000','ICE CREAM VAN.','1967','Vintage tin ice cream van','~€780',P2("THAT'S",'SWEET.')),
+  rocket:K('a','€90,000,000','ROCKET.','1957','Vintage tin rocket','~€1,600',P2('TO THE','MOON.')),
+  tank:K('a','€10,000,000','TANK.','1963','Vintage tin tank','~€850',P2('MISSION','COMPLETE.')),
+  sub:K('a','€40,000,000','SUBMARINE.','1969','Vintage tin submarine','~€700',P2('DEEP','POCKETS.')),
+  shuttle:K('a','€200,000,000','SPACE SHUTTLE.','1981','Vintage toy space shuttle','~€650',P2('HOUSTON,',"WE'RE RICH.")),
+  police:K('a','€250,000','POLICE CAR.','1966','Vintage tin police car','~€900',P2('CASE','CLOSED.'),1),
+  ambulance:K('a','€400,000','AMBULANCE.','1960','Vintage tin ambulance','~€750',P2('FULL','RECOVERY.'),1),
+  balloon:K('a','€3,000,000','HOT-AIR BALLOON.','1968','Vintage tin hot-air balloon','~€600',P2('PRICES ARE','RISING.')),
+  steamboat:K('a','€6,000,000','STEAMBOAT.','1955','Vintage tin steamboat','~€1,100',P2('FULL STEAM','AHEAD.')),
+  robot:K('a','€5,000,000','ROBOT.','1956','Vintage wind-up robot','~€2,400',P2('BEEP BOOP.','€2,400.')),
+  monster:K('a','€2,000,000','MONSTER TRUCK.','1985','Vintage monster truck toy','~€500',P2('MONSTER','PROFIT.')),
+  digger:K('a','€600,000','DIGGER.','1972','Vintage toy digger','~€550',P2('STRUCK','GOLD.'))})}
+C=C[VAR];
+{const h=document.querySelectorAll('#hook div');C.hook.forEach((x,i)=>h[i].textContent=x);if(C.hook[1].length>11)h[1].style.fontSize='170px';if(C.hook[2].length>14)h[2].style.fontSize='108px';document.querySelector('#toy .b').textContent=C.toy;const y=document.querySelectorAll('#year div');y[0].textContent=C.yr[0];y[1].textContent=C.yr[1];
  document.querySelector('#ptag .n').textContent=C.name;document.getElementById('pv').textContent=C.val;document.getElementById('punch').innerHTML=C.punch}
 // ---------------- timeline (s) ----------------
 const T={st0:.15,slow:.6,n1:.15,freeze:2.45,reveal:2.6,n2:2.7,settle:3.5,tail:3.7,n3:3.9,scan:5.2,tag:5.7,lock:7.1,hero:7.4,punch:8.0,n4:8.1,logo:9.9,loop:10.85,total:11.0};
@@ -312,7 +328,7 @@ const slip=grp(.165,FY,-.93);slip.rotation.y=.1;
  for(let i=1;i<=7;i++){const m=new THREE.MeshStandardMaterial({color:0x1e1a17,roughness:1,alphaMap:furT,alphaTest:.35+i*.07,side:THREE.DoubleSide,envMapIntensity:.04});const s=new THREE.Mesh(upG,m);s.position.set(-.03,.019,0);const k=1+i*.011;s.scale.set(.27*k,.15*k,.112*k);slip.add(s)}}
 blob(.34,.16,.165,FY+.0006,-.93,.6);
 // ---- toy fire truck (red/blue light bar) ----
-const truck=grp(-.1,FY,-.84);truck.rotation.y=.25;const BAR=[];
+let STP=null;const truck=grp(-.1,FY,-.84);truck.rotation.y=.25;const BAR=[];
 {const mRd=phys({color:0xb3140f,roughness:.3,clearcoat:1,clearcoatRoughness:.1,metalness:.3}),mBk=std({color:0x0d0d0e,roughness:.5}),mCh=std({color:0xc8cacc,metalness:1,roughness:.28}),mBr=std({color:0xc9a248,metalness:1,roughness:.3});
  const RED=()=>new THREE.MeshBasicMaterial({color:0xff2a1a}),cx=(r1,r2,l,m,x,y,z,seg=32)=>{const c=cyl(r1,r2,l,m,x,y,z,truck,seg);c.rotation.z=Math.PI/2;return c},wheel=(x,r,w,z,m)=>{const c=cyl(r,r,w,m,x,r,z,truck,28);c.rotation.x=Math.PI/2;return c};
  if(VAR==='train'){const mGr=phys({color:0x1f5a3a,roughness:.3,clearcoat:1,clearcoatRoughness:.1,metalness:.3});
@@ -338,7 +354,55 @@ const truck=grp(-.1,FY,-.84);truck.rotation.y=.25;const BAR=[];
   cx(.009,.005,.1,mRd,o-.07,.058,0);bx(.022,.028,.003,mRd,o-.115,.07,0,truck);bx(.003,.034,.003,mBk,o-.118,.072,.006,truck);
   cyl(.004,.004,.022,mCh,o+.02,.088,0,truck,12);bx(.22,.002,.012,mBk,o+.02,.1,0,truck);bx(.012,.002,.22,mBk,o+.02,.1,0,truck);
   for(const z of[-1,1]){bx(.13,.004,.004,mCh,o+.02,.004,z*.03,truck);for(const x of[-.01,.05])bx(.003,.03,.003,mCh,o+x,.018,z*.026,truck)}
-  BAR.push(bx(.006,.005,.006,RED(),o-.012,.083,0,truck),bx(.001,.001,.001,RED(),0,0,0,truck))}}
+  BAR.push(bx(.006,.005,.006,RED(),o-.012,.083,0,truck),bx(.001,.001,.001,RED(),0,0,0,truck))}
+ // ---- 14 toys (1 Dec batch). Local: +x = nose (hits the slipper), y up from the mat, z = sides. SP = stamp spot ----
+ const P=c=>phys({color:c,roughness:.3,clearcoat:1,clearcoatRoughness:.1,metalness:.3}),GL=phys({color:0x1d2a36,roughness:.05,metalness:.3,clearcoat:1}),CR=P(0xe9dfc4),RD=P(0xb3140f);
+ const W4=(xs,r,z,w=.009)=>{for(const x of xs)for(const s of[-1,1]){const t=cyl(r,r,w,mBk,x,r,s*z,truck,24);t.rotation.x=Math.PI/2;const h=cyl(r*.5,r*.5,w+.002,mCh,x,r,s*z,truck,16);h.rotation.x=Math.PI/2}};
+ const LB=(x,y,z,blue)=>BAR.push(bx(.008,.006,.01,RED(),x,y,z+(blue?.008:0),truck),blue?bx(.008,.006,.01,new THREE.MeshBasicMaterial({color:0x2a5cff}),x,y,z-.008,truck):bx(.001,.001,.001,RED(),0,0,0,truck));
+ const cap=(r,l,m,x,y,z)=>{const c=mesh(new THREE.CapsuleGeometry(r,l,12,32),m,x,y,z,truck);c.rotation.z=Math.PI/2;return c};
+ const sph=(r,m,x,y,z,p=truck)=>mesh(new THREE.SphereGeometry(r,24,16),m,x,y,z,p);
+ if(VAR==='sleigh'){const gd=P(0xd4a43a);
+  for(const s of[-1,1]){bx(.17,.004,.004,mBr,-.005,.004,s*.03,truck);const c=mesh(new THREE.TorusGeometry(.015,.002,8,20,Math.PI),mBr,.08,.019,s*.03,truck);c.rotation.z=-Math.PI/2;for(const x of[-.06,.03])bx(.003,.018,.003,mBr,x,.013,s*.03,truck)}
+  rb(.13,.04,.07,.01,RD,-.02,.042,0,truck);rb(.03,.06,.07,.008,RD,-.075,.075,0,truck);bx(.131,.004,.071,gd,-.02,.062,0,truck);
+  sph(.024,std({color:0x6b4a2e,roughness:.8}),-.045,.08,0).scale.set(1,.85,1);rb(.025,.025,.025,.003,P(0x1f6a3a),-.005,.075,.014,truck);rb(.02,.03,.02,.003,gd,.02,.077,-.012,truck);
+  LB(.05,.066,0);STP=[-.02,.042,.0362]}
+ if(VAR==='bus'){rb(.2,.11,.06,.008,RD,0,.07,0,truck);for(const y of[.06,.1])bx(.185,.02,.0605,GL,0,y,0,truck);bx(.201,.006,.0605,CR,0,.08,0,truck);
+  bx(.002,.03,.05,GL,.1005,.058,0,truck);bx(.002,.012,.04,CR,.1005,.106,0,truck);W4([.065,-.06],.014,.027);LB(-.1005,.03,0);STP=[0,.035,.031]}
+ if(VAR==='icecream'){const mt=P(0x9ed8c4),pk=P(0xf2a6c0);rb(.13,.085,.066,.012,mt,-.025,.057,0,truck);rb(.06,.05,.064,.012,mt,.07,.04,0,truck);bx(.002,.025,.05,GL,.1,.055,0,truck);
+  bx(.07,.03,.002,GL,-.025,.07,.0335,truck);bx(.131,.006,.067,pk,-.025,.03,0,truck);const k=mesh(new THREE.ConeGeometry(.018,.045,24),std({color:0xd9a35a,roughness:.8}),-.025,.122,0,truck);k.rotation.z=Math.PI;
+  sph(.02,pk,-.025,.15,0);W4([.065,-.06],.013,.028);LB(.06,.068,0);STP=[-.06,.04,.0342]}
+ if(VAR==='rocket'){const sv=P(0xd8dadc);cap(.024,.11,sv,0,.04,0);const n=mesh(new THREE.ConeGeometry(.0245,.05,32),RD,.09,.04,0,truck);n.rotation.z=-Math.PI/2;
+  for(const a of[Math.PI/2,Math.PI/2+2.09,Math.PI/2+4.19]){const g=grp(-.065,.04,0,truck);g.rotation.x=a;bx(.035,.03,.002,RD,0,.03,0,g)}
+  sph(.007,GL,.03,.04,.022);cx(.014,.018,.012,mBr,-.085,.04,0);LB(.112,.04,0);STP=[-.02,.04,.0255]}
+ if(VAR==='tank'){const o=P(0x4a5a2e);for(const s of[-1,1]){rb(.17,.03,.018,.012,mBk,0,.016,s*.033,truck);for(const x of[-.055,-.02,.015,.05]){const c=cyl(.01,.01,.004,mCh,x,.016,s*.0425,truck,16);c.rotation.x=Math.PI/2}}
+  bx(.15,.03,.05,o,0,.035,0,truck);rb(.07,.03,.055,.01,o,-.01,.063,0,truck);cx(.005,.005,.1,o,.075,.066,0);cyl(.012,.012,.006,o,-.02,.081,.01,truck,20);LB(-.03,.082,-.012);STP=[0,.035,.0255]}
+ if(VAR==='sub'){const y=P(0xe8b818);cap(.028,.12,y,0,.03,0);rb(.04,.035,.022,.008,y,0,.07,0,truck);cyl(.003,.003,.03,mCh,.005,.1,0,truck,8);
+  bx(.002,.03,.006,mBr,-.1,.03,0,truck);bx(.002,.006,.03,mBr,-.1,.03,0,truck);for(const x of[.03,0,-.03])sph(.007,GL,x,.036,.025);LB(.005,.089,0);STP=[-.045,.03,.0285]}
+ if(VAR==='shuttle'){const w=P(0xeef0f0),k=std({color:0x1a1a1a,roughness:.5});cap(.02,.12,w,0,.03,0);sph(.012,k,.077,.03,0);
+  const sh=new THREE.Shape();sh.moveTo(.03,0);sh.lineTo(-.075,.065);sh.lineTo(-.075,-.065);sh.closePath();const wg=mesh(new THREE.ExtrudeGeometry(sh,{depth:.003,bevelEnabled:false}),w,0,.022,0,truck);wg.rotation.x=-Math.PI/2;
+  const f=bx(.03,.035,.003,w,-.068,.058,0,truck);f.rotation.z=.4;for(const[y,z]of[[.024,-.01],[.024,.01],[.04,0]])cx(.006,.009,.012,k,-.085,y,z);LB(-.07,.078,0);STP=[-.02,.035,.0205]}
+ if(VAR==='police'){const kb=P(0x111111),wt=P(0xf0f0ee);rb(.18,.035,.07,.01,kb,0,.03,0,truck);bx(.06,.028,.0705,wt,0,.03,0,truck);rb(.09,.032,.062,.012,wt,-.01,.06,0,truck);bx(.07,.02,.0625,GL,-.01,.062,0,truck);
+  for(const s of[-1,1])sph(.006,new THREE.MeshBasicMaterial({color:new THREE.Color(2,1.9,1.5)}),.09,.032,s*.022);W4([.055,-.055],.014,.032);LB(-.01,.08,0,1);STP=[-.065,.03,.0355]}
+ if(VAR==='ambulance'){rb(.13,.085,.07,.01,CR,-.03,.058,0,truck);rb(.05,.055,.068,.01,CR,.065,.043,0,truck);bx(.002,.025,.055,GL,.0905,.058,0,truck);bx(.03,.022,.0685,GL,.065,.058,0,truck);
+  bx(.131,.01,.0705,RD,-.03,.05,0,truck);bx(.051,.01,.0685,RD,.065,.035,0,truck);W4([.06,-.06],.014,.031);LB(-.01,.104,0,1);STP=[-.06,.075,.0355]}
+ if(VAR==='balloon'){const bc=cv(512,256,(g,w,h)=>{for(let i=0;i<12;i++){g.fillStyle=['#c8201a','#e8b818','#2a5ac8'][i%3];g.fillRect(i*w/12,0,w/12+1,h)}});   // upright teardrop envelope over a wicker basket
+  const pr=[];for(let i=0;i<=24;i++){const u=i/24,y=-.05+u*.11,r=u<.35?.012+.033*Math.sin(u/.35*Math.PI/2):.045*Math.sqrt(Math.max(0,1-Math.pow((u-.35)/.65,2)));pr.push(new THREE.Vector2(Math.max(r,.0001),y))}
+  const g=grp(0,0,0,truck);g.rotation.z=-.12;mesh(new THREE.LatheGeometry(pr,48),phys({map:tex(bc),roughness:.45,clearcoat:.6,side:THREE.DoubleSide}),0,.12,0,g);
+  rb(.03,.026,.03,.004,std({color:0x8a6a3e,roughness:.9}),0,.013,0,g);for(const[x,z]of[[-.012,-.012],[-.012,.012],[.012,-.012],[.012,.012]])cyl(.0006,.0006,.05,mBk,x,.05,z,g,6);
+  cyl(.006,.006,.01,mBr,0,.032,0,g,12);BAR.push(mesh(new THREE.SphereGeometry(.004,12,8),RED(),0,.04,0,g,false),bx(.001,.001,.001,RED(),0,0,0,truck));STP=[0,.13,.0455]}
+ if(VAR==='steamboat'){const nv=P(0x1c2a4a),wt=P(0xeeeae0);rb(.2,.035,.06,.012,nv,0,.02,0,truck);bx(.195,.006,.061,RD,0,.006,0,truck);rb(.1,.03,.05,.006,wt,-.01,.05,0,truck);
+  for(const x of[0,-.035]){cyl(.009,.009,.045,mBk,x,.085,0,truck,20);cyl(.0095,.0095,.008,RD,x,.105,0,truck,20)}for(const s of[-1,1]){const p=cyl(.026,.026,.01,mBr,.02,.03,s*.036,truck,24);p.rotation.x=Math.PI/2}
+  cyl(.002,.002,.05,mCh,.06,.06,0,truck,8);LB(.06,.088,0);STP=[-.05,.025,.0305]}
+ if(VAR==='robot'){const g=grp(0,0,0,truck);g.rotation.y=-.7;const gr=P(0x8a9aa8),ey=new THREE.MeshBasicMaterial({color:new THREE.Color(3,2.4,.6)});   // standing, turned to camera
+  for(const s of[-1,1]){bx(.02,.04,.018,gr,0,.02,s*.013,g);bx(.015,.05,.012,gr,0,.075,s*.035,g)}rb(.045,.065,.055,.008,gr,0,.075,0,g);bx(.002,.025,.03,RD,.0235,.08,0,g);
+  rb(.04,.04,.045,.008,gr,0,.13,0,g);for(const s of[-1,1])sph(.006,ey,.021,.135,s*.011,g);bx(.002,.004,.02,mBk,.021,.12,0,g);cyl(.0015,.0015,.02,mCh,0,.16,0,g,8);
+  BAR.push(mesh(new THREE.SphereGeometry(.005,12,8),RED(),0,.172,0,g,false),bx(.001,.001,.001,RED(),0,0,0,truck));STP=[0,.03,.03]}
+ if(VAR==='monster'){const pu=P(0x5a1f8a);for(const x of[.06,-.06])for(const s of[-1,1]){const t=cyl(.036,.036,.028,mBk,x,.036,s*.05,truck,28);t.rotation.x=Math.PI/2;const h=cyl(.016,.016,.03,mCh,x,.036,s*.05,truck,16);h.rotation.x=Math.PI/2}
+  bx(.15,.01,.04,mCh,0,.055,0,truck);rb(.17,.035,.075,.01,pu,0,.085,0,truck);rb(.06,.032,.068,.012,pu,-.01,.115,0,truck);bx(.045,.02,.069,GL,-.01,.117,0,truck);bx(.12,.008,.0755,P(0xe8701a),.01,.085,0,truck);
+  LB(-.01,.135,0);STP=[-.05,.08,.0381]}
+ if(VAR==='digger'){const ye=P(0xe8b010);for(const s of[-1,1])rb(.12,.025,.02,.01,mBk,-.02,.0125,s*.032,truck);bx(.09,.035,.05,ye,-.025,.04,0,truck);rb(.045,.05,.05,.006,ye,-.04,.08,0,truck);bx(.035,.035,.0505,GL,-.04,.085,0,truck);
+  const a=bx(.08,.012,.012,ye,.035,.08,0,truck);a.rotation.z=.5;const b=bx(.05,.01,.01,ye,.085,.07,0,truck);b.rotation.z=-1.0;rb(.03,.022,.035,.004,std({color:0x4a4a48,metalness:.6,roughness:.5}),.1,.03,0,truck);
+  LB(-.04,.11,0);STP=[-.025,.04,.0256]}}
 // ---- old cardboard box (faded generic plane art, no brand) ----
 const boxTop=cv(1024,512,()=>{}),boxSide=cv(1024,128,()=>{});const bTT=tex(boxTop),bST=tex(boxSide);
 const box=grp(-.125,FY,-.55);box.rotation.y=-.35;
@@ -414,7 +478,7 @@ const jetBlob=blob(.34,.14,.1,FY+.0007,-.72,.55);
 const heat=new THREE.Sprite(new THREE.SpriteMaterial({map:glowT,color:new THREE.Color(3,1.3,.4),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));heat.position.set(0,0,.006);heat.scale.set(.05,.05,1);jet.add(heat);
 body.visible=false;box.visible=false;jet.add(truck);truck.position.set(0,-.0325,.153);truck.rotation.set(0,Math.PI/2,0);truck.scale.setScalar(1.3);
 truck.traverse(o=>{if(o.isMesh&&o.material&&o.material.userData&&o.material.userData.uFound)JETM.add(o.material)});
-const stC=cv(256,128,()=>{}),stT=tex(stC);const stamp=mesh(new THREE.PlaneGeometry(.04,.02),std({map:stT,transparent:true,roughness:.5}),...({train:[-.06,.055,.0295],tree:[-.1,.03,.0305],heli:[.055,.047,.036]}[VAR]),truck,false);
+const stC=cv(256,128,()=>{}),stT=tex(stC);const stamp=mesh(new THREE.PlaneGeometry(.04,.02),std({map:stT,transparent:true,roughness:.5}),...(STP||{train:[-.06,.055,.0295],tree:[-.1,.03,.0305],heli:[.055,.047,.036]}[VAR]),truck,false);
 function drawStamp(){const g=stC.getContext('2d');g.clearRect(0,0,256,128);g.strokeStyle='#f3e7c6';g.lineWidth=8;g.beginPath();g.ellipse(128,64,118,54,0,0,7);g.stroke();g.fillStyle='#f3e7c6';g.font='700 72px Grot';g.textAlign='center';g.textBaseline='middle';g.fillText(C.stamp,128,68);stT.needsUpdate=true}
 FIN.mesh=stamp;const RINGP=V(0,0,0);
 // ---- crash effects (all driven by scene time) ----
@@ -475,7 +539,7 @@ window.renderAt=function(t){
  const clk=crash?sT:t,fl=.75+.25*Math.sin(clk*31)*Math.sin(clk*17.3+1);
  key.intensity=lerp(BASE.key,1.6,fx);fillR.intensity=lerp(BASE.fillR,.15,fx);shelfL.intensity=lerp(BASE.shelf,.3,fx);lampL.intensity=lerp(BASE.lamp,.3,fx);lampUp.intensity=lerp(BASE.up,.2,fx);winLight.intensity=lerp(BASE.win,.6,fx);fairyL.intensity=lerp(BASE.fairy,.2,fx);
  fireL.intensity=.07*fl*fx*(crash&&sT<0?0:1);
- const ph=(clk*2.2)%1,rOn=(ph<.12||(ph>.18&&ph<.3))?1:0,bOn=0;
+ const ph=(clk*2.2)%1,rOn=(ph<.12||(ph>.18&&ph<.3))?1:0,bOn=C.blue&&((ph>.5&&ph<.62)||(ph>.68&&ph<.8))?1:0;
  BAR[0].material.color.setRGB(1*(.25+3.5*rOn),.1*(.25+3.5*rOn),.06*(.25+3.5*rOn));BAR[1].material.color.setRGB(.1*(.25+3.5*bOn),.25*(.25+3.5*bOn),1*(.25+3.5*bOn));
  BAR[0].getWorldPosition(stR.position);BAR[1].getWorldPosition(stB.position);stR.position.y+=.01;stB.position.y+=.01;const sk=lerp(.025,.09,fx);stR.intensity=sk*rOn;stB.intensity=sk*bOn;
  // effects

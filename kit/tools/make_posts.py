@@ -40,6 +40,22 @@ for i, (slug, hook, need) in enumerate([('xmas', 'POV: you need €300 for Chris
         ('sale', "Christmas sales aren't a deal. They're a trap. 🎄🏷️", 'A real deal')]):
     R.append((4 + i, 'sofamoney', slug, f'sm-room-{slug}', hook, ['Checked the sofa: €2.40 and the TV remote.', (f'Then Sofa Money scanned the room… {need}? You\'ve got €1,240. 👀' if slug != 'sale' else 'Want a real deal? Sell what you never use. Sofa Money found €1,240 in one room. 👀')],
               "What's the most valuable thing in your room right now?", 'Scan your room with Sofa Money 👉 link in bio', '#sofamoney #sidehustle #declutter #moneytips #pov', 'What would you sell first?'))
+import sys
+if sys.argv[1:] == ['toys']:   # 14-day toy-crash batch (Dec): python tools/make_posts.py toys -> out/posts-toys/
+    POSTS = OUT / 'posts-toys'
+    T14 = [('sleigh', "Santa's €50,000,000 sleigh", '🛷', '1962', '€1,200', 'Ho ho, hold on.'), ('bus', 'a €1,000,000 double-decker', '🚌', '1964', '€950', 'Next stop: €950.'),
+           ('icecream', 'an €800,000 ice cream van', '🍦', '1967', '€780', "That's sweet."), ('rocket', 'a €90,000,000 rocket', '🚀', '1957', '€1,600', 'To the moon.'),
+           ('tank', 'a €10,000,000 tank', '💥', '1963', '€850', 'Mission complete.'), ('sub', 'a €40,000,000 submarine', '🌊', '1969', '€700', 'Deep pockets.'),
+           ('shuttle', 'a €200,000,000 space shuttle', '🚀', '1981', '€650', "Houston, we're rich."), ('police', 'a €250,000 police car', '🚓', '1966', '€900', 'Case closed.'),
+           ('ambulance', 'a €400,000 ambulance', '🚑', '1960', '€750', 'Full recovery.'), ('balloon', 'a €3,000,000 hot-air balloon', '🎈', '1968', '€600', 'Prices are rising.'),
+           ('steamboat', 'a €6,000,000 steamboat', '🚢', '1955', '€1,100', 'Full steam ahead.'), ('robot', 'a €5,000,000 robot', '🤖', '1956', '€2,400', 'Beep boop.'),
+           ('monster', 'a €2,000,000 monster truck', '🛻', '1985', '€500', 'Monster profit.'), ('digger', 'a €600,000 digger', '🚜', '1972', '€550', 'Struck gold.')]
+    QS = [("What's the most expensive thing you've ever broken?", 'Which toy from your childhood do you wish you kept?'),
+          ("What's the oldest toy still in your house?", "What's sitting in your attic right now?"),
+          ('Would you sell it or keep it?', 'Be honest: what would you scan first?')]
+    R = [(i + 1, 'sofamoney', v, f'sm-{v}', f'POV: you just crashed {what}. {e}💥', [f"Relax. It's a toy. From {y}.", f'Sofa Money scanned it: ~{val}. {p} 😅'],
+          QS[i % 3][0], 'Scan your stuff with Sofa Money 👉 link in bio', '#sofamoney #vintagetoys #declutter #sidehustle #pov', QS[i % 3][1])
+         for i, (v, what, e, y, val, p) in enumerate(T14)]
 POSTS.mkdir(parents=True, exist_ok=True); plan = []
 for day, acc, slug, name, hook, lines, q, cta, tags, pin in R:
     assert len(tags.split()) == 5, (slug, tags)          # Instagram drops the # from the 6th hashtag on
