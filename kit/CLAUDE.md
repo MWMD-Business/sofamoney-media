@@ -131,6 +131,8 @@ People are faceless silhouettes or a gloved hand.
 lines.json ("twelve hundred and forty euro"), but show **digits** on screen (€1,240). Lines are short and punchy.
 Never use the whispery `am_echo` (that's Project 307's voice).
 
+**Euro Eddie (mascot):** pops up at the scan in every reel; his own reels follow `brand/eddie.md` (voice am_puck +6, spoiled diva, petty when annoyed, never mad).
+
 **Music and sounds:** every Sofa Money reel has music: a tense bed under the hook, dead silence after the
 punch line, then the drop into the app. All sound is **synthesised** (`tools/sfx.py` and code in audio.py),
 with no samples or copied recordings, even for meme-style sounds. **Use his sound pack** where it fits

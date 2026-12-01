@@ -1,0 +1,37 @@
+[
+ {
+  "id": "c1",
+  "voice": "am_puck",
+  "text": "It's my birthday. Where's my crown?",
+  "speed": 1.25,
+  "pitch": 6
+ },
+ {
+  "id": "c2",
+  "voice": "am_puck",
+  "text": "Wow. Okay.",
+  "speed": 1.25,
+  "pitch": 6
+ },
+ {
+  "id": "c3",
+  "voice": "am_puck",
+  "text": "I told everyone.",
+  "speed": 1.25,
+  "pitch": 6
+ },
+ {
+  "id": "c4",
+  "voice": "am_puck",
+  "text": "Best. Owner. Ever.",
+  "speed": 1.25,
+  "pitch": 6
+ },
+ {
+  "id": "c5",
+  "voice": "am_puck",
+  "text": "Link in bio. Spoil me.",
+  "speed": 1.25,
+  "pitch": 6
+ }
+]

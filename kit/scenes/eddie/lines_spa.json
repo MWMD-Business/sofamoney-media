@@ -1,0 +1,37 @@
+[
+ {
+  "id": "s1",
+  "voice": "am_puck",
+  "text": "Spa day. Now.",
+  "speed": 1.25,
+  "pitch": 6
+ },
+ {
+  "id": "s2",
+  "voice": "am_puck",
+  "text": "Okay. No problem.",
+  "speed": 1.25,
+  "pitch": 6
+ },
+ {
+  "id": "s3",
+  "voice": "am_puck",
+  "text": "Hmm hmm hmmm. La la laaa.",
+  "speed": 1.25,
+  "pitch": 6
+ },
+ {
+  "id": "s4",
+  "voice": "am_puck",
+  "text": "Now that is spoiling. I like you more.",
+  "speed": 1.25,
+  "pitch": 6
+ },
+ {
+  "id": "s5",
+  "voice": "am_puck",
+  "text": "Link in bio. Spoil me.",
+  "speed": 1.25,
+  "pitch": 6
+ }
+]
