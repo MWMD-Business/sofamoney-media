@@ -36,4 +36,4 @@ Project 307 or 3:07/307 in Sofa Money videos.**
 
 ## Voice
 - Narrator: Kokoro `am_fenrir` (deadpan, confident). Mom: `af_heart`.
-- Plain, punchy, Irish setting (euro, "mom" not "mam"). Light humour, never mean.
+- Plain, punchy, neutral international English: no Irish slang, places or angles (Mohammed, 1 Dec). Prices in euro, "mom" not "mam". Light humour, never mean.

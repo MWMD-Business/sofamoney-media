@@ -137,7 +137,7 @@ with no samples or copied recordings, even for meme-style sounds. **Use his soun
 (`sounds/`, see section 6). He especially loves the **night vision** sound and the **walkie chirp** (Nextel style).
 Keep music low under the narrator (duck it), and make sound effects end before a spoken line starts.
 
-**Words:** say "mom", not "mam". No nickname ("Hamoudyi"). No 3:07 / 307 references on Sofa Money videos.
+**No Irish anything (Mohammed, 1 Dec: he hates it):** no Irish slang ("ah here", "grand", "lads", "ring"), no Irish places, settings, flags, sports or "Irish rules" angles, no #ireland. Neutral, international English. **Words:** say "mom", not "mam". No nickname ("Hamoudyi"). No 3:07 / 307 references on Sofa Money videos.
 
 **Labels (updated 27 Nov by Mohammed): no "Demo", no "Example" / "example data" and no "Made with AI" text anywhere.** Old rule, now replaced: every amount says Example and app screens say Demo (e.g. "Example amounts · Demo app"). Any real
 fact needs a reliable source, shown on screen and in the caption. Stories that only use Example amounts need
@@ -150,7 +150,7 @@ captions. Mohammed asked for this (26 Nov). The only AI marking is Instagram's o
 **What works on the account (real numbers):**
 - **Reel 38, the supercar fake-out** (POV: you reversed into a €3,000,000 supercar... it's a toy... from 1971...
   Sofa Money scan): the best by far, 2,629 views, 9.7 s average watch on a 13 s reel. **A huge fake-out hook in frame 0 is the thing to repeat.**
-- Irish money rules most people don't know, with a deadline or a catch (Reel 35, gift cards: 1,360 views).
+- (Old, now off-limits: Irish money rules) money rules with a deadline or a catch (Reel 35, gift cards: 1,360 views).
 - Reel 19, the Cork vase: 1,432 views.
 - **Flopped:** the "Eagle One" mission series (dialogue-heavy, 160 views; Mohammed disliked it and dropped
   Reels 41-45), slow text-heavy lists and ad-style posts. Shares and new followers are still the weak spot.
@@ -189,7 +189,7 @@ into the bin, freeze, rewind, scan) · unwanted Christmas presents (late Decembe
 - Caption file in `captions/` like `captions/Caption-Reel-46-Hidden-Room.txt`: hook line, 2-4 short lines of
   story, a real question, "Scan your room with Sofa Money 👉 link in bio",
   "Demo app · Example amounts" (no AI text), 5-7 hashtags
-  (#sofamoney #ireland ...), a pinned-comment question, and posting notes (AI label ON, cover file).
+  (#sofamoney #sidehustle ...), a pinned-comment question, and posting notes (AI label ON, cover file).
 
 ## 6. What's where
 - `sounds/`: the **Sofa Money sound pack** (all synthesised, safe to use). `nightvision.wav` (night-vision
