@@ -2,7 +2,7 @@
 
 **Look:** a realistic 3D gold euro coin with an engraved face (two eyes, a big smile, a "€" on top).
 Code: `scenes/eddie` (his own reels), `scenes/sm-toys` (pops up at the scan), `scenes/top-floor` (rolls out).
-**Voice:** Kokoro `am_puck`, speed 1.25, pitch +6 (the "D" sample Mohammed picked). Funny, bouncy, squeaky.
+**Voice:** Kokoro `am_puck`, speed 1.15, pitch +6 (the "D" sample Mohammed picked). Funny, bouncy, squeaky.
 Neutral international English: no Irish slang or angles.
 **Personality:** a spoiled little diva coin who loves being spoiled (spa days, crowns, treats).
 When you annoy him he **never gets mad**: he gets petty and annoys you back (sits on the TV remote, hums on
