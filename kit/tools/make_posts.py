@@ -36,8 +36,9 @@ for i, (slug, hook, need) in enumerate([('xmas', 'POV: you need €300 for Chris
         ('screen', 'POV: you cracked your phone. €180 to fix the screen. 📱', '€180'), ('holiday', 'POV: your mates booked a holiday. €600 each. ✈️', '€600'),
         ('lessons', 'POV: driving lessons cost €900 and you have nothing. 🚗', '€900'), ('birthday', "POV: it's Mom's birthday tomorrow and you have €0. 🎂", '€0'),
         ('festival', 'POV: festival tickets are €350 and you have €12. 🎶', '€350'), ('bike', 'POV: you want a new bike. €700, and payday is next month. 🚲', '€700'),
-        ('runners', "POV: the runners you want are €160 and you're skint. 👟", '€160')]):
-    R.append((4 + i, 'sofamoney', slug, f'sm-room-{slug}', hook, ['Checked the sofa: €2.40 and the TV remote.', f'Then Sofa Money scanned the room… {need}? You\'ve got €1,240. 👀'],
+        ('runners', "POV: the runners you want are €160 and you're skint. 👟", '€160'),
+        ('sale', "Christmas sales aren't a deal. They're a trap. 🎄🏷️", 'A real deal')]):
+    R.append((4 + i, 'sofamoney', slug, f'sm-room-{slug}', hook, ['Checked the sofa: €2.40 and the TV remote.', (f'Then Sofa Money scanned the room… {need}? You\'ve got €1,240. 👀' if slug != 'sale' else 'Want a real deal? Sell what you never use. Sofa Money found €1,240 in one room. 👀')],
               "What's the most valuable thing in your room right now?", 'Scan your room with Sofa Money 👉 link in bio', '#sofamoney #sidehustle #declutter #moneytips #pov', 'What would you sell first?'))
 POSTS.mkdir(parents=True, exist_ok=True); plan = []
 for day, acc, slug, name, hook, lines, q, cta, tags, pin in R:
