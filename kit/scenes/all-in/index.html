@@ -93,7 +93,7 @@ const rr=(g,x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r)};
 
 // ---------------- renderer ----------------
 const renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(W,H);renderer.setPixelRatio(1);
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 document.body.prepend(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x070504);
@@ -106,10 +106,35 @@ const woodC=cv(2048,2048);
  for(let i=0;i<900;i++){const y=R()*2048,a=.05+R()*.12;g.strokeStyle=R()<.5?`rgba(30,15,6,${a})`:`rgba(120,72,38,${a*.8})`;g.lineWidth=1+R()*4;g.beginPath();g.moveTo(0,y);
   for(let x=0;x<=2048;x+=64)g.lineTo(x,y+Math.sin(x*.004+i)*9+Math.sin(x*.013+i*.7)*3);g.stroke()}
  for(let i=0;i<6;i++){const x=R()*2048,y=R()*2048;const rg=g.createRadialGradient(x,y,4,x,y,60);rg.addColorStop(0,'rgba(25,12,5,.5)');rg.addColorStop(1,'rgba(25,12,5,0)');g.fillStyle=rg;g.fillRect(x-70,y-70,140,140)}}
-const desk=mesh(new THREE.BoxGeometry(3,.04,4),std({map:tex(woodC),roughness:.42,envMapIntensity:.6}),0,-.02,-1.4);desk.castShadow=false;
+const desk=mesh(new THREE.BoxGeometry(1.8,.04,1.05),std({map:tex(woodC),roughness:.38,envMapIntensity:.7}),0,-.02,-.17);desk.castShadow=false;
+const sheenC=cv(512,256);{const g=sheenC.getContext('2d');g.fillStyle='#060709';g.fillRect(0,0,512,256);const lg=g.createLinearGradient(0,0,512,256);lg.addColorStop(.25,'rgba(255,255,255,0)');lg.addColorStop(.42,'rgba(190,210,230,.10)');lg.addColorStop(.5,'rgba(190,210,230,.03)');lg.addColorStop(.62,'rgba(255,255,255,0)');g.fillStyle=lg;g.fillRect(0,0,512,256)}
+// ---------------- the room behind: teal wall, string lights, big monitor + laptop on a stand (both off), plant, mug ----------------
+{const wall=mesh(new THREE.PlaneGeometry(5,3),std({color:0x2c6a63,roughness:.92}),0,1.2,-.72);wall.castShadow=false;
+ const floorM=mesh(new THREE.PlaneGeometry(5,3),std({color:0x3a2416,roughness:.8}),0,-.75,0);floorM.rotation.x=-Math.PI/2;
+ const off=std({color:0x050608,roughness:.08,metalness:.4,envMapIntensity:1.4}),dark=std({color:0x1c1d21,roughness:.35,metalness:.6}),alu=std({color:0xb9bcc2,roughness:.28,metalness:.9,envMapIntensity:1.2});
+ // massive monitor, off
+ const mon=new THREE.Group();mon.position.set(.03,0,-.6);scene.add(mon);
+ mesh(new RoundedBoxGeometry(.5,.27,.025,4,.01),dark,0,.29,0,mon);mesh(new THREE.PlaneGeometry(.48,.25),std({map:tex(sheenC),roughness:.1,metalness:.3,envMapIntensity:1.2}),0,.29,.013,mon);
+ mesh(new THREE.BoxGeometry(.04,.16,.025),dark,0,.08,-.03,mon);mesh(new RoundedBoxGeometry(.3,.012,.18,3,.005),dark,0,.006,-.02,mon);
+ // laptop on a stand, off
+ const lap=new THREE.Group();lap.position.set(-.3,0,-.42);lap.rotation.y=.5;scene.add(lap);
+ for(const s of[-1,1]){const leg=mesh(new THREE.BoxGeometry(.012,.13,.2),alu,s*.11,.06,0,lap);leg.rotation.x=.42}
+ const base=new THREE.Group();base.position.set(0,.115,0);base.rotation.x=.28;lap.add(base);
+ mesh(new RoundedBoxGeometry(.3,.012,.21,3,.004),alu,0,0,0,base);
+ const lid=new THREE.Group();lid.position.set(0,.006,-.105);lid.rotation.x=-1.85;base.add(lid);
+ mesh(new RoundedBoxGeometry(.3,.006,.2,3,.003),alu,0,0,-.1,lid);const ls=mesh(new THREE.PlaneGeometry(.28,.18),std({map:tex(sheenC),roughness:.1,metalness:.3}),0,.0035,-.1,lid);ls.rotation.x=-Math.PI/2;
+ // plant
+ const pot=mesh(new THREE.CylinderGeometry(.06,.045,.11,32),std({color:0xc96a3f,roughness:.7}),.4,.055,-.48);
+ for(let i=0;i<11;i++){const a=i/11*Math.PI*2,lf=mesh(new THREE.SphereGeometry(.05,16,10),std({color:i%2?0x3f9a52:0x2f7f45,roughness:.6}),.4+Math.cos(a)*.05,.17+hash(i,4)*.12,-.48+Math.sin(a)*.05);lf.scale.set(.45,1.2,.25);lf.rotation.set(Math.sin(a)*.6,a,Math.cos(a)*.6)}
+ // mug
+ mesh(new THREE.CylinderGeometry(.038,.034,.09,32),std({color:0xF2C14E,roughness:.3}),.3,.04,-.25);
+ // string lights along the wall
+ const cols=[0xffc76a,0xff7eb6,0x7ef0e0,0xffe08a];for(let i=0;i<30;i++){const u=i/29,x=-.9+u*1.8,y=.47-.05*Math.sin(u*Math.PI*3)**2;
+  const b=mesh(new THREE.SphereGeometry(.014,12,8),new THREE.MeshBasicMaterial({color:new THREE.Color(cols[i%4]).multiplyScalar(1.6)}),x,y,-.7);b.castShadow=false}}
 
 // ---------------- lights ----------------
-scene.add(new THREE.HemisphereLight(0xffe2bf,0x120a06,.22));
+scene.add(new THREE.HemisphereLight(0xffe2bf,0x2a1a10,.45));
+{const pk=new THREE.PointLight(0xff6fb0,.5,2.2,1.6);pk.position.set(.7,.55,-.45);const tl=new THREE.PointLight(0x4fd1c5,.45,2.2,1.6);tl.position.set(-.75,.55,-.45);scene.add(pk,tl)}   // fun colour rims
 const lamp=new THREE.SpotLight(0xffd29a,5,4,.7,.6,1.6);lamp.position.set(-.55,1.15,-.35);lamp.target.position.set(0,0,0);
 lamp.castShadow=true;lamp.shadow.mapSize.set(2048,2048);lamp.shadow.bias=-.0004;lamp.shadow.radius=4;scene.add(lamp,lamp.target);
 const fill=new THREE.DirectionalLight(0x9fb7ff,.2);fill.position.set(.8,.6,.9);scene.add(fill);
@@ -123,7 +148,7 @@ function ghostify(group){const mats=new Set(),gm=new THREE.MeshBasicMaterial({co
   gm.opacity=.55*p*flick;for(const m of this.list){m.visible=p<.999;m.userData.twin.visible=p>0}}}}
 
 // ---------------- Safe Key: clean keys hanging on a floating ring + one glowing tag (original design) ----------------
-const SKP=V(-.12,.115,.0);const keys=new THREE.Group();keys.position.copy(SKP);keys.rotation.y=.25;keys.scale.setScalar(1.35);scene.add(keys);
+const SKP=V(-.13,.115,.0);const keys=new THREE.Group();keys.position.copy(SKP);keys.rotation.y=.25;keys.scale.setScalar(1.35);scene.add(keys);
 const brass=std({color:0xe0bd72,metalness:1,roughness:.16,envMapIntensity:1.6}),silver=std({color:0xeceef2,metalness:1,roughness:.12,envMapIntensity:1.6});
 mesh(new THREE.TorusGeometry(.022,.0018,12,56),silver,0,0,0,keys);
 const KP=[];   // key pivots on the bottom of the ring, they swing like pendulums
@@ -143,7 +168,7 @@ const tagL=new THREE.PointLight(0xff7a3d,.08,.35,2);scene.add(tagL);
 const gKeys=ghostify(keys);
 
 // ---------------- NexTalk: floating walkie-talkie with a crackling screen (original design) ----------------
-const NTP=V(-.015,.035,-.01);const walkie=new THREE.Group();walkie.position.copy(NTP);walkie.rotation.y=-.18;scene.add(walkie);
+const NTP=V(.125,.035,-.01);const walkie=new THREE.Group();walkie.position.copy(NTP);walkie.rotation.y=-.3;scene.add(walkie);
 const wLed=std({color:0x3dff7a,emissive:0x3dff7a,emissiveIntensity:3});const scrNC=cv(192,96);const scrNT=tex(scrNC);scrNT.magFilter=THREE.NearestFilter;
 {const yel=std({color:0xF2C230,roughness:.38,metalness:.05,envMapIntensity:1.2}),blk=std({color:0x141414,roughness:.45});
  mesh(new RoundedBoxGeometry(.058,.12,.032,5,.01),yel,0,.06,0,walkie);
@@ -163,14 +188,14 @@ function drawNT(t){const g=scrNC.getContext('2d'),f=Math.floor(t*30);const burst
  scrNT.needsUpdate=true;return burst}
 
 // ---------------- Sofa Money: the gold orb ----------------
-const OP=V(.11,.075,0);
+const OP=V(0,.085,0);
 const orb=mesh(new THREE.SphereGeometry(.026,48,32),new THREE.MeshBasicMaterial({color:new THREE.Color(1.25,.9,.38)}),OP.x,OP.y,OP.z);orb.castShadow=false;
 const haloC=cv(128,128);{const g=haloC.getContext('2d');const rg=g.createRadialGradient(64,64,0,64,64,64);rg.addColorStop(0,'rgba(255,220,140,.9)');rg.addColorStop(.35,'rgba(255,190,80,.35)');rg.addColorStop(1,'rgba(255,180,60,0)');g.fillStyle=rg;g.fillRect(0,0,128,128)}
 const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(haloC),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(halo);
 const orbL=new THREE.PointLight(0xffc04a,.12,.5,1.8);scene.add(orbL);
 
 // ---------------- the hologram (future app tease) ----------------
-const HP=V(.11,.125,.0);const HW=.09,HH=.18;
+const HP=V(0,.125,.0);const HW=.09,HH=.18;
 const holoC=cv(540,1080);const holoT=tex(holoC);
 const holo=new THREE.Mesh(new THREE.PlaneGeometry(HW,HH),new THREE.MeshBasicMaterial({map:holoT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));scene.add(holo);
 const beamC=cv(64,256);{const g=beamC.getContext('2d');const lg=g.createLinearGradient(0,256,0,0);lg.addColorStop(0,'rgba(255,200,90,.55)');lg.addColorStop(1,'rgba(255,200,90,0)');g.fillStyle=lg;g.fillRect(0,0,64,256)}
@@ -215,6 +240,9 @@ const eddie=new THREE.Group();scene.add(eddie);eddie.visible=false;const eBody=n
 {const mG=std({color:0xe9b956,metalness:1,roughness:.24,envMapIntensity:1.1}),mF=std({color:0xfff0cc,metalness:.7,roughness:.34,map:faceT,emissive:0x4a3208,emissiveIntensity:.3,emissiveMap:faceT});
  const geo=new THREE.CylinderGeometry(ER,ER,.007,96);geo.rotateX(Math.PI/2);mesh(geo,[mG,mF,mG],0,0,0,eBody)}
 
+// ---------------- confetti at the drop ----------------
+const CF=[];{const cols=[0xF2C14E,0xff7eb6,0x7ef0e0,0xffffff,0x6fd36f];for(let i=0;i<150;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(.007,.012),new THREE.MeshStandardMaterial({color:cols[i%5],roughness:.5,metalness:.2,side:THREE.DoubleSide,emissive:cols[i%5],emissiveIntensity:.25}));m.visible=false;scene.add(m);
+ const a=R()*Math.PI*2,sp=.15+R()*.35;CF.push({m,vx:Math.cos(a)*sp,vz:Math.sin(a)*sp*.6,vy:.5+R()*.6,w:4+R()*8,ph:R()*6})}}
 // ---------------- gold sparkles ----------------
 const NS=220,sp=[];const spG=new THREE.BufferGeometry();const spP=new Float32Array(NS*3);spG.setAttribute('position',new THREE.BufferAttribute(spP,3));
 for(let i=0;i<NS;i++){const a=R()*Math.PI*2,e=R()*1.4-.3;sp.push({d:V(Math.cos(a)*Math.cos(e),Math.sin(e)+.2,Math.sin(a)*Math.cos(e)*.7),v:.3+R()*.6,s:R()})}
@@ -237,7 +265,7 @@ const grade=new ShaderPass({uniforms:{tDiffuse:{value:null},time:{value:0},zoom:
 composer.addPass(grade);
 
 // ---------------- frame ----------------
-const camA=V(0,.4,.76),camB=V(.07,.33,.66),camC=V(.11,.17,.62);const lkA=V(-.005,.115,-.01),lkB=V(.08,.12,0),lkC=V(.11,.16,0);
+const camA=V(0,.4,.76),camB=V(0,.33,.66),camC=V(0,.17,.62);const lkA=V(0,.115,-.01),lkB=V(0,.12,0),lkC=V(0,.16,0);
 const look=new THREE.Vector3(),camZ=V(HP.x,HP.y+.01,HP.z+.07),lkZ=V(HP.x,HP.y+.01,HP.z);
 const ov=[...'1234'].map(i=>document.getElementById('t'+i)),pz=[document.getElementById('pz1'),document.getElementById('pz2')];
 const app=document.getElementById('app'),appv=document.getElementById('appv'),rows=[...app.querySelectorAll('.row,.scan,.soon,.card')];
@@ -260,7 +288,7 @@ window.renderAt=function(t){
  const p1=eio((t-T.s1)/.5),p2=eio((t-T.s2)/.5);
  const fade=1-.6*eio((t-T.out)/.8);gKeys.set(p1,fade);tagGlow.emissiveIntensity=1.6*(1-p1);tagDot.emissiveIntensity=1.6*(1-p1);tagL.intensity=.04*(1-p1);tagL.position.set(keys.position.x,keys.position.y-.04,.03);
  gWalkie.set(p2,(cr&&p2>0?.45+.55*hash(Math.floor(t*30),5):1)*fade);   // the red radio still crackles
- keys.position.y+=.02*p1;walkie.position.y+=.02*p2;keys.rotation.y=.25+.25*p1*Math.sin(t*.8);walkie.rotation.y=-.18+.2*p2*Math.sin(t*.7);
+ keys.position.y+=.02*p1;walkie.position.y+=.02*p2;keys.rotation.y=.25+.25*p1*Math.sin(t*.8);walkie.rotation.y=-.3+.2*p2*Math.sin(t*.7);
  lamp.intensity=lerp(5,2.2,k1);
  for(const [el,p,at,top] of[[pz[0],p1,T.s1,V(keys.position.x,keys.position.y+.035,keys.position.z)],[pz[1],p2,T.s2,V(walkie.position.x,walkie.position.y-.012,walkie.position.z+.02)]]){
   const vis=p>0&&t<T.out+.4;el.style.opacity=vis?Math.min(p,(T.out+.4-t)/.3):0;
@@ -274,6 +302,9 @@ window.renderAt=function(t){
   if(on){const k=eob(clamp(a/.45));holo.position.copy(HP);holo.position.y+=.003*Math.sin(t*2)*(1-kz);holo.scale.set(k,k,1);holo.lookAt(camera.position.clone().setY(holo.position.y));
    holo.material.opacity=(.85+.15*Math.sin(t*37)*Math.sin(t*11))*clamp(a/.2);drawHolo(t);
    beam.position.set(HP.x,.037,HP.z);beam.scale.set(k,1,k);beam.material.opacity=.8*clamp(a/.3)}}
+ // confetti: bursts up from the orb, flutters down onto the desk
+ {const a=t-T.drop;for(const c of CF){c.m.visible=a>0&&t<T.app;if(a>0){const tt=Math.min(a,3);let y=HP.y+c.vy*tt-.9*tt*tt;const fl=Math.max(y,.002);
+  c.m.position.set(HP.x+c.vx*tt*(.6+.4*Math.exp(-tt))+.01*Math.sin(a*c.w+c.ph),fl,HP.z+c.vz*tt);c.m.rotation.set(a*c.w,a*c.w*.7+c.ph,c.ph)}}}
  // sparkles burst at the drop
  {const a=t-T.drop;sparks.visible=a>0;if(a>0){for(let i=0;i<NS;i++){const s=sp[i],r=s.v*eo(a/1.8)*.3;spP[i*3]=HP.x+s.d.x*r;spP[i*3+1]=HP.y+s.d.y*r-.04*a*a*s.s;spP[i*3+2]=HP.z+s.d.z*r}
   spG.attributes.position.needsUpdate=true;spM.opacity=clamp(1.3-a*.3)}}

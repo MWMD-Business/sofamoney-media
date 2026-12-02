@@ -23,21 +23,22 @@ def pluck(f, d=.3):
     t = t_(d); return (np.sin(2 * np.pi * f * t) + .3 * np.sin(4 * np.pi * f * t) + .12 * np.sin(6 * np.pi * f * t)) * np.exp(-t * 9)
 def switch():   # light switch click: two short clicks
     return np.concatenate([hp(noise(.006), 2500) * np.exp(-t_(.006) * 600), np.zeros(int(.012 * SR)), hp(noise(.008), 1800) * np.exp(-t_(.008) * 500) * .7])
-# --- build: ticking hats + pulse under the products, tension rising toward the drop ---
+# --- bouncy groove from the first frame (fun, not tense) ---
 bpm = 112; b = 60 / bpm
+mel = [523.25, 659.25, 783.99, 880.0, 783.99, 659.25, 587.33, 659.25]   # C major, playful
 i = 0
-while i * b / 2 < T['drop'] - .05:
-    t0 = i * b / 2; k = t0 / T['drop']
-    m.add(t0, hat(), .05 + .07 * k, (-.25, .25)[i % 2])
-    if i % 2 == 0: m.add(t0, pluck(98 * (1 if t0 < T['out'] else 1.122), .25), .12 + .1 * k)
-    i += 1
-m.add(0, warm_pad(T['drop'], 98.0), .1)
+while i * b / 2 < T['drop'] - .35:   # short drop-out right before the burst
+    t0 = i * b / 2
+    m.add(t0, pluck(mel[i % 8] * (.5 if i % 4 == 0 else 1), .22), .1, (-.3, .3)[i % 2])
+    if i % 2 == 0: m.add(t0, kick(.9), .4)
+    if i % 4 == 2: m.add(t0, snare(), .2)
+    m.add(t0 + b / 4, hat(), .06, .25); i += 1
+m.add(0, warm_pad(T['drop'], 130.81), .08)
 m.add(0, load(SND + 'whoosh.wav'), .4)
-def powerdown(d=.6):   # falling tone as the item turns into a red ghost
-    t = t_(d); return np.sin(2 * np.pi * np.cumsum(520 * np.exp(-t * 4) + 60) / SR) * np.exp(-t * 4)
-for s in ('s1', 's2'):   # click (light off) -> drum hit + power-down
-    m.add(T[s] - .08, switch(), .5)
-    m.add(T[s], kick(1.2), .7); m.add(T[s], snare(), .3); m.add(T[s], powerdown(), .25)
+def boing(d=.45):   # cartoon spring for each pause
+    t = t_(d); f = 320 * np.exp(-t * 3) + 140; return np.sin(2 * np.pi * np.cumsum(f * (1 + .25 * np.sin(2 * np.pi * 18 * t))) / SR) * np.exp(-t * 5)
+for s in ('s1', 's2'):   # click (light off) -> boing + little hit
+    m.add(T[s] - .08, switch(), .5); m.add(T[s], boing(), .4); m.add(T[s], kick(1.0), .45)
 # rise: riser into the drop, 1 beat of silence-ish before the hit
 m.add(T['rise'], riser(T['drop'] - T['rise']), .35)
 m.add(T['out'] - .1, load(SND + 'whoosh.wav'), .3)
