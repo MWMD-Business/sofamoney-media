@@ -43,20 +43,71 @@ canvas{position:absolute;left:0;top:0}
 #app .soon{position:absolute;left:0;right:0;top:1505px;text-align:center;font:700 40px Grot;letter-spacing:.24em;color:#F2C14E}
 #app .tabs{position:absolute;left:0;right:0;bottom:112px;height:150px;display:flex;justify-content:space-around;align-items:center;background:rgba(7,14,10,.9);border-top:1px solid rgba(255,255,255,.08);font:700 26px Inter;color:#9DB5A6}
 #app .tabs b{color:#F2C14E}
+#app .scr{position:absolute;inset:0}
+#app .tabs .tb.on{color:#F2C14E}
+#app .ttl{position:absolute;top:350px;left:60px;font:800 54px Inter}
+#app .photo{position:absolute;left:60px;right:60px;top:440px;height:360px;border-radius:36px;background:linear-gradient(160deg,#24402F,#132219);display:flex;align-items:center;justify-content:center;font-size:200px}
+#app .photo i{position:absolute;width:56px;height:56px;border:7px solid #F2C14E}
+#app .photo i:nth-of-type(1){left:30px;top:30px;border-right:0;border-bottom:0;border-top-left-radius:14px}#app .photo i:nth-of-type(2){right:30px;top:30px;border-left:0;border-bottom:0;border-top-right-radius:14px}
+#app .photo i:nth-of-type(3){left:30px;bottom:30px;border-right:0;border-top:0;border-bottom-left-radius:14px}#app .photo i:nth-of-type(4){right:30px;bottom:30px;border-left:0;border-top:0;border-bottom-right-radius:14px}
+#app .lt{position:absolute;top:840px;left:60px;right:60px;font:800 50px Inter}
+#app .lp{position:absolute;top:910px;left:60px;font:700 96px Grot;color:#F2C14E}
+#app .ld{position:absolute;top:1040px;left:60px;right:60px;font:600 34px/1.45 Inter;color:#cfe0d4;min-height:150px}
+#app .post{position:absolute;left:60px;right:60px;top:1330px;height:130px;border-radius:70px;background:linear-gradient(#FFD978,#E3AE3B);color:#111;font:900 48px Inter;display:flex;align-items:center;justify-content:center}
+#app .toast{position:absolute;left:50%;top:1200px;transform:translateX(-50%);background:#9be3b4;color:#0D1A14;font:900 44px Inter;padding:18px 40px;border-radius:50px;opacity:0;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#app .row small{font:600 26px Inter;color:#9DB5A6}
+#app .row .tg{font:900 26px Inter;letter-spacing:.06em;color:#fff;background:#e5484d;border-radius:30px;padding:10px 20px;min-width:120px;text-align:center}
+#app .row .tg.done{background:#2e5a43;color:#9be3b4}
+#app .row.sub.gone .nm,#app .row.sub.gone .p{opacity:.4;text-decoration:line-through}
+#app .rk4{display:flex;align-items:center;gap:36px}
+#app .ed{width:170px;height:170px;flex:none}
+#app .xpb{position:absolute;left:60px;right:60px;top:700px;height:64px;border-radius:40px;background:#22382c;overflow:hidden}
+#app .xpb i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#E3AE3B,#FFD978);border-radius:40px}
+#app .xpb span{position:absolute;right:28px;top:0;bottom:0;display:flex;align-items:center;font:800 32px Inter;color:#EEF3EC}
+#app .lad{position:absolute;left:60px;right:60px;top:810px;display:flex;flex-direction:column;gap:14px;font:700 38px Inter}
+#app .lad div{padding:16px 30px;border-radius:24px;background:rgba(255,255,255,.05);display:flex;justify-content:space-between}
+#app .lad b{color:#9be3b4}#app .lad .top{border:2px solid #F2C14E;color:#F2C14E}
+#app .bdg{position:absolute;left:60px;right:60px;top:1310px;display:flex;justify-content:space-between}
+#app .bdg span{width:300px;padding:20px 0;border-radius:28px;background:rgba(242,193,78,.12);border:2px solid rgba(242,193,78,.5);text-align:center;font:700 28px/1.4 Inter;color:#F2C14E;font-size:28px}
+#app .soonb{position:absolute;left:60px;right:60px;top:1490px;padding:22px 0;text-align:center;border-radius:40px;background:#F2C14E;color:#0D1A14;font:900 40px Inter;letter-spacing:.06em;opacity:0;box-shadow:0 0 50px rgba(242,193,78,.5)}
 </style></head><body>
 <div id="ov">
  <div class="pz" id="pz1">PAUSED</div><div class="pz" id="pz2">PAUSED</div>
  <div id="app">
   <div class="sb"><span>9:41</span><span>●●● 100%</span></div>
   <div class="hd"><img id="appic"><span class="n">Sofa Money</span><span class="rk">🛋️ Cushion Hunter</span></div>
+  <div class="scr" id="s1">
   <div class="card"><div class="l">Found in this room</div><div class="v" id="appv">€0</div><div class="s">4 things worth selling · Living room</div></div>
   <div class="row" style="top:760px"><span class="e">📺</span><span class="nm">TV</span><span class="p">€180</span><span class="c">SELL</span></div>
   <div class="row" style="top:900px"><span class="e">🎮</span><span class="nm">Games console</span><span class="p">€140</span><span class="c">SELL</span></div>
   <div class="row" style="top:1040px"><span class="e">🎸</span><span class="nm">Guitar</span><span class="p">€90</span><span class="c">SELL</span></div>
   <div class="row" style="top:1180px"><span class="e">🔊</span><span class="nm">Speaker</span><span class="p">€80</span><span class="c">SELL</span></div>
   <div class="scan">📸 Scan a room</div>
-  <div class="soon">COMING SOON</div>
-  <div class="tabs"><b>Scan</b><span>My Stuff</span><span>Subs</span><span>Me</span></div>
+  </div>
+  <div class="scr" id="s2">
+   <div class="ttl">Your listing</div>
+   <div class="photo"><span>📺</span><i></i><i></i><i></i><i></i></div>
+   <div class="lt">43" smart TV, works perfectly</div><div class="lp">€180</div>
+   <div class="ld" id="ld"></div>
+   <div class="post" id="post">Post it in one tap</div><div class="toast" id="toast">✅ Listed!</div>
+  </div>
+  <div class="scr" id="s3">
+   <div class="card"><div class="l">Subscriptions</div><div class="v" id="subv">€148</div><div class="s">a month · <b id="saved">€0 saved</b></div></div>
+   <div class="row sub" style="top:760px"><span class="e">📺</span><span class="nm">Streaming B<br><small>Same shows as A</small></span><span class="p">€11</span><span class="tg">SLAY</span></div>
+   <div class="row sub" style="top:900px"><span class="e">🏋️</span><span class="nm">Gym<br><small>Not used since June</small></span><span class="p">€39</span><span class="tg">SLAY</span></div>
+   <div class="row sub" style="top:1040px"><span class="e">📸</span><span class="nm">Photo editor<br><small>Trial ends Friday</small></span><span class="p">€5</span><span class="tg">SLAY</span></div>
+   <div class="row sub" style="top:1180px"><span class="e">☁️</span><span class="nm">Cloud storage<br><small>You use 12 GB</small></span><span class="p">€3</span><span class="tg">SLAY</span></div>
+  </div>
+  <div class="scr" id="s4">
+   <div class="card rk4"><div class="ed" id="ed4"></div><div><div class="l">Your rank</div><div class="v" id="rkv" style="font-size:84px">Cushion Hunter</div></div></div>
+   <div class="xpb"><i id="xpf"></i><span id="xpt">40 XP</span></div>
+   <div class="lad">
+    <div>🥔 Couch Potato <b>✓</b></div><div>🛋️ Cushion Hunter <b>✓</b></div><div id="l3">🔍 Sofa Scout</div><div>💼 Sofa Boss</div><div class="top">👑 Sofa Millionaire</div>
+   </div>
+   <div class="bdg"><span>📸<br>First Scan</span><span>💶<br>€100 Found</span><span>🏷️<br>First Sale</span></div>
+  </div>
+  <div class="soonb" id="soonb">COMING SOON · @sofamoney.official</div>
+  <div class="tabs"><span class="tb">Scan</span><span class="tb">My Stuff</span><span class="tb">Subs</span><span class="tb">Me</span></div>
  </div>
  <div class="bar" style="top:0"></div><div class="bar" style="bottom:0"></div>
  <div class="t" id="t1"><div class="a">We built</div><div class="b">THREE THINGS.</div></div>
@@ -76,7 +127,7 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 const W=1080,H=1920;
 // ---------------- timeline (s), same numbers in audio.py ----------------
-const T={v1:.25,s1:1.75,s2:2.45,v2:2.8,out:4.5,v3:5.3,rise:5.0,drop:6.8,v4:7.0,ed:6.95,h1:8.1,zoom:9.3,app:10.05,total:12.0};window.T=T;
+const T={v1:.25,s1:1.75,s2:2.45,v2:2.8,out:4.5,v3:5.3,rise:5.0,drop:6.8,v4:7.0,ed:6.95,h1:8.1,zoom:9.3,app:10.05,f1:10.25,sc2:12.75,f2:12.95,sc3:15.55,f3:15.75,sc4:17.7,f4:17.9,soon:19.85,f5:20.0,total:22.2};window.T=T;
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));const lerp=(a,b,k)=>a+(b-a)*k;
 const eo=x=>1-Math.pow(1-clamp(x),3);const eio=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
 const ein=x=>{x=clamp(x);return x*x*x};
@@ -289,7 +340,7 @@ composer.addPass(grade);
 const camA=V(0,.4,.76),camB=V(0,.33,.66),camC=V(0,.17,.62);const lkA=V(0,.175,-.01),lkB=V(0,.175,0),lkC=V(0,.16,0);
 const look=new THREE.Vector3(),camZ=V(HP.x,HP.y+.01,HP.z+.07),lkZ=V(HP.x,HP.y+.01,HP.z);
 const ov=[...'1234'].map(i=>document.getElementById('t'+i)),pz=[document.getElementById('pz1'),document.getElementById('pz2')];
-const app=document.getElementById('app'),appv=document.getElementById('appv'),rows=[...app.querySelectorAll('.row,.scan,.soon,.card')];
+const app=document.getElementById('app'),appv=document.getElementById('appv'),rows=[...app.querySelectorAll('#s1 .row,#s1 .scan,#s1 .card')];
 function showT(el,t,a,b){const k=t>=a&&t<b;el.style.opacity=k?Math.min(1,(t-a)/.12,(b-t)/.15):0;el.style.transform=`scale(${k?1+.12*Math.exp(-(t-a)*14):1})`}
 const scr=p=>{const v=p.clone().project(camera);return[(v.x+1)/2*W,(1-v.y)/2*H]};
 window.renderAt=function(t){
@@ -344,6 +395,24 @@ window.renderAt=function(t){
   app.style.transform=`scale(${1.18-.18*eo(clamp((t-(T.app-.25))/.7))})`;
   appv.textContent='€'+Math.round(490*eo(clamp((b-.15)/.9)));
   rows.forEach((el,i)=>{const k=eob(clamp((b-.05-i*.08)/.35));el.style.opacity=clamp(k*1.5);el.style.translate=`0 ${(1-k)*40}px`})}
+ // app tour: screens slide in like tapping through the app
+ {const sc=[['s1',T.app],['s2',T.sc2],['s3',T.sc3],['s4',T.sc4]];sc.forEach(([id,at],i)=>{const nx=sc[i+1];const el=document.getElementById(id);
+   const kin=i===0?1:eio((t-at)/.35),kout=nx?eio((t-nx[1])/.35):0;el.style.transform=`translateX(${(1-kin)*100-kout*100}%)`;el.style.visibility=(t>=at-.01||i===0)&&kout<1?'visible':'hidden'});
+  const cur=t<T.sc2?0:t<T.sc3?1:t<T.sc4?2:3;document.querySelectorAll('#app .tb').forEach((e,i)=>e.classList.toggle('on',i===cur));
+  // listing: the ad types itself, then the post button gets tapped
+  {const txt='Great picture, barely used. Remote and stand included. Collection or delivery.',b=t-T.sc2-.3;document.getElementById('ld').textContent=txt.slice(0,Math.max(0,Math.floor(b*38)));
+   const tap=T.sc2+2.2,post=document.getElementById('post'),toast=document.getElementById('toast');post.style.transform=`scale(${t>=tap&&t<tap+.2?.94:1})`;
+   toast.style.opacity=t>=tap+.1?1:0;toast.style.transform=`translateX(-50%) scale(${t>=tap+.1?eob(clamp((t-tap-.1)/.3)):0})`}
+  // subscriptions: slay them one by one
+  {const subs=[...document.querySelectorAll('#app .row.sub')],vals=[11,39,5,3];let saved=0;subs.forEach((r,i)=>{const at=T.sc3+.5+i*.32,done=t>=at;r.classList.toggle('gone',done);
+    const tg=r.querySelector('.tg');tg.classList.toggle('done',done);tg.textContent=done?'SLAYED ✓':'SLAY';tg.style.transform=`scale(${done?1+.25*Math.exp(-(t-at)*12):1})`;if(done)saved+=vals[i]});
+   document.getElementById('subv').textContent='€'+(148-saved);document.getElementById('saved').textContent='€'+saved+' saved'}
+  // XP: bar fills, rank up to Sofa Scout
+  {const b=t-T.sc4-.3,k=eio(b/1.2);document.getElementById('xpf').style.width=(20+80*k)+'%';const up=k>=1;
+   document.getElementById('xpt').textContent=up?'Rank up!':Math.round(40+60*k)+' XP';document.getElementById('rkv').textContent=up?'Sofa Scout':'Cushion Hunter';document.querySelector('#app .rk').textContent=up?'🔍 Sofa Scout':'🛋️ Cushion Hunter';
+   document.getElementById('l3').innerHTML=up?'🔍 Sofa Scout <b>✓</b>':'🔍 Sofa Scout';document.getElementById('rkv').style.transform=`scale(${up?1+.2*Math.exp(-(b-1.2)*10):1})`;
+   document.querySelectorAll('#app .bdg span').forEach((e,i)=>{const kk=eob(clamp((b-.2-i*.2)/.3));e.style.transform=`scale(${kk})`})}
+  const sb=document.getElementById('soonb');const ks=eob(clamp((t-T.soon)/.4));sb.style.opacity=clamp((t-T.soon)/.15);sb.style.transform=`translateY(${(1-ks)*60}px) scale(${.9+.1*ks})`}
  // overlays
  showT(ov[0],t,0,T.s1-.1);showT(ov[1],t,T.s2+.05,T.out+.6);showT(ov[2],t,T.v3-.05,T.drop-.05);showT(ov[3],t,T.drop,T.zoom+.25);
  let zm=1;for(const [a,k] of[[T.s1,.02],[T.s2,.02],[T.drop,.07]])if(t>=a&&t<a+.35)zm+=k*(1-eo((t-a)/.35));grade.uniforms.zoom.value=zm;
@@ -360,6 +429,7 @@ window.renderAt=function(t){
 // ---------------- load ----------------
 const icon=document.getElementById('appic');icon.src='/brand/app-icon.png';
 await Promise.all([icon.decode(),...['600 40px Inter','700 40px Inter','800 40px Inter','900 40px Inter','700 40px Grot','400 40px Anton'].map(f=>document.fonts.load(f))]);
+document.getElementById('ed4').innerHTML=`<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="57" fill="#f2cf78" stroke="#b8892a" stroke-width="4"/><circle cx="60" cy="60" r="50" fill="none" stroke="#e8b54a" stroke-width="5"/><ellipse cx="44" cy="52" rx="9" ry="10.5" fill="#fffaf0" stroke="#5a3a0a" stroke-width="2"/><ellipse cx="76" cy="52" rx="9" ry="10.5" fill="#fffaf0" stroke="#5a3a0a" stroke-width="2"/><circle cx="45" cy="53" r="6" fill="#5a3a0a"/><circle cx="77" cy="53" r="6" fill="#5a3a0a"/><circle cx="43" cy="50.5" r="2" fill="#fff"/><circle cx="75" cy="50.5" r="2" fill="#fff"/><ellipse cx="31" cy="66" rx="6" ry="3.5" fill="#ff7a6e" opacity=".45"/><ellipse cx="89" cy="66" rx="6" ry="3.5" fill="#ff7a6e" opacity=".45"/><path d="M38 68 Q60 98 82 68 Z" fill="#5a3a0a"/><ellipse cx="60" cy="83" rx="8" ry="4.5" fill="#e0605a"/><text x="60" y="30" text-anchor="middle" font-family="Grot" font-weight="700" font-size="16" fill="#5a3a0a">€</text></svg>`;
 drawFace(0,1);
 window.ready=true;
 </script></body></html>

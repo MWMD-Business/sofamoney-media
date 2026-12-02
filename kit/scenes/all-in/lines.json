@@ -22,5 +22,35 @@
   "voice": "am_fenrir",
   "text": "So we're all in on Sofa Money.",
   "speed": 1.0
+ },
+ {
+  "id": "f1",
+  "voice": "am_fenrir",
+  "text": "Scan a room, and see what your stuff could sell for.",
+  "speed": 1.05
+ },
+ {
+  "id": "f2",
+  "voice": "am_fenrir",
+  "text": "It writes the ad for you. Post it in one tap.",
+  "speed": 1.05
+ },
+ {
+  "id": "f3",
+  "voice": "am_fenrir",
+  "text": "It finds the subscriptions you forgot.",
+  "speed": 1.05
+ },
+ {
+  "id": "f4",
+  "voice": "am_fenrir",
+  "text": "And Eddie levels you up as you go.",
+  "speed": 1.05
+ },
+ {
+  "id": "f5",
+  "voice": "am_fenrir",
+  "text": "Sofa Money. Coming soon.",
+  "speed": 1.0
  }
 ]

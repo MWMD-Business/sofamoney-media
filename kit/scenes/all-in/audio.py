@@ -9,7 +9,7 @@ HERE = Path(__file__).resolve().parent; KIT = HERE.parents[1]; OUT = KIT / 'out'
 SND = str(KIT / 'sounds') + '/'
 sys.path.insert(0, str(KIT / 'tools'))
 from sfx import *
-T = dict(v1=.25, s1=1.75, s2=2.45, v2=2.8, out=4.5, v3=5.3, rise=5.0, drop=6.8, v4=7.0, ed=6.95, h1=8.1, zoom=9.3, app=10.05, total=12.0)
+T = dict(v1=.25, s1=1.75, s2=2.45, v2=2.8, out=4.5, v3=5.3, rise=5.0, drop=6.8, v4=7.0, ed=6.95, h1=8.1, zoom=9.3, app=10.05, f1=10.25, sc2=12.75, f2=12.95, sc3=15.55, f3=15.75, sc4=17.7, f4=17.9, soon=19.85, f5=20.0, total=22.2)
 D = T['total']; m = Mix(D)
 def load(p):
     x, sr = sf.read(p); x = x.mean(1) if x.ndim > 1 else x
@@ -61,9 +61,15 @@ m.add(T['h1'] + .2, load(SND + 'cash.wav'), .5)
 m.add(T['zoom'], riser(T['app'] - T['zoom']), .3); m.add(T['app'] - .2, load(SND + 'whoosh.wav'), .6)
 m.add(T['app'], load(SND + 'levelup.wav'), .35); m.add(T['app'], shimmer(1.2), .15)
 for j in range(5): m.add(T['app'] + .05 + j * .08, load(SND + 'pop.wav'), .22)
-m.add(D - .9, load(SND + 'chirp.wav'), .35)
+# app tour: a swipe on each screen, typing, the post tap, slays, rank up, coming soon
+for k in ('sc2', 'sc3', 'sc4'): m.add(T[k] - .05, load(SND + 'whoosh.wav'), .35)
+for j in range(40): m.add(T['sc2'] + .3 + j * .045, click(), .06)
+m.add(T['sc2'] + 2.2, load(SND + 'pop.wav'), .5); m.add(T['sc2'] + 2.3, load(SND + 'cash.wav'), .45)
+for j in range(4): m.add(T['sc3'] + .5 + j * .32, load(SND + 'pop.wav'), .35)
+m.add(T['sc4'] + 1.5, load(SND + 'levelup.wav'), .35)
+m.add(T['soon'], chime(1.5, 1046.5), .2); m.add(D - .9, load(SND + 'chirp.wav'), .35)
 # --- voice (am_fenrir), same loudness every line ---
-for k in ('v1', 'v2', 'v3', 'v4'):
+for k in ('v1', 'v2', 'v3', 'v4', 'f1', 'f2', 'f3', 'f4', 'f5'):
     x = load(str(HERE / 'vo' / f'{k}.wav')); m.add(T[k], x * (.22 / (np.sqrt(np.mean(x ** 2)) + 1e-9)), 1.0, voice=True)
 out = m.render(duck=.7, fade_out=.3); out = hp(out.T, 25).T
 out = out / np.max(np.abs(out)); out = np.tanh(2.2 * out) / np.tanh(2.2)   # soft-limit the drum hits so the mix can reach -14 LUFS
