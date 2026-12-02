@@ -1,20 +1,28 @@
-# "All in on Sofa Money": posting card
+# "All in on Sofa Money": posting card (2 videos)
 
-Same video on all 4 accounts, same day, close together (all within about 10 minutes).
-Best: post it as ONE collab post from @sofamoney.official and invite the other 3 as collaborators.
-If a collab invite doesn't work, post it on each account separately in this order:
+## Day 1: the fun version, collab on all 4 accounts
+Video: `Pause-Announcement-FINAL.mp4` (22 s) · Cover: `Pause-Announcement-cover.jpg`
+Post ONE collab post from @sofamoney.official and invite the other 3 as collaborators.
+If a collab invite doesn't work, post it on each account separately, all within about 10 minutes, in this order:
 
-| # | Account | Caption file | Pin this comment |
-|---|---|---|---|
-| 1 | @sofamoney.official | captions/Caption-SofaMoney-Pause.txt | "Safe Key and NexTalk aren't gone, just on hold while we go all in on Sofa Money 👀" |
-| 2 | @project307am | captions/Caption-Project307-Pause.txt | same |
-| 3 | @safekeytag.official | captions/Caption-SafeKey-Pause.txt | same |
-| 4 | @nextalk.official | captions/Caption-NexTalk-Pause.txt | same |
+| # | Account | Caption file |
+|---|---|---|
+| 1 | @sofamoney.official | Caption-SofaMoney-Pause.txt |
+| 2 | @project307am | Caption-Project307-Pause.txt |
+| 3 | @safekeytag.official | Caption-SafeKey-Pause.txt |
+| 4 | @nextalk.official | Caption-NexTalk-Pause.txt |
 
-Every post: AI label ON (Advanced settings). Cover: out/Pause-Announcement-cover.jpg. Video: out/Pause-Announcement-FINAL.mp4.
+Pin this comment on each: "Safe Key and NexTalk aren't gone, just on hold while we go all in on Sofa Money 👀"
+
+## Day 2: the dark cinematic version, @sofamoney.official only
+Video: `Pause-Dark-FINAL.mp4` (22 s) · Cover: `Pause-Dark-cover.jpg` · Caption: `Caption-SofaMoney-Pause-Dark.txt`
+Same pinned comment.
+
+## Every post
+- AI label ON (Advanced settings).
 
 ## Change these yourself in the Instagram app
 - @safekeytag.official bio: add "Paused, back soon. Follow @sofamoney.official"
 - @nextalk.official bio: add "Paused, back soon. Follow @sofamoney.official"
-- @sofamoney.official bio: link in bio should be https://sofamoney.netlify.app (the old test link is broken)
+- @sofamoney.official link in bio: https://sofamoney.netlify.app (the old test link is broken)
 - @project307am bio: lead with Sofa Money
