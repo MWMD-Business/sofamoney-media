@@ -6,8 +6,8 @@
   const LINES = [
     ['top', "Hi, I'm Euro Eddie! Let me show you round. 👋"],
     ['scan', 'Snap a room and watch the money appear. My favourite trick.'],
-    ['how', 'Four taps: scan, sort, list, slay. Easy.'],
-    ['subs', 'Flip a switch and slay a subscription. I love this bit.'],
+    ['how', 'Four taps: scan, sort, list, kill. Easy.'],
+    ['subs', 'Flip a switch and kill a subscription. I love this bit.'],
     ['game', 'Do missions, earn XP. Couch Potato to Sofa Millionaire!'],
     ['plans', "Free to find. Gold if you want extra. I'm gold, obviously."],
     ['faq', 'Questions? The answers are right here.'],
