@@ -203,7 +203,7 @@ window.renderAt=function(t){
  const k1=eio((t-T.out+.6)/1.6),k2=eio((t-T.drop+.3)/1.0);
  camera.position.copy(camA).lerp(camB,k1).lerp(camC,k2);look.copy(lkA).lerp(lkB,k1).lerp(lkC,k2);
  let sh=0;for(const a of[T.s1,T.s2,T.drop])if(t>=a&&t<a+.3)sh+=.003*Math.exp(-(t-a)*14)*Math.sin((t-a)*90);
- camera.position.y+=sh;camera.position.x+=.0015*Math.sin(t*.7);camera.lookAt(look);camera.fov=44-2*k2;camera.updateProjectionMatrix();
+ camera.position.y+=sh;camera.position.x+=.0015*Math.sin(t*.7);camera.lookAt(look);camera.fov=44-2*k2;camera.updateProjectionMatrix();camera.updateMatrixWorld();   // scr() needs this frame's camera, not the last render's
  // pause: lights off with a click
  const on1=t<T.s1,on2=t<T.s2;tagGlow.emissiveIntensity=on1?3+.4*Math.sin(t*5):0;tagDot.emissiveIntensity=on1?3:0;tagL.intensity=on1?.08:0;
  wLed.emissiveIntensity=on2?3*(Math.sin(t*9)>-.3?1:.2):0;wLed.color.set(on2?0x3dff7a:0x1a1a1a);drawNT(on2);
