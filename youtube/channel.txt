@@ -1,0 +1,24 @@
+SOFA MONEY: YOUTUBE CHANNEL SETUP (about 5 minutes, on your phone or PC)
+
+1. Go to youtube.com, sign in with the Google account you want for the business.
+2. Profile picture > "Create a channel" > choose "Use a custom name".
+   Name: Sofa Money
+   Handle: @sofamoney.official  (if taken: @sofamoneyapp)
+3. YouTube Studio > Customisation:
+   - Profile picture: profile.png
+   - Banner: banner.png
+   - Description (copy below)
+   - Links: Website https://sofamoney.netlify.app · Instagram https://www.instagram.com/sofamoney.official/
+4. Upload each Short from shorts.txt (Create > Upload video). For every video:
+   - "Altered or synthetic content" = YES (same as the AI label on Instagram).
+   - Audience: "No, it's not made for kids".
+   - Post one a day, same order as Instagram.
+
+CHANNEL DESCRIPTION:
+There's money in your sofa. 🛋️💰
+Sofa Money scans the stuff in your home and shows what it could be worth.
+Short, funny 3D stories about the things you forgot you own, plus Euro Eddie, the coin who loves being spoiled.
+New Short every day.
+👉 https://sofamoney.netlify.app
+
+KEYWORDS: sofa money, declutter, side hustle, make money from home, vintage toys, euro eddie
