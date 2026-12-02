@@ -65,5 +65,6 @@ m.add(D - .9, load(SND + 'chirp.wav'), .35)
 for k in ('v1', 'v2', 'v3', 'v4'):
     x = load(str(HERE / 'vo' / f'{k}.wav')); m.add(T[k], x * (.22 / (np.sqrt(np.mean(x ** 2)) + 1e-9)), 1.0, voice=True)
 out = m.render(duck=.7, fade_out=.3); out = hp(out.T, 25).T
+out = out / np.max(np.abs(out)); out = np.tanh(2.2 * out) / np.tanh(2.2)   # soft-limit the drum hits so the mix can reach -14 LUFS
 sf.write(str(OUT / 'all-in_audio_raw.wav'), out / np.max(np.abs(out)) * .8, SR)
 print('ok')
