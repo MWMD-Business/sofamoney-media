@@ -1,0 +1,249 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- "All in on Sofa Money" (pause announcement, collab on all 4 accounts). 11.5 s, 1080x1920.
+     Warm walnut desk at night with the real products: a bunch of keys with one glowing Safe Key tag, a NexTalk
+     walkie-talkie, and a hovering gold orb (Sofa Money, not revealed yet). The tag and the walkie switch off with a
+     click and a red PAUSED stamp thumps on each. The orb rises, bursts into a gold hologram of the future app,
+     and a very happy (silent) Euro Eddie spins around it watching the tease: room scan, price tags, "Coming soon".
+     No end card (Mohammed, 2 Dec). No Demo/Example labels (his 27 Nov rule). All designs are original. -->
+<style>
+@font-face{font-family:Inter;font-weight:600;src:url(/node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2)}
+@font-face{font-family:Inter;font-weight:700;src:url(/node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2)}
+@font-face{font-family:Inter;font-weight:800;src:url(/node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2)}
+@font-face{font-family:Grot;font-weight:700;src:url(/node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2)}
+@font-face{font-family:Anton;src:url(/node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2)}
+html,body{margin:0;background:#000;width:1080px;height:1920px;overflow:hidden}
+canvas{position:absolute;left:0;top:0}
+#ov{position:absolute;inset:0;pointer-events:none;font-family:Inter;color:#fff}
+.bar{position:absolute;left:0;right:0;height:112px;background:#000;z-index:20}
+.t{position:absolute;left:60px;right:60px;top:230px;text-align:center;opacity:0;text-shadow:0 4px 18px rgba(0,0,0,.85),0 2px 4px rgba(0,0,0,.9);transform-origin:50% 40%}
+.t .a{font:800 66px/1.05 Inter}
+.t .b{font:400 190px/1.02 Anton;letter-spacing:.02em;margin-top:6px}
+.gold{background:linear-gradient(180deg,#FFE08A 0%,#F2C14E 45%,#C9952A 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 6px 22px rgba(0,0,0,.8)) drop-shadow(0 0 30px rgba(242,193,78,.35))}
+.stp{position:absolute;width:420px;height:164px;margin:-82px 0 0 -210px;opacity:0;filter:drop-shadow(0 6px 16px rgba(0,0,0,.6))}
+</style></head><body>
+<div id="ov">
+ <img class="stp" id="st1"><img class="stp" id="st2">
+ <div class="bar" style="top:0"></div><div class="bar" style="bottom:0"></div>
+ <div class="t" id="t1"><div class="a">We built</div><div class="b">THREE THINGS.</div></div>
+ <div class="t" id="t2"><div class="a">Safe Key + NexTalk</div><div class="b">PAUSED.<br><span class="gold">NOT GONE.</span></div></div>
+ <div class="t" id="t3"><div class="a">One of them is</div><div class="b">TAKING OFF.</div></div>
+ <div class="t" id="t4"><div class="a">All in on</div><div class="b gold">SOFA MONEY.</div></div>
+</div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const W=1080,H=1920;
+// ---------------- timeline (s), same numbers in audio.py ----------------
+const T={v1:.25,s1:1.75,s2:2.45,v2:2.8,out:4.5,v3:5.3,rise:5.0,drop:6.8,v4:7.0,ed:6.95,h1:8.1,h2:9.4,total:11.5};window.T=T;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));const lerp=(a,b,k)=>a+(b-a)*k;
+const eo=x=>1-Math.pow(1-clamp(x),3);const eio=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const eob=x=>{x=clamp(x);const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(307);
+const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const tex=c=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const std=o=>new THREE.MeshStandardMaterial(o);
+function mesh(geo,mat,x,y,z,parent){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;(parent||scene).add(m);return m}
+const rr=(g,x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r)};
+
+// ---------------- renderer ----------------
+const renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(W,H);renderer.setPixelRatio(1);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x070504);
+const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;scene.environmentIntensity=.35;
+const camera=new THREE.PerspectiveCamera(50,W/H,.01,20);
+
+// ---------------- desk ----------------
+const woodC=cv(2048,2048);
+{const g=woodC.getContext('2d');g.fillStyle='#4a2c18';g.fillRect(0,0,2048,2048);
+ for(let i=0;i<900;i++){const y=R()*2048,a=.05+R()*.12;g.strokeStyle=R()<.5?`rgba(30,15,6,${a})`:`rgba(120,72,38,${a*.8})`;g.lineWidth=1+R()*4;g.beginPath();g.moveTo(0,y);
+  for(let x=0;x<=2048;x+=64)g.lineTo(x,y+Math.sin(x*.004+i)*9+Math.sin(x*.013+i*.7)*3);g.stroke()}
+ for(let i=0;i<6;i++){const x=R()*2048,y=R()*2048;const rg=g.createRadialGradient(x,y,4,x,y,60);rg.addColorStop(0,'rgba(25,12,5,.5)');rg.addColorStop(1,'rgba(25,12,5,0)');g.fillStyle=rg;g.fillRect(x-70,y-70,140,140)}}
+const woodT=tex(woodC);
+const desk=mesh(new THREE.BoxGeometry(3,.04,4),std({map:woodT,roughness:.42,envMapIntensity:.6}),0,-.02,-1.4);desk.castShadow=false;
+
+// ---------------- lights ----------------
+scene.add(new THREE.HemisphereLight(0xffe2bf,0x120a06,.22));
+const lamp=new THREE.SpotLight(0xffd29a,5,4,.7,.6,1.6);lamp.position.set(-.55,1.15,-.35);lamp.target.position.set(0,0,0);
+lamp.castShadow=true;lamp.shadow.mapSize.set(2048,2048);lamp.shadow.bias=-.0004;lamp.shadow.radius=4;scene.add(lamp,lamp.target);
+const fill=new THREE.DirectionalLight(0x9fb7ff,.16);fill.position.set(.8,.6,.9);scene.add(fill);
+
+// ---------------- Safe Key: a bunch of keys on a ring + one glowing tag (original design) ----------------
+const SKP=V(-.12,0,.0);const keys=new THREE.Group();keys.position.copy(SKP);keys.rotation.y=.4;keys.scale.setScalar(1.5);scene.add(keys);
+{const brass=std({color:0xc9a45a,metalness:1,roughness:.3}),silver=std({color:0xcfd0d4,metalness:1,roughness:.25});
+ mesh(new THREE.TorusGeometry(.024,.0017,10,48),silver,0,.0018,0,keys).rotation.x=Math.PI/2;
+ for(let i=0;i<7;i++){const a=-1.9+i*.42+(R()-.5)*.15;const k=new THREE.Group();k.position.set(Math.cos(a)*.024,.0035+i*.0012,Math.sin(a)*.024);k.rotation.y=-a;keys.add(k);
+  const m=i%3===1?silver:brass;const L=.045+R()*.012;
+  mesh(new THREE.CylinderGeometry(.011,.011,.0028,28),m,.014,0,0,k);
+  mesh(new THREE.BoxGeometry(L,.0024,.0065),m,.014+L/2+.008,0,0,k);
+  for(let j=0;j<4;j++)mesh(new THREE.BoxGeometry(.004,.0024,.003+R()*.003),m,.03+j*.007,0,.004,k)}}
+const tag=new THREE.Group();tag.position.set(.012,.004,.05);tag.rotation.y=-.3;keys.add(tag);
+const tagGlow=std({color:0xff7a3d,emissive:0xff7a3d,emissiveIntensity:3,roughness:.4});const tagDot=std({color:0xffffff,emissive:0xffe6cc,emissiveIntensity:3});
+{mesh(new RoundedBoxGeometry(.042,.01,.058,4,.006),std({color:0x12233F,roughness:.35,metalness:.1}),0,.005,0,tag);
+ mesh(new THREE.TorusGeometry(.012,.0022,12,40),tagGlow,0,.0104,.006,tag).rotation.x=Math.PI/2;
+ mesh(new THREE.SphereGeometry(.0028,16,10),tagDot,0,.0102,.006,tag);
+ mesh(new THREE.CylinderGeometry(.0035,.0035,.011,16),std({color:0x05070c}),0,.005,-.021,tag)}
+const tagL=new THREE.PointLight(0xff7a3d,.08,.35,2);tagL.position.set(SKP.x+.02,.03,SKP.z+.05);scene.add(tagL);
+
+// ---------------- NexTalk: walkie-talkie (original design) ----------------
+const NTP=V(-.015,0,-.01);const walkie=new THREE.Group();walkie.position.copy(NTP);walkie.rotation.y=-.18;scene.add(walkie);
+const wLed=std({color:0x3dff7a,emissive:0x3dff7a,emissiveIntensity:3});const scrNC=cv(256,128);const scrNT=tex(scrNC);
+const wScr=new THREE.MeshBasicMaterial({map:scrNT,color:0xffffff});
+{const yel=std({color:0xF2C230,roughness:.42,metalness:.05}),blk=std({color:0x141414,roughness:.5});
+ mesh(new RoundedBoxGeometry(.058,.12,.032,5,.01),yel,0,.06,0,walkie);
+ mesh(new RoundedBoxGeometry(.046,.052,.004,3,.004),blk,0,.04,.016,walkie);
+ for(let i=0;i<6;i++)mesh(new THREE.BoxGeometry(.034,.0025,.002),std({color:0x2c2c2c,roughness:.6}),0,.024+i*.0068,.0185,walkie);
+ const s=mesh(new THREE.PlaneGeometry(.038,.019),wScr,0,.093,.0162,walkie);s.castShadow=false;
+ mesh(new THREE.CylinderGeometry(.0042,.0048,.075,16),blk,.018,.155,0,walkie);mesh(new THREE.SphereGeometry(.0052,16,10),blk,.018,.193,0,walkie);
+ mesh(new THREE.CylinderGeometry(.007,.007,.012,20),blk,-.014,.124,0,walkie);
+ mesh(new THREE.SphereGeometry(.0032,16,10),wLed,.002,.1215,.008,walkie);
+ mesh(new RoundedBoxGeometry(.006,.03,.014,2,.002),blk,-.0305,.07,0,walkie)}
+let ntOn=null;
+function drawNT(on){if(on===ntOn)return;ntOn=on;const g=scrNC.getContext('2d');g.fillStyle=on?'#0f2a18':'#050605';g.fillRect(0,0,256,128);if(on){g.fillStyle='#7dffb0';g.font='700 44px Grot';g.textAlign='center';g.textBaseline='middle';g.fillText('CH 1  ▮▮▮',128,66)}scrNT.needsUpdate=true}
+
+// ---------------- Sofa Money: the gold orb ----------------
+const OP=V(.11,.07,0);
+const orb=mesh(new THREE.SphereGeometry(.026,48,32),new THREE.MeshBasicMaterial({color:new THREE.Color(1.25,.9,.38)}),OP.x,OP.y,OP.z);orb.castShadow=false;
+const haloC=cv(128,128);{const g=haloC.getContext('2d');const rg=g.createRadialGradient(64,64,0,64,64,64);rg.addColorStop(0,'rgba(255,220,140,.9)');rg.addColorStop(.35,'rgba(255,190,80,.35)');rg.addColorStop(1,'rgba(255,180,60,0)');g.fillStyle=rg;g.fillRect(0,0,128,128)}
+const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(haloC),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(halo);
+const orbL=new THREE.PointLight(0xffc04a,.12,.5,1.8);scene.add(orbL);
+
+// ---------------- the hologram (future app tease) ----------------
+const HP=V(.11,.125,.0);const HW=.09,HH=.18;
+const holoC=cv(540,1080);const holoT=tex(holoC);
+const holo=new THREE.Mesh(new THREE.PlaneGeometry(HW,HH),new THREE.MeshBasicMaterial({map:holoT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));scene.add(holo);
+const beamC=cv(64,256);{const g=beamC.getContext('2d');const lg=g.createLinearGradient(0,256,0,0);lg.addColorStop(0,'rgba(255,200,90,.55)');lg.addColorStop(1,'rgba(255,200,90,0)');g.fillStyle=lg;g.fillRect(0,0,64,256)}
+const beam=new THREE.Mesh(new THREE.CylinderGeometry(.06,.012,.07,40,1,true),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(beamC),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));scene.add(beam);
+const emit=mesh(new THREE.CylinderGeometry(.014,.016,.004,32),new THREE.MeshBasicMaterial({color:new THREE.Color(1.5,1.1,.45)}),HP.x,.002,HP.z);emit.castShadow=false;
+const holoL=new THREE.PointLight(0xffc04a,0,.9,1.4);holoL.position.set(HP.x,.2,HP.z+.12);scene.add(holoL);
+const ITEMS=[['TV','€180',.5,.18],['Speaker','€80',.3,.42],['Guitar','€90',.7,.64],['Console','€140',.4,.86]];
+let icon;
+function drawHolo(t){const g=holoC.getContext('2d'),w=540,h=1080;g.clearRect(0,0,w,h);g.textAlign='center';g.textBaseline='middle';
+ const fr=a=>'rgba(255,210,110,'+a+')';
+ g.strokeStyle=fr(.9);g.lineWidth=8;rr(g,14,14,w-28,h-28,60);g.stroke();g.fillStyle=fr(.08);rr(g,14,14,w-28,h-28,60);g.fill();
+ if(t<T.h2){// header + room scan
+  g.fillStyle=fr(.95);g.font='700 54px Grot';g.fillText('Sofa Money',w/2,110);
+  const rx=50,ry=200,rw=w-100,rh=520;g.strokeStyle=fr(.55);g.lineWidth=4;rr(g,rx,ry,rw,rh,26);g.stroke();
+  g.lineWidth=5;g.strokeStyle=fr(.7);// line-art room: TV, sofa, speaker, guitar, console
+  rr(g,rx+170,ry+110,190,110,8);g.stroke();rr(g,rx+70,ry+330,300,110,30);g.stroke();rr(g,rx+90,ry+290,260,60,20);g.stroke();
+  rr(g,rx+30,ry+200,50,120,10);g.stroke();g.beginPath();g.ellipse(rx+390,ry+330,34,46,0,0,7);g.stroke();g.beginPath();g.moveTo(rx+390,ry+284);g.lineTo(rx+390,ry+150);g.stroke();
+  rr(g,rx+190,ry+240,150,30,6);g.stroke();
+  if(t<T.h1){const k=((t-T.drop)/1.1)%1;const sy=ry+k*rh;const lg=g.createLinearGradient(0,sy-70,0,sy);lg.addColorStop(0,fr(0));lg.addColorStop(1,fr(.9));g.fillStyle=lg;g.fillRect(rx,Math.max(ry,sy-70),rw,Math.min(70,sy-ry));
+   g.fillStyle=fr(.9);g.font='600 50px Inter';g.fillText('Scanning…',w/2,830)}
+  else{const b=t-T.h1;let tot=0;ITEMS.forEach(([n,p,x,y],i)=>{const k=eob(clamp((b-i*.18)/.3));if(k<=0)return;tot+=+p.slice(1);
+    const cx=clamp(rx+x*rw,rx+120,rx+rw-120),cy=ry+y*rh;g.save();g.translate(cx,cy);g.scale(k,k);g.fillStyle='rgba(20,12,0,.55)';rr(g,-120,-42,240,84,20);g.fill();g.strokeStyle=fr(1);g.lineWidth=5;rr(g,-120,-42,240,84,20);g.stroke();
+    g.fillStyle=fr(1);g.font='700 40px Grot';g.fillText(n+' '+p,0,2);g.restore()});
+   g.fillStyle=fr(.85);g.font='600 46px Inter';g.fillText('Found',w/2,800);g.fillStyle=fr(1);g.font='700 150px Grot';g.fillText('€'+Math.round(490*clamp((b-.2)/.8)),w/2,920)}}
+ else{// coming soon
+  const k=eob(clamp((t-T.h2)/.4));g.save();g.translate(w/2,400);g.scale(k,k);g.save();rr(g,-150,-150,300,300,70);g.clip();g.drawImage(icon,-150,-150,300,300);g.restore();
+  g.strokeStyle=fr(1);g.lineWidth=6;rr(g,-150,-150,300,300,70);g.stroke();g.restore();
+  g.globalAlpha=clamp((t-T.h2-.2)/.3);g.fillStyle=fr(1);g.font='700 86px Grot';g.fillText('Sofa Money',w/2,670);g.font='600 62px Inter';g.fillStyle=fr(.85);g.fillText('Coming soon',w/2,770);g.globalAlpha=1}
+ g.globalCompositeOperation='destination-out';g.fillStyle='rgba(0,0,0,.35)';for(let y=0;y<h;y+=6)g.fillRect(0,y,w,2);g.globalCompositeOperation='source-over';   // scanlines
+ holoT.needsUpdate=true}
+
+// ---------------- Euro Eddie (very happy, silent) ----------------
+const ER=.034;const faceC=cv(512,512);const faceT=tex(faceC);faceT.center.set(.5,.5);faceT.rotation=Math.PI/2;
+function drawFace(px,star){const g=faceC.getContext('2d'),c=256,r=256;
+ const gr=g.createRadialGradient(c*.78,c*.68,10,c,c,r);gr.addColorStop(0,'#fff0c0');gr.addColorStop(.55,'#f2cf78');gr.addColorStop(1,'#c99a34');g.fillStyle=gr;g.fillRect(0,0,512,512);
+ g.strokeStyle='#e8b54a';g.lineWidth=28;g.beginPath();g.arc(c,c,r*.93,0,7);g.stroke();const ink='#5a3a0a';g.fillStyle=ink;
+ g.font='700 64px Grot';g.textAlign='center';g.textBaseline='middle';g.fillText('€',c,c-r*.64);
+ for(const s of[-1,1]){const ex=c+s*r*.3,ey=c-r*.14;// big wide eyes, pupils look toward the hologram, star sparkle inside
+  g.fillStyle='#fffaf0';g.beginPath();g.ellipse(ex,ey,r*.17,r*.2,0,0,7);g.fill();g.lineWidth=8;g.strokeStyle=ink;g.stroke();
+  const sx=ex+px*r*.06,sy=ey+r*.02;g.fillStyle=ink;g.beginPath();g.arc(sx,sy,r*.115,0,7);g.fill();
+  g.fillStyle='#ffd25a';const S=r*.075*(.7+.3*star);g.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,rad=i%2?S*.38:S;g.lineTo(sx+Math.cos(a)*rad,sy+Math.sin(a)*rad)}g.closePath();g.fill();
+  g.fillStyle='#fff';g.beginPath();g.arc(sx-14,sy-14,9,0,7);g.fill()}
+ g.fillStyle='rgba(255,120,110,.45)';for(const s of[-1,1]){g.beginPath();g.ellipse(c+s*r*.55,c+r*.16,r*.12,r*.07,0,0,7);g.fill()}
+ g.fillStyle=ink;g.beginPath();g.moveTo(c-r*.38,c+r*.2);g.quadraticCurveTo(c,c+r*.95,c+r*.38,c+r*.2);g.closePath();g.fill();   // huge grin
+ g.fillStyle='#e0605a';g.beginPath();g.ellipse(c,c+r*.5,r*.14,r*.08,0,0,7);g.fill();
+ faceT.needsUpdate=true}
+const eddie=new THREE.Group();scene.add(eddie);eddie.visible=false;const eBody=new THREE.Group();eddie.add(eBody);
+{const mG=std({color:0xe9b956,metalness:1,roughness:.24,envMapIntensity:1.1}),mF=std({color:0xfff0cc,metalness:.7,roughness:.34,map:faceT,emissive:0x4a3208,emissiveIntensity:.3,emissiveMap:faceT});
+ const geo=new THREE.CylinderGeometry(ER,ER,.007,96);geo.rotateX(Math.PI/2);mesh(geo,[mG,mF,mG],0,0,0,eBody)}
+
+// ---------------- gold sparkles ----------------
+const NS=220,sp=[];const spG=new THREE.BufferGeometry();const spP=new Float32Array(NS*3);spG.setAttribute('position',new THREE.BufferAttribute(spP,3));
+for(let i=0;i<NS;i++){const a=R()*Math.PI*2,e=R()*1.4-.3;sp.push({d:V(Math.cos(a)*Math.cos(e),Math.sin(e)+.2,Math.sin(a)*Math.cos(e)*.7),v:.3+R()*.6,s:R()})}
+const spM=new THREE.PointsMaterial({size:.006,map:new THREE.CanvasTexture(haloC),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:0xffd98a});
+const sparks=new THREE.Points(spG,spM);scene.add(sparks);
+
+// ---------------- post ----------------
+const rt=new THREE.WebGLRenderTarget(W,H,{type:THREE.HalfFloatType,samples:4});
+const composer=new EffectComposer(renderer,rt);composer.setPixelRatio(1);composer.setSize(W,H);
+composer.addPass(new RenderPass(scene,camera));
+const bloom=new UnrealBloomPass(new THREE.Vector2(W/2,H/2),.5,.6,.85);composer.addPass(bloom);
+composer.addPass(new OutputPass());
+const grade=new ShaderPass({uniforms:{tDiffuse:{value:null},time:{value:0},zoom:{value:1},flash:{value:0}},
+ vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform sampler2D tDiffuse;uniform float time,zoom,flash;varying vec2 vUv;
+ float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+ void main(){vec2 uv=(vUv-.5)/zoom+.5;vec2 o=(uv-.5)*.0014;vec3 c=vec3(texture2D(tDiffuse,uv+o).r,texture2D(tDiffuse,uv).g,texture2D(tDiffuse,uv-o).b);
+  c=c*vec3(1.04,1.0,.93);vec2 d=vUv-.5;d.x*=.56;c*=1.-smoothstep(.3,.95,length(d)*1.3)*.8;
+  c+=vec3(1.,.85,.5)*flash;c+=(h(vUv*vec2(1080.,1920.)+fract(time*7.3)*91.)-.5)*.035;gl_FragColor=vec4(c,1.);}`});
+composer.addPass(grade);
+
+// ---------------- frame ----------------
+const camA=V(0,.4,.76),camB=V(.07,.33,.66),camC=V(.11,.17,.62);const lkA=V(-.005,.03,-.01),lkB=V(.08,.06,0),lkC=V(.11,.16,0);
+const look=new THREE.Vector3();
+const ov=[...'1234'].map(i=>document.getElementById('t'+i)),stE=[document.getElementById('st1'),document.getElementById('st2')];
+function showT(el,t,a,b){const k=t>=a&&t<b;el.style.opacity=k?Math.min(1,(t-a)/.12,(b-t)/.15):0;el.style.transform=`scale(${k?1+.12*Math.exp(-(t-a)*14):1})`}
+const scr=p=>{const v=p.clone().project(camera);return[(v.x+1)/2*W,(1-v.y)/2*H]};
+window.renderAt=function(t){
+ // camera: wide on the three, drift toward the orb, then rise to the hologram
+ const k1=eio((t-T.out+.6)/1.6),k2=eio((t-T.drop+.3)/1.0);
+ camera.position.copy(camA).lerp(camB,k1).lerp(camC,k2);look.copy(lkA).lerp(lkB,k1).lerp(lkC,k2);
+ let sh=0;for(const a of[T.s1,T.s2,T.drop])if(t>=a&&t<a+.3)sh+=.003*Math.exp(-(t-a)*14)*Math.sin((t-a)*90);
+ camera.position.y+=sh;camera.position.x+=.0015*Math.sin(t*.7);camera.lookAt(look);camera.fov=44-2*k2;camera.updateProjectionMatrix();
+ // pause: lights off with a click
+ const on1=t<T.s1,on2=t<T.s2;tagGlow.emissiveIntensity=on1?3+.4*Math.sin(t*5):0;tagDot.emissiveIntensity=on1?3:0;tagL.intensity=on1?.08:0;
+ wLed.emissiveIntensity=on2?3*(Math.sin(t*9)>-.3?1:.2):0;wLed.color.set(on2?0x3dff7a:0x1a1a1a);drawNT(on2);
+ lamp.intensity=lerp(5,2.2,k1);   // the paused things fall into shadow as the camera leaves them
+ for(const [el,at,p] of[[stE[0],T.s1,V(SKP.x,.02,SKP.z+.02)],[stE[1],T.s2,V(NTP.x,.075,NTP.z)]]){const a=t-at;const vis=a>=0&&t<T.out+.2;el.style.opacity=vis?Math.min(1,(T.out+.2-t)/.25):0;
+  if(vis){const [x,y]=scr(p);el.style.left=x+'px';el.style.top=y+'px';el.style.transform=`rotate(-9deg) scale(${1+1.3*Math.exp(-a*22)})`}}
+ // orb: hover and pulse, rise to the centre, swell, burst
+ {const r=eio((t-T.rise)/(T.drop-T.rise));const p=OP.clone().lerp(HP,r);p.y+=.006*Math.sin(t*2.4);
+  const sw=1+.5*r+.25*Math.sin(t*6)*r;const vis=t<T.drop;orb.visible=halo.visible=vis;orb.position.copy(p);orb.scale.setScalar(sw*(1+.06*Math.sin(t*3.1)));
+  halo.position.copy(p);halo.scale.setScalar(.075*sw);orbL.position.copy(p);orbL.intensity=vis?.12+.2*r:0}
+ // hologram + beam
+ {const a=t-T.drop;const on=a>0;holo.visible=beam.visible=emit.visible=on;holoL.intensity=on?.12:0;
+  if(on){const k=eob(clamp(a/.45));holo.position.copy(HP);holo.position.y+=.003*Math.sin(t*2);holo.scale.set(k,k,1);holo.lookAt(camera.position.clone().setY(HP.y));
+   holo.material.opacity=(.85+.15*Math.sin(t*37)*Math.sin(t*11))*clamp(a/.2);drawHolo(t);
+   beam.position.set(HP.x,.037,HP.z);beam.scale.set(k,1,k);beam.material.opacity=.8*clamp(a/.3)}}
+ // sparkles burst at the drop
+ {const a=t-T.drop;sparks.visible=a>0;if(a>0){for(let i=0;i<NS;i++){const s=sp[i],r=s.v*eo(a/1.8)*.3;spP[i*3]=HP.x+s.d.x*r;spP[i*3+1]=HP.y+s.d.y*r-.04*a*a*s.s;spP[i*3+2]=HP.z+s.d.z*r}
+  spG.attributes.position.needsUpdate=true;spM.opacity=clamp(1.3-a*.3)}}
+ // Eddie: pops out of the burst, bounces and circles the hologram, watching it
+ {const a=t-T.ed;eddie.visible=a>0;if(a>0){const k=eob(clamp(a/.4));eddie.scale.setScalar(Math.max(.001,k));
+  const ang=lerp(.9,.9+Math.PI*2,eio((t-(T.h1-.4))/1.6))+(t>T.h2?.25*Math.sin((t-T.h2)*2):0);   // one happy lap around it, then hover front-right
+  const rad=lerp(.02,.085,eo(a/.5));const hop=.012*Math.abs(Math.sin(a*6.5));
+  eddie.position.set(HP.x+Math.sin(ang)*rad,HP.y-.02+hop-(1-k)*.03,HP.z+Math.cos(ang)*rad*.9);
+  const toCam=Math.atan2(camera.position.x-eddie.position.x,camera.position.z-eddie.position.z),toH=Math.atan2(HP.x-eddie.position.x,HP.z-eddie.position.z);
+  let d=toH-toCam;d=Math.atan2(Math.sin(d),Math.cos(d));eddie.rotation.set(0,toCam+d*.3,0);   // mostly to camera, turned a bit to the hologram
+  eBody.rotation.z=.18*Math.sin(a*6.5)+(1-k)*Math.PI*4;const sq=1+.08*Math.sin(a*13);eBody.scale.set(1/sq,sq,1);   // happy wobble
+  drawFace(clamp(d*1.4,-1,1),.5+.5*Math.sin(t*8))}}
+ // overlays
+ showT(ov[0],t,0,T.s1-.1);showT(ov[1],t,T.s2+.05,T.out+.6);showT(ov[2],t,T.v3-.05,T.drop-.05);showT(ov[3],t,T.drop,T.total+1);
+ let zm=1;for(const [a,k] of[[T.s1,.03],[T.s2,.03],[T.drop,.07]])if(t>=a&&t<a+.35)zm+=k*(1-eo((t-a)/.35));grade.uniforms.zoom.value=zm;
+ grade.uniforms.flash.value=t>=T.drop&&t<T.drop+.25?.4*(1-(t-T.drop)/.25):0;grade.uniforms.time.value=t;
+ composer.render()};
+
+// ---------------- load ----------------
+icon=new Image();icon.src='/brand/app-icon.png';
+await Promise.all([icon.decode(),...['600 40px Inter','700 40px Inter','800 40px Inter','700 40px Grot','400 40px Anton'].map(f=>document.fonts.load(f))]);
+{const c=cv(840,328),g=c.getContext('2d');g.translate(420,164);g.strokeStyle='#d8261c';g.fillStyle='#d8261c';g.lineWidth=22;rr(g,-400,-140,800,280,30);g.stroke();
+ g.font='400 220px Anton';g.textAlign='center';g.textBaseline='middle';g.fillText('PAUSED',0,10);
+ g.globalCompositeOperation='destination-out';const r2=rng(9);for(let i=0;i<1400;i++){g.globalAlpha=r2()*.6;g.fillRect(-420+r2()*840,-164+r2()*328,1+r2()*7,1+r2()*4)}
+ const u=c.toDataURL();stE.forEach(e=>e.src=u);await Promise.all(stE.map(e=>e.decode()))}
+drawNT(true);drawFace(0,1);
+window.ready=true;
+</script></body></html>

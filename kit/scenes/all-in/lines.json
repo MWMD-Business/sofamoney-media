@@ -1,0 +1,26 @@
+[
+ {
+  "id": "v1",
+  "voice": "am_fenrir",
+  "text": "We built three things.",
+  "speed": 1.0
+ },
+ {
+  "id": "v2",
+  "voice": "am_fenrir",
+  "text": "Safe Key and NexTalk. Paused. Not gone.",
+  "speed": 1.0
+ },
+ {
+  "id": "v3",
+  "voice": "am_fenrir",
+  "text": "One of them is taking off.",
+  "speed": 1.0
+ },
+ {
+  "id": "v4",
+  "voice": "am_fenrir",
+  "text": "So we're all in on Sofa Money.",
+  "speed": 1.0
+ }
+]
