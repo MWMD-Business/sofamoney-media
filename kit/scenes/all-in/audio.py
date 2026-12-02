@@ -9,7 +9,7 @@ HERE = Path(__file__).resolve().parent; KIT = HERE.parents[1]; OUT = KIT / 'out'
 SND = str(KIT / 'sounds') + '/'
 sys.path.insert(0, str(KIT / 'tools'))
 from sfx import *
-T = dict(v1=.25, s1=1.75, s2=2.45, v2=2.8, out=4.5, v3=5.3, rise=5.0, drop=6.8, v4=7.0, ed=6.95, h1=8.1, h2=9.4, total=11.5)
+T = dict(v1=.25, s1=1.75, s2=2.45, v2=2.8, out=4.5, v3=5.3, rise=5.0, drop=6.8, v4=7.0, ed=6.95, h1=8.1, zoom=9.3, app=10.05, total=12.0)
 D = T['total']; m = Mix(D)
 def load(p):
     x, sr = sf.read(p); x = x.mean(1) if x.ndim > 1 else x
@@ -33,9 +33,11 @@ while i * b / 2 < T['drop'] - .05:
     i += 1
 m.add(0, warm_pad(T['drop'], 98.0), .1)
 m.add(0, load(SND + 'whoosh.wav'), .4)
-for s in ('s1', 's2'):   # click (light off) -> drum hit + stamp thump
+def powerdown(d=.6):   # falling tone as the item turns into a red ghost
+    t = t_(d); return np.sin(2 * np.pi * np.cumsum(520 * np.exp(-t * 4) + 60) / SR) * np.exp(-t * 4)
+for s in ('s1', 's2'):   # click (light off) -> drum hit + power-down
     m.add(T[s] - .08, switch(), .5)
-    m.add(T[s], kick(1.2), .7); m.add(T[s], snare(), .35); m.add(T[s], thud(90), .6)
+    m.add(T[s], kick(1.2), .7); m.add(T[s], snare(), .3); m.add(T[s], powerdown(), .25)
 # rise: riser into the drop, 1 beat of silence-ish before the hit
 m.add(T['rise'], riser(T['drop'] - T['rise']), .35)
 m.add(T['out'] - .1, load(SND + 'whoosh.wav'), .3)
@@ -55,7 +57,9 @@ while T['drop'] + .6 + i * b / 2 < D - .2:
 m.add(T['ed'], load(SND + 'pop.wav'), .6)
 for j in range(4): m.add(T['h1'] + j * .18, load(SND + 'pop.wav'), .35)
 m.add(T['h1'] + .2, load(SND + 'cash.wav'), .5)
-m.add(T['h2'], load(SND + 'scanbeep.wav'), .4); m.add(T['h2'], shimmer(1.2), .15)
+m.add(T['zoom'], riser(T['app'] - T['zoom']), .3); m.add(T['app'] - .2, load(SND + 'whoosh.wav'), .6)
+m.add(T['app'], load(SND + 'levelup.wav'), .35); m.add(T['app'], shimmer(1.2), .15)
+for j in range(5): m.add(T['app'] + .05 + j * .08, load(SND + 'pop.wav'), .22)
 m.add(D - .9, load(SND + 'chirp.wav'), .35)
 # --- voice (am_fenrir), same loudness every line ---
 for k in ('v1', 'v2', 'v3', 'v4'):
