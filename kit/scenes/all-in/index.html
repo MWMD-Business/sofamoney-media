@@ -93,10 +93,10 @@ canvas{position:absolute;left:0;top:0}
   </div>
   <div class="scr" id="s3">
    <div class="card"><div class="l">Subscriptions</div><div class="v" id="subv">€148</div><div class="s">a month · <b id="saved">€0 saved</b></div></div>
-   <div class="row sub" style="top:760px"><span class="e">📺</span><span class="nm">Streaming B<br><small>Same shows as A</small></span><span class="p">€11</span><span class="tg">KILL</span></div>
-   <div class="row sub" style="top:900px"><span class="e">🏋️</span><span class="nm">Gym<br><small>Not used since June</small></span><span class="p">€39</span><span class="tg">KILL</span></div>
-   <div class="row sub" style="top:1040px"><span class="e">📸</span><span class="nm">Photo editor<br><small>Trial ends Friday</small></span><span class="p">€5</span><span class="tg">KILL</span></div>
-   <div class="row sub" style="top:1180px"><span class="e">☁️</span><span class="nm">Cloud storage<br><small>You use 12 GB</small></span><span class="p">€3</span><span class="tg">KILL</span></div>
+   <div class="row sub" style="top:760px"><span class="e">📺</span><span class="nm">Streaming B<br><small>Same shows as A</small></span><span class="p">€11</span><span class="tg">REMOVE</span></div>
+   <div class="row sub" style="top:900px"><span class="e">🏋️</span><span class="nm">Gym<br><small>Not used since June</small></span><span class="p">€39</span><span class="tg">REMOVE</span></div>
+   <div class="row sub" style="top:1040px"><span class="e">📸</span><span class="nm">Photo editor<br><small>Trial ends Friday</small></span><span class="p">€5</span><span class="tg">REMOVE</span></div>
+   <div class="row sub" style="top:1180px"><span class="e">☁️</span><span class="nm">Cloud storage<br><small>You use 12 GB</small></span><span class="p">€3</span><span class="tg">REMOVE</span></div>
   </div>
   <div class="scr" id="s4">
    <div class="card rk4"><div class="ed" id="ed4"></div><div><div class="l">Your rank</div><div class="v" id="rkv" style="font-size:84px">Cushion Hunter</div></div></div>
@@ -403,9 +403,9 @@ window.renderAt=function(t){
   {const txt='Great picture, barely used. Remote and stand included. Collection or delivery.',b=t-T.sc2-.3;document.getElementById('ld').textContent=txt.slice(0,Math.max(0,Math.floor(b*38)));
    const tap=T.sc2+2.2,post=document.getElementById('post'),toast=document.getElementById('toast');post.style.transform=`scale(${t>=tap&&t<tap+.2?.94:1})`;
    toast.style.opacity=t>=tap+.1?1:0;toast.style.transform=`translateX(-50%) scale(${t>=tap+.1?eob(clamp((t-tap-.1)/.3)):0})`}
-  // subscriptions: kill them one by one
+  // subscriptions: remove them one by one
   {const subs=[...document.querySelectorAll('#app .row.sub')],vals=[11,39,5,3];let saved=0;subs.forEach((r,i)=>{const at=T.sc3+.5+i*.32,done=t>=at;r.classList.toggle('gone',done);
-    const tg=r.querySelector('.tg');tg.classList.toggle('done',done);tg.textContent=done?'KILLED ✓':'KILL';tg.style.transform=`scale(${done?1+.25*Math.exp(-(t-at)*12):1})`;if(done)saved+=vals[i]});
+    const tg=r.querySelector('.tg');tg.classList.toggle('done',done);tg.textContent=done?'REMOVED ✓':'REMOVE';tg.style.transform=`scale(${done?1+.25*Math.exp(-(t-at)*12):1})`;if(done)saved+=vals[i]});
    document.getElementById('subv').textContent='€'+(148-saved);document.getElementById('saved').textContent='€'+saved+' saved'}
   // XP: bar fills, rank up to Sofa Scout
   {const b=t-T.sc4-.3,k=eio(b/1.2);document.getElementById('xpf').style.width=(20+80*k)+'%';const up=k>=1;
