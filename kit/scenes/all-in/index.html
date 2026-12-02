@@ -107,22 +107,25 @@ const woodC=cv(2048,2048);
   for(let x=0;x<=2048;x+=64)g.lineTo(x,y+Math.sin(x*.004+i)*9+Math.sin(x*.013+i*.7)*3);g.stroke()}
  for(let i=0;i<6;i++){const x=R()*2048,y=R()*2048;const rg=g.createRadialGradient(x,y,4,x,y,60);rg.addColorStop(0,'rgba(25,12,5,.5)');rg.addColorStop(1,'rgba(25,12,5,0)');g.fillStyle=rg;g.fillRect(x-70,y-70,140,140)}}
 const desk=mesh(new THREE.BoxGeometry(1.8,.04,1.05),std({map:tex(woodC),roughness:.38,envMapIntensity:.7}),0,-.02,-.17);desk.castShadow=false;
-const sheenC=cv(512,256);{const g=sheenC.getContext('2d');g.fillStyle='#060709';g.fillRect(0,0,512,256);const lg=g.createLinearGradient(0,0,512,256);lg.addColorStop(.25,'rgba(255,255,255,0)');lg.addColorStop(.42,'rgba(190,210,230,.10)');lg.addColorStop(.5,'rgba(190,210,230,.03)');lg.addColorStop(.62,'rgba(255,255,255,0)');g.fillStyle=lg;g.fillRect(0,0,512,256)}
+let ms;const monC=cv(1280,540),monT=tex(monC),codeC=cv(640,410),codeT=tex(codeC);const sheenC=cv(512,256);{const g=sheenC.getContext('2d');g.fillStyle='#060709';g.fillRect(0,0,512,256);const lg=g.createLinearGradient(0,0,512,256);lg.addColorStop(.25,'rgba(255,255,255,0)');lg.addColorStop(.42,'rgba(190,210,230,.10)');lg.addColorStop(.5,'rgba(190,210,230,.03)');lg.addColorStop(.62,'rgba(255,255,255,0)');g.fillStyle=lg;g.fillRect(0,0,512,256)}
 // ---------------- the room behind: teal wall, string lights, big monitor + laptop on a stand (both off), plant, mug ----------------
 {const wall=mesh(new THREE.PlaneGeometry(5,3),std({color:0x2c6a63,roughness:.92}),0,1.2,-.72);wall.castShadow=false;
  const floorM=mesh(new THREE.PlaneGeometry(5,3),std({color:0x3a2416,roughness:.8}),0,-.75,0);floorM.rotation.x=-Math.PI/2;
  const off=std({color:0x050608,roughness:.08,metalness:.4,envMapIntensity:1.4}),dark=std({color:0x1c1d21,roughness:.35,metalness:.6}),alu=std({color:0xb9bcc2,roughness:.28,metalness:.9,envMapIntensity:1.2});
- // massive monitor, off
+ // ultrawide monitor, on: Sofa Money is being built (easter egg)
  const mon=new THREE.Group();mon.position.set(.03,0,-.6);scene.add(mon);
- mesh(new RoundedBoxGeometry(.5,.27,.025,4,.01),dark,0,.29,0,mon);mesh(new THREE.PlaneGeometry(.48,.25),std({map:tex(sheenC),roughness:.1,metalness:.3,envMapIntensity:1.2}),0,.29,.013,mon);
- mesh(new THREE.BoxGeometry(.04,.16,.025),dark,0,.08,-.03,mon);mesh(new RoundedBoxGeometry(.3,.012,.18,3,.005),dark,0,.006,-.02,mon);
- // laptop on a stand, off
- const lap=new THREE.Group();lap.position.set(-.3,0,-.42);lap.rotation.y=.5;scene.add(lap);
+ mesh(new RoundedBoxGeometry(.66,.29,.025,4,.01),dark,0,.175,0,mon);
+ ms=mesh(new THREE.PlaneGeometry(.64,.27),new THREE.MeshBasicMaterial({map:monT,color:new THREE.Color(.62,.62,.62)}),0,.175,.0135,mon);ms.castShadow=false;
+ mesh(new THREE.BoxGeometry(.05,.04,.025),dark,0,.02,-.03,mon);mesh(new RoundedBoxGeometry(.34,.012,.18,3,.005),dark,0,.006,-.02,mon);
+ // laptop on a stand beside it, on and running code, plugged into the monitor
+ const lap=new THREE.Group();lap.position.set(-.3,0,-.4);lap.rotation.y=.3;lap.scale.setScalar(.8);scene.add(lap);
  for(const s of[-1,1]){const leg=mesh(new THREE.BoxGeometry(.012,.13,.2),alu,s*.11,.06,0,lap);leg.rotation.x=.42}
  const base=new THREE.Group();base.position.set(0,.115,0);base.rotation.x=.28;lap.add(base);
  mesh(new RoundedBoxGeometry(.3,.012,.21,3,.004),alu,0,0,0,base);
- const lid=new THREE.Group();lid.position.set(0,.006,-.105);lid.rotation.x=-1.85;base.add(lid);
- mesh(new RoundedBoxGeometry(.3,.006,.2,3,.003),alu,0,0,-.1,lid);const ls=mesh(new THREE.PlaneGeometry(.28,.18),std({map:tex(sheenC),roughness:.1,metalness:.3}),0,.0035,-.1,lid);ls.rotation.x=-Math.PI/2;
+ const lid=new THREE.Group();lid.position.set(0,.006,-.105);lid.rotation.x=1.3;base.add(lid);
+ mesh(new RoundedBoxGeometry(.3,.006,.2,3,.003),alu,0,0,-.1,lid);
+ const ls=mesh(new THREE.PlaneGeometry(.28,.18),new THREE.MeshBasicMaterial({map:codeT,color:new THREE.Color(.7,.7,.7)}),0,.0035,-.1,lid);ls.rotation.x=-Math.PI/2;ls.castShadow=false;
+ {const cur=new THREE.CatmullRomCurve3([V(-.42,.09,-.45),V(-.44,.004,-.5),V(-.25,.004,-.63),V(-.15,.04,-.63)]);mesh(new THREE.TubeGeometry(cur,40,.0028,8),std({color:0x111214,roughness:.5}),0,0,0)}
  // plant
  const pot=mesh(new THREE.CylinderGeometry(.06,.045,.11,32),std({color:0xc96a3f,roughness:.7}),.4,.055,-.48);
  for(let i=0;i<11;i++){const a=i/11*Math.PI*2,lf=mesh(new THREE.SphereGeometry(.05,16,10),std({color:i%2?0x3f9a52:0x2f7f45,roughness:.6}),.4+Math.cos(a)*.05,.17+hash(i,4)*.12,-.48+Math.sin(a)*.05);lf.scale.set(.45,1.2,.25);lf.rotation.set(Math.sin(a)*.6,a,Math.cos(a)*.6)}
@@ -132,6 +135,21 @@ const sheenC=cv(512,256);{const g=sheenC.getContext('2d');g.fillStyle='#060709';
  const cols=[0xffc76a,0xff7eb6,0x7ef0e0,0xffe08a];for(let i=0;i<30;i++){const u=i/29,x=-.9+u*1.8,y=.47-.05*Math.sin(u*Math.PI*3)**2;
   const b=mesh(new THREE.SphereGeometry(.014,12,8),new THREE.MeshBasicMaterial({color:new THREE.Color(cols[i%4]).multiplyScalar(1.6)}),x,y,-.7);b.castShadow=false}}
 
+
+function drawMon(t){const g=monC.getContext('2d'),w=1280,h=540;g.fillStyle='#0b1712';g.fillRect(0,0,w,h);
+ const pct=Math.min(99,62+t*3.1);g.textBaseline='middle';g.textAlign='left';   // all content in the bottom strip, so it shows under the headline
+ g.fillStyle='#F2C14E';g.font='700 60px Grot';g.fillText('Sofa Money',250,420);g.fillStyle='#cfe0d4';g.font='600 42px Inter';g.fillText('is being built…',610,424);
+ g.fillStyle='#EEF3EC';g.font='700 42px Grot';g.textAlign='right';g.fillText(Math.floor(pct)+'%',w-130,420);g.textAlign='left';
+ g.fillStyle='#22382c';rr(g,250,470,w-380,28,14);g.fill();g.fillStyle='#F2C14E';rr(g,250,470,(w-380)*pct/100,28,14);g.fill();
+ monT.needsUpdate=true}
+const CODE=['const room = await scan(photo)','for (const item of room.items) {','  item.price = estimate(item)','  myStuff.add(item)','}','eddie.mood = "very happy"','listing.write(item)','subs.remind(daysBefore: 2)','xp += 40  // first scan','build("sofa-money") ✓'];
+function drawCode(t){const g=codeC.getContext('2d'),w=640,h=410;g.fillStyle='#0d1117';g.fillRect(0,0,w,h);g.fillStyle='#161b22';g.fillRect(0,0,w,34);
+ for(const [x,c] of[[20,'#ff5f56'],[42,'#ffbd2e'],[64,'#27c93f']]){g.fillStyle=c;g.beginPath();g.arc(x,17,7,0,7);g.fill()}
+ g.font='600 22px monospace';g.textBaseline='middle';const off=(t*1.6)%CODE.length;
+ for(let i=0;i<12;i++){const k=Math.floor(off)+i,line=CODE[k%CODE.length],y=60+i*30-(off%1)*30;if(y<40)continue;
+  g.fillStyle='#4b5563';g.fillText(String(k%99+1).padStart(2,' '),12,y);
+  g.fillStyle=line.includes('//')||line.includes('✓')?'#7ee787':line.startsWith('  ')?'#79c0ff':line.includes('eddie')?'#F2C14E':'#e6edf3';g.fillText(line,52,y)}
+ codeT.needsUpdate=true}
 // ---------------- lights ----------------
 scene.add(new THREE.HemisphereLight(0xffe2bf,0x2a1a10,.45));
 {const pk=new THREE.PointLight(0xff6fb0,.5,2.2,1.6);pk.position.set(.7,.55,-.45);const tl=new THREE.PointLight(0x4fd1c5,.45,2.2,1.6);tl.position.set(-.75,.55,-.45);scene.add(pk,tl)}   // fun colour rims
@@ -265,13 +283,14 @@ const grade=new ShaderPass({uniforms:{tDiffuse:{value:null},time:{value:0},zoom:
 composer.addPass(grade);
 
 // ---------------- frame ----------------
-const camA=V(0,.4,.76),camB=V(0,.33,.66),camC=V(0,.17,.62);const lkA=V(0,.115,-.01),lkB=V(0,.12,0),lkC=V(0,.16,0);
+const camA=V(0,.4,.76),camB=V(0,.33,.66),camC=V(0,.17,.62);const lkA=V(0,.175,-.01),lkB=V(0,.175,0),lkC=V(0,.16,0);
 const look=new THREE.Vector3(),camZ=V(HP.x,HP.y+.01,HP.z+.07),lkZ=V(HP.x,HP.y+.01,HP.z);
 const ov=[...'1234'].map(i=>document.getElementById('t'+i)),pz=[document.getElementById('pz1'),document.getElementById('pz2')];
 const app=document.getElementById('app'),appv=document.getElementById('appv'),rows=[...app.querySelectorAll('.row,.scan,.soon,.card')];
 function showT(el,t,a,b){const k=t>=a&&t<b;el.style.opacity=k?Math.min(1,(t-a)/.12,(b-t)/.15):0;el.style.transform=`scale(${k?1+.12*Math.exp(-(t-a)*14):1})`}
 const scr=p=>{const v=p.clone().project(camera);return[(v.x+1)/2*W,(1-v.y)/2*H]};
 window.renderAt=function(t){
+ drawMon(t);drawCode(t);ms.material.color.setScalar(.62*(1-.9*eio((t-T.drop+.2)/.5)));   // dim the monitor when the hologram takes over
  // camera: wide on the three, drift toward the orb, rise to the hologram, then fly into it
  const k1=eio((t-T.out+.6)/1.6),k2=eio((t-T.drop+.3)/1.0),kz=ein((t-T.zoom)/(T.app-T.zoom));
  camera.position.copy(camA).lerp(camB,k1).lerp(camC,k2).lerp(camZ,kz);look.copy(lkA).lerp(lkB,k1).lerp(lkC,k2).lerp(lkZ,kz);
