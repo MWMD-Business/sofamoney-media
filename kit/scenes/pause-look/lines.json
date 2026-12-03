@@ -1,0 +1,8 @@
+[
+ {"id": "h1", "voice": "am_fenrir", "text": "We're switching off two of our apps.", "speed": 1.1},
+ {"id": "n1", "voice": "am_fenrir", "text": "NexTalk.", "speed": 1.0},
+ {"id": "s1", "voice": "am_fenrir", "text": "Safe Key.", "speed": 1.0},
+ {"id": "p1", "voice": "am_fenrir", "text": "Not gone. Just paused.", "speed": 1.05},
+ {"id": "a1", "voice": "am_fenrir", "text": "Because we're going all in on Sofa Money.", "speed": 1.1},
+ {"id": "c1", "voice": "am_fenrir", "text": "Coming soon.", "speed": 1.0}
+]
