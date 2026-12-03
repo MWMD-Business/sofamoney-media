@@ -1,0 +1,11 @@
+[
+ {"id": "h1", "voice": "am_fenrir", "text": "There's twelve hundred and forty euro hiding in your living room.", "speed": 1.1},
+ {"id": "h2", "voice": "am_fenrir", "text": "Here's how to find it.", "speed": 1.08},
+ {"id": "p1", "voice": "am_fenrir", "text": "Point your camera at a room.", "speed": 1.1},
+ {"id": "p2", "voice": "am_fenrir", "text": "Sofa Money finds what it's worth,", "speed": 1.1},
+ {"id": "p3", "voice": "am_fenrir", "text": "in seconds.", "speed": 1.05},
+ {"id": "p4", "voice": "am_fenrir", "text": "writes the ad for you,", "speed": 1.1},
+ {"id": "p5", "voice": "am_fenrir", "text": "and cuts the subscriptions you forgot.", "speed": 1.1},
+ {"id": "p6", "voice": "am_fenrir", "text": "Scan it. Sell it. Save it.", "speed": 1.1},
+ {"id": "p7", "voice": "am_fenrir", "text": "Coming soon.", "speed": 1.0}
+]

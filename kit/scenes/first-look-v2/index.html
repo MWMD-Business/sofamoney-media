@@ -1,0 +1,436 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- "First look at Sofa Money" v2: faster, more animated, stronger hook. 16.8 s, 1080x1920, render at 60 fps (FPS=60).
+     0.0 hook: giant gold "€1,240" (frame 0) with 8 item cards orbiting in 3D and coin bursts, "hiding in your living room".
+     3.3 whip -> 3D phone spins in over a sunset cloud sea, camera dives into its screen (the camera UI).
+     Then each spoken phrase lives inside a phone element, morphing with no cuts: camera bar (SCAN, shutter flash) ->
+     live room scan with price tags + counter -> "in seconds." slam + stopwatch ring -> listing card flips in, posts,
+     confetti -> subscriptions fall off the list, slider drops the monthly total -> Scan/Sell/Save tabs ->
+     calendar with Euro Eddie bouncing as "today" -> search types the name -> letters fly into a gold 3D title.
+     Built from scenes/first-look (wallpaper, clouds, phone). No Demo/Example labels, no real brands, all designs original. -->
+<style>
+@font-face{font-family:Inter;font-weight:500;src:url(/node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2)}
+@font-face{font-family:Inter;font-weight:600;src:url(/node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2)}
+@font-face{font-family:Inter;font-weight:700;src:url(/node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2)}
+@font-face{font-family:Inter;font-weight:800;src:url(/node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2)}
+@font-face{font-family:Inter;font-weight:900;src:url(/node_modules/@fontsource/inter/files/inter-latin-900-normal.woff2)}
+@font-face{font-family:Grot;font-weight:700;src:url(/node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#03110b;font-family:Inter;color:#0d1a14}
+canvas{display:block}
+#wall{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:50% 50%}
+#grain{position:absolute;left:0;top:0;width:1080px;height:1920px;opacity:.07;mix-blend-mode:overlay;pointer-events:none;z-index:30}
+#gl{position:absolute;left:0;top:0;z-index:5}
+#stage{position:absolute;inset:0;perspective:1700px;perspective-origin:50% 48%;z-index:10}
+#cam{position:absolute;inset:0;transform-style:preserve-3d}
+#fx{position:absolute;left:0;top:0;width:1080px;height:1920px;z-index:14;pointer-events:none}
+.a{position:absolute;opacity:0}
+.w{display:inline-block;white-space:pre;transform-origin:50% 90%}
+.glass{background:linear-gradient(140deg,rgba(255,255,255,.86),rgba(226,244,234,.64));border:2px solid rgba(255,255,255,.82);box-shadow:0 34px 90px rgba(0,16,8,.45),inset 0 2px 0 rgba(255,255,255,.95)}
+.dglass{background:linear-gradient(140deg,rgba(18,44,32,.78),rgba(6,20,13,.7));border:1.5px solid rgba(255,255,255,.16);box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}
+/* hook */
+#hook{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:540px 960px}
+#hTop{position:absolute;left:0;right:0;top:600px;text-align:center;font:800 74px Inter;color:#fff;text-shadow:0 6px 24px rgba(0,0,0,.6)}
+#hNumW{position:absolute;left:0;right:0;top:740px;height:280px;transform-style:preserve-3d;transform-origin:540px 870px}
+#hGlow{position:absolute;left:40px;top:600px;width:1000px;height:560px;background:radial-gradient(closest-side,rgba(242,193,78,.42),rgba(242,193,78,.12) 55%,rgba(242,193,78,0));filter:blur(10px)}
+#hNumS,#hNumF{position:absolute;left:0;right:0;top:0;text-align:center;font:700 236px/1.1 Grot;letter-spacing:-.02em;white-space:nowrap}
+#hNumS{color:#7d5912;text-shadow:0 2px 0 #b8861f,0 5px 0 #a07018,0 8px 0 #8a6214,0 11px 0 #74520f,0 14px 0 #5e420b,0 40px 60px rgba(0,0,0,.6)}
+#hNumF{background:linear-gradient(105deg,#c9952a 0%,#ffe08a 30%,#F2C14E 42%,#fff8dc 50%,#F2C14E 58%,#c9952a 80%,#ffe08a 100%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 40px rgba(242,193,78,.45))}
+#hSub{position:absolute;left:40px;right:40px;top:1070px;text-align:center;font:800 76px/1.08 Inter;color:#fff;text-shadow:0 6px 24px rgba(0,0,0,.6)}
+#hSub .gd{color:#F2C14E}
+#hRing,#hRing2{position:absolute;left:540px;top:470px;width:0;height:0;transform-style:preserve-3d}#hRing2{top:1430px}
+.hc{position:absolute;left:-150px;top:-56px;width:300px;height:112px;border-radius:30px;display:flex;align-items:center;gap:14px;padding:0 22px;box-sizing:border-box;font:700 30px Inter;color:#0d1a14;white-space:nowrap}
+.hc .e{font-size:46px}.hc .p{margin-left:auto;font:700 34px Grot;color:#a7740f}
+/* captions (the narrator's words, karaoke style) */
+#cap{position:absolute;left:60px;right:60px;top:250px;text-align:center;font:800 70px/1.1 Inter;color:#fff;text-shadow:0 6px 26px rgba(0,0,0,.55);z-index:12}
+#cap .gd{color:#F2C14E}
+/* camera bar */
+#strip{left:90px;top:954px;width:900px;height:92px;border-radius:46px;overflow:hidden}
+#strip .lab{position:absolute;top:0;height:92px;display:flex;align-items:center;font:700 30px Inter;letter-spacing:.08em;color:rgba(255,255,255,.82);white-space:nowrap}
+#strip .lab span{display:inline-block;padding:0 26px}
+#strip .lab span.on{color:#F2C14E}
+#capsule{position:absolute;top:14px;height:64px;border-radius:32px;background:rgba(255,255,255,.12);border:2px solid rgba(242,193,78,.75);box-shadow:0 0 24px rgba(242,193,78,.25)}
+#shut{position:absolute;border-radius:50%;background:#fff;opacity:0;z-index:3}
+#shut i{position:absolute;inset:13%;border-radius:50%;background:#fff;box-shadow:0 0 0 6px rgba(6,20,13,.85)}
+.brk{position:absolute;width:120px;height:120px;border:10px solid #F2C14E;opacity:0;filter:drop-shadow(0 0 14px rgba(242,193,78,.8))}
+/* scan card */
+#scard{left:70px;top:420px;width:940px;height:1060px;border-radius:56px;overflow:hidden}
+#scard .hd{position:absolute;left:44px;right:44px;top:36px;display:flex;align-items:center;justify-content:space-between;font:700 34px Inter;color:#fff}
+#scard .hd b{font:700 28px Inter;color:#F2C14E;letter-spacing:.1em}
+#scanC{position:absolute;left:44px;top:110px;width:852px;height:640px;border-radius:30px}
+#scard .ft{position:absolute;left:44px;right:44px;bottom:40px;display:flex;align-items:flex-end;justify-content:space-between;color:#fff}
+#scard .ft .l{font:600 34px Inter;color:rgba(255,255,255,.7)}
+#scard .ft .v{font:700 150px/1 Grot;color:#F2C14E;text-shadow:0 0 40px rgba(242,193,78,.4)}
+/* in seconds */
+#secs{left:0;top:0;width:1080px;height:1920px;background:radial-gradient(110% 70% at 50% 50%,#164a33 0%,#06170f 55%,#020805 100%)}
+#secs .txt{position:absolute;left:0;right:0;top:870px;text-align:center;font:900 170px/1 Inter;letter-spacing:-.03em;color:#fff}
+#secs .txt .g{color:#F2C14E}
+#secs svg{position:absolute;left:190px;top:610px;width:700px;height:700px}
+/* listing card */
+#lcard{left:90px;top:470px;width:900px;height:1000px;border-radius:56px;padding:36px;box-sizing:border-box;transform-style:preserve-3d}
+#lcard .ph{height:380px;border-radius:36px;background:linear-gradient(160deg,#24402F,#0f2219);display:flex;align-items:center;justify-content:center;font-size:210px;position:relative}
+#lcard .ph i{position:absolute;width:60px;height:60px;border:8px solid #F2C14E}
+#lcard .tt{margin-top:30px;font:800 52px Inter;color:#0d1a14}
+#lcard .pr{font:700 110px/1.1 Grot;color:#a7740f}
+#lcard .ds{font:600 34px/1.4 Inter;color:rgba(13,26,20,.62);height:100px}
+#post{position:absolute;left:36px;right:36px;bottom:36px;height:126px;border-radius:63px;background:linear-gradient(#FFD978,#E3AE3B);color:#111;font:900 50px Inter;display:flex;align-items:center;justify-content:center;box-shadow:0 0 50px rgba(242,193,78,.45)}
+#toast{position:absolute;left:50%;top:-40px;background:#9be3b4;color:#0d1a14;font:900 48px Inter;padding:20px 46px;border-radius:50px;opacity:0;box-shadow:0 14px 40px rgba(0,0,0,.4);white-space:nowrap}
+/* subscriptions */
+#card{left:90px;top:520px;width:900px;height:430px;border-radius:52px;padding:34px 40px;box-sizing:border-box}
+#card .hd{font:600 28px Inter;color:rgba(13,26,20,.5);display:flex;align-items:center;gap:12px}
+#card .ti{font:800 54px/1.1 Inter;color:#0d1a14;margin-top:14px;white-space:nowrap}
+#card .tr{position:relative;height:18px;border-radius:9px;background:rgba(13,26,20,.1);margin-top:40px}
+#card .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,#c9952a,#F2C14E,#ffe08a)}
+#card .th{position:absolute;top:-24px;width:120px;height:66px;border-radius:33px;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#card .lb{display:flex;justify-content:space-between;font:600 26px Inter;color:rgba(13,26,20,.5);margin-top:26px}
+#card .lb b{font:700 40px Grot;color:#0d1a14}
+#card .su{font:500 52px Inter;color:rgba(13,26,20,.42);margin-top:14px;white-space:nowrap}
+.sr{position:absolute;left:90px;width:900px;height:110px;border-radius:34px;display:flex;align-items:center;gap:22px;padding:0 30px;box-sizing:border-box;font:700 36px Inter;color:#0d1a14}
+.sr .e{font-size:44px}.sr small{display:block;font:600 24px Inter;color:rgba(13,26,20,.5)}
+.sr .p{margin-left:auto;font:700 36px Grot}
+.sr .tg{font:900 24px Inter;letter-spacing:.06em;color:#fff;background:#e5484d;border-radius:30px;padding:10px 18px;min-width:120px;text-align:center}
+.sr.gone .nm,.sr.gone .p{text-decoration:line-through;opacity:.45}.sr.gone .tg{background:#2e5a43;color:#9be3b4}
+/* tabs */
+#pill{height:124px;border-radius:62px;background:#fff;box-shadow:0 24px 60px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font:700 54px Inter;color:#0d1a14;white-space:nowrap;z-index:3}
+#seg{left:90px;top:885px;width:900px;height:150px;border-radius:75px;background:linear-gradient(140deg,rgba(14,40,28,.8),rgba(6,22,14,.72));border:2px solid rgba(255,255,255,.28);box-shadow:0 30px 80px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.2)}
+#segi{left:90px;top:885px;width:900px;height:150px;z-index:4}
+#segi .it{position:absolute;top:0;width:300px;height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font:700 30px Inter;color:#fff}
+#segi .it svg{width:50px;height:50px}
+#dot{position:absolute;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe9a8,#F2C14E 45%,#b8861f);box-shadow:0 0 30px rgba(242,193,78,.6);opacity:0;z-index:5}
+/* calendar */
+#cal{left:0;top:0;width:1080px;height:1920px;background:#f7f8f6;overflow:hidden}
+#cal .mo{position:absolute;left:90px;top:690px;font:800 64px Inter;color:#0d1a14}
+#cal .wd,#cal .dt{position:absolute;left:90px;width:900px;display:flex}
+#cal .wd{top:830px;font:600 30px Inter;color:rgba(13,26,20,.4)}
+#cal .dt{top:920px;font:700 66px Inter;color:#0d1a14}
+#cal .wd span,#cal .dt span{flex:1;text-align:center}
+#cal .dt span.dim{color:rgba(13,26,20,.3)}
+#chip{position:absolute;left:540px;top:1100px;height:90px;border-radius:45px;background:linear-gradient(#ffe08a,#F2C14E);box-shadow:0 10px 30px rgba(201,149,42,.45);font:800 44px Inter;color:#0d1a14;display:flex;align-items:center;justify-content:center;white-space:nowrap;padding:0 44px;transform:translateX(-50%)}
+#cal .bt{position:absolute;left:0;right:0;top:1660px;height:1px;background:rgba(13,26,20,.1)}
+#cal .tb{position:absolute;top:1700px;font:600 36px Inter;color:#1e7a52}
+#eddie{position:absolute;z-index:6;border-radius:50%}
+#eddie svg{width:100%;height:100%;display:block}
+/* final */
+#s2{left:90px;top:1200px;width:740px;height:108px;border-radius:54px;display:flex;align-items:center;padding:0 38px;box-sizing:border-box;font:500 44px Inter;color:#0d1a14}
+#s2 .q{margin-left:20px;white-space:pre}
+.cur{display:inline-block;width:4px;height:48px;background:#1e7a52;margin-left:4px;vertical-align:middle;border-radius:2px}
+.cb{position:absolute;top:1200px;width:108px;height:108px;border-radius:54px;display:flex;align-items:center;justify-content:center}
+#title{position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none;z-index:13;transform-style:preserve-3d}
+#title .L{position:absolute;left:0;top:0;font:700 44px Grot;color:#0d1a14;white-space:pre;transform-origin:0 0;opacity:0}
+#sub{left:0;right:0;top:990px;text-align:center;font:600 40px Inter;color:rgba(255,255,255,.9)}
+#sub b{color:#F2C14E;font-weight:700}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:20;pointer-events:none}
+</style></head><body>
+<canvas id="wall" width="540" height="960"></canvas>
+<div id="gl"></div>
+<div id="stage"><div id="cam">
+ <div id="hook"><div id="hGlow"></div><div id="hRing"></div><div id="hRing2"></div><div id="hTop">There's</div><div id="hNumW"><div id="hNumS">€1,240</div><div id="hNumF">€1,240</div></div><div id="hSub"></div></div>
+ <div class="a dglass" id="strip"><div id="capsule"></div><div class="lab" id="labs"><span>PHOTO</span><span>VIDEO</span><span>SCAN</span><span>PORTRAIT</span><span>PANO</span></div></div>
+ <div id="shut"><i></i></div>
+ <div class="brk" id="k1" style="border-right:0;border-bottom:0;border-top-left-radius:28px"></div><div class="brk" id="k2" style="border-left:0;border-bottom:0;border-top-right-radius:28px"></div>
+ <div class="brk" id="k3" style="border-right:0;border-top:0;border-bottom-left-radius:28px"></div><div class="brk" id="k4" style="border-left:0;border-top:0;border-bottom-right-radius:28px"></div>
+ <div class="a dglass" id="scard"><div class="hd"><span id="shd">Scanning…</span><b>LIVE</b></div><canvas id="scanC" width="852" height="640"></canvas><div class="ft"><span class="l">Found in this room</span><span class="v" id="sval">€0</span></div></div>
+ <div class="a" id="secs"><svg viewBox="0 0 700 700"><circle cx="350" cy="350" r="320" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="16"/><circle id="ring" cx="350" cy="350" r="320" fill="none" stroke="#F2C14E" stroke-width="16" stroke-linecap="round" transform="rotate(-90 350 350)" stroke-dasharray="2011" stroke-dashoffset="2011"/></svg><div class="txt" id="stt"></div></div>
+ <div class="a glass" id="lcard"><div class="ph"><span>📺</span><i style="left:26px;top:26px;border-right:0;border-bottom:0;border-top-left-radius:16px"></i><i style="right:26px;top:26px;border-left:0;border-bottom:0;border-top-right-radius:16px"></i><i style="left:26px;bottom:26px;border-right:0;border-top:0;border-bottom-left-radius:16px"></i><i style="right:26px;bottom:26px;border-left:0;border-top:0;border-bottom-right-radius:16px"></i></div>
+  <div class="tt">43" smart TV, works perfectly</div><div class="pr">€180</div><div class="ds" id="lds"></div><div id="post">Post it ✨<div id="toast">✅ Listed!</div></div></div>
+ <div class="a glass" id="card"><div class="hd"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="#1e7a52" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="7" r="2.6" stroke="#1e7a52" stroke-width="2.2" fill="none"/><circle cx="10" cy="17" r="2.6" stroke="#1e7a52" stroke-width="2.2" fill="none"/></svg>Subscriptions</div>
+  <div class="ti" id="cti"></div><div class="tr"><i id="cfill"></i><div class="th" id="cth"></div></div><div class="lb"><span>Every month</span><b id="cval">€148</b></div><div class="su" id="csu"></div></div>
+ <div class="a glass sr" id="r0" style="top:1000px"><span class="e">📺</span><span class="nm">Streaming B<small>Same shows as A</small></span><span class="p">€11</span><span class="tg">REMOVE</span></div>
+ <div class="a glass sr" id="r1" style="top:1130px"><span class="e">🏋️</span><span class="nm">Gym<small>Not used since June</small></span><span class="p">€39</span><span class="tg">REMOVE</span></div>
+ <div class="a glass sr" id="r2" style="top:1260px"><span class="e">📸</span><span class="nm">Photo editor<small>Trial ends Friday</small></span><span class="p">€5</span><span class="tg">REMOVE</span></div>
+ <div class="a" id="seg"></div>
+ <div class="a" id="segi">
+  <div class="it" id="i0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/><circle cx="12" cy="12" r="3"/></svg>Scan it</div>
+  <div class="it" id="i1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8" r="1.6"/></svg>Sell it</div>
+  <div class="it" id="i2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8.5"/><path d="M15 8.5a4 4 0 1 0 0 7M7.5 11h6M7.5 13.5h6" stroke-linecap="round"/></svg>Save it</div>
+ </div>
+ <div class="a" id="pill"></div><div id="dot"></div>
+ <div class="a" id="cal"><div class="mo">December</div>
+  <div class="wd"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+  <div class="dt"><span class="dim">30</span><span>1</span><span>2</span><span></span><span>4</span><span>5</span><span>6</span></div>
+  <div id="eddie"></div><div id="chip" style="opacity:0"></div><div class="bt"></div><div class="tb" style="left:90px">Calendars</div><div class="tb" style="right:90px">Inbox</div></div>
+ <div class="a glass" id="s2"><svg width="46" height="46" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" stroke="#1e7a52" stroke-width="2.4" fill="none"/><path d="M15.5 15.5L21 21" stroke="#1e7a52" stroke-width="2.6" stroke-linecap="round"/></svg><span class="q" id="s2q"></span><span class="cur" id="s2c"></span></div>
+ <div class="a glass cb" id="b1" style="left:854px"><svg width="44" height="44" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="#0d1a14" stroke-width="2.4" stroke-linecap="round"/></svg></div>
+ <div class="a" id="sub">Coming soon · <b>@sofamoney.official</b></div>
+ <div id="cap"></div>
+</div></div>
+<div id="title"></div>
+<canvas id="fx" width="1080" height="1920"></canvas>
+<div id="flash"></div>
+<canvas id="grain" width="540" height="960"></canvas>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const W=1080,H=1920;
+// ---------------- timeline (s), same numbers in audio.py ----------------
+const T={h1:.12,whip:3.28,h2:3.35,dive:3.95,land:4.42,p1:4.45,scan:5.55,p2:5.8,secs:7.32,p3:7.4,sell:8.15,p4:8.3,tap:9.2,subs:9.42,p5:9.55,push:11.3,G:11.42,p6:11.5,circ:12.62,H:13.08,p7:13.15,I:14.25,fly:15.15,total:16.8};window.T=T;
+const WO={h1:[0,.32,1.5,1.76,2.18,2.44,2.54,2.74],h2:[0,.3,.4,.52,.7],p1:[0,.22,.36,.64,.86,.94],p2:[0,.38,.52,.82,.98,1.18],p3:[0,.22],p4:[0,.24,.42,.58,.78],p5:[0,.2,.38,.56,1.0,1.3],p6:[0,.32,.6,.66,.98,1.02],p7:[0,.32]};
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));const lerp=(a,b,k)=>a+(b-a)*k;
+const eo=x=>1-Math.pow(1-clamp(x),3);const eio=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const eox=x=>{x=clamp(x);return x>=1?1:1-Math.pow(2,-10*x)};
+const eiox=x=>{x=clamp(x);return x===0?0:x===1?1:x<.5?Math.pow(2,20*x-10)/2:(2-Math.pow(2,-20*x+10))/2};
+const ein=x=>{x=clamp(x);return x*x*x};
+const eob=x=>{x=clamp(x);const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const $=id=>document.getElementById(id);
+const rr=(g,x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r)};
+// ---------------- the silky green + gold wallpaper (drawn in viewport coordinates) ----------------
+function band(g,pts,fill){g.beginPath();g.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=6)g.bezierCurveTo(pts[i],pts[i+1],pts[i+2],pts[i+3],pts[i+4],pts[i+5]);g.closePath();g.fillStyle=fill;g.fill()}
+function drawWall(g,s,ox,oy,t){g.setTransform(s,0,0,s,ox,oy);
+ const bg=g.createLinearGradient(0,-300,0,2250);bg.addColorStop(0,'#04140d');bg.addColorStop(.42,'#0b2c1e');bg.addColorStop(.78,'#061a11');bg.addColorStop(1,'#020a06');g.fillStyle=bg;g.fillRect(-120,-320,1320,2600);
+ const p=t*.22,a=Math.sin(p),b=Math.cos(p*.8);
+ const blob=(x,y,r,c)=>{const rg=g.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,c);rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.fillRect(x-r,y-r,2*r,2*r)};
+ blob(860+40*a,330,760,'rgba(242,193,78,.16)');blob(150,1350+40*b,860,'rgba(40,160,110,.20)');blob(700,980,600,'rgba(30,110,78,.18)');
+ // back fold: wide soft band sweeping up to the top right
+ let lg=g.createLinearGradient(100,1500,1000,300);lg.addColorStop(0,'rgba(18,80,56,0)');lg.addColorStop(.4,'rgba(28,112,78,.55)');lg.addColorStop(.75,'rgba(44,140,98,.35)');lg.addColorStop(1,'rgba(20,70,48,0)');
+ band(g,[-150,1250+30*a, 200,1080+20*b, 520,820-30*a, 820,560+20*a, 1000,420, 1150,360-20*b, 1260,300, 1260,900, 1260,900, 1260,900, 900,1000+30*a, 500,1250, -150,1700],lg);
+ // middle fold: the silky ribbon with a bright gold edge (the diagonal line of light)
+ lg=g.createLinearGradient(0,1650,900,700);lg.addColorStop(0,'rgba(10,46,31,.95)');lg.addColorStop(.45,'rgba(22,96,66,.9)');lg.addColorStop(.7,'rgba(14,64,44,.85)');lg.addColorStop(1,'rgba(8,36,24,.6)');
+ const e=[-150,1720+30*b, 240,1500+30*a, 560,1220-20*b, 840,980+30*a, 1020,830, 1160,760, 1260,700];
+ band(g,[...e, 1260,2300, 1260,2300, 1260,2300, 600,2300, -150,2300, -150,2300],lg);
+ g.save();g.beginPath();g.moveTo(e[0],e[1]);for(let i=2;i<e.length;i+=6)g.bezierCurveTo(e[i],e[i+1],e[i+2],e[i+3],e[i+4],e[i+5]);
+ g.strokeStyle='rgba(255,226,160,.95)';g.lineWidth=3.2;g.shadowColor='rgba(242,193,78,.95)';g.shadowBlur=26*s;g.stroke();g.lineWidth=12;g.strokeStyle='rgba(242,193,78,.12)';g.shadowBlur=0;g.stroke();g.restore();
+ // sheen just under the edge
+ lg=g.createLinearGradient(0,0,0,400);g.save();g.beginPath();g.moveTo(e[0],e[1]);for(let i=2;i<e.length;i+=6)g.bezierCurveTo(e[i],e[i+1],e[i+2],e[i+3],e[i+4],e[i+5]);
+ g.lineTo(1260,880);g.bezierCurveTo(1000,1000,700,1250+20*a,-150,1950);g.closePath();const sg=g.createLinearGradient(400,1000,600,1300);sg.addColorStop(0,'rgba(120,230,170,.22)');sg.addColorStop(1,'rgba(120,230,170,0)');g.fillStyle=sg;g.fill();g.restore();
+ // front fold, dark, bottom
+ lg=g.createLinearGradient(0,1500,0,2200);lg.addColorStop(0,'rgba(4,20,13,.0)');lg.addColorStop(.3,'rgba(4,20,13,.85)');lg.addColorStop(1,'rgba(2,10,6,1)');
+ band(g,[-150,2000, 300,1780+30*a, 700,1720, 1260,1560+20*b, 1260,2300, 1260,2300, 1260,2300, 600,2300, -150,2300, -150,2300],lg);
+ g.setTransform(1,0,0,1,0,0)}
+const wallC=$('wall'),wallG=wallC.getContext('2d');
+{const g=$('grain').getContext('2d'),r=rng(7),im=g.createImageData(540,960);for(let i=0;i<im.data.length;i+=4){const v=r()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}g.putImageData(im,0,0)}
+
+// ---------------- opener: a 3D phone floating over a sunset cloud sea ----------------
+const renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(W,H);renderer.setPixelRatio(1);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;$('gl').appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const tex=c=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+{const c=cv(8,512),g=c.getContext('2d'),lg=g.createLinearGradient(0,0,0,512);lg.addColorStop(0,'#12102f');lg.addColorStop(.1,'#2a2156');lg.addColorStop(.2,'#6a3f72');lg.addColorStop(.28,'#c46c72');lg.addColorStop(.34,'#f2a172');lg.addColorStop(.38,'#f9c08e');lg.addColorStop(.5,'#eea28c');lg.addColorStop(1,'#b87894');g.fillStyle=lg;g.fillRect(0,0,8,512);scene.background=tex(c)}
+const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.5;
+scene.add(new THREE.HemisphereLight(0xffc9b0,0x6a3d6a,.9));
+const sun=new THREE.DirectionalLight(0xffb27a,2.2);sun.position.set(3,1.2,-4);scene.add(sun);
+const fillL=new THREE.DirectionalLight(0xc8b8ff,.6);fillL.position.set(-2,1,4);scene.add(fillL);
+// clouds: three painted layers at different depths (puffy tops lit by the sunset, mauve shadows), so they slide past each other
+function paintClouds(w,h,seed,n,top,sz,bl){const c=cv(w,h),g=c.getContext('2d'),r=rng(seed);
+ const gs=()=>{let u=0;for(let i=0;i<4;i++)u+=r();return (u-2)/1.15};   // rough gaussian
+ const P=[];for(let i=0;i<n;i++){const cy=top+Math.pow(r(),1.15)*(h-top),d=(cy-top)/(h-top),cs=sz*(.55+r()*.9)*(.45+1.4*d),cx=r()*w;
+  for(let k=0;k<14;k++)P.push([cx+gs()*cs*1.7,cy-Math.abs(gs())*cs*.7+cs*.25,cs*(.32+r()*.5)])}
+ P.sort((a,b)=>a[1]-b[1]);
+ for(const [x,y,rad] of P){const rg=g.createRadialGradient(x+rad*.18,y-rad*.32,rad*.05,x,y,rad);
+  rg.addColorStop(0,'rgba(255,232,220,1)');rg.addColorStop(.5,'rgba(246,200,190,1)');rg.addColorStop(.85,'rgba(222,165,180,.95)');rg.addColorStop(1,'rgba(190,130,165,0)');
+  g.fillStyle=rg;g.beginPath();g.arc(x,y,rad,0,7);g.fill()}
+ const c2=cv(w,h),g2=c2.getContext('2d');g2.filter=`blur(${bl}px)`;g2.drawImage(c,0,0);   // soften once, not per puff
+ const t=new THREE.CanvasTexture(c2);t.colorSpace=THREE.SRGBColorSpace;return t}
+const clouds=new THREE.Group();scene.add(clouds);
+for(const [z,w,h,y,seed,n,sz,tint,op,bl] of[[-60,90,14,-2.0,3,300,30,[1,.92,.95],.92,2],[-22,34,10,-2.55,5,120,56,[1,.97,.97],1,5],[-6.5,13,5,-2.15,9,46,90,[1,1,1],1,9]]){
+ const tw_=2048,th=Math.round(tw_*h/w);const tx=paintClouds(tw_,th,seed,n,th*.05,sz*tw_/1024,bl);
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,opacity:op,color:new THREE.Color(...tint)}));
+ m.position.set(0,y-h/2+h*.05,z);clouds.add(m)}
+// horizon haze over the far clouds
+{const c=cv(8,256),g=c.getContext('2d'),lg=g.createLinearGradient(0,0,0,256);lg.addColorStop(0,'rgba(249,192,142,0)');lg.addColorStop(.45,'rgba(249,192,142,.55)');lg.addColorStop(1,'rgba(240,170,150,0)');g.fillStyle=lg;g.fillRect(0,0,8,256);
+ const hz=new THREE.Mesh(new THREE.PlaneGeometry(140,6),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));hz.position.set(0,-1.9,-40);scene.add(hz)}
+const sunS=new THREE.Sprite(new THREE.SpriteMaterial({map:(()=>{const c=cv(128,128),g=c.getContext('2d'),rg=g.createRadialGradient(64,64,0,64,64,64);rg.addColorStop(0,'rgba(255,245,220,1)');rg.addColorStop(.25,'rgba(255,200,140,.6)');rg.addColorStop(1,'rgba(255,160,100,0)');g.fillStyle=rg;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})(),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+sunS.position.set(7,-1.2,-64);sunS.scale.setScalar(30);scene.add(sunS);
+// phone: titanium body, black glass, the lock screen on it
+const phone=new THREE.Group();scene.add(phone);const PW=.74,PH=1.6,PD=.075;
+{const ti=new THREE.MeshStandardMaterial({color:0x8d8f94,metalness:.9,roughness:.25,envMapIntensity:1.3});
+ phone.add(new THREE.Mesh(new RoundedBoxGeometry(PW,PH,PD,6,.11),ti));
+ for(const [y,h] of[[.42,.12],[.24,.18],[.02,.18]]){const b=new THREE.Mesh(new RoundedBoxGeometry(.012,h,.03,2,.005),ti);b.position.set(-PW/2-.004,y,0);phone.add(b)}
+ const b=new THREE.Mesh(new RoundedBoxGeometry(.012,.26,.03,2,.005),ti);b.position.set(PW/2+.004,.3,0);phone.add(b)}
+const scrC=cv(560,1224),scrG=scrC.getContext('2d'),scrT=tex(scrC);
+const SW=.725,SH=SW*1224/560;
+const scr=new THREE.Mesh(new THREE.PlaneGeometry(SW,SH),new THREE.MeshBasicMaterial({map:scrT,transparent:true,toneMapped:false}));scr.position.z=PD/2+.0012;phone.add(scr);
+const glare=new THREE.Mesh(new THREE.PlaneGeometry(SW,SH),new THREE.MeshBasicMaterial({map:(()=>{const c=cv(128,256),g=c.getContext('2d'),lg=g.createLinearGradient(0,0,128,256);lg.addColorStop(.3,'rgba(255,255,255,0)');lg.addColorStop(.45,'rgba(255,255,255,.18)');lg.addColorStop(.55,'rgba(255,255,255,0)');g.fillStyle=lg;g.fillRect(0,0,128,256);return new THREE.CanvasTexture(c)})(),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.6}));
+glare.position.z=PD/2+.002;phone.add(glare);
+// phone screen during the fly-in: the camera UI it lands on (wallpaper + shutter + mode bar)
+const VX=10,VY=132;
+function drawScreen(t){const g=scrG;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,560,1224);
+ g.save();g.beginPath();g.roundRect(0,0,560,1224,74);g.fillStyle='#000';g.fill();g.beginPath();g.roundRect(9,9,542,1206,66);g.clip();
+ drawWall(g,.5,VX,VY,t);g.setTransform(.5,0,0,.5,VX,VY);
+ g.fillStyle='#fff';g.beginPath();g.arc(540,780,80,0,7);g.fill();g.lineWidth=12;g.strokeStyle='rgba(6,20,13,.85)';g.beginPath();g.arc(540,780,59,0,7);g.stroke();
+ rr(g,90,954,900,92,46);g.fillStyle='rgba(10,30,20,.72)';g.fill();g.font='700 30px Inter';g.textBaseline='middle';g.textAlign='left';
+ let x=450-labW[0]/2;['PHOTO','VIDEO','SCAN','PORTRAIT','PANO'].forEach((l,i)=>{g.fillStyle=i===0?'#F2C14E':'rgba(255,255,255,.82)';g.fillText(l,90+x+26,1000);x+=labW[i]});
+ g.setTransform(1,0,0,1,0,0);g.fillStyle='#000';g.beginPath();g.roundRect(205,26,150,44,22);g.fill();g.restore();scrT.needsUpdate=true}
+const camera=new THREE.PerspectiveCamera(35,W/H,.05,200);
+const composer=new EffectComposer(renderer);composer.setPixelRatio(1);composer.setSize(W,H);composer.addPass(new RenderPass(scene,camera));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W/2,H/2),.35,.6,.9));composer.addPass(new OutputPass());
+const camEnd=new THREE.Vector3(0,0,PD/2+.0012+(SW*540/560/(W/H))/(2*Math.tan(THREE.MathUtils.degToRad(17.5))));   // screen exactly fills the frame
+function opener(t){
+ const kf=eox((t-T.whip)/(T.dive-T.whip)),kd=eiox((t-T.dive)/(T.land-.03-T.dive));
+ const p0=new THREE.Vector3(-.35,.3,4.1);camera.position.copy(p0.lerp(camEnd,kd));camera.lookAt(new THREE.Vector3(0,-.05,0).lerp(new THREE.Vector3(0,0,0),kd));camera.updateProjectionMatrix();
+ phone.position.set(lerp(1.4,0,kf)*(1-kd),lerp(2.2,0,kf)*(1-kd)+.03*Math.sin(t*3)*(1-kd),lerp(-7,0,kf)*(1-kd));
+ phone.rotation.set(lerp(.7,-.05,kf)*(1-kd),lerp(Math.PI*2.6,.3,kf)*(1-kd),lerp(-.6,.04,kf)*(1-kd));
+ clouds.children.forEach((m,i)=>m.position.x=-(t-T.whip)*[.4,1,2.2][i]);drawScreen(t);composer.render();
+ $('gl').style.filter=kf<1?`blur(${(1-kf)*10}px)`:kd>0&&kd<1?`blur(${Math.sin(kd*Math.PI)*7}px)`:'none'}
+
+// ---------------- helpers ----------------
+function words(el,text,base,offs,gold=[]){el.innerHTML='';const ws=text.split(' ');return ws.map((w,i)=>{if(i)el.appendChild(document.createTextNode(' '));const s=document.createElement('span');s.className='w'+(gold.includes(i)?' gd':'');s.textContent=w;el.appendChild(s);return {s,at:base+offs[i]}})}
+function stepWords(L,t,d=.28,bl=10,dy=18,pop=.1){for(const o of L){const k=eox((t-o.at)/d);o.s.style.opacity=k;o.s.style.filter=k<.99?`blur(${(1-k)*bl}px)`:'none';o.s.style.transform=`translateY(${(1-k)*dy}px) scale(${1+pop*Math.exp(-(t-o.at)*9)*(t>=o.at?1:0)})`}}
+function typed(ws,t){let out='';for(const [w,s,e] of ws){if(t<s)break;out+=(out?' ':'')+w.slice(0,Math.ceil(w.length*clamp((t-s)/Math.max(.1,e-s))))}return out}
+const blink=(t,ts)=>t<ts+.05||Math.floor((t-ts)*2.4)%2===0?1:0;
+const meas=cv(10,10).getContext('2d');const tw=(txt,font)=>{meas.font=font;return meas.measureText(txt).width};
+const box=(el,x,y,w,h)=>{el.style.left=x+'px';el.style.top=y+'px';el.style.width=w+'px';el.style.height=h+'px'};
+const cam=$('cam');
+// ---------------- particles: coins, sparks, confetti (deterministic) ----------------
+const fx=$('fx'),fg=fx.getContext('2d');const BU=[];const burst=(t,x,y,n,kind,pow=1,life=0,dir=null,spread=2)=>BU.push({t,x,y,n,kind,pow,life,dir,spread,seed:BU.length*131+17});
+function star(g,x,y,r){g.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,rad=i%2?r*.28:r;g.lineTo(x+Math.cos(a)*rad,y+Math.sin(a)*rad)}g.closePath();g.fill()}
+function drawFX(t){fg.clearRect(0,0,1080,1920);
+ for(const b of BU){const a=t-b.t;if(a<0||a>1.8)continue;const r=rng(b.seed);
+  for(let i=0;i<b.n;i++){const ang=b.dir===null?r()*Math.PI*2:b.dir+(r()-.5)*b.spread,sp=(260+r()*720)*b.pow,vx=Math.cos(ang)*sp,vy=Math.sin(ang)*sp*.8-420*b.pow,spin=5+r()*12,ph=r()*6,sz=b.kind==='coin'?18+r()*18:b.kind==='spark'?12+r()*18:10+r()*12,hue=r();
+   const life=b.life||(b.kind==='spark'?.8:1.6);if(a>life)continue;const k=1-Math.exp(-a*2.2);const x=b.x+vx*k/2.2,y=b.y+vy*k/2.2+(b.kind==='spark'?120:850)*a*a;const al=1-Math.pow(a/life,2);fg.globalAlpha=al;
+   if(b.kind==='coin'){fg.save();fg.translate(x,y);fg.rotate(ph);fg.scale(Math.max(.14,Math.abs(Math.cos(a*spin+ph))),1);const gr=fg.createRadialGradient(-sz*.35,-sz*.35,1,0,0,sz);gr.addColorStop(0,'#fff3c4');gr.addColorStop(.5,'#F2C14E');gr.addColorStop(1,'#9c6c0e');fg.fillStyle=gr;fg.beginPath();fg.arc(0,0,sz,0,7);fg.fill();fg.lineWidth=2.5;fg.strokeStyle='rgba(120,80,10,.7)';fg.stroke();fg.fillStyle='rgba(110,70,10,.8)';fg.font=`700 ${sz*1.15}px Grot`;fg.textAlign='center';fg.textBaseline='middle';fg.fillText('€',0,2);fg.restore()}
+   else if(b.kind==='spark'){fg.fillStyle=hue<.5?'#fff6d8':'#F2C14E';star(fg,x,y,sz*(1-a/life*.5))}
+   else{fg.save();fg.translate(x,y);fg.rotate(a*spin+ph);fg.scale(1,Math.cos(a*spin*1.3+ph));fg.fillStyle=['#F2C14E','#ff7eb6','#7ef0e0','#ffffff','#6fd36f'][Math.floor(hue*5)];fg.fillRect(-sz/2,-sz/4,sz,sz/2);fg.restore()}}}
+ fg.globalAlpha=1}
+// ---------------- content ----------------
+const ITEMS=[['📺','TV','€180'],['🎮','Console','€140'],['⌚','Watch','€400'],['🎸','Guitar','€90'],['🚲','Bike','€160'],['🔊','Speaker','€80'],['📱','Old phone','€120'],['☕','Coffee machine','€70']];
+const HC=ITEMS.map(([e,n,p],i)=>{const d=document.createElement('div');d.className='hc glass';d.innerHTML=`<span class="e">${e}</span><span>${n}</span><span class="p">${p}</span>`;$(i%2?'hRing2':'hRing').appendChild(d);return d});
+const HSUB=words($('hSub'),'hiding in your living room.',T.h1,WO.h1.slice(3),[3,4]);
+const CAP={h2:['Here\'s how to find it.',T.h2,WO.h2,[]],p1:['Point your camera at a room.',T.p1,WO.p1,[2]],p2:['Sofa Money finds what it\'s worth,',T.p2,WO.p2,[0,1]],p4:['It writes the ad for you,',T.p4-.1,[0,.1,.34,.52,.68,.88],[3]]};
+const CAPW={};for(const k in CAP){CAPW[k]=null}
+function showCap(t){const segs=[['h2',T.h2-.05,T.land-.05],['p1',T.p1,T.scan+.1],['p2',T.p2-.05,T.secs],['p4',T.p4-.15,T.tap+.15]];const cap=$('cap');let on=null;
+ for(const [k,a,b] of segs)if(t>=a&&t<b)on=[k,a,b];
+ if(!on){cap.style.opacity=0;cap.dataset.k='';return}
+ const [k,a,b]=on;if(cap.dataset.k!==k){CAPW[k]=words(cap,CAP[k][0],CAP[k][1],CAP[k][2],CAP[k][3]);cap.dataset.k=k}
+ stepWords(CAPW[k],t,.26,12,22,.1);const ko=eio((t-(b-.18))/.18);cap.style.opacity=1-ko;cap.style.filter=ko>0?`blur(${ko*12}px)`:'none';cap.style.transform=`translateY(${-ko*40}px)`}
+const STT=words($('stt'),'in seconds.',T.p3,WO.p3);STT[1].s.classList.add('g');
+const CTI=words($('cti'),'and cuts the subscriptions',T.p5,WO.p5.slice(0,4));
+const CSU=words($('csu'),'you forgot.',T.p5,WO.p5.slice(4));
+const LABS=[...$('labs').children];const labW=[];
+const EDSVG=`<svg viewBox="0 0 120 120"><defs><radialGradient id="eg" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff0c0"/><stop offset=".55" stop-color="#f2cf78"/><stop offset="1" stop-color="#c99a34"/></radialGradient></defs><circle cx="60" cy="60" r="58" fill="url(#eg)" stroke="#b8892a" stroke-width="3"/><circle cx="60" cy="60" r="50" fill="none" stroke="#e8b54a" stroke-width="5"/><text x="60" y="31" text-anchor="middle" font-family="Grot" font-weight="700" font-size="15" fill="#5a3a0a">€</text><g id="eyes"><ellipse cx="44" cy="54" rx="9.5" ry="11" fill="#fffaf0" stroke="#5a3a0a" stroke-width="2"/><ellipse cx="76" cy="54" rx="9.5" ry="11" fill="#fffaf0" stroke="#5a3a0a" stroke-width="2"/><circle cx="45.5" cy="55" r="6" fill="#5a3a0a"/><circle cx="77.5" cy="55" r="6" fill="#5a3a0a"/><circle cx="43.5" cy="52" r="2.2" fill="#fff"/><circle cx="75.5" cy="52" r="2.2" fill="#fff"/></g><ellipse cx="30" cy="69" rx="6.5" ry="3.8" fill="#ff7a6e" opacity=".5"/><ellipse cx="90" cy="69" rx="6.5" ry="3.8" fill="#ff7a6e" opacity=".5"/><path d="M38 71 Q60 101 82 71 Z" fill="#5a3a0a"/><ellipse cx="60" cy="86" rx="8.5" ry="4.8" fill="#e0605a"/></svg>`;
+$('eddie').innerHTML=EDSVG;
+const TITLE='Sofa Money';const TL=[...TITLE].map(ch=>{const s=document.createElement('span');s.className='L';s.textContent=ch;$('title').appendChild(s);return s});
+// scan room drawing (line art, gold), scan sweep, price tags
+const scC=$('scanC'),scG=scC.getContext('2d');const TAGS=[['TV','€180',.5,.2,T.p2+.78],['Speaker','€80',.17,.45,T.p2+.92],['Guitar','€90',.83,.5,T.p2+1.06],['Console','€140',.48,.62,T.p2+1.2]];
+function drawScan(t){const g=scG,w=852,h=640;g.clearRect(0,0,w,h);const bg=g.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#0d2419');bg.addColorStop(1,'#07150e');g.fillStyle=bg;g.fillRect(0,0,w,h);
+ const fr=a=>`rgba(255,214,120,${a})`;g.lineWidth=5;g.strokeStyle=fr(.75);g.lineJoin='round';
+ rr(g,300,90,250,150,10);g.stroke();g.beginPath();g.moveTo(425,240);g.lineTo(425,268);g.stroke();rr(g,330,268,190,22,8);g.stroke();   // TV + console shelf
+ rr(g,130,380,600,170,40);g.stroke();rr(g,170,330,520,90,30);g.stroke();   // sofa
+ rr(g,90,190,70,200,14);g.stroke();g.beginPath();g.arc(125,250,20,0,7);g.stroke();g.beginPath();g.arc(125,330,30,0,7);g.stroke();   // speaker
+ g.beginPath();g.ellipse(720,420,44,60,0,0,7);g.stroke();g.beginPath();g.moveTo(720,360);g.lineTo(720,190);g.stroke();rr(g,705,170,30,30,6);g.stroke();   // guitar
+ rr(g,360,300,140,40,8);g.stroke();   // console box under TV area
+ g.strokeStyle='rgba(255,214,120,.12)';g.lineWidth=2;for(let x=0;x<w;x+=56){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}for(let y=0;y<h;y+=56){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}
+ const a=t-T.p2;if(a>-.2&&a<.95){const sy=((a+.2)/.55%1)*h;const lg=g.createLinearGradient(0,sy-90,0,sy);lg.addColorStop(0,fr(0));lg.addColorStop(1,fr(.85));g.fillStyle=lg;g.fillRect(0,sy-90,w,90);g.fillStyle='#fff6d8';g.fillRect(0,sy-3,w,4)}
+ for(const [n,p,x,y,at] of TAGS){const k=eob(clamp((t-at)/.3));if(k<=0)continue;const cx=x*w,cy=y*h;g.save();g.translate(cx,cy);g.scale(k,k);
+  g.fillStyle='rgba(12,26,18,.9)';rr(g,-110,-40,220,80,22);g.fill();g.strokeStyle='#F2C14E';g.lineWidth=4;rr(g,-110,-40,220,80,22);g.stroke();
+  g.fillStyle='#F2C14E';g.font='700 36px Grot';g.textAlign='center';g.textBaseline='middle';g.fillText(`${n} ${p}`,0,2);g.restore()}}
+// ---------------- frame ----------------
+const HITS=[[0,1.3],[T.h1+WO.h1[1],.8],[T.whip,1],[T.land,.7],[T.p1+.98,.9],[T.p2+1.18,.8],[T.p3,1],[T.p3+.22,1.1],[T.tap+.05,.9],[T.p6,.6],[T.p6+.6,.6],[T.p6+.98,.6],[T.H,.8],[T.fly+.72,1.2]];
+const shake=t=>{let x=0,y=0;for(const [h,a] of HITS){const d=t-h;if(d<0||d>.5)continue;const e=a*Math.exp(-d*14);x+=e*14*Math.sin(d*83);y+=e*10*Math.cos(d*71)}return[x,y]};
+const punch=t=>{let s=0;for(const [h,a] of HITS){const d=t-h;if(d<0||d>.5)continue;s+=a*.035*Math.exp(-d*10)}return s};
+// bursts
+burst(0,120,900,10,'coin',.9,0,Math.PI,1.4);burst(0,960,900,10,'coin',.9,0,0,1.4);burst(0,540,880,16,'spark',1);burst(T.h1+WO.h1[1],110,1000,9,'coin',.8,0,Math.PI,1.4);burst(T.h1+WO.h1[1],970,1000,9,'coin',.8,0,0,1.4);
+ITEMS.forEach((_,i)=>burst(i*.08+.05,540+Math.sin((i%2?-1:1)*1.1*(i*.08)+Math.floor(i/2)*Math.PI/2+(i%2)*.6)*380,i%2?1430:470,5,'spark',.6));
+burst(T.p1+.98,540,780,22,'spark',1.1);
+TAGS.forEach(([n,p,x,y,at])=>burst(at,70+44+x*852,420+110+y*640,9,'coin',.55));
+burst(T.p2+1.18,760,1330,24,'coin',.9);burst(T.p3+.22,540,960,30,'spark',1.3);
+burst(T.tap+.08,540,1400,60,'confetti',1.3);burst(T.tap+.08,540,1400,16,'coin',.9);
+burst(T.H+.05,540,960,20,'spark',1);burst(T.fly+.72,540,700,26,'coin',1.3,.95);burst(T.fly+.72,540,760,30,'spark',1.4);burst(T.fly+.72,540,700,50,'confetti',1.2,1.1);
+window.renderAt=function(t){
+ // ---- 3D phone fly-in + dive (between the hook and the camera UI)
+ const glOn=t>=T.whip-.02&&t<T.land+.02;$('gl').style.display=glOn?'block':'none';$('gl').style.opacity=clamp((t-T.whip+.02)/.12);if(glOn)opener(t);
+ drawWall(wallG,.5,0,0,t);wallC.style.opacity=t<T.whip+.15?1:clamp((t-(T.land-.14))/.12);
+ let cs=1,rx=0,ry=0,ox=540,oy=960;
+ // ---- HOOK
+ {const h=$('hook');const kw=eiox((t-T.whip)/.32);h.style.opacity=1-kw;h.style.display=t>T.whip+.35?'none':'block';
+  h.style.transform=`scale(${1+kw*.9})`;h.style.filter=kw>0?`blur(${kw*24}px)`:'none';
+  const s=1+.12*Math.exp(-t*7)+.07*Math.exp(-Math.max(0,t-T.h1-WO.h1[1])*8)*(t>T.h1+WO.h1[1]?1:0);
+  $('hNumW').style.transform=`rotateX(${10+4*Math.sin(t*1.6)}deg) rotateY(${-12+14*Math.sin(t*1.1)}deg) scale(${s})`;
+  $('hNumF').style.backgroundPosition=`${lerp(120,-20,(t*.55)%1)}% 0`;
+  $('hTop').style.opacity=1;$('hTop').style.transform=`scale(${1+.12*Math.exp(-Math.max(0,t-T.h1)*9)*(t>=T.h1?1:0)})`;
+  stepWords(HSUB,t,.25,10,20,.12);HSUB.forEach(o=>{if(t<o.at){o.s.style.opacity=.55;o.s.style.transform='none'}o.s.style.filter='none'});
+  // two 3D carousels of item cards, above and below the text, spinning opposite ways
+  HC.forEach((d,i)=>{const j=Math.floor(i/2),dir=i%2?-1:1,th=dir*t*1.1+j*Math.PI/2+(i%2)*.6,x=Math.sin(th)*380,z=Math.cos(th)*240,y=Math.sin(t*2.2+i)*10;const k=eob(clamp((t-i*.08)/.32));
+   d.style.transform=`translate3d(${x}px,${y}px,${z}px) scale(${Math.max(.001,k)})`;d.style.opacity=clamp(k)*lerp(.35,1,(z+240)/480);d.style.zIndex=Math.round(z+300)})}
+ // ---- CAMERA UI (the phone lands on it)
+ {const s=$('strip'),sh=$('shut');const on=t>=T.land-.06&&t<T.scan+.45;const ko=eio((t-T.scan)/.35);
+  s.style.opacity=on?(1-ko):0;s.style.filter=ko>0?`blur(${ko*14}px)`:'none';s.style.translate=`0 ${ko*80}px`;
+  const sel=t<T.p1+WO.p1[2]?0:t<T.p1+WO.p1[5]?1:2;const kk=eox((t-(sel===0?T.land:sel===1?T.p1+WO.p1[2]:T.p1+WO.p1[5]))/.3);
+  const xs=[];let acc=0;LABS.forEach(l=>{xs.push(acc);acc+=l.offsetWidth});const cxOf=i=>xs[i]+LABS[i].offsetWidth/2;
+  const prev=sel===0?0:sel-1,cxs=lerp(cxOf(prev),cxOf(sel),kk),wcap=lerp(LABS[prev].offsetWidth,LABS[sel].offsetWidth,kk);
+  $('labs').style.left=(450-cxs)+'px';LABS.forEach((l,i)=>l.classList.toggle('on',i===sel&&kk>.5));const cap=$('capsule');cap.style.left=(450-wcap/2+6)+'px';cap.style.width=(wcap-12)+'px';
+  // shutter: pressed on "room", then it grows into the scan card
+  const km=eiox((t-T.scan)/.42);const A=[460,700,160,160,80],B=[70,420,940,1060,56];const R=A.map((v,i)=>lerp(v,B[i],km));
+  sh.style.opacity=t>=T.land-.06&&t<T.scan+.5?1:0;box(sh,R[0],R[1],R[2],R[3]);sh.style.borderRadius=R[4]+'px';sh.style.background=km>0?`rgba(14,40,28,${km})`:'#fff';
+  sh.firstChild.style.opacity=1-km*3;const pr=t-(T.p1+WO.p1[5]+.06);sh.firstChild.style.scale=pr>0&&pr<.25?1-.15*Math.sin(pr/.25*Math.PI):1;
+  const kb=sel===2?eob(clamp((t-T.p1-WO.p1[5])/.35)):0,kbo=eio((t-T.scan)/.25),g=lerp(170,0,kb);
+  [[130-g,330-g],[830+g,330-g],[130-g,1090+g],[830+g,1090+g]].forEach(([x,y],i)=>{const el=$('k'+(i+1));el.style.left=x+'px';el.style.top=y+'px';el.style.opacity=kb*(1-kbo)})}
+ {const f=t-(T.p1+WO.p1[5]+.08);$('flash').style.opacity=f>0&&f<.3?.55*(1-f/.3):0}
+ if(t>=T.land&&t<T.scan){const k=eio((t-T.land)/1.1);cs=lerp(1.08,1.0,k);rx=lerp(4,0,k);ry=lerp(-6,2,k)}
+ // ---- SCAN CARD
+ {const c=$('scard');const kin=eox((t-T.scan-.3)/.3),ko=eiox((t-T.secs)/.3);c.style.opacity=t<T.scan+.28?0:kin*(1-ko);
+  c.style.transform=`translateZ(${ko*300}px) scale(${1+ko*.2})`;c.style.filter=ko>0?`blur(${ko*20}px)`:'none';drawScan(t);
+  $('shd').textContent=t<T.p2+.78?'Scanning…':'Living room';const kv=eox((t-(T.p2+.78))/.7);$('sval').textContent='€'+Math.round(490*kv);
+  $('sval').style.transform=`scale(${1+.14*Math.exp(-Math.max(0,t-T.p2-1.18)*9)*(t>T.p2+1.18?1:0)})`;
+  if(t>=T.scan&&t<T.secs){const k=eio((t-T.scan)/1.7);cs=lerp(1.0,1.05,k);rx=lerp(-3,3,k);ry=lerp(4,-4,k)}}
+ // ---- IN SECONDS
+ {const e=$('secs');const kin=eox((t-T.secs)/.22),ko=eiox((t-T.sell+.08)/.28);e.style.opacity=t<T.secs?0:kin*(1-ko);e.style.filter=ko>0?`blur(${ko*20}px)`:'none';e.style.transform=`translateY(${-ko*300}px)`;
+  STT.forEach((o,i)=>{const k=eox((t-o.at)/.22);o.s.style.opacity=k;o.s.style.transform=`scale(${lerp(1.9,1,k)})`;o.s.style.filter=k<.99?`blur(${(1-k)*12}px)`:'none'});
+  $('ring').setAttribute('stroke-dashoffset',String(2011*(1-eio((t-T.p3)/.7))))}
+ // ---- LISTING CARD: flips in, the ad writes itself, "Post it" is tapped, confetti
+ {const c=$('lcard');const kin=eox((t-T.sell)/.4),ko=eiox((t-T.subs)/.35);c.style.opacity=t<T.sell?0:clamp(kin*2)*(1-ko);
+  c.style.transform=`translateX(${-ko*1300}px) rotateY(${(1-kin)*-95+ko*35}deg)`;c.style.filter=ko>0?`blur(${ko*14}px)`:'none';
+  $('lds').textContent=typed([['Great',T.p4,T.p4+.15],['picture,',T.p4+.15,T.p4+.32],['barely',T.p4+.32,T.p4+.48],['used.',T.p4+.48,T.p4+.62],['Remote',T.p4+.62,T.p4+.76],['included.',T.p4+.76,T.p4+.92]],t);
+  const p=t-T.tap;$('post').style.transform=`scale(${p>0&&p<.18?.93:1})`;const kt=eob(clamp((p-.06)/.3));$('toast').style.opacity=p>.06?1:0;$('toast').style.transform=`translate(-50%,-100%) scale(${kt})`;
+  if(t>=T.sell&&t<T.subs){const k=eio((t-T.sell)/1.2);cs=lerp(1.0,1.05,k);ry=lerp(-6,3,k);rx=lerp(3,-2,k)}}
+ // ---- SUBSCRIPTIONS: rows fall off as they are cut, the slider drags the total down
+ {const c=$('card');const kin=eox((t-T.subs)/.4),kp=eiox((t-T.push)/.32);c.style.opacity=t<T.subs?0:kin*(1-clamp((kp-.5)/.5));
+  c.style.transform=`translateX(${(1-kin)*800}px) rotateY(${(1-kin)*-40}deg)`;c.style.filter=kin<1||kp>0?`blur(${Math.max((1-kin)*16,kp*22)}px)`:'none';stepWords(CTI,t);stepWords(CSU,t);
+  const kv=eiox((t-(T.p5+WO.p5[3]))/1.0),pct=lerp(1,.63,kv);$('cfill').style.width=(pct*100)+'%';$('cth').style.left=(pct*700)+'px';$('cval').textContent='€'+Math.round(lerp(148,93,kv));
+  ['r0','r1','r2'].forEach((id,i)=>{const r=$(id);const ki=eox((t-T.subs-.15-i*.07)/.35),cut=T.p5+WO.p5[1]+i*.26,kc=clamp((t-cut-.25)/.7);r.classList.toggle('gone',t>=cut);
+   r.style.opacity=t<T.subs?0:ki*(1-kc);r.style.transform=`translate(${(1-ki)*600+kc*(i-1)*120}px,${kc*kc*700}px) rotate(${kc*(i%2?14:-12)}deg) scale(${1+.08*Math.exp(-Math.max(0,t-cut)*12)*(t>=cut?1:0)})`;
+   r.querySelector('.tg').textContent=t>=cut?'REMOVED ✓':'REMOVE'});
+  if(t>=T.subs-.05&&t<T.G){const k=eio((t-T.subs)/1.8);cs=lerp(1,1.05,k);rx=lerp(4,0,k);ry=lerp(6,-3,k);if(kp>0){ox=90+40+pct*700+60;oy=520+34+28+14+62+40+9;cs*=lerp(1,4.2,kp)}}}
+ // ---- TABS: thumb -> pill -> Scan / Sell / Save, then the selector becomes a circle that opens the calendar
+ {const p=$('pill'),sg=$('seg');const kin=eox((t-T.G)/.3);const tx=typed([['Scan',T.p6,T.p6+.25],['it.',T.p6+.32,T.p6+.45]],t)||' ';
+  const ksg=eiox((t-(T.p6+.47))/.35);const pw=Math.max(150,tw(tx,'700 54px Inter')+110);
+  const sel=t<T.p6+WO.p6[2]?0:t<T.p6+WO.p6[4]?1:2;const km=eox((t-(sel===0?T.p6:T.p6+WO.p6[sel*2]))/.3);const prev=Math.max(0,sel-1);
+  const segx=i=>90+8+i*296;const selX=lerp(segx(prev),segx(sel),sel===0?1:km);
+  const kc=eiox((t-T.circ)/.22),kx=eiox((t-T.circ-.22)/.24);
+  let R=[540-pw/2,898,pw,124,62];const SEL=[selX,893,292,134,67];if(ksg>0)R=R.map((v,i)=>lerp(v,SEL[i],ksg));
+  const CIRC=[465,885,150,150,75];if(kc>0)R=R.map((v,i)=>lerp(v,CIRC[i],kc));
+  if(kx>0){const s=lerp(150,2600,ein(kx));R=[540-s/2,960-s/2,s,s,s/2]}
+  box(p,R[0],R[1],R[2],R[3]);p.style.borderRadius=R[4]+'px';p.style.opacity=t<T.G||t>T.H+.02?0:kin;p.style.filter=kin<1?`blur(${(1-kin)*20}px)`:'none';
+  p.textContent=ksg>0?'':tx;p.style.background=kx>0?'#f7f8f6':'#fff';p.style.scale=1+.08*Math.exp(-Math.max(0,t-T.p6-WO.p6[sel*2])*10)*(ksg>0?1:0);
+  for(const el of[sg,$('segi')]){el.style.opacity=t<T.G?0:ksg*(1-kc);el.style.filter=ksg<1&&ksg>0?`blur(${(1-ksg)*10}px)`:'none'}
+  ['i0','i1','i2'].forEach((id,i)=>{$(id).style.left=(i*300)+'px';const under=ksg>.5&&Math.abs((R[0]+R[2]/2)-(90+150+i*300))<110;$(id).style.color=under?'#0d1a14':'#fff'});
+  const d=$('dot'),kd=eox((t-T.circ-.1)/.22);const ds=lerp(0,70,kd)+lerp(0,80,eiox((t-T.circ-.22)/.24));d.style.opacity=t<T.circ+.08||t>T.H+.05?0:1;box(d,540-ds/2,960-ds/2,ds,ds);
+  if(t>=T.G&&t<T.H){cs=lerp(1.05,1,eio((t-T.G)/1.1));rx=lerp(-3,2,eio((t-T.G)/1.1));ry=lerp(-5,3,eio((t-T.G)/1.1))}}
+ // ---- CALENDAR: Euro Eddie bounces in as "today", the chip types "coming soon"
+ {const c=$('cal');const ko=eio((t-T.I)/.35);c.style.opacity=t<T.H?0:1-ko;c.style.filter=ko>0?`blur(${ko*16}px)`:'none';c.style.scale=1+ko*.1;
+  const e=$('eddie');const kk=eob(clamp((t-T.H)/.4)),sz=150;box(e,540-sz/2,960-sz/2,sz,sz);const a=t-T.H;
+  e.style.rotate=`${(1-clamp((t-T.H)/.4))*-200+Math.sin(a*7)*8*(a>.4?1:0)}deg`;e.style.scale=lerp(.4,1,kk)+.07*Math.abs(Math.sin(a*6))*(a>.4?1:0);
+  e.style.translate=`0 ${-Math.abs(Math.sin(a*6))*22*(a>.4?1:0)}px`;
+  const ch=$('chip');const ct=typed([['coming',T.p7,T.p7+.3],['soon',T.p7+.32,T.p7+.6]],t);const kc=eob(clamp((t-(T.p7-.12))/.3));
+  ch.style.opacity=t<T.p7-.12?0:1;ch.textContent=ct||' ';ch.style.minWidth=(lerp(90,tw('coming soon','800 44px Inter')+88,eox((t-T.p7)/.5)))+'px';ch.style.scale=lerp(.4,1,kc);
+  if(t>=T.H&&t<T.I+.5){cs=lerp(1,1.06,eio((t-T.H)/1.2));rx=0;ry=0;oy=960}}
+ // ---- FINAL: search types the name, letters fly up into a big gold 3D title
+ {const s=$('s2'),b1=$('b1');const kin=eox((t-T.I-.12)/.4),ko=eio((t-T.fly-.15)/.35);
+  for(const el of[s,b1]){el.style.opacity=t<T.I?0:kin*(1-ko);el.style.translate=`0 ${(1-kin)*120}px`;el.style.filter=kin<1||ko>0?`blur(${Math.max((1-kin)*16,ko*14)}px)`:'none'}
+  const ty=typed([['Sofa',T.I+.3,T.I+.55],['Money',T.I+.6,T.I+.9]],t);$('s2q').textContent=t<T.fly?ty:'';$('s2c').style.opacity=t<T.fly?blink(t,T.I+.9):0;
+  const x0=90+38+46+20,y0=1200+54-26;let sx=x0,bx=0;const bigF='700 150px Grot',bigW=tw(TITLE,bigF),gx=540-bigW/2;
+  TL.forEach((L,i)=>{const ch=TITLE[i];const k=eox((t-T.fly-i*.035)/.65);const on=t>=T.fly;
+   const x=lerp(sx,gx+bx,k),y=lerp(y0,740,k)-Math.sin(k*Math.PI)*180,sc=lerp(1,150/44,k);
+   L.style.opacity=on?1:0;L.style.transform=`translate(${x}px,${y}px) scale(${sc}) rotateX(${(1-k)*70}deg)`;L.style.filter=k>.02&&k<.9?`blur(${Math.sin(k*Math.PI)*3}px)`:'none';
+   L.style.color=k>.35?'#F2C14E':'#0d1a14';L.style.textShadow=k>.35?'0 1px 0 #d9a83a,0 2px 0 #b8861f,0 3px 0 #9a6f18,0 4px 0 #7d5912,0 10px 18px rgba(0,0,0,.45)':'none';
+   sx+=tw(ch,'700 44px Grot');bx+=tw(ch,bigF)});
+  const kt=eox((t-T.fly-.8)/.5);$('title').style.transform=`perspective(1600px) rotateX(${lerp(14,4,eio((t-T.fly)/1.6))}deg) scale(${1+punch(t)})`;$('title').style.transformOrigin='540px 760px';
+  $('sub').style.opacity=t<T.fly+.75?0:kt;$('sub').style.translate=`0 ${(1-kt)*30}px`;$('sub').style.filter=kt<1?`blur(${(1-kt)*10}px)`:'none';
+  if(t>=T.I){cs=lerp(1.0,1.07,eio((t-T.I)/2.5));rx=lerp(3,0,eio((t-T.I)/2));ry=lerp(-3,2,eio((t-T.I)/2.5))}}
+ showCap(t);
+ const [sx_,sy_]=shake(t);cs*=1+punch(t);
+ cam.style.transformOrigin=`${ox}px ${oy}px`;cam.style.transform=`translate3d(${sx_}px,${sy_}px,0) rotateX(${rx}deg) rotateY(${ry}deg) scale(${cs})`;
+ wallC.style.transform=`scale(${1+(cs-1)*.35}) rotate(${ry*.08}deg) translate(${sx_*.3}px,${sy_*.3}px)`;wallC.style.filter=`blur(${2.2+Math.max(0,cs-1)*10}px)`;
+ drawFX(t);
+};
+// ---------------- load ----------------
+await Promise.all(['500 40px Inter','600 40px Inter','700 40px Inter','800 40px Inter','900 40px Inter','700 40px Grot'].map(f=>document.fonts.load(f)));
+LABS.forEach(l=>labW.push(l.offsetWidth));
+window.ready=true;
+</script></body></html>
