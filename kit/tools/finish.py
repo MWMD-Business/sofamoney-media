@@ -34,7 +34,7 @@ def main(video, audio, out):
             print(f'WARNING: video is {dv:.2f} s but audio is {da:.2f} s. The finished file uses the shorter one.')
         cmd = ['ffmpeg', '-y', '-loglevel', 'error', '-i', video, '-i', leveled, '-map', '0:v:0', '-map', '1:a:0',
                '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-maxrate', '16M', '-bufsize', '16M',
-               '-pix_fmt', 'yuv420p', '-r', '30', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000',
+               '-pix_fmt', 'yuv420p', '-r', os.environ.get('FPS', '30'), '-c:a', 'aac', '-b:a', '192k', '-ar', '48000',
                '-movflags', '+faststart', '-shortest', tmp]
         if subprocess.run(cmd).returncode != 0:
             sys.exit('ffmpeg failed, nothing written')

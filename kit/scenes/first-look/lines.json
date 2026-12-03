@@ -1,0 +1,11 @@
+[
+ {"id": "l1", "voice": "am_fenrir", "text": "Here's a first look at Sofa Money.", "speed": 1.0},
+ {"id": "l1b", "voice": "am_fenrir", "text": "Watch.", "speed": 0.95},
+ {"id": "l2", "voice": "am_fenrir", "text": "So, you want to find the money hiding in your home?", "speed": 1.0},
+ {"id": "l3", "voice": "am_fenrir", "text": "Point your camera at a room,", "speed": 1.0},
+ {"id": "l4", "voice": "am_fenrir", "text": "and see what everything is worth,", "speed": 1.0},
+ {"id": "l5", "voice": "am_fenrir", "text": "in seconds.", "speed": 1.0},
+ {"id": "l6", "voice": "am_fenrir", "text": "Or cut the subscriptions you forgot about.", "speed": 1.0},
+ {"id": "l7", "voice": "am_fenrir", "text": "Scan it. Sell it. Save it.", "speed": 1.0},
+ {"id": "l8", "voice": "am_fenrir", "text": "Coming soon.", "speed": 0.95}
+]

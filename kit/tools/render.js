@@ -68,7 +68,7 @@ function usage() {
   } else {
     if (!a || !b || !c) usage();
     fs.mkdirSync(path.dirname(path.resolve(c)), { recursive: true });
-    const fps = 30, s = Number(a), e = Number(b);
+    const fps = Number(process.env.FPS || 30), s = Number(a), e = Number(b);   // FPS=60 for extra-smooth motion
     const tmp = c + '.tmp.mp4';   // renamed when ffmpeg finishes, so a stopped render never looks finished
     const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-',
       '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '17', '-pix_fmt', 'yuv420p', tmp], { stdio: ['pipe', 'inherit', 'inherit'] });

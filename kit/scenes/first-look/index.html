@@ -1,0 +1,397 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- "First look at Sofa Money": UI motion piece in the style of a silky phone-UI reel (Mohammed's reference, 3 Dec).
+     One sentence spoken by the narrator; each phrase appears inside a different phone element, and every element
+     morphs into the next with no cuts: 3D phone over a sunset cloud sea -> dive into its lock screen -> notification ->
+     camera mode selector (SCAN) -> search with results -> "in seconds." window -> subscriptions slider -> pill ->
+     Scan/Sell/Save tabs -> calendar with Euro Eddie as "today" -> search bar -> big gold "Sofa Money".
+     Render at 60 fps (FPS=60). Timings match audio.py. No Demo/Example labels, no real brands, all designs original. -->
+<style>
+@font-face{font-family:Inter;font-weight:500;src:url(/node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2)}
+@font-face{font-family:Inter;font-weight:600;src:url(/node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2)}
+@font-face{font-family:Inter;font-weight:700;src:url(/node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2)}
+@font-face{font-family:Inter;font-weight:800;src:url(/node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2)}
+@font-face{font-family:Grot;font-weight:700;src:url(/node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#03110b;font-family:Inter;color:#0d1a14}
+canvas{display:block}
+#wall{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:50% 50%}
+#grain{position:absolute;left:0;top:0;width:1080px;height:1920px;opacity:.07;mix-blend-mode:overlay;pointer-events:none;z-index:30}
+#gl{position:absolute;left:0;top:0;z-index:5}
+#stage{position:absolute;inset:0;perspective:1800px;perspective-origin:50% 48%;z-index:10}
+#cam{position:absolute;inset:0;transform-style:preserve-3d}
+.a{position:absolute;opacity:0}
+.w{display:inline-block;white-space:pre}
+.glass{background:linear-gradient(140deg,rgba(255,255,255,.84),rgba(226,244,234,.62));border:2px solid rgba(255,255,255,.8);box-shadow:0 34px 90px rgba(0,16,8,.45),inset 0 2px 0 rgba(255,255,255,.95)}
+.dglass{background:linear-gradient(140deg,rgba(18,44,32,.72),rgba(6,20,13,.62));border:1.5px solid rgba(255,255,255,.16);box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}
+.ic{display:inline-block;vertical-align:middle}
+/* opener pills */
+.pill0{position:absolute;padding:20px 34px;border-radius:60px;font:600 40px Inter;color:#1b1420;background:linear-gradient(140deg,rgba(255,255,255,.9),rgba(255,236,228,.7));border:2px solid rgba(255,255,255,.85);box-shadow:0 20px 50px rgba(60,20,40,.35);opacity:0;white-space:nowrap;z-index:12}
+/* lock screen */
+#ldate{left:0;right:0;top:232px;text-align:center;font:600 44px Inter;color:rgba(255,255,255,.92)}
+#lclock{left:0;right:0;top:282px;text-align:center;font:700 250px/1 Inter;letter-spacing:-.02em;color:rgba(255,255,255,.95)}
+/* notification */
+#notif{left:90px;top:560px;width:900px;border-radius:52px;padding:30px 36px 34px 150px;box-sizing:border-box;min-height:200px}
+#notif .t{font:700 36px Inter;color:#0d1a14}
+#notif .now{position:absolute;right:36px;top:32px;font:500 30px Inter;color:rgba(13,26,20,.45)}
+#notif .b{font:500 42px/1.24 Inter;color:#13241b;margin-top:6px}
+#micon{position:absolute;z-index:11;border-radius:26px;overflow:hidden;opacity:0;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+#micon img{width:100%;height:100%;display:block}
+#micon .sh{position:absolute;inset:0;border-radius:50%;background:#fff;opacity:0}
+#micon .sh i{position:absolute;inset:14%;border-radius:50%;background:#fff;box-shadow:0 0 0 6px rgba(6,20,13,.85)}
+/* camera selector */
+#strip{left:90px;top:954px;width:900px;height:92px;border-radius:46px;overflow:hidden}
+#strip .lab{position:absolute;top:0;height:92px;display:flex;align-items:center;font:700 30px Inter;letter-spacing:.08em;color:rgba(255,255,255,.82);white-space:nowrap}
+#strip .lab span{display:inline-block;padding:0 26px}
+#strip .lab span.on{color:#F2C14E}
+#capsule{position:absolute;top:14px;height:64px;border-radius:32px;background:rgba(255,255,255,.12);border:2px solid rgba(242,193,78,.75);box-shadow:0 0 24px rgba(242,193,78,.25)}
+.brk{position:absolute;width:110px;height:110px;border:9px solid #F2C14E;opacity:0;filter:drop-shadow(0 0 14px rgba(242,193,78,.8))}
+/* search */
+#search{left:90px;top:728px;width:900px;height:104px;border-radius:52px;display:flex;align-items:center;padding:0 40px;box-sizing:border-box;font:500 42px Inter;color:#0d1a14}
+#search .q{margin-left:22px;white-space:pre}
+.cur{display:inline-block;width:4px;height:48px;background:#1e7a52;margin-left:4px;vertical-align:middle;border-radius:2px}
+#res{left:90px;top:852px;width:900px;border-radius:44px;padding:18px;box-sizing:border-box}
+#res .r{height:86px;display:flex;align-items:center;gap:22px;padding:0 24px;border-radius:26px;font:600 36px Inter;color:#13241b;opacity:0}
+#res .r.sel{background:rgba(30,122,82,.14)}
+#res .r .e{font-size:42px;width:52px;text-align:center}
+#res .r .s{font:500 26px Inter;color:rgba(13,26,20,.5);margin-top:2px}
+#res .r .p{margin-left:auto;font:700 38px Grot;color:#a7740f}
+/* big text window */
+#big{left:0;top:0;width:1080px;height:1920px;background:radial-gradient(120% 80% at 50% 40%,#123a29 0%,#06170f 55%,#020805 100%);overflow:hidden}
+#big .txt{position:absolute;left:0;right:0;top:820px;text-align:center;font:800 150px Inter;letter-spacing:-.02em;color:#fff}
+#big .txt .g{color:#F2C14E}
+#hud{position:absolute;left:70px;top:300px;width:110px;height:250px;border-radius:55px;background:rgba(255,255,255,.92);display:flex;align-items:flex-end;justify-content:center;padding-bottom:36px;box-sizing:border-box}
+#hud i{position:absolute;left:0;right:0;bottom:0;border-radius:0 0 55px 55px;background:#F2C14E}
+#player{position:absolute;left:120px;right:120px;bottom:150px;height:90px;border-radius:45px;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.2);display:flex;align-items:center;gap:30px;padding:0 40px;font:600 30px Inter;color:#fff;opacity:0}
+#player .bar{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.25);position:relative}
+#player .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#F2C14E}
+/* slider card */
+#card{left:90px;top:720px;width:900px;height:440px;border-radius:52px;padding:34px 40px;box-sizing:border-box;transform-style:preserve-3d}
+#card .hd{font:600 28px Inter;color:rgba(13,26,20,.5);display:flex;align-items:center;gap:12px}
+#card .ti{font:800 58px/1.1 Inter;letter-spacing:-.01em;color:#0d1a14;margin-top:16px;white-space:nowrap}
+#card .tr{position:relative;height:18px;border-radius:9px;background:rgba(13,26,20,.1);margin-top:44px}
+#card .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,#c9952a,#F2C14E,#ffe08a)}
+#card .th{position:absolute;top:-24px;width:120px;height:66px;border-radius:33px;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.25),inset 0 -2px 0 rgba(0,0,0,.05)}
+#card .lb{display:flex;justify-content:space-between;font:600 26px Inter;color:rgba(13,26,20,.5);margin-top:26px}
+#card .lb b{font:700 30px Grot;color:#0d1a14}
+#card .su{font:500 56px Inter;color:rgba(13,26,20,.42);margin-top:22px;white-space:nowrap}
+/* pill + segmented */
+#pill{height:124px;border-radius:62px;background:#fff;box-shadow:0 24px 60px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font:700 54px Inter;color:#0d1a14;white-space:nowrap;z-index:3}
+#seg{left:90px;top:885px;width:900px;height:150px;border-radius:75px;background:linear-gradient(140deg,rgba(14,40,28,.78),rgba(6,22,14,.7));border:2px solid rgba(255,255,255,.28);box-shadow:0 30px 80px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.3)}
+#segi{left:90px;top:885px;width:900px;height:150px;z-index:4}
+#segi .it{position:absolute;top:0;width:300px;height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font:700 28px Inter;color:rgba(255,255,255,.8);z-index:4}
+#segi .it svg{width:46px;height:46px}
+#dot{position:absolute;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe9a8,#F2C14E 45%,#b8861f);box-shadow:0 0 30px rgba(242,193,78,.6);opacity:0;z-index:5}
+/* calendar */
+#cal{left:0;top:0;width:1080px;height:1920px;background:#f7f8f6;overflow:hidden}
+#cal .mo{position:absolute;left:90px;top:690px;font:800 64px Inter;color:#0d1a14}
+#cal .wd,#cal .dt{position:absolute;left:90px;width:900px;display:flex}
+#cal .wd{top:830px;font:600 30px Inter;color:rgba(13,26,20,.4)}
+#cal .dt{top:920px;font:700 66px Inter;color:#0d1a14}
+#cal .wd span,#cal .dt span{flex:1;text-align:center}
+#cal .dt span.dim{color:rgba(13,26,20,.3)}
+#chip{position:absolute;left:540px;top:1090px;height:84px;border-radius:42px;background:linear-gradient(#ffe08a,#F2C14E);box-shadow:0 10px 30px rgba(201,149,42,.45);font:700 40px Inter;color:#0d1a14;display:flex;align-items:center;justify-content:center;white-space:nowrap;padding:0 40px;transform:translateX(-50%)}
+#cal .bt{position:absolute;left:0;right:0;top:1660px;height:1px;background:rgba(13,26,20,.1)}
+#cal .tb{position:absolute;top:1700px;font:600 36px Inter;color:#1e7a52}
+#eddie{position:absolute;z-index:6;opacity:0;border-radius:50%}
+#eddie svg{width:100%;height:100%;display:block}
+/* final */
+#s2{left:90px;top:1200px;width:740px;height:108px;border-radius:54px;display:flex;align-items:center;padding:0 38px;box-sizing:border-box;font:500 44px Inter;color:#0d1a14}
+#s2 .q{margin-left:20px;white-space:pre}
+.cb{position:absolute;top:1200px;width:108px;height:108px;border-radius:54px;display:flex;align-items:center;justify-content:center;color:#0d1a14}
+#title{position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none;z-index:8;transform-style:preserve-3d}
+#title .L{position:absolute;left:0;top:0;font:700 44px Grot;color:#0d1a14;white-space:pre;transform-origin:0 0;opacity:0}
+#sub{left:0;right:0;top:990px;text-align:center;font:600 40px Inter;color:rgba(255,255,255,.88);letter-spacing:.02em}
+#sub b{color:#F2C14E;font-weight:700}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:20;pointer-events:none}
+</style></head><body>
+<canvas id="wall" width="540" height="960"></canvas>
+<div id="gl"></div>
+<div class="pill0" id="p1">First look at</div><div class="pill0" id="p2">Sofa Money</div>
+<div id="stage"><div id="cam">
+ <div class="a" id="ldate">Thursday 3 December</div><div class="a" id="lclock">9:41</div>
+ <div class="a glass" id="notif"><div class="t">Sofa Money</div><div class="now">now</div><div class="b" id="nb"></div></div>
+ <div class="a dglass" id="strip"><div id="capsule"></div><div class="lab" id="labs"><span>PHOTO</span><span>VIDEO</span><span>SCAN</span><span>PORTRAIT</span><span>PANO</span></div></div>
+ <div class="brk" id="k1" style="border-right:0;border-bottom:0;border-top-left-radius:26px"></div><div class="brk" id="k2" style="border-left:0;border-bottom:0;border-top-right-radius:26px"></div>
+ <div class="brk" id="k3" style="border-right:0;border-top:0;border-bottom-left-radius:26px"></div><div class="brk" id="k4" style="border-left:0;border-top:0;border-bottom-right-radius:26px"></div>
+ <div class="a glass" id="search"><svg class="ic" width="44" height="44" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" stroke="#1e7a52" stroke-width="2.4" fill="none"/><path d="M15.5 15.5L21 21" stroke="#1e7a52" stroke-width="2.6" stroke-linecap="round"/></svg><span class="q" id="sq"></span><span class="cur" id="sc"></span></div>
+ <div class="a glass" id="res">
+  <div class="r sel"><span class="e">🛋️</span><div><div>Living room</div><div class="s">5 things worth selling</div></div><span class="p">€490</span></div>
+  <div class="r"><span class="e">📺</span><div><div>43" TV</div><div class="s">Works perfectly</div></div><span class="p">€180</span></div>
+  <div class="r"><span class="e">🎮</span><div><div>Games console</div><div class="s">+ 2 controllers</div></div><span class="p">€140</span></div>
+  <div class="r"><span class="e">🎸</span><div><div>Acoustic guitar</div><div class="s">Barely played</div></div><span class="p">€90</span></div>
+  <div class="r"><span class="e">🔊</span><div><div>Speaker</div><div class="s">Bluetooth</div></div><span class="p">€80</span></div>
+ </div>
+ <div class="a" id="big"><div id="hud"><i id="hudf"></i><svg width="46" height="46" viewBox="0 0 24 24" style="position:relative"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="#0d1a14"/></svg></div><div class="txt" id="bt"></div>
+  <div id="player"><svg width="34" height="34" viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.5" fill="#fff"/><rect x="14" y="4" width="5" height="16" rx="1.5" fill="#fff"/></svg><div class="bar"><i id="pbar"></i></div><span>0:02</span></div></div>
+ <div class="a glass" id="card"><div class="hd"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="#1e7a52" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="7" r="2.6" stroke="#1e7a52" stroke-width="2.2" fill="none"/><circle cx="10" cy="17" r="2.6" stroke="#1e7a52" stroke-width="2.2" fill="none"/></svg>Subscriptions</div>
+  <div class="ti" id="cti"></div><div class="tr"><i id="cfill"></i><div class="th" id="cth"></div></div><div class="lb"><span>Every month</span><b id="cval">€148</b></div><div class="su" id="csu"></div></div>
+ <div class="a" id="seg"></div>
+ <div class="a" id="segi">
+  <div class="it" id="i0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/><circle cx="12" cy="12" r="3"/></svg>Scan it</div>
+  <div class="it" id="i1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8" r="1.6"/></svg>Sell it</div>
+  <div class="it" id="i2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8.5"/><path d="M15 8.5a4 4 0 1 0 0 7M7.5 11h6M7.5 13.5h6" stroke-linecap="round"/></svg>Save it</div>
+ </div>
+ <div class="a" id="pill"></div><div id="dot"></div>
+ <div class="a" id="cal"><div class="mo">December</div>
+  <div class="wd"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+  <div class="dt"><span class="dim">30</span><span>1</span><span>2</span><span></span><span>4</span><span>5</span><span>6</span></div>
+  <div id="eddie"></div><div id="chip" style="opacity:0"></div><div class="bt"></div><div class="tb" style="left:90px">Calendars</div><div class="tb" style="right:90px">Inbox</div></div>
+ <div class="a glass" id="s2"><svg class="ic" width="46" height="46" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" stroke="#1e7a52" stroke-width="2.4" fill="none"/><path d="M15.5 15.5L21 21" stroke="#1e7a52" stroke-width="2.6" stroke-linecap="round"/></svg><span class="q" id="s2q"></span><span class="cur" id="s2c"></span></div>
+ <div class="a glass cb" id="b1" style="left:854px"><svg width="44" height="44" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="#0d1a14" stroke-width="2.4" stroke-linecap="round"/></svg></div>
+ <div class="a glass cb" id="b2" style="left:972px;width:0"></div>
+ <div class="a" id="sub">Coming soon · <b>@sofamoney.official</b></div>
+</div></div>
+<div id="micon"><img id="miconimg"><div class="sh"><i></i></div></div>
+<div id="title"></div>
+<div id="flash"></div>
+<canvas id="grain" width="540" height="960"></canvas>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const W=1080,H=1920;
+// ---------------- timeline (s), same numbers in audio.py ----------------
+const T={l1:.35,l1b:2.12,dive:2.3,B:3.0,l2:3.2,C:5.55,l3:5.75,D:7.2,l4:7.4,E:9.05,l5:9.25,win:10.05,F:10.6,l6:10.95,push:13.05,G:13.3,l7:13.55,circ:14.95,H:15.58,l8:15.7,I:16.7,fly:17.75,total:20.2};window.T=T;
+// word offsets inside each voice line (measured from the generated voice)
+const WO={l1:[0,.3,.36,.54,.74,.86,1.08],l2:[0,.22,.38,.52,.66,.82,.98,1.2,1.54,1.72,1.86],l3:[0,.22,.36,.66,.88,.98],l4:[0,.16,.32,.48,.82,1.08],
+ l4e:[.16,.32,.48,.82,1.08,1.3],l5:[0,.24],l6:[0,.22,.42,.58,1.0,1.36,1.66],l7:[0,.34,.62,.7,1.0,1.08],l8:[0,.32]};
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));const lerp=(a,b,k)=>a+(b-a)*k;
+const eo=x=>1-Math.pow(1-clamp(x),3);const eio=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const eox=x=>{x=clamp(x);return x>=1?1:1-Math.pow(2,-10*x)};   // silky exponential ease-out
+const eiox=x=>{x=clamp(x);return x===0?0:x===1?1:x<.5?Math.pow(2,20*x-10)/2:(2-Math.pow(2,-20*x+10))/2};
+const ein=x=>{x=clamp(x);return x*x*x};
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const $=id=>document.getElementById(id);
+const fade=(el,k,blur=14,ty=0,sc=1)=>{el.style.opacity=k;el.style.filter=k<.999?`blur(${(1-k)*blur}px)`:'none';el.style.translate=ty?`0 ${ty}px`:'';el.style.scale=sc}
+// two-sided visibility: blur in over `ia` s from a, blur out over `ob` s before b
+const vis=(t,a,b,ia=.35,ob=.3)=>t<a||t>b?0:Math.min(eox((t-a)/ia),1-eio((t-(b-ob))/ob));
+
+// ---------------- the silky green + gold wallpaper (drawn in viewport coordinates) ----------------
+function band(g,pts,fill){g.beginPath();g.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=6)g.bezierCurveTo(pts[i],pts[i+1],pts[i+2],pts[i+3],pts[i+4],pts[i+5]);g.closePath();g.fillStyle=fill;g.fill()}
+function drawWall(g,s,ox,oy,t){g.setTransform(s,0,0,s,ox,oy);
+ const bg=g.createLinearGradient(0,-300,0,2250);bg.addColorStop(0,'#04140d');bg.addColorStop(.42,'#0b2c1e');bg.addColorStop(.78,'#061a11');bg.addColorStop(1,'#020a06');g.fillStyle=bg;g.fillRect(-120,-320,1320,2600);
+ const p=t*.22,a=Math.sin(p),b=Math.cos(p*.8);
+ const blob=(x,y,r,c)=>{const rg=g.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,c);rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.fillRect(x-r,y-r,2*r,2*r)};
+ blob(860+40*a,330,760,'rgba(242,193,78,.16)');blob(150,1350+40*b,860,'rgba(40,160,110,.20)');blob(700,980,600,'rgba(30,110,78,.18)');
+ // back fold: wide soft band sweeping up to the top right
+ let lg=g.createLinearGradient(100,1500,1000,300);lg.addColorStop(0,'rgba(18,80,56,0)');lg.addColorStop(.4,'rgba(28,112,78,.55)');lg.addColorStop(.75,'rgba(44,140,98,.35)');lg.addColorStop(1,'rgba(20,70,48,0)');
+ band(g,[-150,1250+30*a, 200,1080+20*b, 520,820-30*a, 820,560+20*a, 1000,420, 1150,360-20*b, 1260,300, 1260,900, 1260,900, 1260,900, 900,1000+30*a, 500,1250, -150,1700],lg);
+ // middle fold: the silky ribbon with a bright gold edge (the diagonal line of light)
+ lg=g.createLinearGradient(0,1650,900,700);lg.addColorStop(0,'rgba(10,46,31,.95)');lg.addColorStop(.45,'rgba(22,96,66,.9)');lg.addColorStop(.7,'rgba(14,64,44,.85)');lg.addColorStop(1,'rgba(8,36,24,.6)');
+ const e=[-150,1720+30*b, 240,1500+30*a, 560,1220-20*b, 840,980+30*a, 1020,830, 1160,760, 1260,700];
+ band(g,[...e, 1260,2300, 1260,2300, 1260,2300, 600,2300, -150,2300, -150,2300],lg);
+ g.save();g.beginPath();g.moveTo(e[0],e[1]);for(let i=2;i<e.length;i+=6)g.bezierCurveTo(e[i],e[i+1],e[i+2],e[i+3],e[i+4],e[i+5]);
+ g.strokeStyle='rgba(255,226,160,.95)';g.lineWidth=3.2;g.shadowColor='rgba(242,193,78,.95)';g.shadowBlur=26*s;g.stroke();g.lineWidth=12;g.strokeStyle='rgba(242,193,78,.12)';g.shadowBlur=0;g.stroke();g.restore();
+ // sheen just under the edge
+ lg=g.createLinearGradient(0,0,0,400);g.save();g.beginPath();g.moveTo(e[0],e[1]);for(let i=2;i<e.length;i+=6)g.bezierCurveTo(e[i],e[i+1],e[i+2],e[i+3],e[i+4],e[i+5]);
+ g.lineTo(1260,880);g.bezierCurveTo(1000,1000,700,1250+20*a,-150,1950);g.closePath();const sg=g.createLinearGradient(400,1000,600,1300);sg.addColorStop(0,'rgba(120,230,170,.22)');sg.addColorStop(1,'rgba(120,230,170,0)');g.fillStyle=sg;g.fill();g.restore();
+ // front fold, dark, bottom
+ lg=g.createLinearGradient(0,1500,0,2200);lg.addColorStop(0,'rgba(4,20,13,.0)');lg.addColorStop(.3,'rgba(4,20,13,.85)');lg.addColorStop(1,'rgba(2,10,6,1)');
+ band(g,[-150,2000, 300,1780+30*a, 700,1720, 1260,1560+20*b, 1260,2300, 1260,2300, 1260,2300, 600,2300, -150,2300, -150,2300],lg);
+ g.setTransform(1,0,0,1,0,0)}
+const wallC=$('wall'),wallG=wallC.getContext('2d');
+{const g=$('grain').getContext('2d'),r=rng(7),im=g.createImageData(540,960);for(let i=0;i<im.data.length;i+=4){const v=r()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}g.putImageData(im,0,0)}
+
+// ---------------- opener: a 3D phone floating over a sunset cloud sea ----------------
+const renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(W,H);renderer.setPixelRatio(1);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;$('gl').appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const tex=c=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+{const c=cv(8,512),g=c.getContext('2d'),lg=g.createLinearGradient(0,0,0,512);lg.addColorStop(0,'#12102f');lg.addColorStop(.1,'#2a2156');lg.addColorStop(.2,'#6a3f72');lg.addColorStop(.28,'#c46c72');lg.addColorStop(.34,'#f2a172');lg.addColorStop(.38,'#f9c08e');lg.addColorStop(.5,'#eea28c');lg.addColorStop(1,'#b87894');g.fillStyle=lg;g.fillRect(0,0,8,512);scene.background=tex(c)}
+const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.5;
+scene.add(new THREE.HemisphereLight(0xffc9b0,0x6a3d6a,.9));
+const sun=new THREE.DirectionalLight(0xffb27a,2.2);sun.position.set(3,1.2,-4);scene.add(sun);
+const fillL=new THREE.DirectionalLight(0xc8b8ff,.6);fillL.position.set(-2,1,4);scene.add(fillL);
+// clouds: three painted layers at different depths (puffy tops lit by the sunset, mauve shadows), so they slide past each other
+function paintClouds(w,h,seed,n,top,sz,bl){const c=cv(w,h),g=c.getContext('2d'),r=rng(seed);
+ const gs=()=>{let u=0;for(let i=0;i<4;i++)u+=r();return (u-2)/1.15};   // rough gaussian
+ const P=[];for(let i=0;i<n;i++){const cy=top+Math.pow(r(),1.15)*(h-top),d=(cy-top)/(h-top),cs=sz*(.55+r()*.9)*(.45+1.4*d),cx=r()*w;
+  for(let k=0;k<14;k++)P.push([cx+gs()*cs*1.7,cy-Math.abs(gs())*cs*.7+cs*.25,cs*(.32+r()*.5)])}
+ P.sort((a,b)=>a[1]-b[1]);
+ for(const [x,y,rad] of P){const rg=g.createRadialGradient(x+rad*.18,y-rad*.32,rad*.05,x,y,rad);
+  rg.addColorStop(0,'rgba(255,232,220,1)');rg.addColorStop(.5,'rgba(246,200,190,1)');rg.addColorStop(.85,'rgba(222,165,180,.95)');rg.addColorStop(1,'rgba(190,130,165,0)');
+  g.fillStyle=rg;g.beginPath();g.arc(x,y,rad,0,7);g.fill()}
+ const c2=cv(w,h),g2=c2.getContext('2d');g2.filter=`blur(${bl}px)`;g2.drawImage(c,0,0);   // soften once, not per puff
+ const t=new THREE.CanvasTexture(c2);t.colorSpace=THREE.SRGBColorSpace;return t}
+const clouds=new THREE.Group();scene.add(clouds);
+for(const [z,w,h,y,seed,n,sz,tint,op,bl] of[[-60,90,14,-2.0,3,300,30,[1,.92,.95],.92,2],[-22,34,10,-2.55,5,120,56,[1,.97,.97],1,5],[-6.5,13,5,-2.15,9,46,90,[1,1,1],1,9]]){
+ const tw_=2048,th=Math.round(tw_*h/w);const tx=paintClouds(tw_,th,seed,n,th*.05,sz*tw_/1024,bl);
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,opacity:op,color:new THREE.Color(...tint)}));
+ m.position.set(0,y-h/2+h*.05,z);clouds.add(m)}
+// horizon haze over the far clouds
+{const c=cv(8,256),g=c.getContext('2d'),lg=g.createLinearGradient(0,0,0,256);lg.addColorStop(0,'rgba(249,192,142,0)');lg.addColorStop(.45,'rgba(249,192,142,.55)');lg.addColorStop(1,'rgba(240,170,150,0)');g.fillStyle=lg;g.fillRect(0,0,8,256);
+ const hz=new THREE.Mesh(new THREE.PlaneGeometry(140,6),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));hz.position.set(0,-1.9,-40);scene.add(hz)}
+const sunS=new THREE.Sprite(new THREE.SpriteMaterial({map:(()=>{const c=cv(128,128),g=c.getContext('2d'),rg=g.createRadialGradient(64,64,0,64,64,64);rg.addColorStop(0,'rgba(255,245,220,1)');rg.addColorStop(.25,'rgba(255,200,140,.6)');rg.addColorStop(1,'rgba(255,160,100,0)');g.fillStyle=rg;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})(),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+sunS.position.set(7,-1.2,-64);sunS.scale.setScalar(30);scene.add(sunS);
+// phone: titanium body, black glass, the lock screen on it
+const phone=new THREE.Group();scene.add(phone);const PW=.74,PH=1.6,PD=.075;
+{const ti=new THREE.MeshStandardMaterial({color:0x8d8f94,metalness:.9,roughness:.25,envMapIntensity:1.3});
+ phone.add(new THREE.Mesh(new RoundedBoxGeometry(PW,PH,PD,6,.11),ti));
+ for(const [y,h] of[[.42,.12],[.24,.18],[.02,.18]]){const b=new THREE.Mesh(new RoundedBoxGeometry(.012,h,.03,2,.005),ti);b.position.set(-PW/2-.004,y,0);phone.add(b)}
+ const b=new THREE.Mesh(new RoundedBoxGeometry(.012,.26,.03,2,.005),ti);b.position.set(PW/2+.004,.3,0);phone.add(b)}
+const scrC=cv(560,1224),scrG=scrC.getContext('2d'),scrT=tex(scrC);
+const SW=.725,SH=SW*1224/560;
+const scr=new THREE.Mesh(new THREE.PlaneGeometry(SW,SH),new THREE.MeshBasicMaterial({map:scrT,transparent:true,toneMapped:false}));scr.position.z=PD/2+.0012;phone.add(scr);
+const glare=new THREE.Mesh(new THREE.PlaneGeometry(SW,SH),new THREE.MeshBasicMaterial({map:(()=>{const c=cv(128,256),g=c.getContext('2d'),lg=g.createLinearGradient(0,0,128,256);lg.addColorStop(.3,'rgba(255,255,255,0)');lg.addColorStop(.45,'rgba(255,255,255,.18)');lg.addColorStop(.55,'rgba(255,255,255,0)');g.fillStyle=lg;g.fillRect(0,0,128,256);return new THREE.CanvasTexture(c)})(),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.6}));
+glare.position.z=PD/2+.002;phone.add(glare);
+// lock screen: wallpaper (same drawing as the full-screen one), clock, status bar, dynamic island
+const VX=10,VY=132;   // viewport (1080x1920) sits at (10,132) in the 560x1224 screen canvas, at half scale
+function drawScreen(t){const g=scrG;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,560,1224);
+ g.save();g.beginPath();g.roundRect(0,0,560,1224,74);g.fillStyle='#000';g.fill();g.beginPath();g.roundRect(9,9,542,1206,66);g.clip();
+ drawWall(g,.5,VX,VY,t);g.setTransform(1,0,0,1,0,0);
+ g.fillStyle='rgba(255,255,255,.95)';g.textAlign='center';g.textBaseline='alphabetic';
+ g.font='600 22px Inter';g.fillText('Thursday 3 December',VX+270,VY+148);g.font='700 125px Inter';g.fillText('9:41',VX+270,VY+141+.5*250*.78);
+ g.font='600 20px Inter';g.textAlign='left';g.fillText('9:41',58,58);g.textAlign='right';g.fillText('●●●  100%',500,58);
+ g.fillStyle='#000';g.beginPath();g.roundRect(205,26,150,44,22);g.fill();
+ g.fillStyle='rgba(255,255,255,.8)';g.beginPath();g.roundRect(210,1180,140,7,4);g.fill();g.restore();scrT.needsUpdate=true}
+const camera=new THREE.PerspectiveCamera(35,W/H,.05,200);
+const composer=new EffectComposer(renderer);composer.setPixelRatio(1);composer.setSize(W,H);composer.addPass(new RenderPass(scene,camera));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W/2,H/2),.35,.6,.9));composer.addPass(new OutputPass());
+const camEnd=new THREE.Vector3(0,0,PD/2+.0012+(SW*540/560/(W/H))/(2*Math.tan(THREE.MathUtils.degToRad(17.5))));   // screen exactly fills the frame
+function opener(t){
+ const kd=eiox((t-T.dive)/(T.B-.05-T.dive));const kp=eio(t/T.dive);
+ const p0=new THREE.Vector3(-1.0,.5,4.7),p1=new THREE.Vector3(-.35,.3,4.1);const pos=p0.clone().lerp(p1,kp);
+ const look=new THREE.Vector3(0,-.05,0).lerp(new THREE.Vector3(0,0,0),kd);
+ camera.position.copy(pos.lerp(camEnd,kd));camera.lookAt(look);camera.updateProjectionMatrix();
+ const bob=.035*Math.sin(t*1.6)*(1-kd);phone.position.set(0,bob,0);phone.rotation.set(lerp(-.06+.02*Math.sin(t*.9),0,kd),lerp(.42-.12*kp,0,kd),lerp(.04,0,kd));
+ clouds.children.forEach((m,i)=>m.position.x=-t*[.05,.12,.25][i]);drawScreen(t);composer.render();
+ // motion blur feel on the dive
+ $('gl').style.filter=kd>0&&kd<1?`blur(${Math.sin(kd*Math.PI)*7}px)`:'none'}
+
+// ---------------- UI: helpers ----------------
+function words(el,text,base,offs){el.innerHTML='';const ws=text.split(' ');return ws.map((w,i)=>{const s=document.createElement('span');s.className='w';s.textContent=w+(i<ws.length-1?' ':'');el.appendChild(s);return {s,at:base+offs[i]}})}
+function stepWords(L,t,d=.32,bl=10,dy=16){for(const o of L){const k=eox((t-o.at)/d);o.s.style.opacity=k;o.s.style.filter=k<.99?`blur(${(1-k)*bl}px)`:'none';o.s.style.transform=`translateY(${(1-k)*dy}px)`}}
+function typed(ws,t){let out='';for(const [w,s,e] of ws){if(t<s)break;out+=(out?' ':'')+w.slice(0,Math.ceil(w.length*clamp((t-s)/Math.max(.1,e-s))))}return out}
+const blink=(t,ts)=>t<ts+.05||Math.floor((t-ts)*2.4)%2===0?1:0;
+const meas=cv(10,10).getContext('2d');const tw=(txt,font)=>{meas.font=font;return meas.measureText(txt).width};
+const cam=$('cam');
+function setCam(x,y,s,rx,ry,ox=540,oy=960){cam.style.transformOrigin=`${ox}px ${oy}px`;cam.style.transform=`translate3d(${x}px,${y}px,0) rotateX(${rx}deg) rotateY(${ry}deg) scale(${s})`}
+// word lists
+const NB=words($('nb'),'So, you want to find the money hiding in your home?',T.l2,WO.l2);
+const BT=words($('bt'),'in seconds.',T.l5,WO.l5);BT[1].s.classList.add('g');
+const CTI=words($('cti'),'or cut the subscriptions',T.l6,WO.l6.slice(0,4));
+const CSU=words($('csu'),'you forgot about.',T.l6,WO.l6.slice(4));
+const LABS=[...$('labs').children];
+const EDSVG=`<svg viewBox="0 0 120 120"><defs><radialGradient id="eg" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff0c0"/><stop offset=".55" stop-color="#f2cf78"/><stop offset="1" stop-color="#c99a34"/></radialGradient></defs><circle cx="60" cy="60" r="58" fill="url(#eg)" stroke="#b8892a" stroke-width="3"/><circle cx="60" cy="60" r="50" fill="none" stroke="#e8b54a" stroke-width="5"/><text x="60" y="31" text-anchor="middle" font-family="Grot" font-weight="700" font-size="15" fill="#5a3a0a">€</text><ellipse cx="44" cy="54" rx="9.5" ry="11" fill="#fffaf0" stroke="#5a3a0a" stroke-width="2"/><ellipse cx="76" cy="54" rx="9.5" ry="11" fill="#fffaf0" stroke="#5a3a0a" stroke-width="2"/><circle cx="45.5" cy="55" r="6" fill="#5a3a0a"/><circle cx="77.5" cy="55" r="6" fill="#5a3a0a"/><circle cx="43.5" cy="52" r="2.2" fill="#fff"/><circle cx="75.5" cy="52" r="2.2" fill="#fff"/><ellipse cx="30" cy="69" rx="6.5" ry="3.8" fill="#ff7a6e" opacity=".5"/><ellipse cx="90" cy="69" rx="6.5" ry="3.8" fill="#ff7a6e" opacity=".5"/><path d="M38 71 Q60 101 82 71 Z" fill="#5a3a0a"/><ellipse cx="60" cy="86" rx="8.5" ry="4.8" fill="#e0605a"/></svg>`;
+$('eddie').innerHTML=EDSVG;
+// final title letters
+const TITLE='Sofa Money';const TL=[...TITLE].map(ch=>{const s=document.createElement('span');s.className='L';s.textContent=ch;$('title').appendChild(s);return s});
+const box=(el,x,y,w,h)=>{el.style.left=x+'px';el.style.top=y+'px';el.style.width=w+'px';el.style.height=h+'px'};
+
+// ---------------- frame ----------------
+window.renderAt=function(t){
+ // 3D opener until the dive lands on the lock screen
+ const glOn=t<T.B+.02;$('gl').style.display=glOn?'block':'none';if(glOn)opener(t);
+ // wallpaper (full screen) appears exactly as the phone screen fills the frame
+ drawWall(wallG,.5,0,0,t);wallC.style.opacity=clamp((t-(T.B-.16))/.14);
+ // opener pills
+ {const k1=vis(t,T.l1+WO.l1[2]-.05,T.dive+.35,.4,.35),k2=vis(t,T.l1+WO.l1[5]-.05,T.dive+.35,.4,.35),ko=eio((t-T.dive)/.4);
+  const p1=$('p1'),p2=$('p2');p1.style.left='64px';p1.style.top='860px';p2.style.right='64px';p2.style.top='1000px';
+  fade(p1,k1,16,0,.9+.1*eox((t-T.l1-WO.l1[2])/.4));fade(p2,k2,16,0,.9+.1*eox((t-T.l1-WO.l1[5])/.4));
+  p1.style.translate=`${-ko*260}px 0`;p2.style.translate=`${ko*260}px 0`}
+ // global camera: gentle drift + per-beat moves
+ let cx=0,cy=0,cs=1,rx=0,ry=0,ox=540,oy=960,wb=2.5;
+ // lock screen clock (continues from the phone screen), lifts away as the notification arrives
+ {const k=t<T.B?0:1-eio((t-T.B-.05)/.45);for(const id of['ldate','lclock']){const el=$(id);el.style.opacity=t<T.B-.16?0:k;el.style.filter=k<1?`blur(${(1-k)*14}px)`:'none';el.style.translate=`0 ${-(1-k)*90}px`}}
+ // B: notification slides in from the top, words arrive as they are spoken
+ const icon=$('micon'),img=$('miconimg'),sh=icon.querySelector('.sh');
+ {const n=$('notif');const kin=eox((t-T.B-.05)/.6),kout=eio((t-T.C)/.32);const k=t<T.B?0:kin*(1-kout);
+  n.style.opacity=k;n.style.filter=kout>0||kin<1?`blur(${Math.max((1-kin)*18,kout*16)}px)`:'none';n.style.translate=`${lerp(-20,20,clamp((t-T.B)/2.6))}px ${(1-kin)*-260+kout*40}px`;n.style.scale=lerp(.92,1,kin)*(1-.08*kout);stepWords(NB,t);
+  if(t>=T.B&&t<T.D){cs=lerp(1,1.05,eio((t-T.B)/2.6));rx=lerp(7,2,eio((t-T.B)/2.6));ry=lerp(-6,3,eio((t-T.B)/2.6))}}
+ // the app icon: notification icon -> camera shutter -> search magnifier (one object that changes shape)
+ {const a=[124+20*lerp(-1,1,clamp((t-T.B)/2.6)),594,96,96,26],b=[460,700,160,160,80],c=[150,760,40,40,20];
+  let r=a;const km=eiox((t-T.C)/.5),kc=eiox((t-T.D)/.4);r=a.map((v,i)=>lerp(v,b[i],km));if(t>=T.D)r=b.map((v,i)=>lerp(v,c[i],kc));
+  const kin=eox((t-T.B-.05)/.6);const on=t<T.B?0:(t<T.C?kin:t<T.D?1:1-kc);
+  icon.style.opacity=on;box(icon,r[0],r[1]+(t<T.C?(1-kin)*-260:0),r[2],r[3]);icon.style.borderRadius=r[4]+'px';
+  img.style.opacity=1-km;sh.style.opacity=km;icon.style.filter=t>=T.C&&km<1?`blur(${Math.sin(km*Math.PI)*4}px)`:'none';
+  // shutter press on "room"
+  const pr=t-(T.l3+WO.l3[5]+.08);sh.firstChild.style.scale=pr>0&&pr<.3?1-.12*Math.sin(pr/.3*Math.PI):1}
+ // C: camera mode selector, slides to SCAN, gold scan brackets
+ {const s=$('strip');const kin=eox((t-T.C-.1)/.5),kout=eiox((t-T.D)/.45);const on=t<T.C?0:kin;
+  // the strip itself becomes the search bar
+  const R=[90,954,900,92,46],S=[90,728,900,104,52],r=R.map((v,i)=>lerp(v,S[i],kout));box(s,r[0],r[1],r[2],r[3]);s.style.borderRadius=r[4]+'px';
+  s.style.opacity=on*(1-clamp((kout-.6)/.4));s.style.filter=kin<1?`blur(${(1-kin)*14}px)`:'none';
+  const sel=t<T.l3+WO.l3[2]?0:t<T.l3+WO.l3[5]?1:2;const kk=eox((t-(sel===0?T.C:sel===1?T.l3+WO.l3[2]:T.l3+WO.l3[5]))/.4);
+  const xs=[];let acc=0;LABS.forEach(l=>{xs.push(acc);acc+=l.offsetWidth});const cxOf=i=>xs[i]+LABS[i].offsetWidth/2;
+  const prev=sel===0?0:sel-1,cxs=lerp(cxOf(prev),cxOf(sel),kk),wcap=lerp(LABS[prev].offsetWidth,LABS[sel].offsetWidth,kk);
+  $('labs').style.left=(450-cxs)+'px';$('labs').style.opacity=1-kout*1.6;LABS.forEach((l,i)=>l.classList.toggle('on',i===sel&&kk>.5));
+  const cap=$('capsule');cap.style.left=(450-wcap/2+6)+'px';cap.style.width=(wcap-12)+'px';cap.style.opacity=1-kout*1.6;
+  // scan brackets frame the middle of the screen once SCAN is chosen
+  const kb=sel===2?eox((t-T.l3-WO.l3[5])/.5):0,kbo=eio((t-T.D)/.3),bk=kb*(1-kbo),g=lerp(160,0,kb);
+  [[150-g,340-g],[820+g,340-g],[150-g,1080+g],[820+g,1080+g]].forEach(([x,y],i)=>{const el=$('k'+(i+1));el.style.left=x+'px';el.style.top=y+'px';el.style.opacity=bk})}
+ if(t>=T.C&&t<T.E){const k=eio((t-T.C)/1.6);cs=lerp(1.05,1.0,k)+.03*eio((t-T.D)/1.8);rx=lerp(2,-3,k);ry=lerp(3,-4,k)}
+ // shutter flash
+ {const f=t-(T.l3+WO.l3[5]+.1);$('flash').style.opacity=f>0&&f<.35?.35*(1-f/.35):0}
+ // D: search bar types what is said, results drop in on "worth"
+ {const s=$('search');const k=eox((t-T.D-.2)/.4),ko=eio((t-T.E)/.35);s.style.opacity=t<T.D?0:k*(1-ko);s.style.filter=ko>0?`blur(${ko*18}px)`:'none';
+  const ws=['see','what','everything','is','worth'].map((w,i)=>[w,T.l4+WO.l4[i+1],T.l4+WO.l4e[i+1]]);$('sq').textContent=typed(ws,t);$('sc').style.opacity=blink(t,T.l4+1.3);
+  const R=$('res'),kr=eox((t-(T.l4+1.32))/.45);R.style.opacity=t<T.l4+1.3?0:kr*(1-ko);R.style.filter=kr<1||ko>0?`blur(${Math.max((1-kr)*14,ko*18)}px)`:'none';R.style.translate=`0 ${(1-kr)*-40}px`;
+  [...R.children].forEach((r,i)=>{const kk=eox((t-(T.l4+1.38+i*.07))/.4);r.style.opacity=kk;r.style.translate=`0 ${(1-kk)*24}px`})}
+ // E: big "in seconds." then the frame shrinks into a video window and flies away in 3D
+ {const b=$('big');const kin=eox((t-T.E)/.3),ks=eiox((t-T.win)/.4),kf=ein((t-T.win-.4)/.55);
+  b.style.opacity=t<T.E?0:kin*(1-clamp((kf-.7)/.3));b.style.filter=kin<1?`blur(${(1-kin)*20}px)`:kf>0?`blur(${kf*10}px)`:'none';
+  b.style.borderRadius=(ks*70)+'px';b.style.transformOrigin='540px 960px';b.style.transform=`translateX(${-kf*1500}px) translateZ(${-kf*500}px) rotateY(${-kf*55}deg) scale(${lerp(1,.58,ks)})`;
+  b.style.boxShadow=ks>0?`0 60px 160px rgba(0,0,0,${.6*ks})`:'none';stepWords(BT,t,.3,16,24);
+  const hk=eox((t-T.E-.1)/.4);$('hud').style.translate=`${(1-hk)*-220}px 0`;$('hudf').style.height=(lerp(20,100,eox((t-T.l5)/.6)))+'%';
+  $('player').style.opacity=ks;$('pbar').style.width=(30+50*clamp((t-T.win)/.9))+'%'}
+ // F: slider card swings in from the right; the slider drags the monthly total down
+ {const c=$('card');const kin=eox((t-T.F)/.6),kp=eiox((t-T.push)/.42);c.style.opacity=t<T.F?0:kin*(1-clamp((kp-.5)/.5));
+  c.style.transform=`translateX(${(1-kin)*700}px) rotateY(${(1-kin)*-38}deg)`;c.style.filter=kin<1||kp>0?`blur(${Math.max((1-kin)*16,kp*22)}px)`:'none';
+  stepWords(CTI,t);stepWords(CSU,t,.32,10,16);
+  const kv=eiox((t-(T.l6+WO.l6[3]))/1.25),pct=lerp(1,.61,kv),trW=820;$('cfill').style.width=(pct*100)+'%';$('cth').style.left=(pct*(trW-120))+'px';$('cval').textContent='€'+Math.round(lerp(148,90,kv));
+  if(t>=T.F-.1&&t<T.G){const k=eio((t-T.F)/2.4);cs=lerp(1,1.06,k);rx=lerp(4,0,k);ry=lerp(6,-3,k);
+   // push into the slider thumb
+   if(kp>0){ox=90+40+pct*(trW-120)+60;oy=720+34+28+16+70+16+9;cs*=lerp(1,4.2,kp)}}}
+ // G: the thumb becomes a pill ("Scan it.") which becomes the Scan / Sell / Save tabs
+ {const p=$('pill'),sg=$('seg');const kin=eox((t-T.G)/.35);const tx=typed([['Scan',T.l7,T.l7+.3],['it.',T.l7+.34,T.l7+.5]],t)||' ';
+  const ksg=eiox((t-(T.l7+.52))/.45);const pw=Math.max(150,tw(tx,'700 54px Inter')+110);
+  const sel=t<T.l7+WO.l7[2]?0:t<T.l7+WO.l7[4]?1:2;const km=eox((t-(sel===0?T.l7:T.l7+WO.l7[sel*2]))/.35);const prev=Math.max(0,sel-1);
+  const segx=i=>90+8+i*296;const selX=lerp(segx(prev),segx(sel),sel===0?1:km);
+  const kc=eiox((t-T.circ)/.25),kx=eiox((t-T.circ-.25)/.36);
+  let R=[540-pw/2,898,pw,124,62];const SEL=[selX,893,292,134,67];if(ksg>0)R=R.map((v,i)=>lerp(v,SEL[i],ksg));
+  const CIRC=[465,885,150,150,75];if(kc>0)R=R.map((v,i)=>lerp(v,CIRC[i],kc));
+  if(kx>0){const s=lerp(150,2600,ein(kx));R=[540-s/2,960-s/2,s,s,s/2]}
+  box(p,R[0],R[1],R[2],R[3]);p.style.borderRadius=R[4]+'px';p.style.opacity=t<T.G||t>T.H+.02?0:kin;p.style.filter=kin<1?`blur(${(1-kin)*20}px)`:'none';
+  p.textContent=ksg>0?'':tx;p.style.background=kx>0?'#f7f8f6':'#fff';
+  for(const el of[sg,$('segi')]){el.style.opacity=t<T.G?0:ksg*(1-kc);el.style.filter=ksg<1&&ksg>0?`blur(${(1-ksg)*10}px)`:'none'}
+  ['i0','i1','i2'].forEach((id,i)=>{$(id).style.left=(i*300)+'px';$(id).style.color=i===sel&&ksg>.5?'#0d1a14':'#fff'});
+  // a gold dot grows in the white circle, then becomes Euro Eddie on the calendar
+  const d=$('dot'),kd=eox((t-T.circ-.12)/.3);const ds=lerp(0,70,kd)+lerp(0,80,eiox((t-T.circ-.25)/.36));
+  d.style.opacity=t<T.circ+.1||t>T.H+.05?0:1;box(d,540-ds/2,960-ds/2,ds,ds);
+  if(t>=T.G&&t<T.H){cs=lerp(1.04,1,eio((t-T.G)/1.6));rx=lerp(-3,2,eio((t-T.G)/1.6));ry=lerp(-5,3,eio((t-T.G)/1.6))}}
+ // H: calendar, Euro Eddie is "today", the chip types "coming soon"
+ {const c=$('cal');const kin=t>=T.H?1:0,ko=eio((t-T.I)/.45);c.style.opacity=t<T.H?0:kin*(1-ko);c.style.filter=ko>0?`blur(${ko*16}px)`:'none';c.style.scale=1+ko*.08;
+  const e=$('eddie');const kk=eox((t-T.H)/.4),sz=150;e.style.opacity=t<T.H?0:1;box(e,540-sz/2,960-sz/2,sz,sz);
+  e.style.rotate=`${(1-kk)*-180}deg`;e.style.scale=lerp(.5,1,kk)+.04*Math.sin((t-T.H)*5)*(t>T.H+.4?1:0);
+  const ch=$('chip');const ct=typed([['coming',T.l8,T.l8+.3],['soon',T.l8+.32,T.l8+.6]],t);const kc=eox((t-(T.l8-.12))/.35);
+  ch.style.opacity=t<T.l8-.12?0:kc;ch.textContent=ct||' ';ch.style.minWidth=(lerp(84,tw('coming soon','700 40px Inter')+80,eox((t-T.l8)/.6)))+'px';ch.style.scale=lerp(.6,1,kc);
+  if(t>=T.H&&t<T.I+.5){cs=lerp(1,1.06,eio((t-T.H)/1.5));rx=0;ry=0;oy=960}}
+ // I: search bar types the name, the letters fly up and land as a big gold 3D title
+ {const s=$('s2'),b1=$('b1');const kin=eox((t-T.I-.2)/.5),ko=eio((t-T.fly-.15)/.4);
+  for(const el of[s,b1]){el.style.opacity=t<T.I?0:kin*(1-ko);el.style.translate=`0 ${(1-kin)*120}px`;el.style.filter=kin<1||ko>0?`blur(${Math.max((1-kin)*16,ko*14)}px)`:'none'}
+  const ty=typed([['Sofa',T.I+.35,T.I+.7],['Money',T.I+.75,T.I+1.15]],t);$('s2q').textContent=t<T.fly?ty:'';$('s2c').style.opacity=t<T.fly?blink(t,T.I+1.15):0;
+  // letters: from their spot in the search bar to the big title
+  const x0=90+38+46+20,y0=1200+54-26;let sx=x0,bx=0;const bigF='700 150px Grot',bigW=tw(TITLE,bigF),gx=540-bigW/2;
+  TL.forEach((L,i)=>{const ch=TITLE[i];const k=eox((t-T.fly-i*.045)/.75);const on=t>=T.fly;
+   const fx=sx,fy=y0,tx2=gx+bx,ty2=740;const x=lerp(fx,tx2,k),y=lerp(fy,ty2,k)-Math.sin(k*Math.PI)*160,sc=lerp(1,150/44,k);
+   L.style.opacity=on?1:0;L.style.transform=`translate(${x}px,${y}px) scale(${sc}) rotateX(${(1-k)*70}deg)`;L.style.filter=k>.02&&k<.9?`blur(${Math.sin(k*Math.PI)*3}px)`:'none';
+   L.style.color=k>.35?'#F2C14E':'#0d1a14';L.style.textShadow=k>.35?'0 1px 0 #d9a83a,0 2px 0 #b8861f,0 3px 0 #9a6f18,0 4px 0 #7d5912,0 10px 18px rgba(0,0,0,.45)':'none';
+   sx+=tw(ch,'700 44px Grot');bx+=tw(ch,bigF)});
+  const kt=eox((t-T.fly-.85)/.6);$('title').style.transform=`perspective(1600px) rotateX(${lerp(14,4,eio((t-T.fly)/2.2))}deg)`;$('title').style.transformOrigin='540px 760px';
+  $('sub').style.opacity=t<T.fly+.8?0:kt;$('sub').style.translate=`0 ${(1-kt)*30}px`;$('sub').style.filter=kt<1?`blur(${(1-kt)*10}px)`:'none';
+  if(t>=T.I){cs=lerp(1.0,1.07,eio((t-T.I)/3.5));rx=lerp(3,0,eio((t-T.I)/2));ry=lerp(-3,2,eio((t-T.I)/3.5))}}
+ setCam(cx,cy,cs,rx,ry,ox,oy);
+ // wallpaper parallax + depth blur (more blur when the camera pushes)
+ wb=2.2+Math.max(0,(cs-1))*10;wallC.style.transform=`scale(${1+(cs-1)*.35}) rotate(${ry*.08}deg)`;wallC.style.filter=`blur(${wb}px)`;
+};
+// ---------------- load ----------------
+await Promise.all(['500 40px Inter','600 40px Inter','700 40px Inter','800 40px Inter','700 40px Grot'].map(f=>document.fonts.load(f)));
+const im=$('miconimg');im.src='/brand/app-icon.png';await im.decode();
+window.ready=true;
+</script></body></html>
