@@ -61,7 +61,7 @@ canvas{display:block}
 #scard .ft .l{font:600 34px Inter;color:rgba(255,255,255,.7)}
 #scard .ft .v{font:700 150px/1 Grot;color:#F2C14E;text-shadow:0 0 40px rgba(242,193,78,.4)}
 /* in seconds */
-#secs{left:0;top:0;width:1080px;height:1920px;background:radial-gradient(110% 70% at 50% 50%,#164a33 0%,#06170f 55%,#020805 100%)}
+#secs{left:0;top:0;width:1080px;height:1920px;background:radial-gradient(110% 70% at 50% 50%,rgba(22,74,51,.35) 0%,rgba(6,23,15,.5) 55%,rgba(2,8,5,.72) 100%)}
 #secs .txt{position:absolute;left:0;right:0;top:870px;text-align:center;font:900 170px/1 Inter;letter-spacing:-.03em;color:#fff}
 #secs .txt .g{color:#F2C14E}
 #secs svg{position:absolute;left:190px;top:610px;width:700px;height:700px}
@@ -180,29 +180,96 @@ function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const $=id=>document.getElementById(id);
 const rr=(g,x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r)};
-// ---------------- the silky green + gold wallpaper (drawn in viewport coordinates) ----------------
-function band(g,pts,fill){g.beginPath();g.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=6)g.bezierCurveTo(pts[i],pts[i+1],pts[i+2],pts[i+3],pts[i+4],pts[i+5]);g.closePath();g.fillStyle=fill;g.fill()}
-function drawWall(g,s,ox,oy,t){g.setTransform(s,0,0,s,ox,oy);
- const bg=g.createLinearGradient(0,-300,0,2250);bg.addColorStop(0,'#04140d');bg.addColorStop(.42,'#0b2c1e');bg.addColorStop(.78,'#061a11');bg.addColorStop(1,'#020a06');g.fillStyle=bg;g.fillRect(-120,-320,1320,2600);
- const p=t*.22,a=Math.sin(p),b=Math.cos(p*.8);
- const blob=(x,y,r,c)=>{const rg=g.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,c);rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.fillRect(x-r,y-r,2*r,2*r)};
- blob(860+40*a,330,760,'rgba(242,193,78,.16)');blob(150,1350+40*b,860,'rgba(40,160,110,.20)');blob(700,980,600,'rgba(30,110,78,.18)');
- // back fold: wide soft band sweeping up to the top right
- let lg=g.createLinearGradient(100,1500,1000,300);lg.addColorStop(0,'rgba(18,80,56,0)');lg.addColorStop(.4,'rgba(28,112,78,.55)');lg.addColorStop(.75,'rgba(44,140,98,.35)');lg.addColorStop(1,'rgba(20,70,48,0)');
- band(g,[-150,1250+30*a, 200,1080+20*b, 520,820-30*a, 820,560+20*a, 1000,420, 1150,360-20*b, 1260,300, 1260,900, 1260,900, 1260,900, 900,1000+30*a, 500,1250, -150,1700],lg);
- // middle fold: the silky ribbon with a bright gold edge (the diagonal line of light)
- lg=g.createLinearGradient(0,1650,900,700);lg.addColorStop(0,'rgba(10,46,31,.95)');lg.addColorStop(.45,'rgba(22,96,66,.9)');lg.addColorStop(.7,'rgba(14,64,44,.85)');lg.addColorStop(1,'rgba(8,36,24,.6)');
- const e=[-150,1720+30*b, 240,1500+30*a, 560,1220-20*b, 840,980+30*a, 1020,830, 1160,760, 1260,700];
- band(g,[...e, 1260,2300, 1260,2300, 1260,2300, 600,2300, -150,2300, -150,2300],lg);
- g.save();g.beginPath();g.moveTo(e[0],e[1]);for(let i=2;i<e.length;i+=6)g.bezierCurveTo(e[i],e[i+1],e[i+2],e[i+3],e[i+4],e[i+5]);
- g.strokeStyle='rgba(255,226,160,.95)';g.lineWidth=3.2;g.shadowColor='rgba(242,193,78,.95)';g.shadowBlur=26*s;g.stroke();g.lineWidth=12;g.strokeStyle='rgba(242,193,78,.12)';g.shadowBlur=0;g.stroke();g.restore();
- // sheen just under the edge
- lg=g.createLinearGradient(0,0,0,400);g.save();g.beginPath();g.moveTo(e[0],e[1]);for(let i=2;i<e.length;i+=6)g.bezierCurveTo(e[i],e[i+1],e[i+2],e[i+3],e[i+4],e[i+5]);
- g.lineTo(1260,880);g.bezierCurveTo(1000,1000,700,1250+20*a,-150,1950);g.closePath();const sg=g.createLinearGradient(400,1000,600,1300);sg.addColorStop(0,'rgba(120,230,170,.22)');sg.addColorStop(1,'rgba(120,230,170,0)');g.fillStyle=sg;g.fill();g.restore();
- // front fold, dark, bottom
- lg=g.createLinearGradient(0,1500,0,2200);lg.addColorStop(0,'rgba(4,20,13,.0)');lg.addColorStop(.3,'rgba(4,20,13,.85)');lg.addColorStop(1,'rgba(2,10,6,1)');
- band(g,[-150,2000, 300,1780+30*a, 700,1720, 1260,1560+20*b, 1260,2300, 1260,2300, 1260,2300, 600,2300, -150,2300, -150,2300],lg);
- g.setTransform(1,0,0,1,0,0)}
+// ---------------- live background: a deep 3D "money world" (coins, notes, item icons, sparkles) ----------------
+// Slow forward drift, warp speed on the fast moments, a colour per part, a pulse + ring on every kick and tap,
+// a light sweep on each cut. Drawn in viewport coordinates from t alone (each object re-seeded per pass).
+const hexc=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),rgba=(c,a=1)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
+const PAL={brand:['#04140d','#0b2c1e','#020a06',[242,193,78,.16],[40,160,110,.2],[30,110,78,.18],[.16]],
+ scan:['#03180f','#0e3d27','#020c07',[110,240,170,.2],[30,170,100,.24],[20,120,80,.2],[.16]],
+ sell:['#170d02','#3b2406','#0b0601',[255,190,70,.26],[240,130,40,.18],[180,110,30,.18],[.2]],
+ save:['#021418','#07363d','#010a0c',[100,230,240,.18],[30,160,170,.22],[20,110,130,.2],[.16]],
+ gold:['#140c02','#36230a','#0a0601',[255,214,110,.3],[242,170,60,.22],[200,140,40,.2],[.45]]};
+for(const k in PAL)PAL[k]=PAL[k].map(v=>typeof v==='string'?hexc(v):v);
+const PALT=[[0,'brand'],[T.land-.25,'scan'],[T.sell,'sell'],[T.subs,'save'],[T.p6-.05,'scan',.2],[T.p6+.55,'sell',.2],[T.p6+.93,'save',.2],[T.circ+.3,'brand'],[T.I,'gold']];
+function palAt(t){let i=0;while(i+1<PALT.length&&t>=PALT[i+1][0])i++;const b=PAL[PALT[i][1]];if(!i)return b;
+ const a=PAL[PALT[i-1][1]],k=eio((t-PALT[i][0])/(PALT[i][2]||.45));return b.map((v,j)=>v.map((x,m)=>lerp(a[j][m],x,k)))}
+const WARP=[[-.05,9,.7,eo],[T.dive,10,.9,eio],[T.p3-.05,14,.75,eio],[T.push-.05,5,.5,eio],[T.fly-.1,16,1,eio]];
+const travel=t=>.55*t+WARP.reduce((s,[a,A,d,f])=>s+A*f((t-a)/d),0);
+const CUTS=[T.land,T.scan,T.secs,T.sell,T.subs,T.G,T.circ,T.I,T.fly+.7];
+let RIPS=null;   // kicks on the audio.py grid + HITS + the three REMOVE taps (built on first use: HITS is defined later)
+const rips=()=>RIPS||(RIPS=[...Array.from({length:Math.ceil((T.total-.25)/.5)},(_,i)=>[i*.5,.3]).filter(([k])=>!(k>T.whip-.05&&k<T.land||k>T.fly-.3&&k<T.fly+.7)),...HITS,...[0,1,2].map(i=>[T.p5+WO.p5[1]+i*.26,.5])].sort((a,b)=>a[0]-b[0]));
+const ZN=.55,ZF=9.4,ZR=ZF-ZN,FOC=700;
+const MONEY=Array.from({length:100},(_,i)=>{const r=rng(i*977+5),u=r();return {k:u<.56?0:u<.78?1:2,z0:r()*ZR,seed:i*7919+13}});
+const SPK=Array.from({length:150},(_,i)=>({z0:(i*.618034)%1*ZR,seed:i*104729+7}));
+const BOK=Array.from({length:14},(_,i)=>{const r=rng(i*31+3);return {x:r()*1080,y:r()*2200,R:50+r()*110,a:.05+r()*.07,ph:r()*6,sp:6+r()*14,c:i%2}});
+let SPR=null;const LV=[0,2,4.5,8,13];
+const blurSet=c=>LV.map(b=>{if(!b)return c;const o=cv(c.width,c.height),g=o.getContext('2d');g.filter=`blur(${b}px)`;g.drawImage(c,0,0);return o});
+const lvOf=b=>b<1?0:b<3.2?1:b<6.2?2:b<10.5?3:4;
+function makeMoney(){   // sprites, once, after the fonts load
+ const coin=edge=>{const c=cv(200,200),g=c.getContext('2d');g.translate(100,100);const R=64;
+  if(edge){const gr=g.createLinearGradient(-R,0,R,0);gr.addColorStop(0,'#6e4a0a');gr.addColorStop(.5,'#b9861f');gr.addColorStop(1,'#5e3f08');g.fillStyle=gr;g.beginPath();g.arc(0,0,R,0,7);g.fill();return c}
+  const gr=g.createRadialGradient(-R*.35,-R*.4,R*.05,0,0,R);gr.addColorStop(0,'#fff6d0');gr.addColorStop(.42,'#f4c654');gr.addColorStop(.82,'#c8901f');gr.addColorStop(1,'#875a0b');
+  g.fillStyle=gr;g.beginPath();g.arc(0,0,R,0,7);g.fill();
+  g.lineWidth=5;g.strokeStyle='rgba(150,100,15,.9)';g.beginPath();g.arc(0,0,R*.8,0,7);g.stroke();
+  g.lineWidth=2;g.strokeStyle='rgba(255,240,190,.75)';g.beginPath();g.arc(0,0,R*.8-4,0,7);g.stroke();
+  g.font='700 72px Grot';g.textAlign='center';g.textBaseline='middle';
+  g.fillStyle='rgba(255,246,210,.8)';g.fillText('€',-2,0);g.fillStyle='rgba(110,70,8,.9)';g.fillText('€',2,5);g.fillStyle='#e0a930';g.fillText('€',0,2);
+  g.globalCompositeOperation='lighter';const sp=g.createRadialGradient(-R*.38,-R*.42,0,-R*.38,-R*.42,R*.55);sp.addColorStop(0,'rgba(255,255,240,.55)');sp.addColorStop(1,'rgba(255,255,240,0)');g.fillStyle=sp;g.beginPath();g.arc(0,0,R,0,7);g.fill();return c};
+ const note=()=>{const c=cv(270,170),g=c.getContext('2d');g.translate(35,33);const w=200,h=104;
+  const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#c9ecd2');gr.addColorStop(.5,'#93d6ab');gr.addColorStop(1,'#dfeab0');g.fillStyle=gr;g.beginPath();g.roundRect(0,0,w,h,8);g.fill();
+  g.strokeStyle='rgba(28,92,60,.55)';g.lineWidth=2;g.beginPath();g.roundRect(7,7,w-14,h-14,5);g.stroke();
+  g.strokeStyle='rgba(28,92,60,.22)';g.lineWidth=1.2;for(let j=0;j<5;j++){g.beginPath();for(let x=10;x<=w-10;x+=4)g.lineTo(x,20+j*16+5*Math.sin(x*.09+j));g.stroke()}
+  g.fillStyle='rgba(242,193,78,.9)';for(const [x,y] of [[20,20],[w-20,20],[20,h-20],[w-20,h-20]]){g.beginPath();g.arc(x,y,7,0,7);g.fill()}
+  g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.ellipse(w/2,h/2,30,34,0,0,7);g.fill();g.strokeStyle='rgba(28,92,60,.5)';g.stroke();
+  g.fillStyle='rgba(20,80,50,.8)';g.font='700 48px Grot';g.textAlign='center';g.textBaseline='middle';g.fillText('€',w/2,h/2+2);return c};
+ const tile=e=>{const c=cv(210,210),g=c.getContext('2d');g.translate(30,30);
+  const gr=g.createLinearGradient(0,0,0,150);gr.addColorStop(0,'rgba(255,255,255,.34)');gr.addColorStop(1,'rgba(255,255,255,.12)');g.fillStyle=gr;g.beginPath();g.roundRect(0,0,150,150,36);g.fill();
+  g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=3;g.stroke();g.font='84px "Noto Color Emoji"';g.textAlign='center';g.textBaseline='middle';g.fillText(e,75,82);return c};
+ const spark=()=>{const c=cv(64,64),g=c.getContext('2d');g.translate(32,32);const gr=g.createRadialGradient(0,0,0,0,0,30);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,'rgba(255,240,200,.5)');gr.addColorStop(1,'rgba(255,220,150,0)');g.fillStyle=gr;g.fillRect(-32,-32,64,64);
+  g.fillStyle='#fff';g.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,rd=i%2?2.2:30;g.lineTo(Math.cos(a)*rd,Math.sin(a)*rd)}g.closePath();g.fill();return c};
+ SPR={face:blurSet(coin(0)),edge:blurSet(coin(1)),note:blurSet(note()),items:ITEMS.map(([e])=>blurSet(tile(e))),spark:spark()}}
+function drawWall(g,s,ox,oy,t){g.setTransform(s,0,0,s,ox,oy);const P=palAt(t),tr=travel(t),v=(tr-travel(t-1/60))*60;
+ const bg=g.createLinearGradient(0,-300,0,2250);bg.addColorStop(0,rgba(P[0]));bg.addColorStop(.45,rgba(P[1]));bg.addColorStop(1,rgba(P[2]));g.fillStyle=bg;g.fillRect(-120,-320,1320,2600);
+ // beat: the latest kick/hit bumps everything; hits from the last .9 s send a ring through the field
+ const live=[];let kb=0;for(const [k,p] of rips()){if(k>t)break;const a=t-k;if(a<.9)live.push([a,p]);kb=Math.max(kb,p*Math.exp(-a*7))}
+ const m=1+.6*kb,sa=Math.sin(t*.22),cb=Math.cos(t*.18);
+ const blob=(x,y,r,c)=>{const rg=g.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,rgba(c,Math.min(1,c[3]*m)));rg.addColorStop(1,rgba(c,0));g.fillStyle=rg;g.fillRect(x-r,y-r,2*r,2*r)};
+ blob(860+60*sa,330+40*cb,760,P[3]);blob(150+40*cb,1350+50*sa,860,P[4]);blob(700-50*sa,980,600,P[5]);
+ g.globalCompositeOperation='lighter';
+ for(const o of BOK){const x=o.x+26*Math.sin(t*.3+o.ph),y=((o.y-t*o.sp)%2200+2200)%2200-140,c=o.c?P[3]:P[4],rg=g.createRadialGradient(x,y,0,x,y,o.R);
+  rg.addColorStop(0,rgba(c,o.a*m));rg.addColorStop(.7,rgba(c,o.a*m*.5));rg.addColorStop(1,rgba(c,0));g.fillStyle=rg;g.fillRect(x-o.R,y-o.R,2*o.R,2*o.R)}
+ for(const [a,p] of live){const al=p*.16*Math.pow(1-a/.9,2);g.strokeStyle=rgba(P[3],al);g.lineWidth=30+70*a;g.beginPath();g.arc(540,960,60+a*1700,0,7);g.stroke();g.strokeStyle=rgba([255,250,230],al*.8);g.lineWidth=3;g.stroke()}
+ const bump=1+.022*kb,push=(x,y)=>{const dx=x-540,dy=y-960,d=Math.hypot(dx,dy)+1e-3;let q=0;for(const [a,p] of live)q+=p*34*Math.exp(-Math.pow((d-60-a*1700)/140,2))*(1-a/.9);return [x+dx/d*q,y+dy/d*q]};
+ const lite=P[3].map(x=>(x+510)/3);g.lineCap='round';
+ for(const o of SPK){const d=o.z0-tr*1.05,w=Math.floor(d/ZR),z=ZN+d-w*ZR,r=rng(o.seed+w*1013),x=(r()*2-1)*7.6,y=(r()*2-1)*13.4,ph=r()*6,f=FOC*bump/z;
+  const al=clamp((ZF-z)/1.6)*clamp((z-ZN)/.5)*(.35+.65*Math.pow(Math.sin(t*(2+r()*3)+ph),2));if(al<.02)continue;
+  const [px,py]=push(540+x*f,960+y*f);if(px<-40||px>1120||py<-40||py>1960)continue;const rd=Math.min(9,2.2*Math.pow(ZF/z,.7));
+  if(v>2.5){const fp=FOC*bump/(z+Math.min(3.5,v*.04));g.strokeStyle=rgba(lite,al*.7);g.lineWidth=rd*.7;g.beginPath();g.moveTo(540+x*fp,960+y*fp);g.lineTo(px,py);g.stroke()}
+  g.globalAlpha=al;g.drawImage(SPR.spark,px-rd*3,py-rd*3,rd*6,rd*6);g.globalAlpha=1}
+ g.globalCompositeOperation='source-over';
+ const L=MONEY.map(o=>{const d=o.z0-tr,w=Math.floor(d/ZR);return [ZN+d-w*ZR,o,w]}).sort((a,b)=>b[0]-a[0]),GL=[];
+ for(const [z,o,w] of L){const r=rng(o.seed+w*1013),zt=1.6+r()*4.4,x0=(r()*2-1)*1.15*540*zt/FOC,y0=(r()*2-1)*1.1*960*zt/FOC,dx=(r()-.5)*.22,dy=(r()-.5)*.22,ph=r()*6.283,sp=(1+r()*2.5)*(r()<.5?-1:1),ax=(r()-.5)*1.6,R=[.16+r()*.1,.34,.3][o.k],it=Math.floor(r()*8);
+  const pos=zz=>{const f=FOC*bump/zz;return [540+(x0+dx*(ZF-zz))*f,960+(y0+dy*(ZF-zz)+.05*Math.sin(t*1.3+ph))*f,f]};
+  const [x1,y1,f]=pos(z),rs=R*f,[px,py]=push(x1,y1);if(px+rs< -60||px-rs>1140||py+rs< -60||py-rs>1980)continue;
+  const al=clamp((ZF-z)/1.8)*clamp((z-ZN)/.6)*clamp(1.15-z/ZF,.3,1)*(o.k===1?.9:1);if(al<.02)continue;
+  const bs=z<4.5?55*(1/z-1/4.5):22*(1/4.5-1/z);   // depth of field: near and far go soft
+  if(v>2.5){const [qx,qy]=pos(z+Math.min(3.5,v*.04)),gr=g.createLinearGradient(qx,qy,px,py),c=o.k===0?[255,205,110]:o.k===1?[170,230,190]:[235,245,255];
+   gr.addColorStop(0,rgba(c,0));gr.addColorStop(1,rgba(c,al*.55));g.strokeStyle=gr;g.lineWidth=Math.max(1.5,rs*.55);g.beginPath();g.moveTo(qx,qy);g.lineTo(px,py);g.stroke()}
+  g.save();g.translate(px,py);g.globalAlpha=al;
+  if(o.k===0){const th=sp*t+ph,sx=Math.max(.08,Math.abs(Math.cos(th))),sc=rs/64,lv=lvOf(bs/sc),off=.15*rs*Math.sin(th);g.rotate(ax);
+   for(let j=3;j>=1;j--)g.drawImage(SPR.edge[lv],-100*sc*sx+off*j/3,-100*sc,200*sc*sx,200*sc);
+   g.drawImage(SPR.face[lv],-100*sc*sx,-100*sc,200*sc*sx,200*sc);GL.push([px,py,rs,al])}
+  else if(o.k===1){const sc=rs/100,lv=lvOf(bs/sc);g.rotate(ax*.6+.4*Math.sin(t*.7+ph));g.transform(1,0,.35*Math.sin(t*1.3+ph),1,0,0);g.scale(1,Math.max(.2,Math.abs(Math.cos(sp*.5*t+ph))));g.drawImage(SPR.note[lv],-135*sc,-85*sc,270*sc,170*sc)}
+  else{const sc=rs/75,lv=lvOf(bs/sc);g.rotate(ax*.3+.25*Math.sin(t*.8+ph));g.scale(Math.max(.45,Math.abs(Math.cos(t*.6+ph))),1);g.drawImage(SPR.items[it][lv],-105*sc,-105*sc,210*sc,210*sc)}
+  g.restore()}
+ const sh=g.createRadialGradient(540,920,0,540,920,760);sh.addColorStop(0,rgba([0,0,0],P[6][0]));sh.addColorStop(.5,rgba([0,0,0],P[6][0]*.6));sh.addColorStop(1,rgba([0,0,0],0));g.fillStyle=sh;g.fillRect(-220,160,1520,1520);   // keeps the middle calm for the text
+ // light sweep on each cut; coins in the band catch a glint
+ g.globalCompositeOperation='lighter';const A=-.52,ca=Math.cos(A),sn=Math.sin(A);
+ for(const c of CUTS){const a=(t-c)/.65;if(a<0||a>1)continue;const uc=lerp(-1250,1250,a);
+  g.save();g.translate(540,960);g.rotate(A);const gr=g.createLinearGradient(uc-300,0,uc+300,0);gr.addColorStop(0,'rgba(255,240,200,0)');gr.addColorStop(.42,'rgba(255,236,190,.09)');gr.addColorStop(.5,'rgba(255,255,255,.24)');gr.addColorStop(.58,'rgba(255,236,190,.09)');gr.addColorStop(1,'rgba(255,240,200,0)');
+  g.fillStyle=gr;g.fillRect(uc-300,-1600,600,3200);g.restore();
+  for(const [px,py,rs,al] of GL){const k=1-Math.abs((px-540)*ca+(py-960)*sn-uc)/170;if(k<=0)continue;const sz=rs*2.2*k;g.globalAlpha=al*k;g.drawImage(SPR.spark,px-rs*.35-sz/2,py-rs*.35-sz/2,sz,sz)}g.globalAlpha=1}
+ g.globalCompositeOperation='source-over';g.setTransform(1,0,0,1,0,0)}
 const wallC=$('wall'),wallG=wallC.getContext('2d');
 {const g=$('grain').getContext('2d'),r=rng(7),im=g.createImageData(540,960);for(let i=0;i<im.data.length;i+=4){const v=r()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}g.putImageData(im,0,0)}
 
@@ -426,11 +493,11 @@ window.renderAt=function(t){
  showCap(t);
  const [sx_,sy_]=shake(t);cs*=1+punch(t);
  cam.style.transformOrigin=`${ox}px ${oy}px`;cam.style.transform=`translate3d(${sx_}px,${sy_}px,0) rotateX(${rx}deg) rotateY(${ry}deg) scale(${cs})`;
- wallC.style.transform=`scale(${1+(cs-1)*.35}) rotate(${ry*.08}deg) translate(${sx_*.3}px,${sy_*.3}px)`;wallC.style.filter=`blur(${2.2+Math.max(0,cs-1)*10}px)`;
+ wallC.style.transform=`scale(${1+(cs-1)*.35}) rotate(${ry*.08}deg) translate(${sx_*.3}px,${sy_*.3}px)`;wallC.style.filter=`blur(${1.2+Math.max(0,cs-1)*10}px)`;
  drawFX(t);
 };
 // ---------------- load ----------------
 await Promise.all(['500 40px Inter','600 40px Inter','700 40px Inter','800 40px Inter','900 40px Inter','700 40px Grot'].map(f=>document.fonts.load(f)));
-LABS.forEach(l=>labW.push(l.offsetWidth));
+LABS.forEach(l=>labW.push(l.offsetWidth));makeMoney();
 window.ready=true;
 </script></body></html>
