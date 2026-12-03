@@ -60,7 +60,7 @@ m.add(T['dive'], load(SND + 'whoosh.wav'), .45); m.add(T['land'], boom(1.0, 52),
 for o in (.36, .94): m.add(T['p1'] + o, tick(), .4)
 m.add(T['p1'] + .98, shutter(), .6); m.add(T['p1'] + .98, load(SND + 'nightvision.wav'), .35)
 # --- scan ---
-m.add(T['scan'], load(SND + 'whoosh.wav'), .3); m.add(T['p2'] - .2, scan_hum(1.1), .18); m.add(T['p2'], load(SND + 'scanbeep.wav'), .3)
+m.add(T['scan'], load(SND + 'whoosh.wav'), .3); m.add(T['p2'] + .15, scan_hum(.95), .1); m.add(T['p2'] - .3, load(SND + 'scanbeep.wav'), .3)   # keep the 'S' of 'Sofa' clean
 for j in range(4): m.add(T['p2'] + .78 + j * .14, load(SND + 'pop.wav'), .3); m.add(T['p2'] + .78 + j * .14, coins(2), .1)
 m.add(T['p2'] + 1.18, load(SND + 'cash.wav'), .45)
 # --- in seconds ---
