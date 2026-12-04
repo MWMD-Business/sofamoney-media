@@ -1,0 +1,8 @@
+[
+ {"id": "h1", "voice": "am_fenrir", "text": "A black hole just opened in my living room.", "speed": 1.0},
+ {"id": "e1", "voice": "am_fenrir", "text": "It only eats the stuff I never use.", "speed": 1.05},
+ {"id": "p1", "voice": "am_fenrir", "text": "And it pays me for it.", "speed": 1.0},
+ {"id": "n1", "voice": "am_fenrir", "text": "It's not a black hole.", "speed": 0.95},
+ {"id": "s1", "voice": "am_fenrir", "text": "It's Sofa Money.", "speed": 1.0},
+ {"id": "c1", "voice": "am_fenrir", "text": "Coming soon.", "speed": 1.0}
+]
