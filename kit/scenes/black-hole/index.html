@@ -576,7 +576,7 @@ function showCap(t,bs){const segs=[['e1',T.e1-.05,T.e1+2.05],['p1',T.p1-.05,T.co
  const [k,a,b]=on;if(cap.dataset.k!==k){CAPW[k]=words(cap,CAP[k][0],CAP[k][1],CAP[k][2],CAP[k][3]);cap.dataset.k=k}
  stepWords(CAPW[k],t,.24,12,22,.1);
  if(k==='p1'){const s=ein((t-T.col)/.3);cap.style.opacity=1-s*s;cap.style.filter=s>0?`blur(${s*8}px)`:'none';cap.style.transform=`translate(${(bs.x-540)*s}px,${(bs.y-1475)*s}px) scale(${1-s}) rotate(${-s*80}deg)`}   // sucked into the hole
- else if(k==='e1'){const ko=eio((t-(b-.18))/.18);cap.style.opacity=1-ko;cap.style.filter=ko>0?`blur(${ko*12}px)`:'none';cap.style.transform=`translateY(${ko*30}px)`}
+ else if(k==='e1'){const ko=eio((t-(b-.18))/.18);cap.style.opacity=1-ko;cap.style.filter=ko>0?`blur(${ko*12}px)`:'none';cap.style.transform=`translateY(${ko*30-75}px)`}   // two lines: lifted so the second stays above Instagram's caption
  else{cap.style.opacity=1;cap.style.filter='none';cap.style.transform='none'}}
 $('eddie').innerHTML=EDSVG;
 const TITLE='Sofa Money',SF=48;const TL=[...TITLE].map(ch=>{const s=document.createElement('span');s.className='L';s.textContent=ch;$('title').appendChild(s);return s});
