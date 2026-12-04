@@ -1,7 +1,7 @@
 # Sofa Money Video Kit: instructions for Claude Code
 
 This folder makes short vertical videos (Instagram Reels / TikToks, 1080x1920, 30 fps) for **Sofa Money**
-(@sofamoney.app), an app that scans the stuff in your home and shows what it could be worth.
+(@sofamoney.official), an app that scans the stuff in your home and shows what it could be worth.
 Every video is real 3D: a three.js scene in `scenes/<name>/index.html`, rendered frame by frame in headless
 Chromium, with music, sound effects and a narrator voice all made in Python. No stock footage and no samples.
 
@@ -14,6 +14,9 @@ The owner is **Mohammed** (founder, based in Navan, Ireland). He is not a progra
 - **Ask plenty of pop-up questions, and keep every message short** (no extra words). Mohammed asked for this (26 Nov).
 - Show him progress early (a few test frames) so he can steer before the long render.
 - He posts the videos himself. Never try to post anything.
+
+**Open job (4 Dec):** the waitlist form on sofamoney.netlify.app (the bio link) says "You're on the list!" but saves
+nothing. The fix is written up in `../sites/sofamoney/WAITLIST-FIX.md`; do it when Mohammed says go.
 
 ---
 
@@ -108,6 +111,9 @@ If only one part is wrong, re-render just that time range and join the pieces wi
 | `how-it-works/` | **3D exploded-view breakdown** with narrator. `?p=sm` is Sofa Money (`sk`/`ml` are Safe Key / MWD LINE; their voice lines are in `lines_sk.json` / `lines_ml.json`, so make them with tts.py if ever needed). | 18.6 s (sm) |
 | `_draft-clock/` | Unfinished draft (no sound): grandad's mantel clock knocked off a shelf in slow-mo lands on the sofa, freeze, red circle, phone scan overlay. Mohammed scrapped the idea as too weak, but the slow-mo fall and the phone-scan overlay code are useful. | 14 s |
 
+Older templates (hidden-room, burglar, how-it-works and others) still show the old handle @sofamoney.app on the
+end card: change it to @sofamoney.official in your copy.
+
 ---
 
 ## 3. Sofa Money Reel rules (from Mohammed, keep all of them)
@@ -118,7 +124,7 @@ If only one part is wrong, re-render just that time range and join the pieces wi
    Big on-screen line in frame 0, sound from the first frame.
 2. **Entertain:** the story beat, punch line or twist.
 3. **The Sofa Money twist near the end:** the thing turns out to be worth money -> the Sofa Money scan
-   (marked **Demo**, amount marked **Example**) -> "Link in bio" / @sofamoney.app.
+   -> "Link in bio" / @sofamoney.official.
 - The current direction is **short animated stories**, 10-25 s (Reel 38's fake-out energy, told as a mini story
   like The Burglar or the Hidden Room). Cinematic: letterbox, flash cuts, a sound on every cut, a bright drop
   into the app, and a loop ending where it fits.
@@ -188,9 +194,9 @@ into the bin, freeze, rewind, scan) · unwanted Christmas presents (late Decembe
   "so for money", which is fine.
 - Loudness **-14 LUFS**, true peak **-1 dB or lower** (finish.py prints it).
 - Cover: a strong frame, text inside the **3:4 grid crop** (the middle 1080x1440, y 240-1680).
-- Caption file in `captions/` like `captions/Caption-Reel-46-Hidden-Room.txt`: hook line, 2-4 short lines of
+- Caption file in `captions/` like `captions/Caption-Black-Hole.txt`: hook line, 2-4 short lines of
   story, a real question, "Scan your room with Sofa Money 👉 link in bio",
-  "Demo app · Example amounts" (no AI text), 5-7 hashtags
+  no Demo/Example/AI text, **exactly 5 hashtags** (Instagram's limit: it drops the # from the 6th on)
   (#sofamoney #sidehustle ...), a pinned-comment question, and posting notes (AI label ON, cover file).
 
 ## 6. What's where

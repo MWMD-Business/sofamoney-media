@@ -5,7 +5,7 @@ it. It also finds subscriptions you forgot about. Tagline used in videos: "Money
 Other lines that worked: "Scan your room. Sell your stuff." / "It's not hidden. It's your stuff." /
 "Know what your stuff is worth. Before someone else does."
 
-**Handles and links:** Instagram @sofamoney.app · the link in bio is https://sofamoney-test.netlify.app ·
+**Handles and links:** Instagram @sofamoney.official · the link in bio is https://sofamoney.netlify.app ·
 Mohammed's own account @mwdonig. Sofa Money is App 01 of Project 307 (@project307am), but **never mention
 Project 307 or 3:07/307 in Sofa Money videos.**
 
@@ -27,11 +27,11 @@ Project 307 or 3:07/307 in Sofa Money videos.**
 - **Chakra Petch / JetBrains Mono**: HUD / scanner / timestamp text.
 
 ## The app on screen
-- Always label it **DEMO** and amounts **Example** (e.g. a small "Example amounts · Demo app" line).
+- No "Demo", "Example" or AI labels anywhere (Mohammed, 27 Nov).
 - Scan look: gold scan line or sweep, gold corner brackets around items, price tags as dark pills with a gold
-  border: item name + "~€130" + "EXAMPLE".
+  border: item name + "~€130".
 - End card: app icon (brand/app-icon.png), "Sofa Money" in gold Space Grotesk, a two-line promise,
-  a gold "LINK IN BIO" button, "@sofamoney.app", and the small "Demo app · Example amounts" line.
+  a gold "LINK IN BIO" button and "@sofamoney.official".
 - App details if needed: mascot "Euro Eddie" (a coin, hype man), ranks called "Sofa ranks", Free + Gold plans.
 
 ## Voice
