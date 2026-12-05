@@ -1,0 +1,11 @@
+[
+ {"id": "h_sm", "voice": "am_fenrir", "text": "There's six hundred and forty euro down your sofa.", "speed": 1.05},
+ {"id": "h_sk", "voice": "am_fenrir", "text": "Lost your keys? They're down here.", "speed": 1.0},
+ {"id": "h_nt", "voice": "am_fenrir", "text": "Can anyone hear me? I'm in the sofa.", "speed": 1.0},
+ {"id": "h_p3", "voice": "am_fenrir", "text": "This is why I called it Sofa Money.", "speed": 1.0},
+ {"id": "w1", "voice": "am_fenrir", "text": "Welcome to the bottom of your sofa.", "speed": 1.0},
+ {"id": "i1", "voice": "am_fenrir", "text": "Coins. Keys. A gold ring. Grandad's old watch.", "speed": 1.0},
+ {"id": "p1", "voice": "am_fenrir", "text": "Sofa money. Literally.", "speed": 0.95},
+ {"id": "c_sm", "voice": "am_fenrir", "text": "Coming soon. Link in bio.", "speed": 1.0},
+ {"id": "c_x", "voice": "am_fenrir", "text": "Follow Sofa Money.", "speed": 1.0}
+]
