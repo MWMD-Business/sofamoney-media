@@ -1,0 +1,8 @@
+[
+ {"id": "h", "voice": "am_echo", "text": "Got an idea for an app?", "speed": 1.0},
+ {"id": "w1", "voice": "am_echo", "text": "Most ideas die in a notebook.", "speed": 1.0},
+ {"id": "k1", "voice": "am_echo", "text": "We build them. Design. Code. Launch.", "speed": 1.05},
+ {"id": "t1", "voice": "am_echo", "text": "We've built three apps of our own.", "speed": 1.0},
+ {"id": "p1", "voice": "am_echo", "text": "Yours could be next.", "speed": 0.95},
+ {"id": "c", "voice": "am_echo", "text": "Send us a DM.", "speed": 1.0}
+]

@@ -1,0 +1,56 @@
+[
+ {
+  "id": "h",
+  "voice": "am_puck",
+  "text": "Forty-seven messages. Still no plan.",
+  "speed": 1.1
+ },
+ {
+  "id": "w1",
+  "voice": "am_puck",
+  "text": "Where? When? Who's driving?",
+  "speed": 1.1
+ },
+ {
+  "id": "k1",
+  "voice": "am_puck",
+  "text": "Relax. Just hold to talk.",
+  "speed": 1.05
+ },
+ {
+  "id": "r1",
+  "voice": "am_liam",
+  "text": "Pizza place. Eight o'clock.",
+  "speed": 1.05
+ },
+ {
+  "id": "c1",
+  "voice": "am_michael",
+  "text": "Copy.",
+  "speed": 1.05
+ },
+ {
+  "id": "c2",
+  "voice": "af_bella",
+  "text": "Copy.",
+  "speed": 1.05
+ },
+ {
+  "id": "c3",
+  "voice": "am_adam",
+  "text": "Copy that.",
+  "speed": 1.05
+ },
+ {
+  "id": "p1",
+  "voice": "am_puck",
+  "text": "Three seconds. Sorted.",
+  "speed": 1.0
+ },
+ {
+  "id": "c",
+  "voice": "am_puck",
+  "text": "It's called NexTalk.",
+  "speed": 1.0
+ }
+]

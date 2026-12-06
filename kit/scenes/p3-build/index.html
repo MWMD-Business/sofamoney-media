@@ -1,0 +1,270 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Your idea, built (Project 307, 6 Dec), for @project307am. 15.0 s, 60 fps. Aimed at clients: "Got an app idea? We build it."
+     Frame 0: a notebook under a desk lamp at 03:07 with a pencil sketch of an app, its lines glowing red. "Most ideas die in a notebook":
+     the cover starts to close. "We build them": the sketch lines lift off the page as red wireframe and become a real phone,
+     DESIGN -> CODE -> LAUNCH. "Three apps of our own": it splits into Sofa Money, Safe Key and NexTalk. "Yours could be next":
+     an empty fourth phone, red NEXT stamp. Drop, end card "Got an app idea? DM @project307am". Original designs. Units: metres. -->
+<style>
+@font-face{font-family:Inter;font-weight:300;src:url(/node_modules/@fontsource/inter/files/inter-latin-300-normal.woff2)}
+@font-face{font-family:Inter;font-weight:400;src:url(/node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2)}
+@font-face{font-family:Inter;font-weight:600;src:url(/node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2)}
+@font-face{font-family:Inter;font-weight:700;src:url(/node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2)}
+@font-face{font-family:Inter;font-weight:800;src:url(/node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2)}
+@font-face{font-family:Grot;font-weight:700;src:url(/node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2)}
+@font-face{font-family:Anton;src:url(/node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2)}
+@font-face{font-family:Mono;font-weight:400;src:url(/node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2)}
+@font-face{font-family:Mono;font-weight:800;src:url(/node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-800-normal.woff2)}
+html,body{margin:0;background:#000;width:1080px;height:1920px;overflow:hidden}
+canvas{position:absolute;left:0;top:0}
+#ov{position:absolute;inset:0;pointer-events:none;font-family:Inter;color:#fff}
+.bar{position:absolute;left:0;right:0;height:120px;background:#000;z-index:20}
+.sh{text-shadow:0 4px 18px rgba(0,0,0,.85),0 2px 4px rgba(0,0,0,.9)}
+.rd{color:#ff2a2a;text-shadow:0 0 30px rgba(255,42,42,.5),0 4px 18px rgba(0,0,0,.85)}
+#hook{position:absolute;left:0;right:0;top:215px;text-align:center;transform-origin:50% 30%}
+#hook:before{content:'';position:absolute;left:-80px;right:-80px;top:-90px;bottom:-70px;background:radial-gradient(closest-side,rgba(0,0,0,.55),rgba(0,0,0,0));z-index:-1}
+#hook .a{font:800 44px/1.1 Mono;letter-spacing:.12em;color:#ff4040}
+#hook .b{font:400 200px/1 Anton;letter-spacing:.01em}
+#cap{position:absolute;left:70px;right:70px;top:1290px;text-align:center;font:800 68px/1.14 Inter;text-wrap:balance;color:#fff;text-shadow:0 6px 26px rgba(0,0,0,.85),0 2px 6px rgba(0,0,0,.9);opacity:0}
+#cap .w{display:inline-block}
+#cap .gd{color:#ff3a3a}
+#stg{position:absolute;left:0;right:0;top:250px;display:flex;justify-content:center;gap:22px}
+#stg div{font:800 34px Mono;letter-spacing:.1em;padding:12px 20px;border:3px solid rgba(255,255,255,.25);color:rgba(255,255,255,.35);border-radius:10px;opacity:0;background:rgba(0,0,0,.5)}
+#stg div.on{border-color:#ff2a2a;color:#fff;box-shadow:0 0 24px rgba(255,42,42,.5);background:rgba(120,0,0,.55)}
+.fl{position:absolute;left:0;top:0;font:800 26px Mono;letter-spacing:.08em;color:#fff;white-space:nowrap;opacity:0;padding:6px 12px;background:rgba(0,0,0,.6);border-left:5px solid #ff2a2a}
+#stamp{position:absolute;left:0;right:0;top:300px;text-align:center;opacity:0}
+#stamp div{display:inline-block;font:400 230px/1 Anton;color:#ff2a2a;border:14px solid #ff2a2a;padding:10px 46px 0;border-radius:24px;transform:rotate(-8deg);text-shadow:0 0 40px rgba(255,42,42,.5);box-shadow:0 0 50px rgba(255,42,42,.35)}
+#end{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 40%,#2a0606 0%,#120303 60%,#050101 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:10;opacity:0}
+#end .k{font:800 40px Mono;letter-spacing:.16em;color:#ff4040}
+#end .w{font:400 210px/1 Anton;letter-spacing:.02em;margin-top:24px;color:#fff}
+#end .w span{color:#ff2a2a}
+#end .q{font:800 60px/1.2 Inter;color:#fff;margin-top:46px}
+#end .l{font:700 52px/1.2 Inter;color:#E6E6E6;margin-top:20px}
+#end .l b{color:#ff4a4a;font-weight:800}
+#end .cs{margin-top:44px;padding:12px 30px;border-radius:10px;border:3px solid rgba(255,42,42,.8);font:800 30px Mono;letter-spacing:.2em;color:#ff4a4a}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:15}
+</style></head><body>
+<div id="ov">
+ <div id="hook"><div class="a">03:07 AM</div><div class="b sh">GOT AN</div><div class="b rd">APP IDEA?</div></div>
+ <div id="cap"></div>
+ <div id="stg"><div id="s1">01 DESIGN</div><div id="s2">02 CODE</div><div id="s3">03 LAUNCH</div></div>
+ <div class="fl" id="f1">FILE 001 · SOFA MONEY</div><div class="fl" id="f2">FILE 002 · SAFE KEY</div><div class="fl" id="f3">FILE 003 · NEXTALK</div><div class="fl" id="f4">FILE 004 · YOURS</div>
+ <div id="stamp"><div>NEXT</div></div>
+ <div id="end"><div class="k">WE BUILD APPS</div><div class="w" id="ew">PROJECT <span>307</span></div><div class="q" id="eq">Got an app idea?</div><div class="l" id="el">DM <b>@project307am</b></div><div class="cs" id="ecs">DESIGN · CODE · LAUNCH</div></div>
+ <div id="flash"></div>
+ <div class="bar" style="top:0"></div><div class="bar" style="bottom:0"></div>
+</div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {BokehPass} from 'three/addons/postprocessing/BokehPass.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+await Promise.all(['300 40px Inter','400 40px Inter','600 40px Inter','700 40px Inter','800 40px Inter','700 40px Grot','40px Anton','400 40px Mono','800 40px Mono'].map(f=>document.fonts.load(f)));
+const W=1080,H=1920;
+const Q=new URLSearchParams(location.search);
+// ---------------- timeline (s); audio.py checks it matches ----------------
+const T={h:.2,w1:2.3,close:3.2,k1:4.9,lift:5.0,s1:5.6,s2:6.28,s3:6.9,t1:7.7,split:7.9,p1:10.0,stamp:11.05,drop:12.35,end:12.65,c:12.95,total:15.0};
+window.T=T;
+const WO={w1:[0,.36,.86,1.28,1.5,1.6],k1:[0,.2,.44,.7,1.38,2.0],t1:[0,.32,.5,.9,1.28,1.46,1.6],p1:[0,.68,.8,1.02]};   // word starts (words.json)
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));const ss=x=>{x=clamp(x);return x*x*(3-2*x)};const lerp=(a,b,k)=>a+(b-a)*k;
+const eio=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};const eob=x=>{x=clamp(x);const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const eo=x=>1-Math.pow(1-clamp(x),3);const eox=x=>{x=clamp(x);return x>=1?1:1-Math.pow(2,-10*x)};
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(100);
+const V=(x,y,z)=>new THREE.Vector3(x,y,z),V2=(x,y)=>new THREE.Vector2(x,y);
+function hash2(x,y){const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)}
+const hash=(a,b=0)=>hash2(a*1.37+.11,b*2.11+.37);
+function vn(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);return lerp(lerp(hash2(xi,yi),hash2(xi+1,yi),u),lerp(hash2(xi,yi+1),hash2(xi+1,yi+1),u),v)*2-1}
+const fbm=(x,y)=>vn(x,y)*.6+vn(x*2.1+5.2,y*2.1+1.3)*.3+vn(x*4.3+9.1,y*4.3+7.7)*.1;
+// ---------------- renderer ----------------
+const renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(W,H);renderer.setPixelRatio(1);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
+document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x04060b);scene.fog=new THREE.FogExp2(0x0a0e18,.045);
+const camera=new THREE.PerspectiveCamera(46,W/H,.004,220);
+// ---------------- helpers ----------------
+function cv(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw&&draw(c.getContext('2d'),w,h,c);return c}
+function tex(c,{srgb=true,rep=[1,1],aniso=8}={}){const t=new THREE.CanvasTexture(c);t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);t.anisotropy=aniso;return t}
+function nrm(c,str=2,rep=[1,1]){const w=c.width,h=c.height;const s=c.getContext('2d').getImageData(0,0,w,h).data;const o=document.createElement('canvas');o.width=w;o.height=h;const ox=o.getContext('2d');const id=ox.createImageData(w,h);const d=id.data;
+ const Hh=(x,y)=>s[(((y+h)%h)*w+((x+w)%w))*4]/255;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const dx=(Hh(x+1,y)-Hh(x-1,y))*str,dy=(Hh(x,y+1)-Hh(x,y-1))*str;const l=Math.hypot(dx,dy,1);const i=(y*w+x)*4;d[i]=(-dx/l*.5+.5)*255;d[i+1]=(dy/l*.5+.5)*255;d[i+2]=(1/l*.5+.5)*255;d[i+3]=255}
+ ox.putImageData(id,0,0);return tex(o,{srgb:false,rep})}
+function speck(g,w,h,n,a,col='0,0,0',sz=2){for(let i=0;i<n;i++){g.fillStyle=`rgba(${col},${R()*a})`;g.fillRect(R()*w,R()*h,sz*R()+.5,sz*R()+.5)}}
+function mesh(geo,mat,x=0,y=0,z=0,p=scene,cast=true){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;p.add(m);return m}
+const grp=(x=0,y=0,z=0,p=scene)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g};
+const std=o=>new THREE.MeshStandardMaterial(o),phys=o=>new THREE.MeshPhysicalMaterial(o);
+const glowT=tex(cv(128,128,(g,w,h)=>{const rg=g.createRadialGradient(64,64,0,64,64,64);rg.addColorStop(0,'rgba(255,255,255,1)');rg.addColorStop(.25,'rgba(255,255,255,.4)');rg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=rg;g.fillRect(0,0,w,h)}));
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function rrShape(w,h,r){const s=new THREE.Shape(),x=w/2-r,y=h/2-r;s.moveTo(-x,-h/2);s.lineTo(x,-h/2);s.absarc(x,-y,r,-Math.PI/2,0);s.lineTo(w/2,y);s.absarc(x,y,r,0,Math.PI/2);s.lineTo(-x,h/2);s.absarc(-x,y,r,Math.PI/2,Math.PI);s.lineTo(-w/2,-y);s.absarc(-x,-y,r,Math.PI,Math.PI*1.5);return s}
+scene.background=new THREE.Color(0x050304);scene.fog=null;camera.near=.004;camera.far=30;
+// ======================================================================
+// THE DESK (notebook at the origin, its spine along z)
+// ======================================================================
+const pm=new THREE.PMREMGenerator(renderer);
+scene.environment=pm.fromScene((()=>{const es=new THREE.Scene();es.background=new THREE.Color(0x060304);
+ const l=new THREE.Mesh(new THREE.SphereGeometry(.3,16,8),new THREE.MeshBasicMaterial({color:new THREE.Color(6,5.2,4.4)}));l.position.set(-.4,1,-.3);es.add(l);
+ const r=new THREE.Mesh(new THREE.PlaneGeometry(2,.4),new THREE.MeshBasicMaterial({color:new THREE.Color(2.2,.15,.12),side:THREE.DoubleSide}));r.position.set(0,.5,-1.5);es.add(r);return es})(),.02).texture;
+const deskC=cv(1024,512,(g,w,h)=>{g.fillStyle='#1b1714';g.fillRect(0,0,w,h);const r=rng(5);for(let i=0;i<180;i++){const y=r()*h;g.strokeStyle=`rgba(${r()<.5?'0,0,0':'80,60,45'},${.05+r()*.15})`;g.lineWidth=1+r()*3;g.beginPath();g.moveTo(0,y);for(let x=0;x<=w;x+=32)g.lineTo(x,y+Math.sin(x/80+i)*3+vn(x/100,i)*6);g.stroke()}speck(g,w,h,6000,.1,'0,0,0',2)});
+mesh(new THREE.BoxGeometry(1.6,.04,.9),phys({color:0xffffff,map:tex(deskC,{rep:[2,1]}),roughness:.35,clearcoat:.7,clearcoatRoughness:.15,envMapIntensity:.8}),0,-.02,-.1,scene);
+// notebook: two pages (left one carries the sketch), a hard black cover that can close over the right page
+const PGW=.15,PGL=.21;
+const paperC=(sk)=>cv(600,840,(g,w,h)=>{g.fillStyle='#ece6d8';g.fillRect(0,0,w,h);g.strokeStyle='rgba(90,120,170,.25)';g.lineWidth=2;for(let y=60;y<h;y+=32){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}speck(g,w,h,6000,.06,'60,50,30',2)});
+const SK=[];   // sketch lines in phone-screen units (x -.5..5 of width, y -.5..5 of height)
+{const L=(a,b,c,d)=>SK.push([a,b,c,d]);const box=(x0,y0,x1,y1)=>{L(x0,y0,x1,y0);L(x1,y0,x1,y1);L(x1,y1,x0,y1);L(x0,y1,x0,y0)};
+ box(-.5,-.5,.5,.5);box(-.4,.36,.4,.44);box(-.4,.08,.4,.3);box(-.4,-.18,-.04,.02);box(.04,-.18,.4,.02);box(-.25,-.38,.25,-.28);
+ L(-.32,.22,.1,.22);L(-.32,.15,.25,.15);L(-.12,-.43,.12,-.43)}
+const SKX=.07,SKY=.14;   // the sketch is drawn at the real phone size
+const leftC=paperC();{const g=leftC.getContext('2d');g.strokeStyle='rgba(40,40,48,.85)';g.lineWidth=3.2;g.lineCap='round';const cx=300,cy=420,sx=SKX/PGW*600,sy=SKY/PGL*840;
+ for(const[a,b,c,d]of SK){g.beginPath();g.moveTo(cx+a*sx+Math.sin(b*9)*2,cy-b*sy);g.lineTo(cx+c*sx,cy-d*sy+Math.sin(a*7)*2);g.stroke()}
+ g.font='400 30px Mono';g.fillStyle='rgba(40,40,48,.8)';g.fillText('my app idea →',40,90);g.fillText('v1 ??',430,800)}
+const rightC=paperC();{const g=rightC.getContext('2d');g.font='400 28px Mono';g.fillStyle='rgba(40,40,48,.7)';['- sign up','- map screen','- share with friends','- notifications?','- launch when??'].forEach((s,i)=>g.fillText(s,50,130+i*64))}
+const pageM=c=>std({map:tex(c),color:0xcfcac0,roughness:.85,envMapIntensity:.3});
+const NB=grp(0,0,0,scene);
+mesh(new THREE.BoxGeometry(PGW*2+.014,.006,PGL+.012),std({color:0x101010,roughness:.5}),0,.003,0,NB);
+const lp=mesh(new THREE.BoxGeometry(PGW,.008,PGL),[pageM(leftC),pageM(leftC),pageM(leftC),pageM(leftC),pageM(leftC),pageM(leftC)],-PGW/2-.001,.01,0,NB);
+lp.material=[std({color:0xe6dfcf,roughness:.9}),std({color:0xe6dfcf,roughness:.9}),pageM(leftC),std({color:0xe6dfcf}),std({color:0xe6dfcf,roughness:.9}),std({color:0xe6dfcf,roughness:.9})];
+const rp=mesh(new THREE.BoxGeometry(PGW,.008,PGL),std({color:0xe6dfcf,roughness:.9}),PGW/2+.001,.01,0,NB);rp.material=[std({color:0xe6dfcf}),std({color:0xe6dfcf}),pageM(rightC),std({color:0xe6dfcf}),std({color:0xe6dfcf}),std({color:0xe6dfcf})];
+const hinge=grp(-PGW-.004,.0155,0,NB);const cover=mesh(new THREE.BoxGeometry(PGW+.007,.003,PGL+.012),std({color:0x0e0e0f,roughness:.55,envMapIntensity:.6}),-(PGW+.007)/2,0,0,hinge);const coverOpen=.07;hinge.rotation.z=coverOpen;   // cover lies open to the left, drooping to the desk
+// pencil and a red clock that says 03:07
+mesh(new THREE.CylinderGeometry(.0035,.0035,.16,6),std({color:0x1a1a1a,roughness:.4}),.24,.0035,.03,scene).rotation.set(Math.PI/2,0,.4);
+const clkC=cv(256,96,(g,w,h)=>{g.fillStyle='#070707';g.fillRect(0,0,w,h);g.fillStyle='#ff2020';g.font='800 72px Mono';g.textAlign='center';g.textBaseline='middle';g.fillText('03:07',w/2,52)});
+{const ck=grp(-.25,0,-.16,scene);ck.rotation.y=.45;mesh(new RoundedBoxGeometry(.11,.045,.04,3,.006),std({color:0x111111,roughness:.4}),0,.0225,0,ck);mesh(new THREE.PlaneGeometry(.09,.032),new THREE.MeshBasicMaterial({map:tex(clkC),color:new THREE.Color(1.6,1.6,1.6)}),0,.024,.0202,ck,false);
+ const cl=new THREE.PointLight(0xff2020,.02,.5,2);cl.position.set(-.24,.03,-.12);scene.add(cl)}
+// lights: one desk lamp, a red rim from behind
+const hemi=new THREE.HemisphereLight(0x302028,0x050304,.3);scene.add(hemi);
+const lamp=new THREE.SpotLight(0xfff0dc,1.1,0,.55,.75,2);lamp.position.set(-.35,.75,-.25);lamp.target.position.set(.02,0,0);lamp.castShadow=true;lamp.shadow.mapSize.set(2048,2048);lamp.shadow.bias=-.0002;lamp.shadow.radius=4;scene.add(lamp,lamp.target);
+const redRim=new THREE.SpotLight(0xff2020,.5,0,.8,.8,2);redRim.position.set(.3,.4,-.6);redRim.target.position.set(0,.12,0);scene.add(redRim,redRim.target);
+// ---------------- phones ----------------
+const PW=.0715,PL=.1465,PT=.0078,SCW=600,SCH=1262;
+const bodyGeo=(()=>{const g=new THREE.ExtrudeGeometry(rrShape(PW-.0024,PL-.0024,.0084),{depth:PT-.0024,bevelEnabled:true,bevelThickness:.0012,bevelSize:.0012,bevelSegments:4,curveSegments:14});g.rotateX(-Math.PI/2);g.translate(0,.0012,0);return g})();
+const scrGeo=(()=>{const w=PW-.0034,h=PL-.0034;const g=new THREE.ShapeGeometry(rrShape(w,h,.0082),14);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,(uv.getX(i)+w/2)/w,(uv.getY(i)+h/2)/h);g.rotateX(-Math.PI/2);return g})();
+const glassM=phys({color:0x000000,roughness:.05,metalness:0,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:1.8,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false});
+function makePhone(frameCol,parent){const g=grp(0,0,0,parent);const c=cv(SCW,SCH);
+ mesh(bodyGeo,std({color:frameCol,metalness:.9,roughness:.28,envMapIntensity:1.3}),0,0,0,g);
+ const st=tex(c);st.wrapS=st.wrapT=THREE.ClampToEdgeWrapping;const sm=new THREE.MeshBasicMaterial({map:st,toneMapped:false});
+ mesh(scrGeo,sm,0,PT+.0001,0,g,false);const gl=mesh(scrGeo,glassM,0,PT+.0004,0,g,false);gl.renderOrder=2;
+ return{g,c,st,sm,key:''}}
+// soft contact shadow under a lying phone
+const aoT=tex(cv(128,256,(g,w,h)=>{g.filter='blur(16px)';g.fillStyle='rgba(0,0,0,.9)';rr(g,30,30,w-60,h-60,18);g.fill()}));
+function contact(parent){const m=new THREE.Mesh(new THREE.PlaneGeometry(PW*1.6,PL*1.35),new THREE.MeshBasicMaterial({map:aoT,transparent:true,depthWrite:false,color:0}));m.rotation.x=-Math.PI/2;m.position.y=.0004;m.renderOrder=1;parent.add(m);return m}
+// screen drawing
+function wall(g,c1,c2,blobs,seed){const lg=g.createLinearGradient(0,0,SCW*.3,SCH);lg.addColorStop(0,c1);lg.addColorStop(1,c2);g.fillStyle=lg;g.fillRect(0,0,SCW,SCH);const r=rng(seed);
+ for(const b of blobs){const x=r()*SCW,y=r()*SCH,rad=200+r()*260;const rg=g.createRadialGradient(x,y,0,x,y,rad);rg.addColorStop(0,b);rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.fillRect(0,0,SCW,SCH)}}
+function frame(g){g.fillStyle='#000';g.fillRect(0,0,SCW,14);g.fillRect(0,SCH-14,SCW,14);g.fillRect(0,0,14,SCH);g.fillRect(SCW-14,0,14,SCH);rr(g,SCW/2-78,30,156,44,22);g.fill()}
+function status(g,left,batt,red){g.font='600 25px Inter';g.textBaseline='middle';g.textAlign='left';g.fillStyle='rgba(255,255,255,.9)';g.fillText(left,46,54);
+ g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=2.5;rr(g,SCW-92,42,46,24,6);g.stroke();g.fillStyle='rgba(255,255,255,.75)';g.fillRect(SCW-44,49,4,10);
+ g.fillStyle=red?'#ff3b30':'#fff';g.fillRect(SCW-88,46,Math.max(3,40*batt),16);g.textAlign='right';g.fillStyle=red?'#ff453a':'#fff';g.fillText(Math.round(batt*100)+'%',SCW-104,54)}
+function clock(g,time,date,y=0){g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle='rgba(255,255,255,.88)';g.font='600 31px Inter';g.fillText(date,SCW/2,206+y);g.fillStyle='#fff';g.font='300 210px Inter';g.fillText(time,SCW/2,400+y)}
+function tagIcon(g,x,y,s){const lg=g.createLinearGradient(x,y,x+s,y+s);lg.addColorStop(0,'#22406e');lg.addColorStop(1,'#0c1830');g.fillStyle=lg;rr(g,x,y,s,s,s*.26);g.fill();
+ g.strokeStyle='#ff7a3d';g.lineWidth=s*.09;g.beginPath();g.arc(x+s/2,y+s*.54,s*.2,0,7);g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(x+s/2,y+s*.54,s*.06,0,7);g.fill()}
+function drawYours(P,state){if(P.key===state)return;P.key=state;const g=P.c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,SCW,SCH);
+ if(state==='dead'){g.strokeStyle='rgba(255,255,255,.32)';g.lineWidth=7;rr(g,SCW/2-110,SCH/2-48,200,96,18);g.stroke();g.fillStyle='rgba(255,255,255,.32)';g.fillRect(SCW/2+96,SCH/2-18,14,36);g.fillStyle='#d92c22';g.fillRect(SCW/2-98,SCH/2-36,14,72)}
+ if(state==='on'){wall(g,'#0d1838','#26103a',['rgba(40,90,200,.55)','rgba(150,50,190,.45)','rgba(20,150,170,.35)'],5);status(g,'No Service',.01,1);clock(g,'1:00','Sunday 6 December');
+  g.fillStyle='rgba(28,28,36,.8)';rr(g,30,770,SCW-60,134,34);g.fill();g.fillStyle='#ff453a';rr(g,58,812,52,26,6);g.fill();g.fillStyle='rgba(28,28,36,1)';g.fillRect(64,817,40,16);g.fillStyle='#ff453a';g.fillRect(64,817,4,16);
+  g.textAlign='left';g.fillStyle='#fff';g.font='700 30px Inter';g.fillText('Low Battery',134,824);g.fillStyle='rgba(255,255,255,.75)';g.font='400 26px Inter';g.fillText('1% battery remaining',134,866);
+  for(const x of[100,SCW-100]){g.fillStyle='rgba(255,255,255,.16)';g.beginPath();g.arc(x,1150,46,0,7);g.fill()}g.fillStyle='rgba(255,255,255,.85)';rr(g,SCW/2-70,SCH-34,140,8,4);g.fill()}
+ frame(g);P.st.needsUpdate=true}
+// ---------------- the red wireframe that lifts off the page ----------------
+const PH=V(0,.135,.02);   // where the built phone floats, upright, facing the camera
+const wfM=new THREE.MeshBasicMaterial({color:new THREE.Color(4,.3,.25),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});const wf=grp(0,0,0,scene);
+const WFB=SK.map(()=>{const m=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),wfM);wf.add(m);return m});
+const pagePt=(u,v)=>V(-PGW/2-.001+u*SKX,.0142,-v*SKY);
+const phonePt=(u,v)=>V(PH.x+u*(PW-.004),PH.y+v*(PL-.004),PH.z+.0045);
+function wireAt(t){const a=t-T.lift;for(let i=0;i<SK.length;i++){const[x0,y0,x1,y1]=SK[i];const k=eio(clamp((a-i*.025)/.55));
+ const e=[[x0,y0],[x1,y1]].map(([u,v])=>{const p=pagePt(u,v).lerp(phonePt(u,v),k);p.y+=Math.sin(k*Math.PI)*.04;p.z+=Math.sin(k*Math.PI)*.03;return p});
+  const b=WFB[i];b.position.copy(e[0]).add(e[1]).multiplyScalar(.5);b.lookAt(e[1]);b.scale.set(.0011,.0011,Math.max(.0011,e[0].distanceTo(e[1])))}}
+// ---------------- the built phone, then three apps and an empty fourth ----------------
+const PHONES=[0,1,2,3,4].map(i=>{const o=grp(0,0,0,scene),n=grp(0,0,0,o);n.rotation.x=Math.PI/2;const P=makePhone([0x2a2a2e,0x1f2a24,0x1b2333,0x2e2a1a,0x2a2a2e][i],n);P.g.position.y=-PT/2;o.visible=false;return{o,P}});
+const CODE=['const app = new App()','app.screen("sign up")','app.screen("map")','share(friends)','notify(user)','test().then(ship)','build --release','✓ ready'];
+function scr(P,kind,t){const g=P.c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,SCW,SCH);
+ if(kind==='wire'){g.fillStyle='#0a0606';g.fillRect(0,0,SCW,SCH);g.strokeStyle='#ff3030';g.lineWidth=4;g.setLineDash([14,10]);for(const[a,b,c,d]of SK.slice(4)){g.beginPath();g.moveTo(SCW/2+a*SCW,SCH/2-b*SCH);g.lineTo(SCW/2+c*SCW,SCH/2-d*SCH);g.stroke()}g.setLineDash([])}
+ else if(kind==='code'){g.fillStyle='#0b0b0d';g.fillRect(0,0,SCW,SCH);g.font='400 30px Mono';g.textBaseline='middle';const n=Math.floor((t-T.s2)*14);
+  for(let i=0;i<Math.min(n,26);i++){const s=CODE[i%CODE.length];g.fillStyle=s.startsWith('✓')?'#5dff8a':i%3==0?'#ff5050':'#e8e8ea';g.fillText(s,40,120+i*40)}}
+ else if(kind==='app'){const lg=g.createLinearGradient(0,0,0,SCH);lg.addColorStop(0,'#1a0505');lg.addColorStop(1,'#050505');g.fillStyle=lg;g.fillRect(0,0,SCW,SCH);status(g,'',.8,0);
+  g.fillStyle='#ff2a2a';rr(g,40,120,SCW-80,90,24);g.fill();g.fillStyle='#fff';g.font='800 40px Inter';g.textAlign='center';g.textBaseline='middle';g.fillText('Your app',SCW/2,166);
+  g.fillStyle='#1c1c20';rr(g,40,250,SCW-80,320,30);g.fill();g.fillStyle='#2a2a30';rr(g,40,600,(SCW-100)/2,280,30);g.fill();rr(g,SCW/2+10,600,(SCW-100)/2,280,30);g.fill();
+  g.fillStyle='#ff2a2a';rr(g,150,960,SCW-300,100,50);g.fill();g.fillStyle='#fff';g.font='800 34px Inter';g.fillText('LIVE',SCW/2,1011);g.textAlign='left'}
+ else if(kind==='sm'||kind==='sk'||kind==='nt'){const C={sm:['#0f2a1e','#04120c','#F2C14E','Sofa Money','Money from home'],sk:['#13284a','#050c18','#FF7A3D','Safe Key','One tap. Mom knows.'],nt:['#163a20','#04120a','#F2C230','NexTalk','Hold to talk']}[kind];
+  const lg=g.createLinearGradient(0,0,0,SCH);lg.addColorStop(0,C[0]);lg.addColorStop(1,C[1]);g.fillStyle=lg;g.fillRect(0,0,SCW,SCH);
+  g.fillStyle=C[2];rr(g,SCW/2-110,400,220,220,56);g.fill();g.fillStyle=C[1];g.font='800 120px Grot';g.textAlign='center';g.textBaseline='middle';g.fillText(C[3][0],SCW/2,516);
+  g.fillStyle='#fff';g.font='800 56px Inter';g.fillText(C[3],SCW/2,720);g.fillStyle='rgba(255,255,255,.7)';g.font='600 30px Inter';g.fillText(C[4],SCW/2,780);g.textAlign='left'}
+ else if(kind==='yours'){g.fillStyle='#0a0a0c';g.fillRect(0,0,SCW,SCH);g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=5;g.setLineDash([22,16]);rr(g,SCW/2-110,400,220,220,56);g.stroke();g.setLineDash([]);
+  g.fillStyle='#fff';g.font='800 56px Inter';g.textAlign='center';g.textBaseline='middle';g.fillText('Your app',SCW/2,720);g.fillStyle='rgba(255,255,255,.6)';g.font='600 30px Inter';g.fillText('your idea here',SCW/2,780);g.font='300 150px Inter';g.fillStyle='rgba(255,255,255,.7)';g.fillText('+',SCW/2,512);g.textAlign='left'}
+ frame(g);P.st.needsUpdate=true}
+const FAN=[V(-.083,.135,.0),V(0,.14,.02),V(.083,.135,0)],P4=V(.205,.138,.01);
+// ---------------- post ----------------
+const rt=new THREE.WebGLRenderTarget(W,H,{type:THREE.HalfFloatType,samples:Q.has('nomsaa')?0:4});
+const composer=new EffectComposer(renderer,rt);composer.setPixelRatio(1);composer.setSize(W,H);
+composer.addPass(new RenderPass(scene,camera));
+const bokeh=new BokehPass(scene,camera,{focus:.2,aperture:.05,maxblur:.02});composer.addPass(bokeh);
+const bloom=new UnrealBloomPass(new THREE.Vector2(W/2,H/2),.5,.5,1.3);composer.addPass(bloom);
+composer.addPass(new OutputPass());
+const grade=new ShaderPass({uniforms:{tDiffuse:{value:null},time:{value:0},zoom:{value:1},rb:{value:0},bright:{value:0}},
+ vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform sampler2D tDiffuse;uniform float time,zoom,rb,bright;varying vec2 vUv;
+ float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+ void main(){vec2 uv=(vUv-.5)/zoom+.5;vec3 c=vec3(0.);
+  if(rb>.0005){for(int i=0;i<12;i++){float k=float(i)/11.;c+=texture2D(tDiffuse,(uv-.5)*(1.-rb*k)+.5).rgb;}c/=12.;}
+  else{vec2 o=(uv-.5)*.0016;c=vec3(texture2D(tDiffuse,uv+o).r,texture2D(tDiffuse,uv).g,texture2D(tDiffuse,uv-o).b);}
+  c=pow(c,vec3(.97));float l=dot(c,vec3(.3,.59,.11));c=mix(c,c*vec3(.94,1.0,1.08),.6*(1.-smoothstep(.1,.5,l)));c=mix(c,vec3(1.,.97,.92),bright);
+  vec2 d=vUv-.5;d.x*=.56;c*=1.-smoothstep(.3,.98,length(d)*1.3)*.8;
+  c+=(h(vUv*vec2(1080.,1920.)+fract(time*7.3)*91.)-.5)*.035;gl_FragColor=vec4(c,1.);}`});
+composer.addPass(grade);
+// ---------------- camera ----------------
+const A0=V(0,.33,.3),A1=V(0,.27,.215),AL=V(-.03,0,-.01);
+const K0=V(0,.205,.39),KL=PH.clone();const F0=V(0,.2,.52),FL=V(0,.135,0);const N0=V(.19,.17,.33),NL=P4.clone();
+const _d=V(0,0,0);
+function camAt(t){const c={p:V(0,0,0),look:V(0,0,0),fov:44,focus:.3,ap:.05,rb:0,roll:0};
+ const hh=(s,a)=>V(Math.sin(t*1.3+s)*a+Math.sin(t*2.9+s*2)*a*.4,Math.sin(t*1.7+s*3)*a,Math.sin(t*1.1+s*5)*a*.6);
+ const seg=(p0,l0,p1,l1,k)=>{c.p.copy(p0).lerp(p1,k);c.look.copy(l0).lerp(l1,k)};
+ if(t<T.k1){seg(A0,AL,A1,AL,ss(t/T.k1));c.focus=c.p.distanceTo(V(-.03,.012,0));c.ap=.05}
+ else if(t<T.split){seg(A1,AL,K0,KL,eio(clamp((t-T.k1)/.9)));c.focus=c.p.distanceTo(t<T.lift+.5?V(-.03,.012,0).lerp(PH,clamp((t-T.lift)/.5)):PH);c.ap=.05}
+ else if(t<T.p1){seg(K0,KL,F0,FL,eio(clamp((t-T.split)/.7)));c.focus=c.p.distanceTo(FL);c.ap=.035}
+ else{seg(F0,FL,N0,NL,eio(clamp((t-T.p1)/.8)));c.focus=c.p.distanceTo(NL);c.ap=.05;
+  if(t>=T.drop){const k=eio(clamp((t-T.drop)/.3));c.p.lerp(P4.clone().add(V(0,0,.07)),k);c.fov=lerp(44,62,k);c.rb=.08*Math.sin(Math.PI*clamp((t-T.drop)/.3))}}
+ c.p.add(hh(1,.0012));return c}
+// ---------------- overlay ----------------
+const $=id=>document.getElementById(id);const show=(id,o)=>{$(id).style.opacity=o};
+function words(el,text,base,offs,gold=[]){el.innerHTML='';const ws=text.split(' ');return ws.map((w,i)=>{if(i)el.appendChild(document.createTextNode(' '));const s=document.createElement('span');s.className='w'+(gold.includes(i)?' gd':'');s.textContent=w;el.appendChild(s);return {s,at:base+offs[i]}})}
+function stepWords(L,t,d=.24,bl=12,dy=22,pop=.1){for(const o of L){const k=eox((t-o.at)/d);o.s.style.opacity=k;o.s.style.filter=k<.99?`blur(${(1-k)*bl}px)`:'none';o.s.style.transform=`translateY(${(1-k)*dy}px) scale(${1+pop*Math.exp(-(t-o.at)*9)*(t>=o.at?1:0)})`}}
+const CAP={w1:['Most ideas die in a notebook.',T.w1,WO.w1,[2],T.k1-.1],k1:['We build them. Design. Code. Launch.',T.k1,WO.k1,[1],T.t1-.15],t1:["We've built three apps of our own.",T.t1,WO.t1,[2],T.p1-.1],p1:['Yours could be next.',T.p1,WO.p1,[3],T.drop]};let capK='',capW=null;
+function showCap(t){let on=null;for(const k in CAP)if(t>=CAP[k][1]-.05&&t<CAP[k][4])on=k;const cap=$('cap');
+ if(!on){cap.style.opacity=0;capK='';return}if(capK!==on){capW=words(cap,CAP[on][0],CAP[on][1],CAP[on][2],CAP[on][3]);capK=on}
+ stepWords(capW,t);const ko=clamp((t-(CAP[on][4]-.15))/.15);cap.style.opacity=1-ko;cap.style.transform=`translateY(${-ko*20}px)`}
+const _v=V(0,0,0);const proj=p=>{_v.copy(p).project(camera);return{x:(_v.x*.5+.5)*W,y:(-_v.y*.5+.5)*H}};
+const SKEYS=['','','',''];
+window.renderAt=function(t){
+ const c=camAt(t);camera.position.copy(c.p);camera.fov=c.fov;camera.updateProjectionMatrix();camera.lookAt(c.look);camera.rotateZ(c.roll);camera.updateMatrixWorld();
+ bokeh.enabled=c.ap>.0005;bokeh.uniforms.focus.value=c.focus;bokeh.uniforms.aperture.value=c.ap;
+ // notebook cover closes on "die", bursts open on "We build them"
+ const cl=t<T.k1?.62*ss(clamp((t-T.close)/1.6)):.62*(1-eob(clamp((t-T.k1)/.25)));hinge.rotation.z=coverOpen-(Math.PI+coverOpen)*cl;
+ lamp.intensity=1.1*(t>=T.close+.9&&t<T.k1?(.75+.25*Math.sin(t*40)*Math.sin(t*13)):1);
+ // sketch glow -> wireframe -> phone
+ wireAt(t);wfM.opacity=t<T.lift?(.25+.2*Math.sin(t*3))*(1-cl*1.4):t<T.s1+.15?1:1-clamp((t-T.s1-.15)/.25);wf.visible=wfM.opacity>.01&&t<T.split;
+ const main=PHONES[1];
+ PHONES.forEach((ph,i)=>{let on=false;const o=ph.o;
+  if(i===1&&t>=T.s1&&t<T.split){on=true;o.position.copy(PH);const k=eob(clamp((t-T.s1)/.3));o.scale.setScalar(.85+.15*k);scr(ph.P,t<T.s2?'wire':t<T.s3?'code':'app',t)}
+  if(i<3&&t>=T.split){on=true;const k=eob(clamp((t-T.split-i*.06)/.5));o.position.copy(PH).lerp(FAN[i],k);o.scale.setScalar(1);const key=['sm','sk','nt'][i];if(SKEYS[i]!==key){scr(ph.P,key,t);SKEYS[i]=key}}
+  if(i===3&&t>=T.p1){on=true;const k=eo(clamp((t-T.p1)/.6));o.position.copy(P4).add(V(.12*(1-k),0,0));if(SKEYS[3]!=='y'){scr(ph.P,'yours',t);SKEYS[3]='y'}}
+  o.visible=on;if(on){o.lookAt(c.p);if(i<3&&t>=T.split)o.rotateY([.18,0,-.18][i]*eo(clamp((t-T.split)/.5)))}});
+ scene.updateMatrixWorld(true);
+ // text
+ const hk=t<T.w1;show('hook',hk?1-clamp((t-T.w1+.12)/.12):0);if(hk)$('hook').style.transform=`scale(${1+.05*Math.exp(-t*6)})`;
+ showCap(t);
+ const sv=t>=T.s1-.05&&t<T.t1-.1;show('stg',1);['s1','s2','s3'].forEach((id,i)=>{const a=t-T[id];$(id).style.opacity=sv?(a>=0?1:.6)*clamp((t-T.s1+.05)/.15):0;$(id).className=a>=0&&t<[T.s2,T.s3,T.t1][i]+(i==2?0:.0)?'on':'';$(id).style.transform=`scale(${a>=0?1+.12*Math.exp(-a*8):1})`});
+ [['f1',0],['f2',1],['f3',2],['f4',3]].forEach(([id,i])=>{const el=$(id);const t0=i<3?T.split+.35+i*.12:T.p1+.45,t1=i<3?T.p1+.3:T.drop;const on=t>=t0&&t<t1;if(!on){el.style.opacity=0;return}
+  const p=proj(PHONES[i].o.position.clone().add(V(0,PL/2+.008,0)));const w=el.offsetWidth;const x=clamp(p.x-w/2,60,1020-w);el.style.transform=`translate(${x}px,${p.y-(i===1?105:60)}px)`;el.style.opacity=clamp((t-t0)/.12)*(1-clamp((t-t1+.15)/.15))});
+ {const a=t-T.stamp;const on=a>=0&&t<T.drop;$('stamp').style.opacity=on?clamp(a/.04):0;$('stamp').firstChild.style.transform=`rotate(-8deg) scale(${on?1+1.2*(1-eo(clamp(a/.16))):1})`}
+ const en=t>=T.end;show('end',en?1:0);if(en){const a=t-T.end;$('ew').style.transform=`scale(${eob(clamp(a/.3))})`;$('eq').style.opacity=clamp((a-.15)/.2);$('el').style.opacity=clamp((a-.3)/.2);$('ecs').style.opacity=clamp((a-.45)/.2)}
+ let zm=1;const pz=(a,k,d)=>{if(t>=a&&t<a+d)zm*=1+k*(1-eo((t-a)/d))};pz(0,.06,.35);pz(T.k1,.06,.3);pz(T.s1,.04,.25);pz(T.s2,.04,.25);pz(T.s3,.05,.25);pz(T.split,.06,.3);pz(T.p1,.04,.3);pz(T.stamp,.08,.3);
+ grade.uniforms.zoom.value=zm;grade.uniforms.time.value=t;grade.uniforms.rb.value=c.rb;grade.uniforms.bright.value=clamp((t-T.drop-.1)/.2);
+ let fl=0;if(t>=T.s3&&t<T.s3+.06)fl=.25;if(t>=T.split&&t<T.split+.05)fl=.2;if(t>=T.end&&t<T.end+.15)fl=1-(t-T.end)/.15;show('flash',fl);
+ if(t<T.end+.02){renderer.shadowMap.needsUpdate=true;composer.render()}};
+window.ready=true;
+</script></body></html>

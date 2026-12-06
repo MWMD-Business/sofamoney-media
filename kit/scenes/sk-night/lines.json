@@ -1,0 +1,8 @@
+[
+ {"id": "h", "voice": "am_michael", "text": "One a.m. One percent.", "speed": 1.05},
+ {"id": "w1", "voice": "am_michael", "text": "No map. No calls. No way home.", "speed": 1.1},
+ {"id": "k1", "voice": "am_michael", "text": "Relax. You've got your keys.", "speed": 1.05},
+ {"id": "t1", "voice": "am_michael", "text": "One tap on any phone,", "speed": 1.05},
+ {"id": "p1", "voice": "am_michael", "text": "and Mom knows exactly where you are.", "speed": 1.08},
+ {"id": "c", "voice": "am_michael", "text": "It's called Safe Key.", "speed": 1.0}
+]
