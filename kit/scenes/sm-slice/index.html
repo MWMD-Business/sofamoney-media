@@ -1,0 +1,190 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- The last slice (Sofa Money, 6 Dec), for @sofamoney.official. 7.0 s, 60 fps, no voice. Built only for views.
+     ASMR cutting in a clean grey studio: a big knife slices a green velvet sofa cushion four times. Each slice tips over and shows its inside:
+     foam with a few coins, then a ring of coins, then layers of notes, and the last slice hits a solid gold core. Coins burst out,
+     Euro Eddie pops out of the gold. Text from frame 0: "WAIT FOR THE LAST SLICE". All objects are original designs. Units: metres. -->
+<style>
+@font-face{font-family:Inter;font-weight:700;src:url(/node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2)}
+@font-face{font-family:Inter;font-weight:800;src:url(/node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2)}
+@font-face{font-family:Grot;font-weight:700;src:url(/node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2)}
+@font-face{font-family:Anton;src:url(/node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2)}
+html,body{margin:0;background:#000;width:1080px;height:1920px;overflow:hidden}
+canvas{position:absolute;left:0;top:0}
+#ov{position:absolute;inset:0;pointer-events:none;font-family:Inter;color:#fff}
+.bar{position:absolute;left:0;right:0;height:120px;background:#000;z-index:20}
+#hook{position:absolute;left:0;right:0;top:250px;text-align:center}
+#hook div{font:400 132px/1.0 Anton;letter-spacing:.02em;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.5)}
+#hook .g{background:linear-gradient(180deg,#FFE9A8 0%,#F2C14E 50%,#C9932A 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 6px 22px rgba(0,0,0,.5))}
+#cnt{position:absolute;left:0;right:0;top:1440px;text-align:center;font:800 44px Inter;letter-spacing:.2em;color:rgba(255,255,255,.92);text-shadow:0 3px 14px rgba(0,0,0,.5)}
+#tag{position:absolute;left:0;right:0;top:1400px;text-align:center;font:700 52px Inter;color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.6);opacity:0}
+#tag b{color:#F2C14E}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:15}
+</style></head><body>
+<div id="ov">
+ <div id="hook"><div>WAIT FOR THE</div><div class="g">LAST SLICE</div></div>
+ <div id="cnt">SLICE 1 / 4</div>
+ <div id="tag">Follow <b>@sofamoney.official</b></div>
+ <div id="flash"></div>
+ <div class="bar" style="top:0"></div><div class="bar" style="bottom:0"></div>
+</div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {BokehPass} from 'three/addons/postprocessing/BokehPass.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+await Promise.all(['700 40px Inter','800 40px Inter','700 40px Grot','40px Anton'].map(f=>document.fonts.load(f)));
+const W=1080,H=1920;
+const Q=new URLSearchParams(location.search);
+// ---------------- timeline (s); audio.py checks it matches ----------------
+const T={s1:.15,s2:1.5,s3:2.85,s4:4.2,burst:4.95,ed:5.15,tag:5.7,total:7.0};
+window.T=T;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));const ss=x=>{x=clamp(x);return x*x*(3-2*x)};const lerp=(a,b,k)=>a+(b-a)*k;
+const eio=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};const eob=x=>{x=clamp(x);const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const eo=x=>1-Math.pow(1-clamp(x),3);const ei=x=>{x=clamp(x);return x*x*x};
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(100);
+const V=(x,y,z)=>new THREE.Vector3(x,y,z),V2=(x,y)=>new THREE.Vector2(x,y);
+function hash2(x,y){const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)}
+const hash=(a,b=0)=>hash2(a*1.37+.11,b*2.11+.37);
+function vn(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);return lerp(lerp(hash2(xi,yi),hash2(xi+1,yi),u),lerp(hash2(xi,yi+1),hash2(xi+1,yi+1),u),v)*2-1}
+// ---------------- renderer ----------------
+const renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(W,H);renderer.setPixelRatio(1);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
+document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x8d9096);
+const camera=new THREE.PerspectiveCamera(36,W/H,.01,20);
+// ---------------- helpers ----------------
+function cv(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw&&draw(c.getContext('2d'),w,h,c);return c}
+function tex(c,{srgb=true,rep=[1,1],aniso=8}={}){const t=new THREE.CanvasTexture(c);t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);t.anisotropy=aniso;return t}
+function nrm(c,str=2,rep=[1,1]){const w=c.width,h=c.height;const s=c.getContext('2d').getImageData(0,0,w,h).data;const o=document.createElement('canvas');o.width=w;o.height=h;const ox=o.getContext('2d');const id=ox.createImageData(w,h);const d=id.data;
+ const Hh=(x,y)=>s[(((y+h)%h)*w+((x+w)%w))*4]/255;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const dx=(Hh(x+1,y)-Hh(x-1,y))*str,dy=(Hh(x,y+1)-Hh(x,y-1))*str;const l=Math.hypot(dx,dy,1);const i=(y*w+x)*4;d[i]=(-dx/l*.5+.5)*255;d[i+1]=(dy/l*.5+.5)*255;d[i+2]=(1/l*.5+.5)*255;d[i+3]=255}
+ ox.putImageData(id,0,0);return tex(o,{srgb:false,rep})}
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function speck(g,w,h,n,a,col='0,0,0',sz=2){for(let i=0;i<n;i++){g.fillStyle=`rgba(${col},${R()*a})`;g.fillRect(R()*w,R()*h,sz*R()+.5,sz*R()+.5)}}
+function mesh(geo,mat,x=0,y=0,z=0,p=scene,cast=true){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;p.add(m);return m}
+const grp=(x=0,y=0,z=0,p=scene)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g};
+const std=o=>new THREE.MeshStandardMaterial(o),phys=o=>new THREE.MeshPhysicalMaterial(o);
+const glowT=tex(cv(128,128,(g,w,h)=>{const rg=g.createRadialGradient(64,64,0,64,64,64);rg.addColorStop(0,'rgba(255,255,255,1)');rg.addColorStop(.25,'rgba(255,255,255,.4)');rg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=rg;g.fillRect(0,0,w,h)}));
+// ---------------- studio: grey cyclorama, a big soft key, a wooden board ----------------
+const pm=new THREE.PMREMGenerator(renderer);
+scene.environment=pm.fromScene((()=>{const es=new THREE.Scene();es.background=new THREE.Color(0x6a6d72);
+ const sb=new THREE.Mesh(new THREE.PlaneGeometry(3,2),new THREE.MeshBasicMaterial({color:new THREE.Color(6,6,6),side:THREE.DoubleSide}));sb.position.set(-1.5,2.4,1.2);sb.lookAt(0,0,0);es.add(sb);
+ const fl=new THREE.Mesh(new THREE.PlaneGeometry(2,1.2),new THREE.MeshBasicMaterial({color:new THREE.Color(2.4,2.4,2.5),side:THREE.DoubleSide}));fl.position.set(2,1.2,1.5);fl.lookAt(0,0,0);es.add(fl);
+ const c=new THREE.Mesh(new THREE.PlaneGeometry(8,8),new THREE.MeshBasicMaterial({color:new THREE.Color(.35,.35,.37),side:THREE.DoubleSide}));c.rotation.x=Math.PI/2;c.position.y=-.5;es.add(c);return es})(),.02).texture;
+{const cyc=mesh(new THREE.PlaneGeometry(8,4),std({color:0x8a8d93,roughness:.95}),0,0,-1.2,scene,false);cyc.rotation.x=-Math.PI/2;cyc.position.set(0,-.002,0);
+ const back=mesh(new THREE.PlaneGeometry(8,4),std({color:0x8a8d93,roughness:.95}),0,2,-1.6,scene,false);
+ const curve=mesh(new THREE.CylinderGeometry(.4,.4,8,32,1,true,Math.PI,Math.PI/2),std({color:0x8a8d93,roughness:.95,side:THREE.BackSide}),0,.4,-1.2,scene,false);curve.rotation.z=Math.PI/2;}
+const boardC=cv(1024,512,(g,w,h)=>{g.fillStyle='#b98a5a';g.fillRect(0,0,w,h);const r=rng(55);for(let i=0;i<260;i++){const y=r()*h,a=.04+r()*.14;g.strokeStyle=r()<.5?`rgba(90,55,25,${a})`:`rgba(230,190,140,${a*.7})`;g.lineWidth=1+r()*2.5;g.beginPath();g.moveTo(0,y);for(let x=0;x<=w;x+=32)g.lineTo(x,y+Math.sin(x/120+i)*3+vn(x/140,i)*6);g.stroke()}
+ for(let i=0;i<40;i++){g.strokeStyle='rgba(80,50,25,.12)';g.lineWidth=1;const y=r()*h;g.beginPath();g.moveTo(r()*w,y);g.lineTo(r()*w,y+(r()-.5)*4);g.stroke()}speck(g,w,h,6000,.1,'70,40,15',2)});
+const board=mesh(new RoundedBoxGeometry(.95,.03,.62,4,.01),phys({map:tex(boardC),roughness:.55,clearcoat:.2,normalMap:nrm(boardC,1,[1,1]),normalScale:V2(.3,.3),envMapIntensity:.6}),.1,-.015,0);
+scene.add(new THREE.HemisphereLight(0xf0f2ff,0x5a5048,.55));
+const key=new THREE.SpotLight(0xfff6ec,14,0,.6,.9,2);key.position.set(-.9,1.6,1.0);key.target.position.set(.05,.05,0);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.bias=-.0003;key.shadow.radius=6;scene.add(key,key.target);
+const fill=new THREE.DirectionalLight(0xe8eeff,.6);fill.position.set(1.4,.8,1.2);scene.add(fill);
+const goldL=new THREE.PointLight(0xffc04a,0,1.2,2);scene.add(goldL);
+// ---------------- the cushion: green velvet, cut into slabs along x ----------------
+const CX0=-.25,CX1=.25,CHH=.17,CD=.46;   // x range, height, depth
+const CUTS=[.17,.075,-.02,-.115];          // knife positions, outside in
+const velC=cv(512,512,(g,w,h)=>{g.fillStyle='#808080';g.fillRect(0,0,w,h);for(let i=0;i<40000;i++){const v=110+R()*40;g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(R()*w,R()*h,1.5,1.5)}for(let i=0;i<30;i++){g.strokeStyle=`rgba(${R()<.5?0:255},${R()<.5?0:255},${R()<.5?0:255},.04)`;g.lineWidth=20+R()*40;g.beginPath();g.moveTo(R()*w,0);g.lineTo(R()*w,h);g.stroke()}});
+const mVel=phys({color:0x0d3520,roughness:.92,sheen:.7,sheenRoughness:.6,sheenColor:new THREE.Color(0x3f8a5c),roughnessMap:tex(velC,{srgb:false,rep:[3,3]}),normalMap:nrm(velC,.8,[3,3]),normalScale:V2(.25,.25),envMapIntensity:.8});
+// what each cut face shows, outside in: foam + a few coins / coin ring / note layers / solid gold core
+function section(k){return cv(512,192,(g,w,h)=>{const r=rng(40+k);
+ g.fillStyle='#1f6b40';g.fillRect(0,0,w,h);g.fillStyle='#efe6d2';g.fillRect(8,8,w-16,h-16);   // velvet skin, foam
+ for(let i=0;i<2600;i++){g.fillStyle=`rgba(150,130,90,${r()*.35})`;g.beginPath();g.arc(8+r()*(w-16),8+r()*(h-16),.6+r()*2.2,0,7);g.fill()}
+ const coin=(x,y,s,edge)=>{const gr=g.createLinearGradient(x-s,y-s,x+s,y+s);gr.addColorStop(0,'#fff0b0');gr.addColorStop(.5,'#e6b444');gr.addColorStop(1,'#9a6a18');g.fillStyle=gr;if(edge){g.fillRect(x-s,y-s*.22,s*2,s*.44);g.fillStyle='rgba(90,60,10,.5)';for(let j=-s;j<s;j+=3)g.fillRect(x+j,y-s*.22,1,s*.44)}else{g.beginPath();g.arc(x,y,s,0,7);g.fill();g.strokeStyle='rgba(120,80,20,.6)';g.lineWidth=2;g.beginPath();g.arc(x,y,s*.78,0,7);g.stroke()}};
+ const note=(x,y,ww,hh,c)=>{g.fillStyle=c;g.fillRect(x,y,ww,hh);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x,y,ww,1.5)};
+ if(k===0){for(let i=0;i<5;i++)coin(90+i*80+r()*30,60+r()*70,9+r()*5,r()<.6)}
+ if(k===1){g.fillStyle='#d8cdb4';rr(g,60,34,w-120,h-68,30);g.fill();for(let i=0;i<70;i++)coin(80+r()*(w-160),46+r()*(h-92),8+r()*6,r()<.7)}
+ if(k===2){for(let y=26;y<h-26;y+=7){const c=['#5aa07a','#c86fb0','#6a8ad8','#e0b040','#5aa07a'][Math.floor(r()*5)];note(40+r()*14,y,w-80-r()*28,5,c)}for(let i=0;i<10;i++)coin(60+r()*(w-120),30+r()*(h-60),7,true)}
+ if(k===3){const gg=g.createLinearGradient(0,0,w,h);gg.addColorStop(0,'#fff3c2');gg.addColorStop(.35,'#f2c14e');gg.addColorStop(.7,'#c88e22');gg.addColorStop(1,'#ffe08a');g.fillStyle=gg;rr(g,22,18,w-44,h-36,22);g.fill();
+  for(let i=0;i<9;i++){g.strokeStyle=`rgba(255,250,220,${.2+r()*.3})`;g.lineWidth=2+r()*4;g.beginPath();const x=r()*w;g.moveTo(x,18);g.lineTo(x+40,h-18);g.stroke()}
+  g.fillStyle='rgba(120,80,10,.55)';g.font='700 74px Grot';g.textAlign='center';g.textBaseline='middle';g.fillText('€',w/2,h/2+4)}});}
+const SEC=[0,1,2,3].map(k=>{const t=tex(section(k));t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;return std({map:t,roughness:k===3?.25:.9,metalness:k===3?.85:0,envMapIntensity:k===3?1.4:.6,emissive:k===3?0x5a3a08:0,emissiveIntensity:k===3?.25:0})});
+// slabs: slab i spans [CUTS[i], i?CUTS[i-1]:CX1]; slab 4 is what is left [CX0, CUTS[3]]. Each falls over to +x about its bottom-right edge.
+const SLABS=[];
+for(let i=0;i<5;i++){const x0=i<4?CUTS[i]:CX0,x1=i?CUTS[i-1]:CX1,w=x1-x0;const piv=grp(x1,0,0);const m=[mVel,mVel,mVel,mVel,mVel,mVel];
+ if(i>0)m[0]=SEC[i-1];if(i<4)m[1]=SEC[i];
+ const s=mesh(new THREE.BoxGeometry(w,CHH,CD),m,-w/2,CHH/2,0,piv);
+ SLABS.push({piv,w,x1,s})}
+// ---------------- the knife (original design) ----------------
+const knife=grp(0,0,0);
+{const bladeS=new THREE.Shape();bladeS.moveTo(-.2,0);bladeS.lineTo(.13,0);bladeS.quadraticCurveTo(.2,.005,.21,.045);bladeS.lineTo(-.2,.07);bladeS.lineTo(-.2,0);
+ const bg=new THREE.ExtrudeGeometry(bladeS,{depth:.002,bevelEnabled:true,bevelThickness:.0006,bevelSize:.0006,bevelSegments:2});bg.translate(0,0,-.001);
+ const steel=std({color:0xd8dce2,metalness:1,roughness:.18,envMapIntensity:1.5});const b=mesh(bg,steel,0,0,0,knife);
+ const h=mesh(new RoundedBoxGeometry(.13,.034,.022,3,.008),std({color:0x1b1b1d,roughness:.4}),-.27,.04,0,knife);
+ for(const x of[-.3,-.25])mesh(new THREE.CylinderGeometry(.004,.004,.024,12),steel,x,.04,0,knife).rotation.x=Math.PI/2}
+knife.rotation.y=Math.PI/2;   // blade runs along z (across the cushion)
+// ---------------- coins + notes that burst out at the last slice ----------------
+const coinGeo=new THREE.CylinderGeometry(.012,.012,.0025,32);const mCoin=std({color:0xe9b956,metalness:1,roughness:.25,envMapIntensity:1.3});
+const COINS=[];for(let i=0;i<34;i++){const m=mesh(coinGeo,mCoin,0,0,0,scene,true);m.visible=false;COINS.push({m,v:V((hash(i,1)*.9+.25),hash(i,2)*1.1+.5,(hash(i,3)-.5)*.9),spin:V(hash(i,4)*20,hash(i,5)*20,hash(i,6)*20),d:hash(i,7)*.12})}
+const noteT=tex(cv(256,128,(g,w,h)=>{g.fillStyle='#5aa07a';g.fillRect(0,0,w,h);g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=6;g.strokeRect(10,10,w-20,h-20);g.fillStyle='rgba(255,255,255,.75)';g.font='700 60px Grot';g.textAlign='center';g.textBaseline='middle';g.fillText('€',w/2,h/2)}));
+const NOTES=[];for(let i=0;i<10;i++){const m=mesh(new THREE.PlaneGeometry(.07,.035),std({map:noteT,roughness:.7,side:THREE.DoubleSide}),0,0,0,scene,true);m.visible=false;NOTES.push({m,v:V(hash(i,11)*.5+.1,hash(i,12)*.7+.6,(hash(i,13)-.5)*.6),ph:hash(i,14)*6})}
+const SPK=[];for(let i=0;i<30;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowT,color:new THREE.Color(3.5,2.6,1),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));s.visible=false;scene.add(s);SPK.push(s)}
+// ---------------- Euro Eddie (mascot gold coin) pops out of the gold core ----------------
+const EDC=cv(512,512,()=>{});const EDT=tex(EDC);EDT.center.set(.5,.5);EDT.rotation=Math.PI/2;
+{const g=EDC.getContext('2d'),w=512,c=256,r=256;const gr=g.createRadialGradient(c*.78,c*.68,10,c,c,r);gr.addColorStop(0,'#fff0c0');gr.addColorStop(.55,'#f2cf78');gr.addColorStop(1,'#c99a34');g.fillStyle=gr;g.fillRect(0,0,w,w);
+ g.strokeStyle='#e8b54a';g.lineWidth=28;g.beginPath();g.arc(c,c,r*.93,0,7);g.stroke();const ink='#5a3a0a';g.fillStyle=ink;g.font='700 70px Grot';g.textAlign='center';g.textBaseline='middle';g.fillText('€',c,c-r*.55);
+ for(const s of[-1,1]){g.beginPath();g.arc(c+s*r*.3,c-r*.07,r*.11,0,7);g.fill()}g.beginPath();g.moveTo(c-r*.3,c+r*.2);g.quadraticCurveTo(c,c+r*.78,c+r*.3,c+r*.2);g.closePath();g.fill();EDT.needsUpdate=true}
+const ER=.045;const eddie=grp(0,0,0);const eSpin=grp(0,0,0,eddie);eddie.visible=false;
+{const mG=std({color:0xe9b956,metalness:1,roughness:.26,envMapIntensity:1.2}),mF=std({color:0xfff0cc,metalness:.85,roughness:.34,map:EDT,envMapIntensity:1.2,emissive:0x4a3208,emissiveIntensity:.7});
+ const geo=new THREE.CylinderGeometry(ER,ER,.009,64);geo.rotateX(Math.PI/2);const m=new THREE.Mesh(geo,[mG,mF,mG]);m.castShadow=true;eSpin.add(m)}
+// ---------------- the action ----------------
+const S=[T.s1,T.s2,T.s3,T.s4];const DOWN=[.42,.42,.42,.7];   // knife travel time; the last cut is slower
+function knifeAt(t){let i=-1;for(let k=0;k<4;k++)if(t>=S[k]-.35)i=k;if(i<0)return{p:V(CUTS[0],.42,.02),saw:0};
+ const a=t-S[i],d=DOWN[i];let y;
+ if(a<0){const k=ss((a+.35)/.35);const from=i?CUTS[i-1]:CUTS[0];return{p:V(lerp(from,CUTS[i],k),lerp(.3,.33,k),.02),saw:0}}
+ if(a<d){y=lerp(.33,.0,ei(a/d)*.35+ss(a/d)*.65)}else{y=lerp(.0,.3,eio((a-d)/.4))}
+ return{p:V(CUTS[i],y,.02+.02*Math.sin(a*14)*(a<d?1:0)),saw:a<d}}
+const FALL=S.map((s,i)=>s+DOWN[i]+.02);
+window.renderAt=function(t){
+ // knife
+ const kn=knifeAt(t);knife.position.copy(kn.p);knife.position.y+=0;knife.visible=t<T.burst+.4;if(t>=T.burst){knife.position.y=lerp(kn.p.y,.6,eio((t-T.burst)/.4))}
+ // slabs fall over to +x one by one; older ones slide away out of frame
+ let nf=0;for(let i=0;i<4;i++)if(t>=FALL[i])nf=i+1;
+ SLABS.forEach((sl,i)=>{sl.piv.rotation.z=0;sl.piv.position.set(sl.x1,0,0);if(i>=4)return;const a=t-FALL[i];if(a<0)return;
+  const k=a<.42?ei(a/.42)*Math.PI/2:Math.PI/2;sl.piv.rotation.z=-k;   // lands with its cut face up
+  if(a>=.42){const b=a-.42;sl.piv.rotation.z=-Math.PI/2+.06*Math.sin(b*28)*Math.exp(-b*10)}
+  const off=j=>j<=i?0:SLABS[j].x1+(CHH+.012)*(j-i)-sl.x1;const j=nf-1;if(j>i)sl.piv.position.x+=lerp(off(j-1),off(j),eio((t-FALL[j])/.35))});
+ // the last slice: gold glow, burst, Eddie
+ const gb=t-T.burst;goldL.position.set(CUTS[3]+.12,.15,.15);goldL.intensity=t>=FALL[3]?.3+(gb>0?.9*Math.exp(-gb*4):0):0;
+ COINS.forEach((c,i)=>{const a=gb-c.d;c.m.visible=a>0;if(a<=0)return;const p=V(CUTS[3]+.02,.09,0).addScaledVector(c.v,a);p.y-=.5*4.5*a*a*0+2.0*a*a;const fy=.00125;
+  if(p.y<fy){p.y=fy;c.m.rotation.set(0,c.spin.y,0)}else c.m.rotation.set(c.spin.x*a,c.spin.y*a,c.spin.z*a);c.m.position.copy(p)});
+ NOTES.forEach((n,i)=>{const a=gb-.05;n.m.visible=a>0;if(a<=0)return;const p=V(CUTS[3]+.02,.12,0).addScaledVector(n.v,Math.min(a,.5)*.9);p.y+=-.25*Math.max(0,a-.3)+.02*Math.sin(a*6+n.ph);p.x+=.04*Math.sin(a*3+n.ph);p.y=Math.max(.002,p.y);n.m.position.copy(p);n.m.rotation.set(a*2+n.ph,a*3,Math.sin(a*4+n.ph))});
+ SPK.forEach((s,j)=>{const a=gb;s.visible=a>0&&a<1;if(!s.visible)return;const d=V(hash(j,1)*.8+.2,hash(j,2)*1.2,hash(j,3)-.5).normalize();s.position.set(CUTS[3]+.01,.09,0).addScaledVector(d,.04+.3*eo(a/.8));s.scale.setScalar(.03*(1-a)+.004);s.material.opacity=1-a});
+ {const on=t>=T.ed;eddie.visible=on;if(on){const a=t-T.ed,k=eob(clamp(a/.35));eddie.scale.setScalar(Math.max(.001,k));eddie.position.set(CUTS[3]+.05+.07*eo(a/.5),.12+.11*eo(a/.5)+.008*Math.sin(a*5),.08*eo(a/.5));
+  eddie.rotation.y=Math.atan2(camera.position.x-eddie.position.x,camera.position.z-eddie.position.z)+(1-k)*Math.PI*4;eSpin.rotation.z=Math.sin(a*6)*.14*Math.exp(-a*1.5)}}
+ // camera: slow push in, a punch on every cut, close on the gold at the end
+ let p=V(.62,.62,1.15),look=V(.08,.08,0),fov=34;const pushK=t/T.total;p.lerp(V(.55,.55,1.0),ss(pushK));
+ const gk=ss((t-T.s4-.5)/1.0);p.lerp(V(.42,.42,.8),gk);look.lerp(V(.06,.1,0),gk);
+ for(let i=0;i<4;i++){const a=t-FALL[i]+.02;if(a>0&&a<.3)fov*=1-.05*(1-eo(a/.3))}
+ if(gb>0&&gb<.3)fov*=1-.08*(1-eo(gb/.3));
+ p.add(V(Math.sin(t*1.3)*.003,Math.sin(t*1.7)*.002,0));camera.position.copy(p);camera.fov=fov;camera.updateProjectionMatrix();camera.lookAt(look);camera.updateMatrixWorld();
+ bokeh.uniforms.focus.value=camera.position.distanceTo(V(CUTS[Math.min(3,nf)]||0,.08,0));
+ scene.updateMatrixWorld(true);
+ // overlay
+ const cur=Math.min(4,1+S.filter(s=>t>=s+.5).length);const el=document.getElementById('cnt');el.textContent=cur===4?'LAST SLICE':'SLICE '+cur+' / 4';el.style.color=cur===4?'#FFE08A':'rgba(255,255,255,.92)';el.style.opacity=t<T.burst?1:1-clamp((t-T.burst)/.2);
+ const hk=document.getElementById('hook');hk.style.opacity=t<T.burst?1:1-clamp((t-T.burst)/.15);hk.style.transform=`scale(${1+.05*Math.exp(-t*6)+.015*Math.sin(t*5)})`;
+ const tg=document.getElementById('tag');tg.style.opacity=clamp((t-T.tag)/.25);tg.style.transform=`translateY(${(1-eo(clamp((t-T.tag)/.3)))*30}px)`;
+ let fl=0;if(gb>=0&&gb<.1)fl=.35*(1-gb/.1);document.getElementById('flash').style.opacity=fl;
+ grade.uniforms.time.value=t;renderer.shadowMap.needsUpdate=true;composer.render()};
+// ---------------- post ----------------
+const rt=new THREE.WebGLRenderTarget(W,H,{type:THREE.HalfFloatType,samples:Q.has('nomsaa')?0:4});
+const composer=new EffectComposer(renderer,rt);composer.setPixelRatio(1);composer.setSize(W,H);
+composer.addPass(new RenderPass(scene,camera));
+const bokeh=new BokehPass(scene,camera,{focus:.8,aperture:.004,maxblur:.008});composer.addPass(bokeh);
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W/2,H/2),.35,.5,1.4));
+composer.addPass(new OutputPass());
+const grade=new ShaderPass({uniforms:{tDiffuse:{value:null},time:{value:0}},
+ vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform sampler2D tDiffuse;uniform float time;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;vec2 d=vUv-.5;d.x*=.56;c*=1.-smoothstep(.35,1.,length(d)*1.3)*.45;c+=(h(vUv*vec2(1080.,1920.)+fract(time*7.3)*91.)-.5)*.025;gl_FragColor=vec4(c,1.);}`});
+composer.addPass(grade);
+window.ready=true;
+</script></body></html>
