@@ -211,6 +211,7 @@ into the bin, freeze, rewind, scan) · unwanted Christmas presents (late Decembe
   creak, steps, thud, click, blip, chime, shimmer, cash, scan hum, breath...) plus `Mix` with voice ducking.
 - `brand/`: app icon and `brand.md` (colours, fonts, handles, wording).
 - `captions/`: finished captions to copy the style from.
+- `docs/series-ideas.md`: saved series plans that are on hold (King Eddie's Kingdom).
 - `docs/reel-history.md`: every reel so far, what it was, how it did, and what Mohammed said about style.
   All finished reels are also on GitHub: github.com/MWMD-Business/sofamoney-media (branch `media`).
 - `reference-videos/`: Mohammed can drop example videos here. Look at one with
