@@ -1,0 +1,86 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Sofa Money Instagram profile picture options in 3D (7 Dec). ?v=1..6, one still at t=0; the middle 1080x1080 is the picture.
+     1 sofa coin · 2 gold sofa on a coin pile · 3 piggy-bank sofa · 4 Euro Eddie peeking from the cushions · 5 king sofa with a crown · 6 hologram scan -->
+<link rel="stylesheet" href="/scenes/_vf/base.css">
+</head><body>
+<div id="ov"></div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import {THREE,W,H,rng,V,cv,tex,glow,fonts,setup} from '/scenes/_vf/base.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+await fonts();
+const VAR=+(new URLSearchParams(location.search).get('v')||1),R=rng(7*VAR);
+const {renderer,scene,camera,composer,grade}=setup({exposure:1.05,bloom:[.35,.5,.92]});
+scene.background=tex(cv(64,114,(g,w,h)=>{const rg=g.createRadialGradient(w/2,h*.48,2,w/2,h/2,w*.75);rg.addColorStop(0,'#24443a');rg.addColorStop(.55,'#0f2219');rg.addColorStop(1,'#060d09');g.fillStyle=rg;g.fillRect(0,0,w,h)}));
+scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),.04).texture;
+scene.add(new THREE.HemisphereLight(0xfff0d8,0x0a1510,.6));
+const key=new THREE.DirectionalLight(0xffe6bf,2.4);key.position.set(-2,3,3);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-2,right:2,top:2,bottom:-2});key.shadow.bias=-.0005;scene.add(key);
+const rim=new THREE.DirectionalLight(0x8fffc8,1.6);rim.position.set(2.5,1.5,-2.5);scene.add(rim);
+camera.fov=26;camera.position.set(0,.55,4.2);camera.lookAt(0,.02,0);camera.updateProjectionMatrix();
+// ---------------- materials ----------------
+const RB=(w,h,d,r)=>new RoundedBoxGeometry(w,h,d,5,r);
+const gold=new THREE.MeshPhysicalMaterial({color:0xF2C14E,metalness:1,roughness:.2,clearcoat:.6,clearcoatRoughness:.15,envMapIntensity:1.4});
+const goldDk=new THREE.MeshPhysicalMaterial({color:0xC9952A,metalness:1,roughness:.32,envMapIntensity:1.2});
+const velC=cv(256,256,(g)=>{g.fillStyle='#bdbdbd';g.fillRect(0,0,256,256);for(let i=0;i<20000;i++){g.fillStyle=`rgba(${R()<.5?'255,255,255':'0,0,0'},${R()*.08})`;g.fillRect(R()*256,R()*256,2,2)}});
+const velvet=new THREE.MeshPhysicalMaterial({color:0x2a7356,map:tex(velC,{rep:[2,2]}),roughness:.85,sheen:1,sheenRoughness:.35,sheenColor:new THREE.Color(0x8fe0b8),envMapIntensity:.5});
+const add=(m,p=scene)=>{m.castShadow=m.receiveShadow=true;p.add(m);return m};
+const mesh=(geo,mat,x=0,y=0,z=0,p=scene)=>{const m=add(new THREE.Mesh(geo,mat),p);m.position.set(x,y,z);return m};
+// ---------------- builders ----------------
+function sofa(mat,legMat=goldDk){const g=new THREE.Group();
+ mesh(RB(.8,.14,.44,.05),mat,0,.17,.02,g);                       // base
+ const seat=mesh(RB(.62,.1,.38,.045),mat,0,.29,.04,g);           // seat cushion
+ const back=mesh(RB(.62,.3,.12,.05),mat,0,.42,-.15,g);back.rotation.x=-.12;
+ for(const s of[-1,1])mesh(RB(.12,.3,.46,.05),mat,s*.37,.27,.02,g);
+ for(const s of[-1,1])for(const z of[-.16,.18]){const l=mesh(new THREE.CylinderGeometry(.018,.012,.1,16),legMat,s*.33,.05,z,g)}
+ g.userData.seat=seat;return g}
+function coin(r=.3,th=.06,face=null){const g=new THREE.Group();
+ const ed=new THREE.CylinderGeometry(r,r,th,96);ed.rotateX(Math.PI/2);mesh(ed,gold,0,0,0,g);
+ for(const s of[-1,1]){const rim=mesh(new THREE.TorusGeometry(r*.9,th*.14,16,96),goldDk,0,0,s*th/2,g)}
+ if(face){const f=mesh(new THREE.CircleGeometry(r*.86,96),new THREE.MeshPhysicalMaterial({color:0xffffff,map:face,metalness:.9,roughness:.3,envMapIntensity:1.3}),0,0,th/2+.001,g);f.castShadow=false}
+ return g}
+const euroFace=tex(cv(512,512,(g)=>{const rg=g.createRadialGradient(200,180,10,256,256,300);rg.addColorStop(0,'#ffe9a8');rg.addColorStop(1,'#d9a43a');g.fillStyle=rg;g.fillRect(0,0,512,512);g.fillStyle='#7a520f';g.font='700 330px Grot';g.textAlign='center';g.textBaseline='middle';g.fillText('€',256,276)}));
+function eddieFace(){return tex(cv(512,512,(g)=>{const c=256,r=256;const gr=g.createRadialGradient(c*.78,c*.68,10,c,c,r);gr.addColorStop(0,'#fff0c0');gr.addColorStop(.55,'#f2cf78');gr.addColorStop(1,'#c99a34');g.fillStyle=gr;g.fillRect(0,0,512,512);
+ g.fillStyle='#5a3a0a';g.font='700 70px Grot';g.textAlign='center';g.textBaseline='middle';g.fillText('€',c,c-r*.55);for(const s of[-1,1]){g.beginPath();g.arc(c+s*r*.3,c-r*.07,r*.11,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(c+s*r*.3+10,c-r*.1,r*.035,0,7);g.fill();g.fillStyle='#5a3a0a'}
+ g.beginPath();g.moveTo(c-r*.3,c+r*.2);g.quadraticCurveTo(c,c+r*.78,c+r*.3,c+r*.2);g.closePath();g.fill()}))}
+const floor=mesh(new THREE.PlaneGeometry(10,10),new THREE.ShadowMaterial({opacity:.45}),0,0,0);floor.rotation.x=-Math.PI/2;
+function sparkles(n,rad,y){for(let i=0;i<n;i++){const a=R()*6.28,d=rad*(.7+R()*.5);const s=glow(new THREE.Color(1.4,1.1,.5),.03+R()*.05,scene);s.position.set(Math.cos(a)*d,y+(R()-.3)*rad*.9,Math.sin(a)*d*.3+.2)}}
+// ---------------- the six ideas ----------------
+if(VAR===1){   // sofa coin: a fat gold coin with a raised sofa on its face
+ const c=coin(.38,.09,null);c.position.y=.48;c.rotation.set(-.1,-.25,0);scene.add(c);
+ const s=sofa(goldDk,goldDk);s.scale.set(.62,.62,.25);s.position.set(0,-.2,.1);c.add(s);sparkles(10,.6,.5);camera.lookAt(0,.45,0)}
+if(VAR===2){   // a gold sofa sitting on a pile of coins
+ const s=sofa(gold,goldDk);s.position.y=.1;s.rotation.y=-.35;scene.add(s);
+ for(let i=0;i<70;i++){const a=R()*6.28,d=Math.sqrt(R())*.62;const k=coin(.07,.016);k.position.set(Math.cos(a)*d,.02+(1-d/.62)*.14*(.5+R()*.5),Math.sin(a)*d*.7);k.rotation.set(Math.PI/2+(R()-.5)*.6,0,R()*6.28);scene.add(k)}
+ for(let i=0;i<6;i++){const k=coin(.07,.016);k.position.set(-.5+i*.02,.03+i*.017,.38);k.rotation.x=Math.PI/2;scene.add(k)}
+ sparkles(12,.7,.45);camera.lookAt(0,.3,0)}
+if(VAR===3){   // piggy-bank sofa: a coin dropping into a slot in the seat
+ const s=sofa(velvet);s.rotation.y=-.45;scene.add(s);
+ const sl=mesh(RB(.24,.02,.05,.008),new THREE.MeshBasicMaterial({color:0x020403}),0,.343,.04,s);
+ const c=coin(.11,.024,euroFace);c.position.set(0,.43,.04);c.rotation.set(0,0,0);s.add(c);
+ const gl=glow(new THREE.Color(1.6,1.1,.4),.35,s);gl.position.set(0,.36,.04);sparkles(8,.6,.5);camera.lookAt(0,.33,0)}
+if(VAR===4){   // Euro Eddie peeking out between two cushions
+ for(const s of[-1,1]){const c=mesh(RB(.5,.16,.5,.07),velvet,s*.255,.13,0);c.rotation.z=s*.06}
+ const e=coin(.2,.045,eddieFace());e.position.set(.02,.33,.03);e.rotation.set(-.1,-.15,-.22);scene.add(e);
+ const arm=mesh(new THREE.CylinderGeometry(.018,.018,.13,16),goldDk,.21,.38,.03);arm.rotation.z=-.9;mesh(new THREE.SphereGeometry(.035,20,16),goldDk,.27,.43,.03);
+ sparkles(9,.55,.4);camera.position.set(0,.6,3.3);camera.lookAt(0,.25,0)}
+if(VAR===5){   // king of the sofa: velvet sofa, gold trim and a crown
+ const s=sofa(velvet);s.rotation.y=-.4;scene.add(s);
+ const cr=new THREE.Group();cr.position.set(0,.6,-.16);cr.scale.setScalar(1.3);cr.rotation.x=-.12;s.add(cr);
+ const band=new THREE.CylinderGeometry(.11,.11,.07,48,1,true);mesh(band,gold,0,0,0,cr).material.side=THREE.DoubleSide;
+ for(let i=0;i<5;i++){const a=i/5*6.28;const p=mesh(new THREE.ConeGeometry(.03,.09,4),gold,Math.cos(a)*.105,.07,Math.sin(a)*.105,cr);mesh(new THREE.SphereGeometry(.015,12,10),goldDk,Math.cos(a)*.105,.12,Math.sin(a)*.105,cr)}
+ for(let i=0;i<3;i++){const a=(i/3+.08)*6.28;mesh(new THREE.SphereGeometry(.014,16,12),new THREE.MeshPhysicalMaterial({color:0xff2a3a,roughness:.05,transmission:.3,clearcoat:1}),Math.cos(a)*.112,0,Math.sin(a)*.112,cr)}
+ sparkles(10,.65,.6);camera.lookAt(0,.36,0)}
+if(VAR===6){   // hologram scan: a phone flat on the floor projecting a glowing gold wireframe sofa
+ const ph=mesh(RB(.34,.02,.66,.04),new THREE.MeshPhysicalMaterial({color:0x101214,metalness:.6,roughness:.2,clearcoat:1}),0,.01,.05);ph.rotation.y=-.3;
+ const scr=mesh(new THREE.PlaneGeometry(.3,.6),new THREE.MeshBasicMaterial({color:new THREE.Color(.9,.65,.2)}),0,.021,0,ph);scr.rotation.x=-Math.PI/2;
+ const beam=new THREE.Mesh(new THREE.CylinderGeometry(.42,.14,.55,48,1,true),new THREE.MeshBasicMaterial({color:new THREE.Color(.9,.6,.15),transparent:true,opacity:.12,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));beam.position.y=.3;scene.add(beam);
+ const s=sofa(gold);s.position.y=.3;s.rotation.y=-.5;s.updateMatrixWorld(true);
+ s.traverse(o=>{if(o.isMesh){const l=new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,25),new THREE.LineBasicMaterial({color:new THREE.Color(2.2,1.6,.6)}));l.position.copy(o.position);l.rotation.copy(o.rotation);l.scale.copy(o.scale);s.add(l);o.material=new THREE.MeshBasicMaterial({color:new THREE.Color(.5,.35,.08),transparent:true,opacity:.35,depthWrite:false,blending:THREE.AdditiveBlending})}});scene.add(s);
+ for(let i=0;i<3;i++){const r=mesh(new THREE.TorusGeometry(.42-i*.06,.004,8,96),new THREE.MeshBasicMaterial({color:new THREE.Color(2,1.4,.5)}),0,.16+i*.2,0);r.rotation.x=Math.PI/2}
+ sparkles(10,.6,.5);camera.lookAt(0,.33,0)}
+camera.updateMatrixWorld();
+window.renderAt=t=>{renderer.shadowMap.needsUpdate=true;grade.uniforms.time.value=t;composer.render()};
+window.ready=true;
+</script></body></html>
