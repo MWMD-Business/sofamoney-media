@@ -41,9 +41,10 @@ function coin(r=.3,th=.06,face=null){const g=new THREE.Group();
  if(face){const f=mesh(new THREE.CircleGeometry(r*.86,96),new THREE.MeshPhysicalMaterial({color:0xffffff,map:face,metalness:.9,roughness:.3,envMapIntensity:1.3}),0,0,th/2+.001,g);f.castShadow=false}
  return g}
 const euroFace=tex(cv(512,512,(g)=>{const rg=g.createRadialGradient(200,180,10,256,256,300);rg.addColorStop(0,'#ffe9a8');rg.addColorStop(1,'#d9a43a');g.fillStyle=rg;g.fillRect(0,0,512,512);g.fillStyle='#7a520f';g.font='700 330px Grot';g.textAlign='center';g.textBaseline='middle';g.fillText('€',256,276)}));
-function eddieFace(){return tex(cv(512,512,(g)=>{const c=256,r=256;const gr=g.createRadialGradient(c*.78,c*.68,10,c,c,r);gr.addColorStop(0,'#fff0c0');gr.addColorStop(.55,'#f2cf78');gr.addColorStop(1,'#c99a34');g.fillStyle=gr;g.fillRect(0,0,512,512);
+function eddieFace(happy=false){return tex(cv(512,512,(g)=>{const c=256,r=256;const gr=g.createRadialGradient(c*.78,c*.68,10,c,c,r);gr.addColorStop(0,'#fff0c0');gr.addColorStop(.55,'#f2cf78');gr.addColorStop(1,'#c99a34');g.fillStyle=gr;g.fillRect(0,0,512,512);
  g.fillStyle='#5a3a0a';g.font='700 70px Grot';g.textAlign='center';g.textBaseline='middle';g.fillText('€',c,c-r*.55);for(const s of[-1,1]){g.beginPath();g.arc(c+s*r*.3,c-r*.07,r*.11,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(c+s*r*.3+10,c-r*.1,r*.035,0,7);g.fill();g.fillStyle='#5a3a0a'}
- g.beginPath();g.moveTo(c-r*.3,c+r*.2);g.quadraticCurveTo(c,c+r*.78,c+r*.3,c+r*.2);g.closePath();g.fill()}))}
+ g.beginPath();g.moveTo(c-r*.3,c+r*.2);g.quadraticCurveTo(c,c+r*.78,c+r*.3,c+r*.2);g.closePath();g.fill();
+ if(happy){g.fillStyle='#e0605a';g.beginPath();g.ellipse(c,c+r*.36,r*.13,r*.07,0,0,7);g.fill();g.fillStyle='rgba(255,120,110,.45)';for(const s of[-1,1]){g.beginPath();g.ellipse(c+s*r*.52,c+r*.15,r*.11,r*.07,0,0,7);g.fill()}}}))}
 const floor=mesh(new THREE.PlaneGeometry(10,10),new THREE.ShadowMaterial({opacity:.45}),0,0,0);floor.rotation.x=-Math.PI/2;
 function sparkles(n,rad,y){for(let i=0;i<n;i++){const a=R()*6.28,d=rad*(.7+R()*.5);const s=glow(new THREE.Color(1.4,1.1,.5),.03+R()*.05,scene);s.position.set(Math.cos(a)*d,y+(R()-.3)*rad*.9,Math.sin(a)*d*.3+.2)}}
 // ---------------- the six ideas ----------------
@@ -67,11 +68,13 @@ if(VAR===4){   // Euro Eddie peeking out between two cushions
  sparkles(9,.55,.4);camera.position.set(0,.6,3.3);camera.lookAt(0,.25,0)}
 if(VAR===5){   // king of the sofa: velvet sofa, gold trim and a crown
  const s=sofa(velvet);s.rotation.y=-.4;scene.add(s);
- const cr=new THREE.Group();cr.position.set(0,.6,-.16);cr.scale.setScalar(1.3);cr.rotation.x=-.12;s.add(cr);
+ const cr=crown(s);cr.position.set(0,.6,-.16);cr.scale.setScalar(1.3);cr.rotation.x=-.12;
+ sparkles(10,.65,.6);camera.lookAt(0,.36,0)}
+function crown(p){const cr=new THREE.Group();p.add(cr);
  const band=new THREE.CylinderGeometry(.11,.11,.07,48,1,true);mesh(band,gold,0,0,0,cr).material.side=THREE.DoubleSide;
  for(let i=0;i<5;i++){const a=i/5*6.28;const p=mesh(new THREE.ConeGeometry(.03,.09,4),gold,Math.cos(a)*.105,.07,Math.sin(a)*.105,cr);mesh(new THREE.SphereGeometry(.015,12,10),goldDk,Math.cos(a)*.105,.12,Math.sin(a)*.105,cr)}
  for(let i=0;i<3;i++){const a=(i/3+.08)*6.28;mesh(new THREE.SphereGeometry(.014,16,12),new THREE.MeshPhysicalMaterial({color:0xff2a3a,roughness:.05,transmission:.3,clearcoat:1}),Math.cos(a)*.112,0,Math.sin(a)*.112,cr)}
- sparkles(10,.65,.6);camera.lookAt(0,.36,0)}
+ return cr}
 if(VAR===6){   // hologram scan: a phone flat on the floor projecting a glowing gold wireframe sofa
  const ph=mesh(RB(.34,.02,.66,.04),new THREE.MeshPhysicalMaterial({color:0x101214,metalness:.6,roughness:.2,clearcoat:1}),0,.01,.05);ph.rotation.y=-.3;
  const scr=mesh(new THREE.PlaneGeometry(.3,.6),new THREE.MeshBasicMaterial({color:new THREE.Color(.9,.65,.2)}),0,.021,0,ph);scr.rotation.x=-Math.PI/2;
@@ -80,6 +83,19 @@ if(VAR===6){   // hologram scan: a phone flat on the floor projecting a glowing 
  s.traverse(o=>{if(o.isMesh){const l=new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,25),new THREE.LineBasicMaterial({color:new THREE.Color(2.2,1.6,.6)}));l.position.copy(o.position);l.rotation.copy(o.rotation);l.scale.copy(o.scale);s.add(l);o.material=new THREE.MeshBasicMaterial({color:new THREE.Color(.5,.35,.08),transparent:true,opacity:.35,depthWrite:false,blending:THREE.AdditiveBlending})}});scene.add(s);
  for(let i=0;i<3;i++){const r=mesh(new THREE.TorusGeometry(.42-i*.06,.004,8,96),new THREE.MeshBasicMaterial({color:new THREE.Color(2,1.4,.5)}),0,.16+i*.2,0);r.rotation.x=Math.PI/2}
  sparkles(10,.6,.5);camera.lookAt(0,.33,0)}
+if(VAR===7){   // portrait: happy Euro Eddie with a crown, gold bits floating round him, black background
+ scene.background=new THREE.Color(0x000000);floor.visible=false;
+ const e=coin(.3,.06,eddieFace(true));e.position.set(0,.43,0);e.rotation.set(.05,-.18,.04);scene.add(e);
+ const cr=crown(e);cr.position.set(0,.31,-.01);cr.rotation.set(-.05,0,.12);cr.scale.setScalar(1.2);
+ const halo=mesh(new THREE.TorusGeometry(.46,.006,8,128),new THREE.MeshBasicMaterial({color:new THREE.Color(2,1.5,.5)}),0,.45,-.25);
+ const ring2=mesh(new THREE.TorusGeometry(.52,.003,8,128),new THREE.MeshBasicMaterial({color:new THREE.Color(1.2,.9,.3)}),0,.45,-.3);
+ const gem=new THREE.MeshPhysicalMaterial({color:0x3dffa0,roughness:.05,metalness:.1,transmission:.4,clearcoat:1,emissive:0x0a5a30,envMapIntensity:2});
+ const spots=[[-.46,.78,.1,.07],[.47,.72,0,.06],[-.5,.18,.05,.055],[.5,.2,.1,.065],[-.33,.02,.2,.045],[.3,.92,-.1,.045],[.36,.04,.15,.04]];
+ spots.forEach(([x,y,z,r],i)=>{if(i%3==1){const g=mesh(new THREE.OctahedronGeometry(r*.8),gem,x,y,z);g.rotation.set(R()*3,R()*3,0)}else{const k=coin(r,r*.22,euroFace);k.position.set(x,y,z);k.rotation.set((R()-.5)*1.2,(R()-.5)*1.4,(R()-.5));scene.add(k)}});
+ const bar=mesh(RB(.16,.05,.08,.012),gold,-.4,.5,.05);bar.rotation.set(.3,.6,.4);
+ for(let i=0;i<22;i++){const a=R()*6.28,d=.4+R()*.25;const p=glow(new THREE.Color(1.4,1.1,.5),.02+R()*.04,scene);p.position.set(Math.cos(a)*d,.45+Math.sin(a)*d,.1)}
+ const fl=new THREE.DirectionalLight(0xfff0d0,1.8);fl.position.set(.5,1,5);scene.add(fl);
+ camera.position.set(0,.5,4.9);camera.lookAt(0,.5,0)}
 camera.updateMatrixWorld();
 window.renderAt=t=>{renderer.shadowMap.needsUpdate=true;grade.uniforms.time.value=t;composer.render()};
 window.ready=true;
