@@ -8,6 +8,7 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {BokehPass} from 'three/addons/postprocessing/BokehPass.js';
 export {THREE};
 export const W=1080,H=1920;
+const PX=+(new URLSearchParams(location.search).get('px')||1);   // ?px=3 renders stills at 3x for print-quality output
 export const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,k)=>a+(b-a)*k,ss=x=>{x=clamp(x);return x*x*(3-2*x)};
 export const eo=x=>1-Math.pow(1-clamp(x),3),eio=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
 export const eob=x=>{x=clamp(x);const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)},eox=x=>{x=clamp(x);return x>=1?1:1-Math.pow(2,-10*x)};
@@ -21,11 +22,11 @@ export function glow(col,s,p){const m=new THREE.Sprite(new THREE.SpriteMaterial(
 export async function fonts(){await Promise.all(['600 40px Inter','700 40px Inter','800 40px Inter','900 40px Inter','500 40px Grot','700 40px Grot','40px Anton','800 40px Mono'].map(f=>document.fonts.load(f)))}
 // renderer + post: render -> (bokeh) -> bloom -> output -> grade (punch zoom, radial blur, vignette, grain, dark, flash tint)
 export function setup({exposure=1,bloom=[.45,.4,.85],bokeh=null,bg=0x000000}={}){
- const renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(W,H);renderer.setPixelRatio(1);
+ const renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(W,H);renderer.setPixelRatio(PX);
  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=exposure;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
  document.body.prepend(renderer.domElement);
  const scene=new THREE.Scene();scene.background=new THREE.Color(bg);const camera=new THREE.PerspectiveCamera(40,W/H,.01,2000);
- const composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(W,H,{type:THREE.HalfFloatType,samples:4}));composer.setPixelRatio(1);composer.setSize(W,H);
+ const composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(W,H,{type:THREE.HalfFloatType,samples:4}));composer.setPixelRatio(PX);composer.setSize(W,H);
  composer.addPass(new RenderPass(scene,camera));let bk=null;if(bokeh){bk=new BokehPass(scene,camera,bokeh);composer.addPass(bk)}
  const bl=new UnrealBloomPass(new THREE.Vector2(W/2,H/2),...bloom);composer.addPass(bl);composer.addPass(new OutputPass());
  const grade=new ShaderPass({uniforms:{tDiffuse:{value:null},time:{value:0},dark:{value:0},zoom:{value:1},rb:{value:0},tint:{value:new THREE.Vector3(0,0,0)}},
