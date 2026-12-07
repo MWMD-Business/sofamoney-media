@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Grot;font-weight:700;src:url(/node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2)}
+body{margin:0;background:#070E0A}svg{display:block}
+</style></head><body>
+<svg width="0" height="0"><defs>
+ <radialGradient id="bg" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#1C3328"/><stop offset=".65" stop-color="#0D1A14"/><stop offset="1" stop-color="#070E0A"/></radialGradient>
+ <linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE08A"/><stop offset=".5" stop-color="#F2C14E"/><stop offset="1" stop-color="#C9952A"/></linearGradient>
+ <filter id="gl"><feGaussianBlur stdDeviation="14" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <symbol id="sofa" viewBox="0 0 400 260"><path d="M70 40 Q70 10 100 10 H300 Q330 10 330 40 V120 H70 Z" /><path d="M10 110 Q10 80 40 80 Q70 80 70 110 V150 H330 V110 Q330 80 360 80 Q390 80 390 110 V215 Q390 230 375 230 H25 Q10 230 10 215 Z"/><rect x="40" y="230" width="28" height="28" rx="6"/><rect x="332" y="230" width="28" height="28" rx="6"/></symbol>
+</defs></svg>
+<!-- 1: sofa in scan brackets -->
+<svg id="a" width="1080" height="1080" viewBox="0 0 1080 1080"><rect width="1080" height="1080" fill="url(#bg)"/>
+ <g fill="none" stroke="url(#gd)" stroke-width="34" stroke-linecap="round" filter="url(#gl)"><path d="M250 380 V250 H380"/><path d="M700 250 H830 V380"/><path d="M830 700 V830 H700"/><path d="M380 830 H250 V700"/></g>
+ <use href="#sofa" x="330" y="400" width="420" height="273" fill="url(#gd)" filter="url(#gl)"/>
+ <rect x="330" y="575" width="420" height="10" fill="#FFF3C4" opacity=".9" filter="url(#gl)"/></svg>
+<!-- 2: coin in the cushion gap -->
+<svg id="b" width="1080" height="1080" viewBox="0 0 1080 1080"><rect width="1080" height="1080" fill="url(#bg)"/>
+ <g filter="url(#gl)"><circle cx="540" cy="470" r="170" fill="url(#gd)"/><circle cx="540" cy="470" r="138" fill="none" stroke="#B9852A" stroke-width="10"/>
+ <text x="540" y="540" text-anchor="middle" font-family="Grot" font-weight="700" font-size="210" fill="#5a3a0a">€</text></g>
+ <path d="M170 560 Q170 520 210 520 H500 Q540 520 540 560 V820 H170 Z" fill="#24604a"/><path d="M540 560 Q540 520 580 520 H870 Q910 520 910 560 V820 H540 Z" fill="#2c7356"/>
+ <path d="M170 560 Q170 520 210 520 H870 Q910 520 910 560" fill="none" stroke="#3f8f6e" stroke-width="10"/><rect x="532" y="520" width="16" height="300" fill="#0d1f17"/></svg>
+<!-- 3: sofa-stamped coin -->
+<svg id="c" width="1080" height="1080" viewBox="0 0 1080 1080"><rect width="1080" height="1080" fill="url(#bg)"/>
+ <g filter="url(#gl)"><circle cx="540" cy="540" r="330" fill="url(#gd)"/></g><circle cx="540" cy="540" r="285" fill="none" stroke="#B9852A" stroke-width="14"/>
+ <g fill="#B9852A">${''}</g>
+ <use href="#sofa" x="355" y="420" width="370" height="240" fill="#6a440e"/></svg>
+<!-- 4: S that's a sofa -->
+<svg id="d" width="1080" height="1080" viewBox="0 0 1080 1080"><rect width="1080" height="1080" fill="url(#bg)"/>
+ <g filter="url(#gl)"><text x="540" y="790" text-anchor="middle" font-family="Grot" font-weight="700" font-size="720" fill="url(#gd)">S</text></g>
+ <rect x="300" y="800" width="480" height="40" rx="20" fill="url(#gd)"/><rect x="330" y="840" width="30" height="40" rx="6" fill="#C9952A"/><rect x="720" y="840" width="30" height="40" rx="6" fill="#C9952A"/></svg>
+</body></html>
