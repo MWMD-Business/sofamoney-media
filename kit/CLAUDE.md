@@ -12,6 +12,7 @@ The owner is **Mohammed** (founder, based in Navan, Ireland). He is not a progra
   Give real options with short descriptions and put your recommendation first.
 - **Use graphics, background music, and zoom in/out where it helps** (27 Nov).
 - **Ask plenty of pop-up questions, and keep every message short** (no extra words). Mohammed asked for this (26 Nov).
+- **Normal render quality by default** (7 Dec): no `HQ=1` 2x supersampling and no 60 fps for Stories unless he asks. "Top quality" Stories took too long for no real gain.
 - Show him progress early (a few test frames) so he can steer before the long render.
 - He posts the videos himself. Never try to post anything.
 
