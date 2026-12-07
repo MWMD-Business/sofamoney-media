@@ -1,0 +1,140 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- My voice flew across the city (NexTalk, 7 Dec), for @nextalk.official. 12.0 s, 60 fps, loops.
+     Frame 0: a yellow walkie on a rooftop ledge at night, "I PRESSED ONE BUTTON". The button clicks, the voice leaves the antenna as a
+     glowing green comet, flies over the night city and splits into 6 streaks, one to each friend's walkie on 6 rooftops (fast cuts,
+     CREW 1/6 ... 6/6). Six replies streak back, your walkie lights up: COPY, COPY, COPY THAT. Handle, then back to frame 0.
+     All objects are original designs. Units: metres. -->
+<link rel="stylesheet" href="/scenes/_vf/base.css">
+<style>
+:root{--acc:#F2C230;--glow:rgba(125,255,176,.55)}
+#crew{position:absolute;left:50%;top:160px;transform:translateX(-50%);padding:12px 30px;border-radius:50px;background:rgba(6,20,12,.8);border:3px solid #7dffb0;font:800 40px Mono;letter-spacing:.08em;color:#7dffb0;white-space:nowrap;opacity:0;box-shadow:0 0 30px rgba(125,255,176,.4)}
+.pill{border-color:#7dffb0;color:#7dffb0}
+</style></head><body>
+<div id="ov">
+ <div id="hook"><div class="a sh">I PRESSED</div><div class="b">ONE BUTTON</div></div>
+ <div id="cap"></div><div id="crew">CREW 0/6</div><div id="pills"></div>
+ <div id="hand"><span>NexTalk · <b class="acc">@nextalk.official</b></span></div>
+ <div id="flash"></div>
+ <div class="bar" style="top:0"></div><div class="bar" style="bottom:0"></div>
+</div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import {THREE,W,H,clamp,lerp,ss,eo,eio,eob,rng,V,cv,tex,glowT,ringT,glow,fonts,setup,punch,captioner} from '/scenes/_vf/base.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+await fonts();
+// ---------------- timeline (s); audio.py checks it matches ----------------
+const T={press:.15,launch:.55,chase:1.0,split:2.9,h1:3.7,h2:3.95,h3:4.2,wide:4.45,h4:4.6,h5:4.8,h6:5.0,back:5.6,recv:6.6,cp1:7.0,cp2:7.3,cp3:7.6,hand:8.2,idle:10.6,hook:11.3,total:12.0};
+window.T=T;
+const HITS=[T.h1,T.h2,T.h3,T.h4,T.h5,T.h6];
+const R=rng(307);
+const {renderer,scene,camera,composer,grade,bokeh}=setup({exposure:1.15,bloom:[.6,.5,.8],bokeh:{focus:.5,aperture:.02,maxblur:.014},bg:0x05090b});
+scene.fog=new THREE.FogExp2(0x0a1519,.0028);
+scene.add(new THREE.HemisphereLight(0x5a7a90,0x0a0806,.5));
+const moon=new THREE.DirectionalLight(0x9ab8ff,.6);moon.position.set(-200,300,100);scene.add(moon);
+const key=new THREE.SpotLight(0xffe6c0,9,0,.6,.7,2);scene.add(key,key.target);
+// ---------------- city: instanced towers with lit windows, street lights ----------------
+const bMat=new THREE.MeshStandardMaterial({color:0x10161c,roughness:.75,metalness:.2});
+bMat.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying vec3 vWN;')
+  .replace('#include <project_vertex>','#include <project_vertex>\nvWP=(modelMatrix*instanceMatrix*vec4(transformed,1.0)).xyz;vWN=normalize(mat3(modelMatrix*instanceMatrix)*objectNormal);');
+ sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying vec3 vWN;float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}')
+  .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+   {vec3 an=abs(normalize(vWN));if(an.y<.5){vec2 q=an.x>.5?vWP.zy:vWP.xy;vec2 c=floor(q/vec2(2.6,3.2));vec2 f=fract(q/vec2(2.6,3.2));
+    float win=step(.18,f.x)*step(f.x,.82)*step(.22,f.y)*step(f.y,.78);float on=step(.6,hs(c+floor(vWP.xz*.05)*7.));
+    vec3 wc=mix(vec3(1.,.72,.42),vec3(.62,.86,1.),hs(c*1.7+3.));totalEmissiveRadiance+=win*on*wc*(1.1+.8*hs(c+9.))*step(2.,vWP.y);}}`)};
+const CELL=30,N=12;
+const SPECIAL={'0,0':60,'-3,-5':46,'2,-4':40,'3,-8':52,'-2,-10':48,'1,-11':44,'-3,-7':50};
+const box=new THREE.BoxGeometry(1,1,1);const towers=new THREE.InstancedMesh(box,bMat,(2*N+1)**2);let n=0;const M=new THREE.Matrix4();
+const TOP={};
+for(let i=-N;i<=N;i++)for(let j=-N;j<=N;j++){const sp=SPECIAL[i+','+j];const f=sp?20:13+R()*9;const h=sp??(8+Math.pow(R(),2.2)*75);
+ M.compose(V(i*CELL,h/2,j*CELL),new THREE.Quaternion(),V(f,h,f));towers.setMatrixAt(n++,M);if(sp)TOP[i+','+j]={x:i*CELL,z:j*CELL,h}}
+towers.count=n;scene.add(towers);
+{const g=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),new THREE.MeshStandardMaterial({color:0x07090b,roughness:.9}));g.rotation.x=-Math.PI/2;scene.add(g)}
+{const P=[];for(let i=-N;i<=N+1;i++)for(let j=-N;j<=N+1;j++){const x=(i-.5)*CELL,z=(j-.5)*CELL;P.push(x,6,z,x+CELL/2,6,z,x,6,z+CELL/2)}
+ const g=new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(P,3));
+ scene.add(new THREE.Points(g,new THREE.PointsMaterial({map:glowT,color:0xffa050,size:5,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})))}
+// roof parapets on the special towers
+const pMat=new THREE.MeshStandardMaterial({color:0x2a3036,roughness:.8});
+for(const k in TOP){const b=TOP[k];const p=new THREE.Mesh(new THREE.BoxGeometry(20,.9,.3),pMat);p.position.set(b.x,b.h+.45,b.z+9.85);scene.add(p)}
+// ---------------- walkie (original design): yellow body, grille, green LCD, antenna, LED ----------------
+const yel=new THREE.MeshStandardMaterial({color:0xF2C230,roughness:.38,metalness:.05});const blk=new THREE.MeshStandardMaterial({color:0x151515,roughness:.5});
+const grilleT=tex(cv(128,128,(g)=>{g.fillStyle='#1b1b1b';g.fillRect(0,0,128,128);g.fillStyle='#050505';for(let y=10;y<124;y+=14)g.fillRect(10,y,108,7)}));
+function drawLCD(g,s){g.fillStyle='#0d2416';g.fillRect(0,0,256,150);g.fillStyle=s==='tx'?'#ff6a5a':'#7dffb0';g.shadowColor=g.fillStyle;g.shadowBlur=14;g.textAlign='center';g.textBaseline='middle';
+ g.font='800 64px Mono';g.fillText(s==='tx'?'TX ●':s==='rx'?'6/6 ✓':'CH 1',128,78);g.shadowBlur=0}
+function makeWalkie(){const g=new THREE.Group();const s=new THREE.Group();g.add(s);
+ const b=new THREE.Mesh(new RoundedBoxGeometry(.07,.17,.035,4,.012),yel);s.add(b);
+ const gr=new THREE.Mesh(new THREE.PlaneGeometry(.054,.058),new THREE.MeshStandardMaterial({map:grilleT,roughness:.6}));gr.position.set(0,.03,.0177);s.add(gr);
+ const c=cv(256,150);const lt=tex(c);const lcd=new THREE.Mesh(new THREE.PlaneGeometry(.05,.029),new THREE.MeshBasicMaterial({map:lt,color:new THREE.Color(1.4,1.4,1.4)}));lcd.position.set(0,-.035,.0178);s.add(lcd);
+ const an=new THREE.Mesh(new THREE.CylinderGeometry(.005,.006,.1,12),blk);an.position.set(.02,.135,0);s.add(an);
+ const tip=new THREE.Mesh(new THREE.SphereGeometry(.007,12,10),blk);tip.position.set(.02,.186,0);s.add(tip);
+ const led=new THREE.Mesh(new THREE.SphereGeometry(.0045,12,10),new THREE.MeshBasicMaterial({color:0x1a5030}));led.position.set(-.02,.088,.006);s.add(led);
+ const ptt=new THREE.Mesh(new RoundedBoxGeometry(.008,.05,.02,2,.003),blk);ptt.position.set(-.038,.02,0);s.add(ptt);
+ const st={g,c,lt,led,ptt,state:'',tip:V(.02,.19,0)};setLCD(st,'idle');return st}
+function setLCD(w,s){if(w.state===s)return;w.state=s;drawLCD(w.c.getContext('2d'),s);w.lt.needsUpdate=true}
+const WK=[];const SPOT=['0,0',...Object.keys(TOP).filter(k=>k!=='0,0')];   // index 0 = you, 1..6 = friends
+for(const k of SPOT){const b=TOP[k];const w=makeWalkie();w.g.position.set(b.x+(k==='0,0'?0:R()*4-2),b.h+.9+.085,b.z+9.85);w.g.rotation.y=k==='0,0'?0:(R()-.5)*.5;scene.add(w.g);
+ w.g.updateMatrixWorld(true);w.tipW=w.g.localToWorld(w.tip.clone());w.bea=glow(0x7dffb0,0,scene);w.bea.position.copy(w.tipW).add(V(0,2,0));WK.push(w)}
+const ME=WK[0],FR=WK.slice(1);
+// ---------------- the voice: comet + trail + sound rings ----------------
+const MAIN=new THREE.CatmullRomCurve3([ME.tipW.clone(),ME.tipW.clone().add(V(0,3,-1.5)),V(8,40,-40),V(-10,95,-100),V(0,135,-170)]);
+const S=MAIN.points[MAIN.points.length-1];
+const bez=(a,c,b,u,o)=>o.set(0,0,0).addScaledVector(a,(1-u)*(1-u)).addScaledVector(c,2*u*(1-u)).addScaledVector(b,u*u);
+const OUTC=FR.map(w=>S.clone().lerp(w.tipW,.5).add(V(0,45,0))),BACKC=FR.map(w=>w.tipW.clone().lerp(ME.tipW,.5).add(V(0,60,0)));
+const GRN=new THREE.Color(.55,1.4,.85);
+function streak(){const head=glow(GRN,1,scene);const tr=[];for(let i=0;i<26;i++)tr.push(glow(GRN,1,scene));return{head,tr}}
+const COM=streak(),OUT=FR.map(streak),BACK=FR.map(streak);
+const RINGS=[];for(let i=0;i<24;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:ringT,color:GRN,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));s.visible=false;scene.add(s);RINGS.push(s)}
+const _p=V(0,0,0),_q=V(0,0,0);
+// place a streak: f(u)->point writes into o; u is progress 0..1; size grows with distance from the near end so it reads in close-ups and wide shots
+function drawStreak(st,f,u,on,near){st.head.visible=on;st.tr.forEach(s=>s.visible=on);if(!on)return;
+ f(u,_p);const sz=q=>clamp(q.distanceTo(camera.position)*.03,.003,40);st.head.position.copy(_p);st.head.scale.setScalar(sz(_p)*2.2);
+ st.tr.forEach((s,i)=>{const v=u-(i+1)*.006;s.visible=v>0;if(v<=0)return;f(v,_q);s.position.copy(_q);s.scale.setScalar(sz(_q)*(1-i/26));s.material.opacity=.8*(1-i/26)})}
+// rings: [time, position, max size]; each lives .5 s
+const RING_EV=[];for(let k=0;k<4;k++)RING_EV.push([T.launch+k*.12,ME.tipW,.25]);
+FR.forEach((w,i)=>{for(let k=0;k<3;k++)RING_EV.push([HITS[i]+k*.1,w.tipW,i<3?.25:9])});for(let k=0;k<4;k++)RING_EV.push([T.recv+k*.12,ME.tipW,.3]);
+// ---------------- cameras ----------------
+const look=(p,l,fov=40)=>({p,l,fov});
+function closeCam(w,t,tilt){const o=w.g.position;const p=V(o.x+.12+.02*Math.sin(t/12*Math.PI*2),o.y+.05+.01*Math.sin(t/12*Math.PI*4),o.z+.48);const l=V(o.x,o.y+.02+tilt*.25,o.z);return look(p,l,lerp(38,46,tilt))}
+function cam(t){
+ if(t<T.chase)return closeCam(ME,t,ss((t-T.launch)/.4));
+ if(t<T.split){const u=Math.pow((t-T.chase)/(T.split-T.chase),1.4)*.97+.03;const h=MAIN.getPointAt(Math.min(1,u)),b=MAIN.getPointAt(Math.max(0,u-.05));
+  return look(b.add(V(3+u*6,2+u*8,0)).add(V(Math.sin(t*9)*.3,0,0)),h,lerp(50,62,u))}
+ if(t<T.h1||(t>=T.wide&&t<T.back)){const k=t<T.h1?(t-T.split)/.8:(t-T.wide)/1.15;return look(V(lerp(-30,30,k),330,90),V(0,0,-215),52)}
+ if(t<T.wide){const i=t<T.h2?0:t<T.h3?1:2;return closeCam(FR[i],t,0)}
+ if(t<T.recv){const k=(t-T.back)/(T.recv-T.back);const o=ME.g.position;return look(V(o.x+.4,o.y+.5-.2*k,o.z+1.6-.8*k),V(0,lerp(60,o.y+.1,eio(k)),lerp(-200,o.z,eio(k))),55)}
+ return closeCam(ME,t,1-ss((t-T.recv)/.5))}
+const CUTS=[0,T.chase,T.split,T.h1,T.h2,T.h3,T.wide,T.back,T.recv,T.cp1,T.cp2,T.cp3,T.hand];
+// ---------------- overlay ----------------
+const $=id=>document.getElementById(id);const cap=captioner($('cap'));
+const CAPS=[['MY VOICE FLEW ACROSS THE CITY',T.chase+.05,T.split-.05,[1,2]],['TO MY WHOLE CREW',T.split+.05,T.back-.05,[3]],['AND THEY ALL HEARD IT. LIVE.',T.back+.05,T.cp1-.05,[5]],
+ ['HOLD. TALK. DONE.',T.hand,T.idle,[0,1,2]]];
+const PILLS=[[T.cp1,'COPY ✓',-230,-260],[T.cp2,'COPY ✓',230,-120],[T.cp3,'COPY THAT ✓',0,-420]].map(([t0,txt,dx,dy])=>{const d=document.createElement('div');d.className='pill';d.textContent=txt;$('pills').appendChild(d);return{d,t0,dx,dy}});
+window.renderAt=function(t){
+ const c=cam(t);camera.position.copy(c.p);camera.lookAt(c.l);camera.fov=c.fov;camera.updateProjectionMatrix();camera.updateMatrixWorld();
+ const near=c.p.distanceTo(c.l)<3;bokeh.enabled=near;bokeh.uniforms.focus.value=c.p.distanceTo(c.l);bokeh.uniforms.aperture.value=.02;
+ // walkies: button, LED, LCD
+ const tx=t>=T.press&&t<T.launch+.25,rx=t>=T.recv&&t<T.idle;ME.ptt.position.x=-.038+(t>=T.press-.05&&t<T.launch+.2?.003:0);
+ ME.led.material.color.set(tx?0xff3a2a:rx?0x7dffb0:0x1a5030);setLCD(ME,tx?'tx':rx?'rx':'idle');
+ FR.forEach((w,i)=>{const a=t-HITS[i];const on=a>=0&&t<T.idle;w.led.material.color.set(on?0x7dffb0:0x1a5030);setLCD(w,on?'rx':'idle');
+  w.bea.scale.setScalar(on&&!near?14+30*Math.exp(-a*6):0);w.bea.material.opacity=on?.6+.4*Math.exp(-a*4):0});
+ const aw=near?(t<T.h1||t>=T.wide?ME:FR[t<T.h2?0:t<T.h3?1:2]):ME;key.position.copy(aw.g.position).add(V(.9,.9,1.3));key.target.position.copy(aw.g.position);key.intensity=near?9:0;
+ // the voice
+ const mu=clamp((t-T.launch)/(T.split-T.launch));const muE=t<T.chase?.03*ss((t-T.launch)/(T.chase-T.launch)):.03+.97*Math.pow((t-T.chase)/(T.split-T.chase),1.4);
+ drawStreak(COM,(u,o)=>o.copy(MAIN.getPointAt(clamp(u))),Math.min(1,muE),t>=T.launch&&t<T.split+.1,[ME.tipW,ME.tipW]);
+ FR.forEach((w,i)=>{drawStreak(OUT[i],(u,o)=>bez(S,OUTC[i],w.tipW,u,o),eio((t-T.split)/(HITS[i]-T.split)),t>=T.split&&t<HITS[i]+.05,[w.tipW,S]);
+  const d0=T.back+i*.08;drawStreak(BACK[i],(u,o)=>bez(w.tipW,BACKC[i],ME.tipW,u,o),eio((t-d0)/(T.recv-d0)),t>=d0&&t<T.recv+.03,[ME.tipW,w.tipW])});
+ RINGS.forEach(s=>s.visible=false);let ri=0;for(const[t0,p,mx]of RING_EV){const a=t-t0;if(a<0||a>.5||ri>=RINGS.length)continue;const s=RINGS[ri++];s.visible=true;s.position.copy(p);s.scale.setScalar(mx*(.1+eo(a/.5)));s.material.opacity=1-a/.5}
+ scene.updateMatrixWorld(true);
+ // text
+ const hk=t<T.chase||t>=T.hook;$('hook').style.opacity=hk?1:0;if(hk)$('hook').style.transform=`scale(${t<1?1+.05*Math.exp(-t*6):1+.05*ss((t-T.hook)/.5)*Math.exp(-(t-T.hook)*0)})`;
+ cap(CAPS,t);
+ const ncrew=HITS.filter(h=>t>=h).length;const cr=$('crew');cr.style.opacity=t>=T.split&&t<T.recv?1:0;cr.textContent=`CREW ${ncrew}/6`;cr.style.transform=`translateX(-50%) scale(${1+.15*Math.max(0,...HITS.map(h=>t>=h?Math.exp(-(t-h)*10):0))})`;
+ PILLS.forEach(p=>{const a=t-p.t0;const on=a>=0&&t<T.hand;p.d.style.opacity=on?clamp(a/.05):0;if(on){const w=p.d.offsetWidth;p.d.style.transform=`translate(${540+p.dx-w/2}px,${960+p.dy}px) scale(${.5+.5*eob(clamp(a/.25))})`}});
+ const hd=t>=T.hand&&t<T.idle;$('hand').style.opacity=hd?clamp((t-T.hand)/.1)*clamp((T.idle-t)/.15):0;
+ // grade
+ grade.uniforms.zoom.value=punch(t,CUTS,.07,.3)*punch(t,HITS,.05,.25);grade.uniforms.time.value=t;
+ grade.uniforms.rb.value=t>=T.chase&&t<T.split?.035*Math.sin(Math.PI*clamp((t-T.chase)/(T.split-T.chase))):0;grade.uniforms.dark.value=0;
+ let fl=0;for(const h of[T.launch,T.split,T.recv])if(t>=h&&t<h+.06)fl=.25;$('flash').style.opacity=fl;
+ composer.render()};
+window.ready=true;
+</script></body></html>

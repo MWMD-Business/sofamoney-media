@@ -1,0 +1,147 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Lost in a maze (Safe Key, 7 Dec), for @safekeytag.official. 12.0 s, 60 fps, loops.
+     Frame 0: drone shot of a giant hedge maze at night, one tiny figure lit by a phone, "LOST IN A MAZE / 1% BATTERY".
+     Fast cuts: DEAD END x3. POV: the phone at 1%, the keys swing in, the Safe Key tag glows orange, one tap: "Location sent to Mom".
+     The phone dies. Aerial: an orange flare goes up and an orange line draws the way out to Mom's headlights at the exit.
+     The figure walks it, the handle shows, the drone rises back to frame 0. Faceless silhouette, original designs. Units: metres. -->
+<link rel="stylesheet" href="/scenes/_vf/base.css">
+<style>:root{--acc:#FF7A3D;--glow:rgba(255,122,61,.55)}</style></head><body>
+<div id="ov">
+ <div id="hook"><div class="a sh">LOST IN A MAZE</div><div class="b">1% BATTERY</div></div>
+ <div id="cap"></div><div id="pills"></div>
+ <div id="hand"><span>Safe Key · <b class="acc">@safekeytag.official</b></span></div>
+ <div id="flash"></div>
+ <div class="bar" style="top:0"></div><div class="bar" style="bottom:0"></div>
+</div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import {THREE,W,H,clamp,lerp,ss,eo,eio,eob,rng,V,cv,tex,glowT,ringT,glow,fonts,setup,punch,captioner} from '/scenes/_vf/base.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+await fonts();
+// ---------------- timeline (s); audio.py checks it matches ----------------
+const T={d1:.9,d2:1.7,d3:2.5,pov:3.3,keys:4.1,tap:4.9,dead:5.7,air:6.0,path:6.4,mom:7.9,walk:8.2,hand:8.4,rise:10.4,hook:11.3,total:12.0};
+window.T=T;
+const R=rng(214);
+const {renderer,scene,camera,composer,grade,bokeh}=setup({exposure:1.5,bloom:[.55,.45,.82],bokeh:{focus:1,aperture:.01,maxblur:.012},bg:0x050a14});
+scene.fog=new THREE.FogExp2(0x0b1626,.009);
+scene.add(new THREE.HemisphereLight(0x6680b0,0x0a0c10,1.0));
+const moon=new THREE.DirectionalLight(0xa8c0ff,2.6);moon.position.set(-14,26,10);moon.castShadow=true;moon.shadow.mapSize.set(2048,2048);
+Object.assign(moon.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:1,far:70});moon.shadow.bias=-.0006;scene.add(moon);
+// ---------------- the maze: 13x13 cells, depth-first, exit on the far (-z) side ----------------
+const N=13,CS=2.4,HH=2.5,TH=.6;const C=(N-1)/2;
+const wallN=[],wallW=[];for(let i=0;i<=N;i++){wallN.push(Array(N+1).fill(true));wallW.push(Array(N+1).fill(true))}   // wallN[x][z]: wall on the -z side of cell (x,z); wallW: on the -x side
+{const seen=new Set([C+','+C]),st=[[C,C]];while(st.length){const[x,z]=st[st.length-1];const nb=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>[x+a,z+b,a,b]).filter(([a,b])=>a>=0&&b>=0&&a<N&&b<N&&!seen.has(a+','+b));
+ if(!nb.length){st.pop();continue}const[a,b,dx,dz]=nb[Math.floor(R()*nb.length)];if(dx==1)wallW[a][z]=false;if(dx==-1)wallW[x][z]=false;if(dz==1)wallN[x][b]=false;if(dz==-1)wallN[x][z]=false;seen.add(a+','+b);st.push([a,b])}}
+const EXIT=[C,0];wallN[C][0]=false;
+const open=(x,z,dx,dz)=>dx==1?!wallW[x+1][z]:dx==-1?!wallW[x][z]:dz==1?!wallN[x][z+1]:!wallN[x][z];
+const wp=(x,z,y=0)=>V((x-C)*CS,y,(z-C)*CS);
+// solution: BFS from the centre to the exit
+const SOL=(()=>{const prev={},q=[[C,C]];prev[C+','+C]=null;while(q.length){const[x,z]=q.shift();if(x==EXIT[0]&&z==EXIT[1])break;
+ for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,b=z+dz;if(a<0||b<0||a>=N||b>=N||!open(x,z,dx,dz)||(a+','+b)in prev)continue;prev[a+','+b]=[x,z];q.push([a,b])}}
+ const p=[];let k=EXIT;while(k){p.unshift(k);k=prev[k[0]+','+k[1]]}return p})();
+// three dead ends near the middle (cells with one opening), not on the way out
+const onSol=new Set(SOL.map(c=>c+''));const DE=[];
+for(let r=1;r<N&&DE.length<3;r++)for(let x=C-r;x<=C+r&&DE.length<3;x++)for(let z=C-r;z<=C+r&&DE.length<3;z++){if(Math.max(Math.abs(x-C),Math.abs(z-C))!==r||x<0||z<0||x>=N||z>=N||onSol.has(x+','+z))continue;
+ const o=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>open(x,z,a,b));if(o.length==1)DE.push({x,z,o:o[0]})}
+console.assert(DE.length===3&&SOL.length>4,'maze');
+// hedges
+const leafC=cv(256,256,(g)=>{g.fillStyle='#1d3a1c';g.fillRect(0,0,256,256);for(let i=0;i<5000;i++){const v=R();g.fillStyle=`rgba(${v<.5?'90,140,70':'8,20,8'},${.25+R()*.5})`;g.beginPath();g.ellipse(R()*256,R()*256,1.5+R()*3,1+R()*2,R()*3,0,7);g.fill()}});
+const hedgeM=new THREE.MeshStandardMaterial({map:tex(leafC,{rep:[1,1]}),roughness:.95,color:0x9fc09a});
+hedgeM.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvec4 wq=modelMatrix*instanceMatrix*vec4(position,1.);vMapUv=(abs(normal.y)>.5?wq.xz:(abs(normal.x)>.5?wq.zy:wq.xy))*.45;')};
+const segs=[];for(let x=0;x<=N;x++)for(let z=0;z<=N;z++){if(x<N&&wallN[x][z])segs.push([x+.5,z,1]);if(z<N&&wallW[x][z])segs.push([x,z+.5,0])}
+const hedges=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),hedgeM,segs.length);hedges.castShadow=hedges.receiveShadow=true;
+{const M=new THREE.Matrix4();segs.forEach(([x,z,hz],i)=>{const p=V((x-.5-C)*CS,HH/2,(z-.5-C)*CS);M.compose(p,new THREE.Quaternion(),hz?V(CS+TH,HH,TH):V(TH,HH,CS+TH));hedges.setMatrixAt(i,M)})}
+scene.add(hedges);
+{const gC=cv(256,256,(g)=>{g.fillStyle='#3a3630';g.fillRect(0,0,256,256);for(let i=0;i<9000;i++){g.fillStyle=`rgba(${R()<.5?'120,112,100':'20,18,16'},${R()*.5})`;g.fillRect(R()*256,R()*256,2,2)}});
+ const gr=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({map:tex(gC,{rep:[60,60]}),roughness:1}));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr)}
+// Mom's car headlights just outside the exit
+const EXW=wp(EXIT[0],-1.6);const HL=[-.7,.7].map(dx=>{const s=glow(new THREE.Color(1.6,1.4,1.1),0,scene);s.position.copy(EXW).add(V(dx,.7,-.5));return s});
+// ---------------- the figure: faceless hooded silhouette ----------------
+const fig=new THREE.Group();scene.add(fig);
+{const m=new THREE.MeshStandardMaterial({color:0x1a1c22,roughness:.85});const b=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.75,6,16),m);b.position.y=.95;b.castShadow=true;fig.add(b);
+ const h=new THREE.Mesh(new THREE.SphereGeometry(.17,20,16),m);h.position.y=1.62;h.castShadow=true;fig.add(h);
+ for(const s of[-1,1]){const l=new THREE.Mesh(new THREE.CapsuleGeometry(.08,.5,4,10),m);l.position.set(s*.11,.35,0);fig.add(l)}}
+const figPh=glow(new THREE.Color(.5,.6,.8),.35,fig);figPh.position.set(.1,1.25,.35);
+// ---------------- phone + keys with the Safe Key tag (POV) ----------------
+const phone=new THREE.Group();scene.add(phone);
+const scrC=cv(360,760),scrT=tex(scrC);
+{phone.add(new THREE.Mesh(new RoundedBoxGeometry(.072,.15,.008,4,.004),new THREE.MeshStandardMaterial({color:0x111216,roughness:.3,metalness:.5})));
+ const s=new THREE.Mesh(new THREE.PlaneGeometry(.066,.143),new THREE.MeshBasicMaterial({map:scrT,color:new THREE.Color(1.2,1.2,1.2)}));s.position.z=.0042;phone.add(s)}
+let scrState='';
+function drawScreen(st,t){const k=st+(st==='low'?Math.floor(t*3)%2:'');if(k===scrState)return;scrState=k;const g=scrC.getContext('2d'),w=360,h=760;
+ g.fillStyle=st==='dead'?'#000':'#0a1220';g.fillRect(0,0,w,h);if(st==='dead'){scrT.needsUpdate=true;return}
+ g.textAlign='center';g.fillStyle='#fff';g.font='700 70px Grot';g.fillText('2:14',w/2,130);
+ const red=st==='low';g.strokeStyle=red?'#ff4a3a':'#8a94a6';g.lineWidth=6;g.strokeRect(120,180,110,50);g.fillStyle=red?'#ff4a3a':'#8a94a6';g.fillRect(232,195,8,20);if(!red||k.endsWith('1'))g.fillRect(128,188,10,34);
+ g.font='800 46px Inter';g.fillText('1%',w/2,300);
+ if(st==='tag'||st==='sent'){g.strokeStyle='#FF7A3D';g.lineWidth=22;g.shadowColor='#FF7A3D';g.shadowBlur=30;g.beginPath();g.arc(w/2,450,70,0,7);g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(w/2,450,18,0,7);g.fill();g.shadowBlur=0;
+  g.font='800 34px Inter';g.fillStyle='#fff';g.fillText('Safe Key',w/2,580);g.font='600 26px Inter';g.fillStyle='#FF7A3D';g.fillText(st==='tag'?'Tag detected':'Location sent to Mom ✓',w/2,625)}
+ scrT.needsUpdate=true}
+const keys=new THREE.Group();phone.add(keys);
+{const steel=new THREE.MeshStandardMaterial({color:0x7a7e84,metalness:.8,roughness:.5});const ring=new THREE.Mesh(new THREE.TorusGeometry(.014,.0016,8,40),steel);keys.add(ring);
+ const tag=new THREE.Group();tag.position.set(0,-.04,0);keys.add(tag);
+ tag.add(new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,.006,40).rotateX(Math.PI/2),new THREE.MeshStandardMaterial({color:0x12233F,roughness:.4})));
+ const or=new THREE.Mesh(new THREE.TorusGeometry(.014,.0035,12,40),new THREE.MeshBasicMaterial({color:new THREE.Color(1.5,.55,.2)}));or.position.z=.0035;tag.add(or);
+ const dot=new THREE.Mesh(new THREE.CircleGeometry(.004,20),new THREE.MeshBasicMaterial({color:new THREE.Color(2,2,2)}));dot.position.z=.0036;tag.add(dot);
+ keys.userData.tagGlow=glow(new THREE.Color(.8,.35,.12),.03,tag);
+ const k=new THREE.Group();k.position.set(.012,-.03,-.004);k.rotation.z=.5;keys.add(k);
+ const kb=new THREE.Mesh(new THREE.BoxGeometry(.008,.045,.002),steel);kb.position.y=-.028;k.add(kb);const kh=new THREE.Mesh(new THREE.CylinderGeometry(.011,.011,.0025,24).rotateX(Math.PI/2),steel);k.add(kh)}
+const scrLight=new THREE.PointLight(0x9ab8ff,.4,1.2,2);phone.add(scrLight);scrLight.position.set(0,0,.15);
+// ---------------- the way out: orange line, flare, ground pulse ----------------
+const solPts=SOL.map(([x,z])=>wp(x,z,.06));solPts.push(EXW.clone().setY(.06));
+const solCurve=new THREE.CatmullRomCurve3(solPts,false,'catmullrom',.05);const TS=600,RS=8;
+const tube=new THREE.Mesh(new THREE.TubeGeometry(solCurve,TS,.09,RS),new THREE.MeshBasicMaterial({color:new THREE.Color(2.4,1,.35)}));scene.add(tube);
+const flare=new THREE.Mesh(new THREE.CylinderGeometry(.12,.35,60,16,1,true),new THREE.MeshBasicMaterial({color:new THREE.Color(2,.8,.3),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));
+flare.geometry.translate(0,30,0);scene.add(flare);
+const pulse=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:ringT,color:new THREE.Color(2,.8,.3),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));pulse.rotation.x=-Math.PI/2;scene.add(pulse);
+const head=glow(new THREE.Color(2,.9,.4),1.2,scene);
+// ---------------- cameras ----------------
+const CEN=wp(C,C);
+function aerial(t){const a=t/12*Math.PI*2;return{p:V(CEN.x+5*Math.sin(a),31+1.5*Math.cos(a),CEN.z+15+2*Math.sin(a)),l:V(CEN.x,0,CEN.z-2),fov:52}}
+function deCam(d,t,t0){const k=ss((t-t0)/.6);const c=wp(d.x,d.z),o=V(d.o[0],0,d.o[1]);const p=c.clone().addScaledVector(o,CS*1.05).add(V(.3,2.9,0));return{p,l:c.clone().addScaledVector(o,-CS*.45).setY(.6),fov:50,fig:c.clone().addScaledVector(o,lerp(.85,.12,k)*CS),dir:o,k}}
+const CUTS=[0,T.d1,T.d2,T.d3,T.pov,T.keys,T.tap,T.dead,T.air,T.mom,T.walk,T.rise];
+const walkU=t=>t<T.walk?0:.62*eio((t-T.walk)/(T.rise+.6-T.walk));
+function cam(t){
+ if(t<T.d1)return aerial(t);
+ if(t<T.pov){const i=t<T.d2?0:t<T.d3?1:2;return deCam(DE[i],t,[T.d1,T.d2,T.d3][i])}
+ if(t<T.air){const h=CEN.clone().add(V(0,1.58,0));return{p:h,l:h.clone().add(V(0,-.45,-.3)),fov:46,pov:1}}
+ if(t<T.walk){const k=eo((t-T.air)/1.6);const a=aerial(t);return{p:a.p.clone().lerp(V(CEN.x+3,18,CEN.z+12),k),l:a.l,fov:a.fov}}
+ if(t<T.rise){const f=solCurve.getPointAt(walkU(t));return{p:V(f.x+4,13,f.z+11),l:f.clone().add(V(0,0,-2)),fov:52}}
+ const k=eio((t-T.rise)/1.4),a=aerial(t),f=solCurve.getPointAt(walkU(T.rise));return{p:V(f.x+4,13,f.z+11).lerp(a.p,k),l:f.clone().add(V(0,0,-2)).lerp(a.l,k),fov:52}}
+// ---------------- overlay ----------------
+const $=id=>document.getElementById(id);const cap=captioner($('cap'));
+const CAPS=[['DEAD END.',T.d1+.25,T.d2,[1]],['DEAD END.',T.d2+.25,T.d3,[1]],['DEAD END. AGAIN.',T.d3+.25,T.pov,[1,2]],['PHONE ON 1%',T.pov+.05,T.keys,[2]],
+ ['BUT I HAD MY KEYS',T.keys+.05,T.tap,[3]],['ONE TAP.',T.tap+.05,T.dead+.25,[1]],['MOM KNOWS EXACTLY WHERE I AM',T.air+.15,T.walk,[3]],['TAP. SENT. SAFE.',T.walk+.05,T.rise,[0,1,2]]];
+const PILLS=[[T.tap+.15,'● Location sent to Mom ✓',0,-420],[T.mom,'Mom: On my way ❤',0,-560]].map(([t0,txt,dx,dy])=>{const d=document.createElement('div');d.className='pill';d.textContent=txt;$('pills').appendChild(d);return{d,t0,dx,dy}});
+window.renderAt=function(t){
+ const c=cam(t);camera.position.copy(c.p);camera.lookAt(c.l);camera.fov=c.fov;camera.updateProjectionMatrix();camera.updateMatrixWorld();
+ // figure
+ if(c.fig){fig.position.copy(c.fig);fig.rotation.y=Math.atan2(-c.dir.x,-c.dir.z);fig.position.y=.03*Math.abs(Math.sin(t*9))*(1-c.k)}
+ else if(t>=T.walk){const u=walkU(t),p=solCurve.getPointAt(u),q=solCurve.getPointAt(Math.min(1,u+.01));fig.position.set(p.x,.03*Math.abs(Math.sin(t*9)),p.z);fig.rotation.y=Math.atan2(q.x-p.x,q.z-p.z)}
+ else{fig.position.copy(CEN);fig.rotation.y=Math.PI*.9}
+ fig.visible=!c.pov;figPh.visible=t<T.dead||t>=T.walk;
+ // POV phone + keys
+ phone.visible=!!c.pov;if(c.pov){const fw=V(0,-.45,-.3).normalize();phone.position.copy(c.p).addScaledVector(fw,.3).add(V(.0,0,0));phone.lookAt(c.p);
+  const a=t-T.keys;let kp=V(-.2,-.06,.02),kr=0;if(a>=0){const sw=Math.exp(-a*3)*Math.sin(a*9);kp=V(lerp(-.2,-.045,eo(a/.4)),lerp(-.12,.02,eo(a/.4))+.01*sw,.02);kr=.5*sw}
+  const ta=t-T.tap+.25;if(ta>=0)kp.lerp(V(-.012,.03,.012),Math.sin(Math.PI*clamp(ta/.5)));keys.position.copy(kp);keys.rotation.z=kr;keys.visible=t>=T.keys-.05;
+  keys.userData.tagGlow.scale.setScalar(t>=T.keys?.03+.015*Math.abs(Math.sin(t*5))+(t>=T.tap?.05*Math.exp(-(t-T.tap)*4):0):0);
+  drawScreen(t<T.keys?'low':t<T.tap?'tag':t<T.dead?'sent':'dead',t);scrLight.intensity=t<T.dead?.4:0}
+ bokeh.enabled=!!c.pov||!!c.fig;bokeh.uniforms.focus.value=c.pov?.3:c.p.distanceTo(c.fig||c.l);bokeh.uniforms.aperture.value=c.pov?.03:.006;
+ // way out
+ const pk=ss((t-T.path)/(T.mom-T.path))*(t<T.rise+.2?1:1-ss((t-T.rise-.2)/.8));tube.geometry.setDrawRange(0,Math.floor(pk*TS)*RS*6);tube.visible=pk>0;
+ head.visible=pk>0&&pk<1;if(head.visible)head.position.copy(solCurve.getPointAt(pk)).setY(.3);
+ const fa=t-T.air;flare.visible=fa>=0&&fa<2;if(flare.visible){flare.position.copy(CEN);flare.scale.set(1,eo(fa/.4),1);flare.material.opacity=.8*Math.exp(-fa*1.5)}
+ pulse.visible=fa>=0&&fa<1.2;if(pulse.visible){pulse.position.copy(CEN).setY(.08);pulse.scale.setScalar(1+16*eo(fa/1.2));pulse.material.opacity=1-fa/1.2}
+ const hl=t>=T.mom-.3&&t<T.rise+1?ss((t-T.mom+.3)/.3):0;HL.forEach(s=>s.scale.setScalar(2.6*hl));
+ renderer.shadowMap.needsUpdate=true;scene.updateMatrixWorld(true);
+ // text
+ const hk=t<T.d1||t>=T.hook;$('hook').style.opacity=hk?1:0;if(hk)$('hook').style.transform=`scale(${t<1?1+.05*Math.exp(-t*6):1})`;
+ cap(CAPS,t);
+ PILLS.forEach(p=>{const a=t-p.t0;const on=a>=0&&t<T.rise;p.d.style.opacity=on?clamp(a/.05)*clamp((T.rise-t)/.2):0;if(on){const w=p.d.offsetWidth;p.d.style.transform=`translate(${540+p.dx-w/2}px,${960+p.dy}px) scale(${.5+.5*eob(clamp(a/.25))})`}});
+ const hd=t>=T.hand&&t<T.rise;$('hand').style.opacity=hd?clamp((t-T.hand)/.1)*clamp((T.rise-t)/.15):0;
+ grade.uniforms.zoom.value=punch(t,CUTS,.08,.3);grade.uniforms.time.value=t;grade.uniforms.rb.value=0;
+ grade.uniforms.dark.value=t>=T.dead&&t<T.air?.6:0;
+ let fl=0;if(t>=T.tap&&t<T.tap+.07)fl=.35;if(t>=T.air&&t<T.air+.06)fl=.3;$('flash').style.opacity=fl;$('flash').style.background=t>=T.tap&&t<T.tap+.1?'#FF7A3D':'#fff';
+ composer.render()};
+window.ready=true;
+</script></body></html>

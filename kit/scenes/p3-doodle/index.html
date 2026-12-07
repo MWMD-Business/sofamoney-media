@@ -1,0 +1,117 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- My doodle became an app (Project 307, 7 Dec), for @project307am. 12.0 s, 60 fps, loops.
+     Frame 0: an open notebook under a red desk lamp at night, a pencil doodle of an app on the right page, "MY DOODLE BECAME AN APP".
+     The phone outline peels off the page and becomes a real phone; then each doodled part (header, button, cards, list, nav)
+     peels off, spins through the air and snaps onto the screen as real UI (BUILD 0% -> 100%, a cut on every snap).
+     The app comes alive, "GOT AN IDEA? WE BUILD IT.", handle. Then everything folds back onto the page: frame 0 again.
+     Original designs. Units: metres. -->
+<link rel="stylesheet" href="/scenes/_vf/base.css">
+<style>:root{--acc:#ff2a2a;--glow:rgba(255,42,42,.5)}
+#hook .b{font-size:150px}
+#bld{position:absolute;left:50%;top:160px;transform:translateX(-50%);padding:12px 30px;border-radius:50px;background:rgba(20,4,4,.82);border:3px solid #ff3a3a;font:800 40px Mono;letter-spacing:.08em;color:#ff5a5a;white-space:nowrap;opacity:0;box-shadow:0 0 30px rgba(255,42,42,.4)}
+</style></head><body>
+<div id="ov">
+ <div id="hook"><div class="a sh">MY DOODLE</div><div class="b">BECAME AN APP</div></div>
+ <div id="cap"></div><div id="bld">BUILD 0%</div>
+ <div id="hand"><span>Project 307 · <b class="acc">@project307am</b></span></div>
+ <div id="flash"></div>
+ <div class="bar" style="top:0"></div><div class="bar" style="bottom:0"></div>
+</div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import {THREE,W,H,clamp,lerp,ss,eo,eio,eob,rng,V,cv,tex,glowT,glow,fonts,setup,punch,captioner} from '/scenes/_vf/base.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+await fonts();
+// ---------------- timeline (s); audio.py checks it matches ----------------
+const T={body:.9,e1:1.7,e2:2.3,e3:2.9,e4:3.5,e5:4.1,done:4.7,alive:4.8,next:6.4,hand:8.0,fold:10.4,hook:11.3,total:12.0};
+window.T=T;
+const FLY=.55,R=rng(307);
+const {renderer,scene,camera,composer,grade,bokeh}=setup({exposure:1.0,bloom:[.3,.4,.95],bokeh:{focus:.4,aperture:.012,maxblur:.012},bg:0x050202});
+scene.add(new THREE.HemisphereLight(0x8a6a60,0x080404,.5));
+const lamp=new THREE.SpotLight(0xffb08a,1.5,0,.55,.7,2);lamp.position.set(-.38,.62,.08);lamp.target.position.set(.05,0,0);lamp.castShadow=true;lamp.shadow.mapSize.set(2048,2048);lamp.shadow.bias=-.0002;scene.add(lamp,lamp.target);
+const rim=new THREE.PointLight(0xff2a2a,.6,0,2);rim.position.set(.4,.35,-.5);scene.add(rim);
+// ---------------- desk, notebook, pencil ----------------
+{const c=cv(512,512,(g)=>{g.fillStyle='#2a1810';g.fillRect(0,0,512,512);for(let i=0;i<220;i++){g.strokeStyle=`rgba(${R()<.5?'70,44,28':'14,8,5'},${.2+R()*.4})`;g.lineWidth=1+R()*3;g.beginPath();const y=R()*512;g.moveTo(0,y);g.bezierCurveTo(170,y+(R()-.5)*20,340,y+(R()-.5)*20,512,y+(R()-.5)*10);g.stroke()}});
+ const d=new THREE.Mesh(new THREE.PlaneGeometry(3,3),new THREE.MeshStandardMaterial({map:tex(c,{rep:[3,3]}),roughness:.6}));d.rotation.x=-Math.PI/2;d.receiveShadow=true;scene.add(d)}
+{const cov=new THREE.Mesh(new THREE.BoxGeometry(.44,.008,.3),new THREE.MeshStandardMaterial({color:0x151515,roughness:.7}));cov.position.y=.004;cov.receiveShadow=cov.castShadow=true;scene.add(cov);
+ const pc=cv(512,720,(g,w,h)=>{g.fillStyle='#efe6d2';g.fillRect(0,0,w,h);g.strokeStyle='rgba(90,120,170,.35)';g.lineWidth=2;for(let y=70;y<h;y+=34){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}
+  for(let i=0;i<4000;i++){g.fillStyle=`rgba(120,100,70,${R()*.05})`;g.fillRect(R()*w,R()*h,2,2)}});
+ for(const s of[-1,1]){const pg=new THREE.Mesh(new THREE.PlaneGeometry(.205,.285),new THREE.MeshStandardMaterial({map:tex(pc),roughness:.9}));pg.rotation.x=-Math.PI/2;pg.position.set(s*.105,.0085,0);pg.receiveShadow=true;scene.add(pg)}
+ // left page: scribbled notes
+ const nc=cv(512,720,(g)=>{g.strokeStyle='#3a3a44';g.fillStyle='#3a3a44';g.lineWidth=4;g.font='700 54px Grot';g.fillText('app idea!!',60,150);g.font='500 36px Grot';
+  ['- one big button','- super simple','- friends','- make it REAL'].forEach((s,i)=>g.fillText(s,70,240+i*70));g.beginPath();g.moveTo(330,560);g.quadraticCurveTo(440,560,470,470);g.stroke();g.beginPath();g.moveTo(450,480);g.lineTo(472,465);g.lineTo(480,492);g.stroke()});
+ const nt=new THREE.Mesh(new THREE.PlaneGeometry(.205,.285),new THREE.MeshBasicMaterial({map:tex(nc),transparent:true,color:0x9a9088}));nt.rotation.x=-Math.PI/2;nt.position.set(-.105,.0088,0);scene.add(nt);
+ const pen=new THREE.Group();pen.position.set(.25,.006,.05);pen.rotation.y=.5;scene.add(pen);const pm=new THREE.MeshStandardMaterial({color:0xc41e1e,roughness:.5});
+ const b=new THREE.Mesh(new THREE.CylinderGeometry(.0045,.0045,.15,6),pm);b.rotation.z=Math.PI/2;b.castShadow=true;pen.add(b);const tp=new THREE.Mesh(new THREE.ConeGeometry(.0045,.02,6),new THREE.MeshStandardMaterial({color:0xe8cfa8}));tp.rotation.z=Math.PI/2;tp.position.x=.085;pen.add(tp)}
+// ---------------- the app: each part has a pencil version (page) and a real version (phone) ----------------
+const PW=.07,PH=.145,PX=4400;   // phone size (m) and canvas pixels per metre
+const pencil=(g,f)=>{g.strokeStyle='#22222a';g.lineCap='round';g.lineJoin='round';for(let k=0;k<2;k++){g.lineWidth=5-1.5*k;g.save();g.translate((R()-.5)*1.6,(R()-.5)*1.6);f(g);g.restore()}};
+const rrect=(g,x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r)};
+const PARTS=[   // [name, centre u, centre v (fractions of the screen), width, height (fractions), sketch(g,w,h), real(g,w,h)]
+ ['header',0,.4,.9,.11,(g,w,h)=>{pencil(g,g=>{rrect(g,4,4,w-8,h-8,12);g.stroke();g.beginPath();g.arc(h/2,h/2,h*.28,0,7);g.stroke();g.font='700 30px Grot';g.fillStyle='#33333c';g.fillText('my app',h,h*.62)})},
+  (g,w,h)=>{g.fillStyle='#1c1c1e';rrect(g,0,0,w,h,16);g.fill();g.fillStyle='#ff2a2a';g.beginPath();g.arc(h/2,h/2,h*.28,0,7);g.fill();g.fillStyle='#fff';g.font='800 30px Inter';g.fillText('Hi, Sam',h,h*.62)}],
+ ['button',0,.13,.6,.29,(g,w,h)=>{pencil(g,g=>{g.beginPath();g.arc(w/2,h/2,h*.44,0,7);g.stroke();g.font='700 54px Grot';g.fillStyle='#33333c';g.textAlign='center';g.fillText('GO',w/2,h/2+18)})},
+  (g,w,h)=>{const rg=g.createRadialGradient(w/2,h*.4,10,w/2,h/2,h*.46);rg.addColorStop(0,'#ff6a5a');rg.addColorStop(1,'#c8101a');g.fillStyle=rg;g.beginPath();g.arc(w/2,h/2,h*.44,0,7);g.fill();g.fillStyle='#fff';g.font='900 60px Inter';g.textAlign='center';g.fillText('GO',w/2,h/2+22)}],
+ ['card',-.3,-.13,.27,.13,(g,w,h)=>pencil(g,g=>{rrect(g,4,4,w-8,h-8,10);g.stroke();g.beginPath();g.moveTo(w*.3,h*.5);g.lineTo(w*.7,h*.5);g.stroke()}),(g,w,h)=>{g.fillStyle='#2a2a2e';rrect(g,0,0,w,h,12);g.fill();g.fillStyle='#ff5a4a';g.font='900 34px Inter';g.textAlign='center';g.fillText('♥',w/2,h*.65)}],
+ ['card',0,-.13,.27,.13,(g,w,h)=>pencil(g,g=>{rrect(g,4,4,w-8,h-8,10);g.stroke();g.beginPath();g.moveTo(w*.3,h*.5);g.lineTo(w*.7,h*.5);g.stroke()}),(g,w,h)=>{g.fillStyle='#2a2a2e';rrect(g,0,0,w,h,12);g.fill();g.fillStyle='#ffd24a';g.font='900 34px Inter';g.textAlign='center';g.fillText('★',w/2,h*.65)}],
+ ['card',.3,-.13,.27,.13,(g,w,h)=>pencil(g,g=>{rrect(g,4,4,w-8,h-8,10);g.stroke();g.beginPath();g.moveTo(w*.3,h*.5);g.lineTo(w*.7,h*.5);g.stroke()}),(g,w,h)=>{g.fillStyle='#2a2a2e';rrect(g,0,0,w,h,12);g.fill();g.fillStyle='#5ad1ff';g.font='900 34px Inter';g.textAlign='center';g.fillText('⚡',w/2,h*.65)}],
+ ['list',0,-.29,.9,.11,(g,w,h)=>pencil(g,g=>{rrect(g,4,4,w-8,h-8,10);g.stroke();for(let i=0;i<2;i++){g.beginPath();g.moveTo(w*.08,h*(.38+i*.26));g.lineTo(w*(.7-i*.2),h*(.38+i*.26));g.stroke()}}),
+  (g,w,h)=>{g.fillStyle='#1c1c1e';rrect(g,0,0,w,h,12);g.fill();g.fillStyle='#fff';g.font='800 24px Inter';g.fillText('Friends near you',w*.07,h*.45);g.fillStyle='#ff5a4a';g.font='700 20px Inter';g.fillText('3 online now',w*.07,h*.78)}],
+ ['nav',0,-.44,.9,.07,(g,w,h)=>pencil(g,g=>{g.beginPath();g.moveTo(4,4);g.lineTo(w-4,4);g.stroke();for(let i=0;i<4;i++){g.beginPath();g.arc(w*(.14+i*.24),h*.55,h*.2,0,7);g.stroke()}}),
+  (g,w,h)=>{g.fillStyle='#111';g.fillRect(0,0,w,h);for(let i=0;i<4;i++){g.fillStyle=i?'#6a6a70':'#ff2a2a';g.beginPath();g.arc(w*(.14+i*.24),h*.55,h*.2,0,7);g.fill()}}]];
+const START=[T.e1,T.e2,T.e3,T.e3+.08,T.e3+.16,T.e4,T.e5];
+const pageF=new THREE.Group();pageF.position.set(.105,.0092,-.005);pageF.rotation.x=-Math.PI/2;scene.add(pageF);
+const phoneF=new THREE.Group();scene.add(phoneF);
+function part(sk,rl,w,h,u,v){const cw=Math.round(w*PW*PX*2),ch=Math.round(h*PH*PX*2);const g=new THREE.Group();scene.add(g);
+ const mk=(f,op)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w*PW,h*PH),new THREE.MeshBasicMaterial({map:tex(cv(cw,ch,(c,a,b)=>{c.scale(2,2);f(c,a/2,b/2)})),transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide}));g.add(m);return m};
+ return{g,sk:mk(sk,1),rl:mk(rl,0),u:u*PW,v:v*PH}}
+const P=PARTS.map(([n,u,v,w,h,sk,rl])=>part(sk,rl,w,h,u,v));
+// the phone: pencil outline + real body (black, screen)
+const BODY=part((g,w,h)=>pencil(g,g=>{rrect(g,4,4,w-8,h-8,40);g.stroke();g.beginPath();g.moveTo(w*.4,16);g.lineTo(w*.6,16);g.stroke()}),(g,w,h)=>{g.fillStyle='#0a0a0c';rrect(g,0,0,w,h,40);g.fill()},1.12,1.07,0,0);
+const body3=new THREE.Mesh(new RoundedBoxGeometry(PW*1.12,PH*1.07,.008,4,.007),new THREE.MeshStandardMaterial({color:0x121214,roughness:.25,metalness:.6,transparent:true}));body3.position.z=-.0045;BODY.g.add(body3);
+P.forEach(p=>{p.sk.renderOrder=p.rl.renderOrder=2});
+const live=glow(new THREE.Color(1,.25,.2),0,scene);
+// pose of a part: e=0 on the page, e=1 on the phone; arc + a spin in between
+const _a=V(0,0,0),_b=V(0,0,0),_qa=new THREE.Quaternion(),_qb=new THREE.Quaternion(),_qs=new THREE.Quaternion(),YAX=V(0,1,0),ZAX=V(0,0,1);
+function place(p,e,zPhone,spin){pageF.updateMatrixWorld();phoneF.updateMatrixWorld();
+ _a.set(p.u,p.v,.0004).applyMatrix4(pageF.matrixWorld);_b.set(p.u,p.v,zPhone).applyMatrix4(phoneF.matrixWorld);
+ p.g.position.copy(_a).lerp(_b,e).add(V(0,.05*Math.sin(Math.PI*e),0));pageF.getWorldQuaternion(_qa);phoneF.getWorldQuaternion(_qb);p.g.quaternion.copy(_qa).slerp(_qb,e);
+ _qs.setFromAxisAngle(spin?YAX:ZAX,Math.PI*2*eio(e)*(spin?1:.0));p.g.quaternion.multiply(_qs);
+ const k=ss((e-.35)/.35);p.sk.material.opacity=1-k;p.rl.material.opacity=k}
+// ---------------- cameras ----------------
+const PAGEC=V(.105,.009,-.005);
+function camPage(t,low){const a=t/12*Math.PI*2;return{p:V(.06+.01*Math.sin(a),low?.12:.3+.006*Math.cos(a),low?.2:.17),l:PAGEC.clone().add(V(-.01,0,low?-.02:-.012)),fov:low?42:36}}
+function camPhone(t){const n=V(0,0,1).applyQuaternion(phoneF.quaternion);return{p:phoneF.position.clone().addScaledVector(n,.36).add(V(.03*Math.sin(t*2),.01,0)),l:phoneF.position.clone(),fov:40}}
+const camWide=t=>({p:V(.05+.04*Math.sin(t*.7),.38,.46),l:V(.06,.07,0),fov:38});
+function phonePose(t){const k=t<T.fold?1:1-eio((t-T.fold)/.9);phoneF.position.set(.04,.16+.006*Math.sin(t*2.2),.07);phoneF.lookAt(V(.05,.38,.46));phoneF.rotateY(t>=T.alive&&t<T.fold?.35*Math.sin((t-T.alive)*1.3):0);return k}
+const SCH=[[0,'page'],[T.body,'wide'],[T.e1,'phone'],[T.e2,'wide'],[T.e3,'phone'],[T.e4,'low'],[T.e5,'phone'],[T.alive,'wide'],[T.next,'phone'],[T.hand,'wide'],[T.fold,'page']];
+const CUTS=SCH.map(s=>s[0]);
+// ---------------- overlay ----------------
+const $=id=>document.getElementById(id);const cap=captioner($('cap'));
+const CAPS=[['IT PEELED OFF THE PAGE',T.body+.05,T.e2,[1]],['AND BUILT ITSELF',T.e2+.05,T.alive,[1,2]],['100% REAL.',T.alive+.05,T.next,[0,1]],['YOUR IDEA COULD BE NEXT',T.next+.05,T.hand,[4]],
+ ['GOT AN IDEA? WE BUILD IT.',T.hand+.05,T.fold,[3,4]]];
+window.renderAt=function(t){
+ phonePose(t);
+ const shot=SCH.filter(s=>t>=s[0]).pop()[1];const c=shot==='page'?camPage(t):shot==='low'?camPage(t,1):shot==='phone'?camPhone(t):camWide(t);
+ camera.position.copy(c.p);camera.lookAt(c.l);camera.fov=c.fov;camera.updateProjectionMatrix();camera.updateMatrixWorld();
+ bokeh.uniforms.focus.value=c.p.distanceTo(c.l);bokeh.uniforms.aperture.value=.012;
+ // parts fly out one by one, then all fold back together
+ const back=t>=T.fold?eio((t-T.fold)/.9):0;
+ const eb=clamp((t-T.body)/FLY);place(BODY,eio(eb)*(1-back),-.0001,false);body3.material.opacity=ss((eb-.3)/.5)*(1-back);body3.visible=body3.material.opacity>.01;
+ P.forEach((p,i)=>place(p,eio((t-START[i])/FLY)*(1-back),.0005,true));
+ // alive: the GO button pulses, the live dot
+ const al=t>=T.alive&&t<T.fold;P[1].g.scale.setScalar(al?1+.06*Math.max(0,Math.sin((t-T.alive)*7)):1);
+ live.scale.setScalar(al?.02+.006*Math.sin(t*8):0);if(al){live.position.set(.03,.065,.0006).applyMatrix4(phoneF.matrixWorld)}
+ renderer.shadowMap.needsUpdate=true;scene.updateMatrixWorld(true);
+ // text
+ const hk=t<T.body||t>=T.hook;$('hook').style.opacity=hk?1:0;if(hk)$('hook').style.transform=`scale(${t<1?1+.05*Math.exp(-t*6):1})`;
+ cap(CAPS,t);
+ const done=START.filter(s=>t>=s+FLY).length+(t>=T.body+FLY?1:0);const pct=Math.round(done/8*100);
+ const b=$('bld');b.style.opacity=t>=T.body&&t<T.next?1:0;b.textContent=pct>=100?'BUILD 100% ✓':`BUILD ${pct}%`;b.style.transform=`translateX(-50%) scale(${1+.12*Math.max(0,...[T.body,...START].map(s=>t>=s+FLY?Math.exp(-(t-s-FLY)*10):0))})`;
+ const hd=t>=T.hand&&t<T.fold;$('hand').style.opacity=hd?clamp((t-T.hand)/.1)*clamp((T.fold-t)/.15):0;
+ grade.uniforms.zoom.value=punch(t,CUTS,.07,.3)*punch(t,START.map(s=>s+FLY),.04,.2);grade.uniforms.time.value=t;grade.uniforms.rb.value=0;
+ let fl=0;if(t>=T.alive&&t<T.alive+.07)fl=.3;$('flash').style.opacity=fl;
+ composer.render()};
+window.ready=true;
+</script></body></html>

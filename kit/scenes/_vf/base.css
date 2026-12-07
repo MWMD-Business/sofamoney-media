@@ -1,0 +1,26 @@
+/* shared look for the 12 s looping "view farm" reels (nt-city, sk-maze, p3-doodle); --acc is the brand colour */
+@font-face{font-family:Inter;font-weight:600;src:url(/node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2)}
+@font-face{font-family:Inter;font-weight:700;src:url(/node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2)}
+@font-face{font-family:Inter;font-weight:800;src:url(/node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2)}
+@font-face{font-family:Inter;font-weight:900;src:url(/node_modules/@fontsource/inter/files/inter-latin-900-normal.woff2)}
+@font-face{font-family:Grot;font-weight:500;src:url(/node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-500-normal.woff2)}
+@font-face{font-family:Grot;font-weight:700;src:url(/node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2)}
+@font-face{font-family:Anton;src:url(/node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2)}
+@font-face{font-family:Mono;font-weight:800;src:url(/node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-800-normal.woff2)}
+html,body{margin:0;background:#000;width:1080px;height:1920px;overflow:hidden}
+canvas{position:absolute;left:0;top:0}
+#ov{position:absolute;inset:0;pointer-events:none;font-family:Inter;color:#fff}
+.bar{position:absolute;left:0;right:0;height:120px;background:#000;z-index:20}
+.sh{text-shadow:0 4px 18px rgba(0,0,0,.85),0 2px 4px rgba(0,0,0,.9)}
+.acc{color:var(--acc)}
+#hook{position:absolute;left:40px;right:40px;top:215px;text-align:center;transform-origin:50% 30%}
+#hook:before{content:'';position:absolute;left:-60px;right:-60px;top:-80px;bottom:-60px;background:radial-gradient(closest-side,rgba(0,0,0,.5),rgba(0,0,0,0));z-index:-1}
+#hook .a{font:400 118px/1.02 Anton;letter-spacing:.02em}
+#hook .b{font:400 168px/1.0 Anton;letter-spacing:.02em;color:var(--acc);text-shadow:0 0 40px var(--glow),0 6px 20px rgba(0,0,0,.8)}
+#cap{position:absolute;left:60px;right:60px;top:1260px;text-align:center;font:900 86px/1.1 Inter;text-wrap:balance;text-shadow:0 6px 26px rgba(0,0,0,.85),0 2px 6px rgba(0,0,0,.9)}
+#cap .w{display:inline-block}
+#cap .gd{color:var(--acc)}
+#hand{position:absolute;left:0;right:0;top:1440px;text-align:center;opacity:0}
+#hand span{display:inline-block;padding:14px 34px;border-radius:50px;background:rgba(0,0,0,.6);border:3px solid var(--acc);font:800 44px Inter;letter-spacing:.02em;box-shadow:0 0 30px var(--glow)}
+.pill{position:absolute;left:0;top:0;white-space:nowrap;padding:10px 24px;border-radius:40px;background:rgba(0,0,0,.72);border:3px solid var(--acc);font:800 36px Inter;opacity:0;transform-origin:50% 100%;box-shadow:0 0 24px var(--glow)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:15}
