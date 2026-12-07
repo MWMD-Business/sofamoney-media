@@ -50,7 +50,8 @@ function usage() {
   const srv = await serve(); const port = srv.address().port;
   const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const [VW, VH] = (process.env.VIEW || '1080x1920').split('x').map(Number);   // VIEW=1080x1350 for feed posts / carousels
-  const pg = await br.newPage({ viewport: { width: VW, height: VH }, deviceScaleFactor: 1 });
+  const HQ = process.env.HQ === '1';   // HQ=1: draw at 2x, shrink with lanczos, near-lossless encode (about 4x slower)
+  const pg = await br.newPage({ viewport: { width: VW, height: VH }, deviceScaleFactor: HQ ? 2 : 1 });
   pg.on('console', m => { if (m.type() === 'error') console.log('PAGE', m.text()); });
   pg.on('pageerror', e => console.log('PAGEERR', e.message));
   await pg.goto(`http://127.0.0.1:${port}/${dp}/index.html${dq ? '?' + dq : ''}`);
@@ -71,7 +72,7 @@ function usage() {
     const fps = Number(process.env.FPS || 30), s = Number(a), e = Number(b);   // FPS=60 for extra-smooth motion
     const tmp = c + '.tmp.mp4';   // renamed when ffmpeg finishes, so a stopped render never looks finished
     const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-',
-      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '17', '-pix_fmt', 'yuv420p', tmp], { stdio: ['pipe', 'inherit', 'inherit'] });
+      ...(HQ ? ['-vf', `scale=${VW}:${VH}:flags=lanczos`] : []), '-c:v', 'libx264', '-preset', HQ ? 'slow' : 'veryfast', '-crf', HQ ? '10' : '17', '-pix_fmt', 'yuv420p', tmp], { stdio: ['pipe', 'inherit', 'inherit'] });
     let ffOk = true;
     const finished = new Promise(r => {
       ff.on('error', err => { ffOk = false; console.log('ffmpeg could not start (is it installed and on PATH?):', err.message); r(-1); });
@@ -81,7 +82,7 @@ function usage() {
     const n0 = Math.round(s * fps), n1 = Math.round(e * fps); const t0 = Date.now();
     for (let i = n0; i < n1 && ffOk; i++) {
       await pg.evaluate(t => window.renderAt(t), i / fps);
-      const buf = await pg.screenshot({ type: 'jpeg', quality: 92 });
+      const buf = await pg.screenshot({ type: 'jpeg', quality: HQ ? 100 : 92 });
       if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
       if ((i - n0) % 30 === 0) {
         const per = (Date.now() - t0) / 1000 / (i - n0 + 1);

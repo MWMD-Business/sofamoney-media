@@ -1,0 +1,116 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Sofa Money Instagram Stories with King Eddie (7 Dec), 5 s each, ?s=1..4
+     1 meet King Eddie · 2 new reel (phone; the reel clip is laid into #scr by ffmpeg) · 3 poll (space for the poll sticker) · 4 junk drawer tip
+     Story UI covers the top ~200 px and bottom ~300 px: text stays in y 230-1560. -->
+<link rel="stylesheet" href="/scenes/_vf/base.css">
+<style>
+.t{position:absolute;left:60px;right:60px;text-align:center;opacity:0;text-shadow:0 6px 30px rgba(0,0,0,.9)}
+.an{font:400 150px/1 Anton;letter-spacing:.02em}.gd{color:#F2C14E;text-shadow:0 0 40px rgba(242,193,78,.55),0 6px 24px rgba(0,0,0,.9)}
+.q{font:900 78px/1.08 Inter;text-wrap:balance}.sm{font:700 40px Grot;color:#d8c48f;letter-spacing:.04em}
+.pl{display:inline-block;padding:16px 40px;border-radius:60px;background:rgba(0,0,0,.6);border:4px solid #F2C14E;font:800 50px Inter;box-shadow:0 0 34px rgba(242,193,78,.45)}
+#ph{position:absolute;left:200px;top:430px;width:560px;height:996px;border:8px solid #F2C14E;border-radius:60px;background:#000;box-shadow:0 0 60px rgba(242,193,78,.5),inset 0 0 0 4px #000;display:none}
+.qm{position:absolute;font:400 120px Anton;color:#F2C14E;opacity:0;text-shadow:0 0 30px rgba(242,193,78,.6)}
+</style>
+</head><body>
+<div id="ov"></div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import {THREE,clamp,lerp,eo,eob,eio,rng,cv,tex,glow,fonts,setup} from '/scenes/_vf/base.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+await fonts();
+const S=+(new URLSearchParams(location.search).get('s')||1),R=rng(11*S);
+const {renderer,scene,camera,composer,grade}=setup({exposure:1.05,bloom:[.35,.5,.92]});
+scene.background=new THREE.Color(0x000000);
+scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),.04).texture;
+scene.add(new THREE.HemisphereLight(0xfff0d8,0x0a1510,.6));
+const key=new THREE.DirectionalLight(0xffe6bf,2.4);key.position.set(-2,3,3);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-2,right:2,top:2,bottom:-2});key.shadow.bias=-.0005;scene.add(key);
+const rim=new THREE.DirectionalLight(0x8fffc8,1.6);rim.position.set(2.5,1.5,-2.5);scene.add(rim);
+const fl=new THREE.DirectionalLight(0xfff0d0,1.8);fl.position.set(.5,1,5);scene.add(fl);
+camera.fov=26;camera.position.set(0,0,3.6);camera.lookAt(0,0,0);camera.updateProjectionMatrix();
+// ---------------- materials + builders (from scenes/ig-logo, King Eddie = ig-logo v7) ----------------
+const RB=(w,h,d,r)=>new RoundedBoxGeometry(w,h,d,5,r);
+const gold=new THREE.MeshPhysicalMaterial({color:0xF2C14E,metalness:1,roughness:.2,clearcoat:.6,clearcoatRoughness:.15,envMapIntensity:1.4});
+const goldDk=new THREE.MeshPhysicalMaterial({color:0xC9952A,metalness:1,roughness:.32,envMapIntensity:1.2});
+const gemM=new THREE.MeshPhysicalMaterial({color:0x3dffa0,roughness:.05,metalness:.1,transmission:.4,clearcoat:1,emissive:0x0a5a30,envMapIntensity:2});
+const add=(m,p=scene)=>{m.castShadow=m.receiveShadow=true;p.add(m);return m};
+const mesh=(geo,mat,x=0,y=0,z=0,p=scene)=>{const m=add(new THREE.Mesh(geo,mat),p);m.position.set(x,y,z);return m};
+function coin(r=.3,th=.06,face=null){const g=new THREE.Group();
+ const ed=new THREE.CylinderGeometry(r,r,th,96);ed.rotateX(Math.PI/2);mesh(ed,gold,0,0,0,g);
+ for(const s of[-1,1])mesh(new THREE.TorusGeometry(r*.9,th*.14,16,96),goldDk,0,0,s*th/2,g);
+ if(face){const f=mesh(new THREE.CircleGeometry(r*.86,96),new THREE.MeshPhysicalMaterial({color:0xffffff,map:face,metalness:.9,roughness:.3,envMapIntensity:1.3}),0,0,th/2+.001,g);f.castShadow=false}
+ return g}
+const euroFace=tex(cv(1024,1024,(g)=>{g.scale(2,2);const rg=g.createRadialGradient(200,180,10,256,256,300);rg.addColorStop(0,'#ffe9a8');rg.addColorStop(1,'#d9a43a');g.fillStyle=rg;g.fillRect(0,0,512,512);g.fillStyle='#7a520f';g.font='700 330px Grot';g.textAlign='center';g.textBaseline='middle';g.fillText('€',256,276)}));
+const eddieFace=tex(cv(2048,2048,(g)=>{g.scale(4,4);const c=256,r=256;const gr=g.createRadialGradient(c*.78,c*.68,10,c,c,r);gr.addColorStop(0,'#fff0c0');gr.addColorStop(.55,'#f2cf78');gr.addColorStop(1,'#c99a34');g.fillStyle=gr;g.fillRect(0,0,512,512);
+ g.fillStyle='#5a3a0a';g.font='700 70px Grot';g.textAlign='center';g.textBaseline='middle';g.fillText('€',c,c-r*.55);for(const s of[-1,1]){g.beginPath();g.arc(c+s*r*.3,c-r*.07,r*.11,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(c+s*r*.3+10,c-r*.1,r*.035,0,7);g.fill();g.fillStyle='#5a3a0a'}
+ g.beginPath();g.moveTo(c-r*.3,c+r*.2);g.quadraticCurveTo(c,c+r*.78,c+r*.3,c+r*.2);g.closePath();g.fill();
+ g.fillStyle='#e0605a';g.beginPath();g.ellipse(c,c+r*.36,r*.13,r*.07,0,0,7);g.fill();g.fillStyle='rgba(255,120,110,.45)';for(const s of[-1,1]){g.beginPath();g.ellipse(c+s*r*.52,c+r*.15,r*.11,r*.07,0,0,7);g.fill()}}));
+function crown(p){const cr=new THREE.Group();p.add(cr);
+ const band=mesh(new THREE.CylinderGeometry(.11,.11,.07,48,1,true),gold,0,0,0,cr);band.material=gold.clone();band.material.side=THREE.DoubleSide;
+ for(let i=0;i<5;i++){const a=i/5*6.28;mesh(new THREE.ConeGeometry(.03,.09,4),gold,Math.cos(a)*.105,.07,Math.sin(a)*.105,cr);mesh(new THREE.SphereGeometry(.015,12,10),goldDk,Math.cos(a)*.105,.12,Math.sin(a)*.105,cr)}
+ for(let i=0;i<3;i++){const a=(i/3+.08)*6.28;mesh(new THREE.SphereGeometry(.014,16,12),new THREE.MeshPhysicalMaterial({color:0xff2a3a,roughness:.05,transmission:.3,clearcoat:1}),Math.cos(a)*.112,0,Math.sin(a)*.112,cr)}
+ return cr}
+function eddie(r){const g=new THREE.Group();scene.add(g);const c=coin(r,r*.2,eddieFace);g.add(c);const cr=crown(c);cr.position.set(0,r*1.03,-.01);cr.rotation.set(-.05,0,.12);cr.scale.setScalar(r*4);g.userData={c,cr};return g}
+// gold bits orbiting a centre: coins, gems, a gold bar
+function bits(n,cx,cy,rad,flat=.5,zo=-.32){   // zo keeps them behind Eddie's face
+const L=[];for(let i=0;i<n;i++){const r=.035+R()*.035;let o;
+ if(i%4==1){o=mesh(new THREE.OctahedronGeometry(r*.8),gemM)}else if(i==2){o=mesh(RB(.14,.045,.07,.01),gold)}else{o=coin(r,r*.22,euroFace);scene.add(o)}
+ L.push({o,a:R()*6.28,d:rad*(.8+R()*.4),y:(R()-.5)*rad*1.3,sp:(.25+R()*.25)*(R()<.5?-1:1),rx:R()*3,ry:R()*3})}
+ return t=>L.forEach(b=>{const a=b.a+t*b.sp;b.o.position.set(cx+Math.cos(a)*b.d,cy+b.y+Math.sin(t*1.4+b.a)*.025,Math.sin(a)*b.d*flat+zo);b.o.rotation.set(b.rx+t*.9,b.ry+t*1.3,0)})}
+function dust(n,cx,cy,rad){const L=[];for(let i=0;i<n;i++){const s=glow(new THREE.Color(1.4,1.1,.5),.012+R()*.03,scene);L.push({s,x:cx+(R()-.5)*rad*2,y:cy+(R()-.5)*rad*2.6,z:(R()-.5)*.6,p:R()*6})}
+ return t=>L.forEach(d=>{d.s.position.set(d.x+Math.sin(t*.7+d.p)*.03,d.y+((t*.05+d.p)%1-.5)*.12,d.z);d.s.material.opacity=.5+.5*Math.sin(t*3+d.p*5)})}
+// HTML text: el(class, html, top px)
+const ov=document.getElementById('ov');
+const el=(cls,html,top)=>{const d=document.createElement('div');d.className='t '+cls;d.innerHTML=html;d.style.top=top+'px';ov.appendChild(d);return d};
+const pop=(d,t,t0,k=1)=>{const p=clamp((t-t0)/.35);d.style.opacity=p>0?Math.min(1,p*3):0;d.style.transform=`scale(${lerp(.6,1,eob(p))*k})`};
+let upd=()=>{};
+if(S===1){   // meet King Eddie: he spins in from deep space, the crown drops on, gold bits start orbiting
+ const E=eddie(.2),{c,cr}=E.userData,ob=bits(9,0,0,.4),du=dust(30,0,0,.5);
+ const halo=mesh(new THREE.TorusGeometry(.31,.004,8,128),new THREE.MeshBasicMaterial({color:new THREE.Color(2,1.5,.5),transparent:true}),0,0,-.25);
+ const a=el('an','MEET',250),b=el('an gd','KING EDDIE',390),s=el('q','New look.<br><span class="gd">Same money finder.</span>',1360),h=el('sm','@sofamoney.official',1560);
+ a.style.fontSize='96px';s.style.fontSize='64px';
+ upd=t=>{const f=eo(t/.9);E.position.set(0,Math.sin(t*2)*.012,lerp(-6,0,f));c.rotation.set(.05,(1-f)*Math.PI*4-.18+Math.sin(t*1.3)*.08,.04);
+  const d=eob(clamp((t-1)/.45));cr.position.y=lerp(.8,.206,d);cr.visible=t>.95;
+  const hs=eo(clamp((t-1.05)/.6));halo.scale.setScalar(Math.max(.001,hs));halo.material.opacity=1;ob(t);du(t);
+  pop(a,t,.15);pop(b,t,1.05);pop(s,t,1.9);pop(h,t,2.3)}}
+if(S===2){   // new reel: a gold phone (filled with the reel by ffmpeg), Eddie peeks from behind it
+ document.getElementById('ph').style.display='block';
+ const E=eddie(.17),{c}=E.userData,ob=bits(7,0,.05,.5,.3),du=dust(26,0,0,.5);
+ const a=el('an gd','NEW REEL',225),b=el('','<span class="pl">Tap to watch</span>',1478),h=el('sm','@sofamoney.official',1585);a.style.fontSize='130px';
+ upd=t=>{const p=eob(clamp((t-.5)/.5));E.position.set(lerp(.08,.27,p),-.12+Math.sin(t*2.2)*.012,-.05);c.rotation.set(.05,-.5+Math.sin(t*1.5)*.1,lerp(0,-.35,p)+Math.sin(t*3)*.06*p);
+  ob(t);du(t);pop(a,t,.1);pop(b,t,1.0);pop(h,t,1.3)}}
+if(S===3){   // poll: question at the top, empty middle for the poll sticker, Eddie wondering at the bottom
+ const E=eddie(.17),{c}=E.userData,ob=bits(6,0,-.36,.34,.4),du=dust(30,0,0,.5);
+ const a=el('q',"What's the most <span class=\"gd\">valuable</span> thing in your house?",240),h=el('sm','pick one below',545);
+ const Q=[[200,1130,-.3],[820,1110,.25],[150,1380,.2],[860,1360,-.2]].map(([x,y,r])=>{const d=document.createElement('div');d.className='qm';d.textContent='?';d.style.left=x+'px';d.style.top=y+'px';d.dataset.r=r;ov.appendChild(d);return d});
+ upd=t=>{const p=eob(clamp((t-.2)/.6));E.position.set(0,lerp(-1.1,-.36,p)+Math.sin(t*2)*.012,0);c.rotation.set(.1,Math.sin(t*1.2)*.25,Math.sin(t*1.8)*.12);
+  ob(t);du(t);pop(a,t,.1);pop(h,t,.8);Q.forEach((d,i)=>{const k=clamp((t-1-i*.25)/.3);d.style.opacity=k;d.style.transform=`translateY(${Math.sin(t*2+i)*14}px) rotate(${d.dataset.r}rad) scale(${eob(k)})`})}}
+if(S===4){   // tip: an old drawer slides open, the junk inside lights up gold, coins burst out and Eddie pops up
+ camera.position.set(0,.55,3.4);camera.lookAt(0,-.12,0);
+ const wood=new THREE.MeshPhysicalMaterial({color:0x6b4428,roughness:.55,clearcoat:.3,envMapIntensity:.6}),woodDk=new THREE.MeshPhysicalMaterial({color:0x4a2d19,roughness:.7});
+ const cab=new THREE.Group();cab.position.y=-.55;scene.add(cab);
+ mesh(RB(.82,.04,.56,.012),wood,0,.42,0,cab);for(const s of[-1,1])mesh(RB(.04,.44,.56,.01),wood,s*.39,.2,0,cab);mesh(RB(.8,.44,.02,.005),woodDk,0,.2,-.27,cab);
+ mesh(RB(.74,.2,.03,.012),wood,0,.1,.27,cab);mesh(new THREE.SphereGeometry(.022,16,12),goldDk,0,.1,.3,cab);mesh(RB(.74,.012,.54,.004),woodDk,0,.205,0,cab);
+ const dr=new THREE.Group();dr.position.set(0,.31,0);cab.add(dr);
+ mesh(RB(.74,.16,.03,.012),wood,0,0,.27,dr);mesh(new THREE.SphereGeometry(.022,16,12),goldDk,0,0,.3,dr);mesh(RB(.7,.01,.5,.003),woodDk,0,-.07,.01,dr);
+ for(const s of[-1,1])mesh(RB(.012,.12,.5,.003),woodDk,s*.345,-.01,.01,dr);mesh(RB(.7,.12,.012,.003),woodDk,0,-.01,-.24,dr);
+ const junk=[],cols=[0x8a8f96,0x3a3f46,0x9a7b52,0x5c6b7a,0x2f6b4f,0x7a2f2f];
+ for(let i=0;i<7;i++){const k=i%3,m=new THREE.MeshPhysicalMaterial({color:cols[i%6],roughness:.5,metalness:k==0?.8:.1,emissive:0xF2C14E,emissiveIntensity:0});
+  const g=k==0?new THREE.CylinderGeometry(.035,.035,.06,24):k==1?RB(.11,.035,.07,.01):new THREE.TorusGeometry(.035,.012,10,24);
+  const o=mesh(g,m,-.27+i*.09,-.03,(i%2?.08:-.08),dr);o.rotation.set(R()*.5,R()*3,k==2?1.4:0);junk.push(o)}
+ const E=eddie(.15),{c}=E.userData,du=dust(24,0,0,.5);
+ const coins=[];for(let i=0;i<14;i++){const k=coin(.035,.008,euroFace);scene.add(k);coins.push({k,vx:(R()-.5)*1.1,vy:1.2+R()*.7,vz:.2+R()*.5,sp:5+R()*8})}
+ const floor=mesh(new THREE.PlaneGeometry(6,6),new THREE.ShadowMaterial({opacity:.5}),0,-.55,0);floor.rotation.x=-Math.PI/2;
+ const a=el('an','THAT JUNK DRAWER?',250),b=el('an gd','COULD BE CASH.',250),s=el('','<span class="pl">Scan it with Sofa Money</span>',1430),h=el('sm','@sofamoney.official',1550);a.style.fontSize=b.style.fontSize='112px';
+ upd=t=>{dr.position.z=lerp(0,.3,eio(clamp((t-.5)/.6)));
+  junk.forEach((o,i)=>{o.material.emissiveIntensity=2.2*eo(clamp((t-1.3-i*.09)/.2))});
+  const B=2.2;coins.forEach(q=>{const u=t-B;q.k.visible=u>0;if(u>0)q.k.position.set(q.vx*u,-.2+q.vy*u-1.3*u*u,.3+q.vz*u),q.k.rotation.set(u*q.sp,u*q.sp*.7,0)});
+  const p=eob(clamp((t-2.3)/.5));E.visible=t>2.25;E.position.set(0,lerp(-.3,.07,p)+Math.sin(t*2)*.01,.3);c.rotation.set(.25,Math.sin(t*1.4)*.15,Math.sin(t*2.4)*.06);
+  du(t);pop(a,t,.15);a.style.opacity=t<2.2?a.style.opacity:0;pop(b,t,2.25);pop(s,t,3.0);pop(h,t,3.3)}}
+camera.updateMatrixWorld();
+window.renderAt=t=>{upd(t);renderer.shadowMap.needsUpdate=true;grade.uniforms.time.value=t;composer.render()};
+window.ready=true;
+</script>
+<div id="ph"></div>
+</body></html>

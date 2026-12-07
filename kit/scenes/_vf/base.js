@@ -8,7 +8,7 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {BokehPass} from 'three/addons/postprocessing/BokehPass.js';
 export {THREE};
 export const W=1080,H=1920;
-const PX=+(new URLSearchParams(location.search).get('px')||1);   // ?px=3 renders stills at 3x for print-quality output
+const PX=+(new URLSearchParams(location.search).get('px')||devicePixelRatio);   // ?px=3 renders stills at 3x; HQ=1 in render.js supersamples at 2x
 export const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,k)=>a+(b-a)*k,ss=x=>{x=clamp(x);return x*x*(3-2*x)};
 export const eo=x=>1-Math.pow(1-clamp(x),3),eio=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
 export const eob=x=>{x=clamp(x);const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)},eox=x=>{x=clamp(x);return x>=1?1:1-Math.pow(2,-10*x)};
