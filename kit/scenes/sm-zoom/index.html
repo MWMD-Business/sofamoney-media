@@ -1,0 +1,64 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- "Infinite sofa" (8 Dec): 8 s seamless loop for @sofamoney.official. The camera dives down a green velvet sofa's seat crack,
+     finds coins, a ring and a tiny sofa... which has its own crack, coins and tiny sofa, forever.
+     Self-similar: level i = sofa scaled s^i around the fixed point F, the camera slides along a straight line to F with distance ∝ s^u,
+     so after one level (4 s) the picture is identical. 2 levels per loop. Lights are directional + env only (scale-free). -->
+<link rel="stylesheet" href="/scenes/_vf/base.css">
+<style>
+#hook .a{font-size:104px}#hook .b{font-size:150px}
+#hd{position:absolute;left:0;right:0;top:1500px;text-align:center;font:700 40px Grot;color:#e9d9a8;letter-spacing:.04em}
+</style>
+</head><body style="--acc:#F2C14E;--glow:rgba(242,193,78,.6)">
+<div id="ov"><div id="hook" class="sh"><div class="a">THERE'S ALWAYS MORE</div><div class="b">DOWN YOUR SOFA</div></div><div id="hd" class="sh">@sofamoney.official</div></div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import {THREE,rng,cv,tex,glow,fonts,setup} from '/scenes/_vf/base.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+await fonts();
+const T={lvl:4,total:8};
+const R=rng(5),S=.1,LV=[-2,-1,0,1,2,3,4];
+const {renderer,scene,camera,composer,grade}=setup({exposure:.95,bloom:[.35,.5,.9]});
+scene.background=new THREE.Color(0x07110c);
+scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),.04).texture;
+scene.add(new THREE.HemisphereLight(0xfff0d8,0x0a1510,.45));
+const key=new THREE.DirectionalLight(0xffd9a0,2.8);key.position.set(-2,4,3);scene.add(key);
+const rim=new THREE.DirectionalLight(0x8fffc8,1.3);rim.position.set(2.5,2,-2.5);scene.add(rim);
+camera.fov=40;camera.updateProjectionMatrix();
+const RB=(w,h,d,r)=>new RoundedBoxGeometry(w,h,d,5,r);
+const gold=new THREE.MeshPhysicalMaterial({color:0xF2C14E,metalness:1,roughness:.2,clearcoat:.6,envMapIntensity:1.4});
+const goldDk=new THREE.MeshPhysicalMaterial({color:0xC9952A,metalness:1,roughness:.32,envMapIntensity:1.2});
+const velC=cv(256,256,(g)=>{g.fillStyle='#bdbdbd';g.fillRect(0,0,256,256);for(let i=0;i<20000;i++){g.fillStyle=`rgba(${R()<.5?'255,255,255':'0,0,0'},${R()*.08})`;g.fillRect(R()*256,R()*256,2,2)}});
+const velvet=new THREE.MeshPhysicalMaterial({color:0x2a7356,map:tex(velC,{rep:[2,2]}),roughness:.85,sheen:1,sheenRoughness:.35,sheenColor:new THREE.Color(0x8fe0b8),envMapIntensity:.5});
+const shade=new THREE.MeshBasicMaterial({map:tex(cv(128,128,(g)=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(0,0,0,.75)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,128,128)})),transparent:true,depthWrite:false});
+const euroT=tex(cv(256,256,(g)=>{const rg=g.createRadialGradient(100,90,5,128,128,150);rg.addColorStop(0,'#ffe9a8');rg.addColorStop(1,'#d9a43a');g.fillStyle=rg;g.fillRect(0,0,256,256);g.fillStyle='#7a520f';g.font='700 165px Grot';g.textAlign='center';g.textBaseline='middle';g.fillText('€',128,138)}));
+const coinFace=new THREE.MeshPhysicalMaterial({map:euroT,metalness:.9,roughness:.3,envMapIntensity:1.3});
+const mesh=(geo,mat,x,y,z,p)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);p.add(m);return m};
+function coin(r,p){const g=new THREE.Group();p.add(g);const c=new THREE.CylinderGeometry(r,r,r*.18,48);mesh(c,gold,0,0,0,g);const f=mesh(new THREE.CircleGeometry(r*.85,48),coinFace,0,r*.091,0,g);f.rotation.x=-Math.PI/2;return g}
+// one level of the world, in level units: sofa on the origin, seat top at y .34, the next level sits at Q
+const Q=new THREE.Vector3(0,.34,.06),F=Q.clone().divideScalar(1-S),spin=[];
+function level(){const g=new THREE.Group();
+ mesh(RB(.8,.14,.44,.05),velvet,0,.17,.02,g);
+ for(const s of[-1,1])mesh(RB(.305,.1,.38,.045),velvet,s*.157,.29,.04,g);          // two seat cushions, a crack in the middle
+ const bk=mesh(RB(.62,.3,.12,.05),velvet,0,.42,-.15,g);bk.rotation.x=-.12;
+ for(const s of[-1,1])mesh(RB(.12,.3,.46,.05),velvet,s*.37,.27,.02,g);
+ for(const s of[-1,1])for(const z of[-.16,.18])mesh(new THREE.CylinderGeometry(.018,.012,.1,16),goldDk,s*.33,.05,z,g);
+ const sh=mesh(new THREE.PlaneGeometry(1.1,.7),shade,0,.001,.02,g);sh.rotation.x=-Math.PI/2;
+ // treasure in the crack around the next sofa: coins half sunk, a standing coin, a ring
+ for(const [x,z,r,a,b] of [[-.075,.13,.026,1.3,.3],[.08,.11,.024,-1.2,.5],[-.06,-.02,.02,.4,1.1],[.065,-.04,.022,-.3,.2],[.12,.16,.018,.2,2],[-.13,.17,.02,-.6,1],[.0,.15,.022,.1,.7],[-.012,.17,.02,.9,2.4],[.15,.0,.018,.5,1.6]]){const c=coin(r,g);c.position.set(x,.335,z);c.rotation.set(a*.4,(b-1)*.25,a*.3)}
+ const st=coin(.03,g);st.position.set(-.11,.368,.06);st.rotation.set(0,.4,Math.PI/2-.15);spin.push(st);
+ const ring=mesh(new THREE.TorusGeometry(.024,.006,12,40),gold,.105,.35,.04,g);ring.rotation.set(1.2,.3,0);
+ const gem=mesh(new THREE.OctahedronGeometry(.009),new THREE.MeshPhysicalMaterial({color:0x7dffd0,roughness:.05,transmission:.5,clearcoat:1,emissive:0x1a6a4a}),.105,.372,.04,g);
+ const sp=glow(new THREE.Color(1.6,1.2,.5),.06,g);sp.position.set(-.11,.4,.07);spin.push(sp);
+ const sh2=mesh(new THREE.PlaneGeometry(.11,.07),shade,0,.341,.062,g);sh2.rotation.x=-Math.PI/2;
+ return g}
+for(const i of LV){const g=level();const k=Math.pow(S,i);g.scale.setScalar(k);g.position.copy(F).multiplyScalar(1-k);scene.add(g)}
+const DIR=new THREE.Vector3(.1,.8,1).normalize(),D0=2.15,UP=new THREE.Vector3(0,1,0);
+window.renderAt=t=>{const u=(t%T.total)/T.lvl,k=Math.pow(S,u),d=D0*k;
+ camera.position.copy(F).addScaledVector(DIR,d);camera.up.copy(UP).applyAxisAngle(DIR,Math.sin(t/T.total*Math.PI*2)*.12);camera.lookAt(F);
+ camera.near=d*.01;camera.far=d*400;camera.updateProjectionMatrix();
+ spin.forEach((s,i)=>{if(i%2==0)s.rotation.y=t*Math.PI*2/T.lvl;else s.material.opacity=.55+.45*Math.sin(t*Math.PI*2/T.lvl*2)});
+ grade.uniforms.time.value=t;composer.render()};
+window.ready=true;
+</script></body></html>
