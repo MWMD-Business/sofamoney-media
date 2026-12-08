@@ -1256,7 +1256,7 @@ var list=$('#sublist');if(list){
 </style>
 <canvas id="goldRain" aria-hidden="true"></canvas>
 <script>
-/* gold rain: 10 s after load, then every minute. Thousands of coins and treasures fall slowly down the WHOLE page
+/* gold rain: once, 30 s after load. Keeps off the waitlist section and every button. Thousands of coins and treasures fall slowly down the WHOLE page
    (top to bottom of the document, not just the screen). Whatever they pass switches to a gold background with
    green text, then switches back after the rain has gone by. */
 (function(){
@@ -1278,11 +1278,12 @@ var BAR=sprite(function(g,s){var gr=g.createLinearGradient(0,s*.25,0,s*.8);gr.ad
 var STAR=sprite(function(g,s){var r=s/2,gr=g.createRadialGradient(r,r,0,r,r,r);gr.addColorStop(0,'rgba(255,250,220,1)');gr.addColorStop(.3,'rgba(255,220,120,.8)');gr.addColorStop(1,'rgba(255,200,80,0)');g.fillStyle=gr;g.beginPath();for(var i=0;i<8;i++){var a=i*Math.PI/4,l=i%2?r*.18:r;g.lineTo(r+Math.cos(a)*l,r+Math.sin(a)*l)}g.closePath();g.fill()});
 var EMO=['💎','⌚','📱','🎸','🎮','👟','💍','🎧','📷','💰'].map(function(e){return sprite(function(g,s){g.font=(s*.82)+'px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(e,s/2,s/2+s*.04)})});
 /* page blocks that get a gold background layer, and the elements inside that switch colour */
-var hosts=[].slice.call(d.querySelectorAll('#main > *, .foot')),items=[],P=new Array(N),navIn=d.querySelector('.nav-in'),navTx=[].slice.call(d.querySelectorAll('.nav a,.nav .logo span')),navOn=false;
+var hosts=[].slice.call(d.querySelectorAll('#main > *, .foot')),items=[],P=new Array(N),navIn=d.querySelector('.nav-in'),navTx=[].slice.call(d.querySelectorAll('.nav a:not(.btn),.nav .logo span')),navOn=false,KEEP='#join,.btn',keep=[];
+hosts=hosts.filter(function(h){return!h.matches(KEEP)});
 hosts.forEach(function(h){if(getComputedStyle(h).position==='static')h.style.position='relative';h.classList.add('gr-host');var l=d.createElement('div');l.className='gr-layer';l.setAttribute('aria-hidden','true');h.prepend(l);h._l=l});
 function lum(c){var m=c.match(/[\d.]+/g);if(!m)return null;var a=m.length>3?+m[3]:1;if(a<.35)return null;return(.3*m[0]+.59*m[1]+.11*m[2])/255}
-function scan(){items=[];var sy=scrollY;hosts.forEach(function(h){var r=h.getBoundingClientRect();h._t=r.top+sy;h._b=r.bottom+sy;
- [].forEach.call(h.querySelectorAll('*'),function(el){if(el instanceof SVGElement||el.classList.contains('gr-layer'))return;var cs=getComputedStyle(el);if(cs.display==='none'||cs.visibility==='hidden')return;
+function scan(){items=[];var sy=scrollY;keep=[].slice.call(d.querySelectorAll(KEEP)).map(function(el){var f=!!el.closest('.nav'),b=el.getBoundingClientRect();return{el:el,f:f,t:b.top+(f?0:sy),b:b.bottom+(f?0:sy),l:b.left,r:b.right}});hosts.forEach(function(h){var r=h.getBoundingClientRect();h._t=r.top+sy;h._b=r.bottom+sy;
+ [].forEach.call(h.querySelectorAll('*'),function(el){if(el instanceof SVGElement||el.classList.contains('gr-layer')||el.closest(KEEP))return;var cs=getComputedStyle(el);if(cs.display==='none'||cs.visibility==='hidden')return;
   var L=lum(cs.backgroundColor),bx=(L!==null&&L<.35)||(L===null&&/gradient/.test(cs.backgroundImage)&&cs.position!=='absolute'&&el.offsetHeight>40);
   var tx=false;for(var n=el.firstChild;n;n=n.nextSibling)if(n.nodeType===3&&n.nodeValue.trim()){tx=true;break}
   if(!bx&&!tx)return;var b=el.getBoundingClientRect();if(!b.height)return;items.push({el:el,t:b.top+sy,b:b.bottom+sy,bx:bx,tx:tx,on:false})})})}
@@ -1305,9 +1306,10 @@ function run(){if(busy||d.hidden)return;busy=true;scan();
     cx.setTransform(c*z,s*z,-s*z*tilt,c*z*tilt,x-s*th,y*DPR+c*th);cx.drawImage(EDGE,-Q/2,-Q/2);
     cx.setTransform(c*z,s*z,-s*z*tilt,c*z*tilt,x,y*DPR);cx.drawImage(FACE,-Q/2,-Q/2)}
    else{cx.setTransform(c*z,s*z,-s*z,c*z,x,y*DPR);cx.drawImage(p.k===1?BAR:p.k===2?STAR:p.e,-Q/2,-Q/2)}}
+  cx.setTransform(1,0,0,1,0,0);keep.forEach(function(k){var y0=k.f?k.t:k.t-sy,y1=k.f?k.b:k.b-sy;if(y1<0||y0>H)return;cx.clearRect((k.l-4)*DPR,(y0-4)*DPR,(k.r-k.l+8)*DPR,(y1-y0+8)*DPR)});
   if(top<docH+40){requestAnimationFrame(f);return}
   cv.style.display='none';hosts.forEach(function(h){h._l.style.display='none'});items.forEach(function(it){it.el.classList.remove('gbx','gtx')});if(navIn)navIn.classList.remove('gbx');navTx.forEach(function(a){a.classList.remove('gtx')});navOn=false;busy=false})(t0)}
-setTimeout(function(){run();setInterval(run,60000)},10000);window.SMgold=run;
+setTimeout(run,30000);window.SMgold=run;
 })();
 </script>
 </body>
