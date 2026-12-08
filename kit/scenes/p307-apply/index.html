@@ -1,0 +1,243 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Apply to File 004 (Project 307, 8 Dec), for @project307am. 14.0 s. Text + music only, no voice.
+     Frame 0: a phone glowing on a dark desk with the File 004 form, "WE WANT YOUR IDEA." The form fills itself in
+     (name, what to build, the idea, stage), SEND is tapped, the form lifts off the screen and flies into a red FILE 004
+     dossier, the flap shuts, RECEIVED stamp. Back on the phone: it buzzes, "Project 307: Got your idea. Let's talk."
+     End card: apply, link in bio, or DM @project307am. Original designs. Units: metres. -->
+<style>
+@font-face{font-family:Inter;font-weight:400;src:url(/node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2)}
+@font-face{font-family:Inter;font-weight:600;src:url(/node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2)}
+@font-face{font-family:Inter;font-weight:700;src:url(/node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2)}
+@font-face{font-family:Inter;font-weight:800;src:url(/node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2)}
+@font-face{font-family:Anton;src:url(/node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2)}
+@font-face{font-family:Mono;font-weight:400;src:url(/node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2)}
+@font-face{font-family:Mono;font-weight:800;src:url(/node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-800-normal.woff2)}
+html,body{margin:0;background:#000;width:1080px;height:1920px;overflow:hidden}
+canvas{position:absolute;left:0;top:0}
+#ov{position:absolute;inset:0;pointer-events:none;font-family:Inter;color:#fff}
+.bar{position:absolute;left:0;right:0;height:120px;background:#000;z-index:20}
+.sh{text-shadow:0 4px 18px rgba(0,0,0,.85),0 2px 4px rgba(0,0,0,.9)}
+.rd{color:#ff2a2a;text-shadow:0 0 30px rgba(255,42,42,.5),0 4px 18px rgba(0,0,0,.85)}
+#top{position:absolute;left:0;right:0;top:0;height:620px;background:linear-gradient(rgba(0,0,0,.92),rgba(0,0,0,.7) 55%,rgba(0,0,0,0));opacity:0}
+#hook{position:absolute;left:0;right:0;top:200px;text-align:center;transform-origin:50% 30%}
+#hook .a{font:800 40px/1.1 Mono;letter-spacing:.12em;color:#ff4040}
+#hook .b{font:400 210px/1 Anton;letter-spacing:.01em}
+#cap{position:absolute;left:60px;right:60px;top:215px;text-align:center;font:800 76px/1.12 Inter;text-wrap:balance;color:#fff;text-shadow:0 6px 26px rgba(0,0,0,.9),0 2px 6px rgba(0,0,0,.9);opacity:0}
+#cap .w{display:inline-block}
+#cap .gd{color:#ff3a3a}
+#stamp{position:absolute;left:0;right:0;top:980px;text-align:center;opacity:0}
+#stamp div{display:inline-block;font:400 190px/1 Anton;color:#ff2a2a;border:14px solid #ff2a2a;padding:12px 40px 0;border-radius:24px;transform:rotate(-8deg);text-shadow:0 0 40px rgba(255,42,42,.5);box-shadow:0 0 50px rgba(255,42,42,.35);background:rgba(20,0,0,.35)}
+#end{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 40%,#2a0606 0%,#120303 60%,#050101 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:10;opacity:0}
+#end .k{font:800 40px Mono;letter-spacing:.16em;color:#ff4040}
+#end .w{font:400 200px/1 Anton;letter-spacing:.02em;margin-top:24px;color:#fff}
+#end .w span{color:#ff2a2a}
+#end .q{font:800 64px/1.2 Inter;color:#fff;margin-top:50px}
+#end .btn{margin-top:40px;padding:26px 54px;border-radius:28px;background:linear-gradient(#ffd978,#e3ae3b);color:#1a1204;font:800 52px Inter;box-shadow:0 0 60px rgba(242,193,78,.35)}
+#end .l{font:700 50px/1.2 Inter;color:#E6E6E6;margin-top:34px}
+#end .l b{color:#ff4a4a;font-weight:800}
+#end .cs{margin-top:44px;font:800 28px Mono;letter-spacing:.18em;color:rgba(255,255,255,.55)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:15}
+</style></head><body>
+<div id="ov">
+ <div id="top"></div>
+ <div id="hook"><div class="a">PROJECT 307 · FILE 004 IS OPEN</div><div class="b sh">WE WANT</div><div class="b rd">YOUR IDEA.</div></div>
+ <div id="cap"></div>
+ <div id="stamp"><div>RECEIVED</div></div>
+ <div id="end"><div class="k">FILE 004 IS OPEN</div><div class="w" id="ew">PROJECT <span>307</span></div><div class="q" id="eq">Got an app idea?</div><div class="btn" id="eb">Apply: link in bio</div><div class="l" id="el">or DM <b>@project307am</b></div><div class="cs" id="ecs">WE READ EVERY APPLICATION</div></div>
+ <div id="flash"></div>
+ <div class="bar" style="top:0"></div><div class="bar" style="bottom:0"></div>
+</div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {BokehPass} from 'three/addons/postprocessing/BokehPass.js';
+await Promise.all(['400 40px Inter','600 40px Inter','700 40px Inter','800 40px Inter','40px Anton','400 40px Mono','800 40px Mono'].map(f=>document.fonts.load(f)));
+const W=1080,H=1920;
+const Q=new URLSearchParams(location.search);
+// ---------------- timeline (s); audio.py checks it matches ----------------
+const T={c1:2.0,name:2.35,build:2.95,idea:3.3,c2:4.1,stage:5.55,check:5.95,c3:6.5,tap:6.62,fly:7.0,shut:8.25,stamp:8.7,c4:8.8,back:9.6,buzz:10.2,note:10.4,c5:10.45,end:12.0,total:14.0};
+window.T=T;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));const ss=x=>{x=clamp(x);return x*x*(3-2*x)};const lerp=(a,b,k)=>a+(b-a)*k;
+const eio=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};const eob=x=>{x=clamp(x);const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const eo=x=>1-Math.pow(1-clamp(x),3);const eox=x=>{x=clamp(x);return x>=1?1:1-Math.pow(2,-10*x)};
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(100);
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+function hash2(x,y){const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)}
+function vn(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);return lerp(lerp(hash2(xi,yi),hash2(xi+1,yi),u),lerp(hash2(xi,yi+1),hash2(xi+1,yi+1),u),v)*2-1}
+// ---------------- renderer ----------------
+const renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(W,H);renderer.setPixelRatio(1);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
+document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x050304);
+const camera=new THREE.PerspectiveCamera(44,W/H,.004,30);
+// ---------------- helpers ----------------
+function cv(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw&&draw(c.getContext('2d'),w,h,c);return c}
+function tex(c,{srgb=true,rep=[1,1],aniso=8}={}){const t=new THREE.CanvasTexture(c);t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);t.anisotropy=aniso;return t}
+function speck(g,w,h,n,a,col='0,0,0',sz=2){for(let i=0;i<n;i++){g.fillStyle=`rgba(${col},${R()*a})`;g.fillRect(R()*w,R()*h,sz*R()+.5,sz*R()+.5)}}
+function mesh(geo,mat,x=0,y=0,z=0,p=scene,cast=true){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;p.add(m);return m}
+const grp=(x=0,y=0,z=0,p=scene)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g};
+const std=o=>new THREE.MeshStandardMaterial(o),phys=o=>new THREE.MeshPhysicalMaterial(o);
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function rrShape(w,h,r){const s=new THREE.Shape(),x=w/2-r,y=h/2-r;s.moveTo(-x,-h/2);s.lineTo(x,-h/2);s.absarc(x,-y,r,-Math.PI/2,0);s.lineTo(w/2,y);s.absarc(x,y,r,0,Math.PI/2);s.lineTo(-x,h/2);s.absarc(-x,y,r,Math.PI/2,Math.PI);s.lineTo(-w/2,-y);s.absarc(-x,-y,r,Math.PI,Math.PI*1.5);return s}
+// ---------------- desk + lights ----------------
+const pm=new THREE.PMREMGenerator(renderer);
+scene.environment=pm.fromScene((()=>{const es=new THREE.Scene();es.background=new THREE.Color(0x060304);
+ const l=new THREE.Mesh(new THREE.SphereGeometry(.3,16,8),new THREE.MeshBasicMaterial({color:new THREE.Color(6,5.2,4.4)}));l.position.set(-.4,1,-.3);es.add(l);
+ const r=new THREE.Mesh(new THREE.PlaneGeometry(2,.4),new THREE.MeshBasicMaterial({color:new THREE.Color(2.2,.15,.12),side:THREE.DoubleSide}));r.position.set(0,.5,-1.5);es.add(r);return es})(),.02).texture;
+const deskC=cv(1024,512,(g,w,h)=>{g.fillStyle='#1b1714';g.fillRect(0,0,w,h);const r=rng(5);for(let i=0;i<180;i++){const y=r()*h;g.strokeStyle=`rgba(${r()<.5?'0,0,0':'80,60,45'},${.05+r()*.15})`;g.lineWidth=1+r()*3;g.beginPath();g.moveTo(0,y);for(let x=0;x<=w;x+=32)g.lineTo(x,y+Math.sin(x/80+i)*3+vn(x/100,i)*6);g.stroke()}speck(g,w,h,6000,.1,'0,0,0',2)});
+mesh(new THREE.BoxGeometry(1.6,.04,1.2),phys({color:0xffffff,map:tex(deskC,{rep:[2,1.5]}),roughness:.35,clearcoat:.7,clearcoatRoughness:.15,envMapIntensity:.8}),0,-.02,-.1,scene);
+scene.add(new THREE.HemisphereLight(0x302028,0x050304,.35));
+const lamp=new THREE.SpotLight(0xfff0dc,1.0,0,.6,.75,2);lamp.position.set(-.35,.75,-.2);lamp.target.position.set(0,0,-.08);lamp.castShadow=true;lamp.shadow.mapSize.set(2048,2048);lamp.shadow.bias=-.0002;lamp.shadow.radius=4;scene.add(lamp,lamp.target);
+const redRim=new THREE.SpotLight(0xff2020,.45,0,.8,.8,2);redRim.position.set(.35,.4,-.7);redRim.target.position.set(0,.02,-.1);scene.add(redRim,redRim.target);
+// a pen and a mug in the dark, for depth
+mesh(new THREE.CylinderGeometry(.0035,.0035,.15,8),std({color:0x161616,roughness:.35,metalness:.5}),.075,.0035,.06,scene).rotation.set(Math.PI/2,0,.5);
+{const mg=new THREE.CylinderGeometry(.04,.036,.095,24,1,true);const mm=mesh(mg,std({color:0x1b1b1d,roughness:.45,side:THREE.DoubleSide}),-.13,.0475,-.06,scene);mesh(new THREE.CircleGeometry(.036,24),std({color:0x0b0b0c}),-.13,.002,-.06,scene).rotation.x=-Math.PI/2}
+// ---------------- the phone (flat on the desk, screen up, top of the screen towards -z) ----------------
+const PW=.0715,PL=.1465,PT=.0078,SCW=600,SCH=1262,SW=PW-.0034,SH=PL-.0034;
+const bodyGeo=(()=>{const g=new THREE.ExtrudeGeometry(rrShape(PW-.0024,PL-.0024,.0084),{depth:PT-.0024,bevelEnabled:true,bevelThickness:.0012,bevelSize:.0012,bevelSegments:4,curveSegments:14});g.rotateX(-Math.PI/2);g.translate(0,.0012,0);return g})();
+const scrGeo=(()=>{const g=new THREE.ShapeGeometry(rrShape(SW,SH,.0082),14);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,(uv.getX(i)+SW/2)/SW,(uv.getY(i)+SH/2)/SH);g.rotateX(-Math.PI/2);return g})();
+const glassM=phys({color:0x000000,roughness:.05,clearcoat:1,clearcoatRoughness:.08,envMapIntensity:.22,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false});
+const PH=grp(0,0,0,scene);
+mesh(bodyGeo,std({color:0x1c1c20,metalness:.9,roughness:.28,envMapIntensity:1.3}),0,0,0,PH);
+const SC=cv(SCW,SCH);const scT=tex(SC);scT.wrapS=scT.wrapT=THREE.ClampToEdgeWrapping;
+mesh(scrGeo,new THREE.MeshBasicMaterial({map:scT,toneMapped:false}),0,PT+.0001,0,PH,false);
+{const gl=mesh(scrGeo,glassM,0,PT+.0004,0,PH,false);gl.renderOrder=2}
+const aoT=tex(cv(128,256,(g,w,h)=>{g.filter='blur(16px)';g.fillStyle='rgba(0,0,0,.9)';rr(g,30,30,w-60,h-60,18);g.fill()}));
+{const m=new THREE.Mesh(new THREE.PlaneGeometry(PW*1.6,PL*1.35),new THREE.MeshBasicMaterial({map:aoT,transparent:true,depthWrite:false,color:0}));m.rotation.x=-Math.PI/2;m.position.y=.0004;m.renderOrder=1;scene.add(m)}
+// canvas y on the screen -> world z
+const zOf=y=>-SH/2+(y/SCH)*SH;
+// ---------------- the form (same fields as the real File 004 page) ----------------
+const NAME='Alex',BUILD='Mobile app',IDEA='An app that splits rent and bills with my roommates.',STAGE='Just an idea';
+const FY={name:300,build:430,idea:560,stage:800,check:930,btn:1040};   // top of each field (label)
+function wrap(g,s,maxW){const ws=s.split(' '),out=[];let l='';for(const w of ws){const tt=l?l+' '+w:w;if(g.measureText(tt).width>maxW&&l){out.push(l);l=w}else l=tt}if(l)out.push(l);return out}
+function frameMask(g){g.fillStyle='#000';g.fillRect(0,0,SCW,12);g.fillRect(0,SCH-12,SCW,12);g.fillRect(0,0,12,SCH);g.fillRect(SCW-12,0,12,SCH);rr(g,SCW/2-74,26,148,42,21);g.fill()}
+function drawForm(g,s){
+ const lg=g.createRadialGradient(SCW/2,0,0,SCW/2,0,SCH);lg.addColorStop(0,'#17191f');lg.addColorStop(.6,'#07080a');lg.addColorStop(1,'#07080a');g.fillStyle=lg;g.fillRect(0,0,SCW,SCH);
+ g.textBaseline='middle';g.textAlign='left';g.fillStyle='rgba(255,255,255,.9)';g.font='600 24px Inter';g.fillText('03:07',46,48);
+ // lab pill
+ g.strokeStyle='#3a3f48';g.lineWidth=2;rr(g,30,92,330,44,10);g.stroke();g.fillStyle='#FF4B3E';g.beginPath();g.arc(52,114,7,0,7);g.fill();
+ g.fillStyle='#eef0f3';g.font='800 19px Mono';g.fillText('PROJECT 307 · FILE 004',68,115);
+ g.font='800 44px Inter';g.fillStyle='#eef0f3';g.fillText('File 004 is empty.',30,186);g.fillStyle='#F2C14E';g.fillText('It could be yours.',30,238);
+ const field=(key,label,val,h=70)=>{const y=FY[key];g.fillStyle='#eef0f3';g.font='700 28px Inter';g.fillText(label,30,y);
+  const on=s.focus===key;g.fillStyle='#0b0c0f';rr(g,30,y+26,SCW-60,h,14);g.fill();g.strokeStyle=on?'#F2C14E':'#262a31';g.lineWidth=on?4:2;g.stroke();return y+26};
+ let y=field('name','Your name',s.name);g.fillStyle='#fff';g.font='600 32px Inter';g.fillText(s.name,52,y+36);if(s.focus==='name'&&s.cur)g.fillRect(56+g.measureText(s.name).width,y+16,3,40);
+ y=field('build','What do you want to build?');g.font='600 32px Inter';g.fillStyle=s.build?'#fff':'#9aa1ab';g.fillText(s.build||'Choose one',52,y+36);g.strokeStyle='#9aa1ab';g.lineWidth=3;g.beginPath();g.moveTo(SCW-80,y+30);g.lineTo(SCW-68,y+42);g.lineTo(SCW-56,y+30);g.stroke();
+ y=field('idea','Your idea',s.idea,170);g.font='600 30px Inter';g.fillStyle='#fff';const ls=wrap(g,s.idea,SCW-110);ls.forEach((l,i)=>g.fillText(l,52,y+34+i*40));
+ if(s.focus==='idea'&&s.cur){const l=ls[ls.length-1]||'';g.fillRect(55+g.measureText(l).width,y+16+Math.max(0,ls.length-1)*40,3,38)}
+ y=field('stage','How far along are you?');g.font='600 32px Inter';g.fillStyle=s.stage?'#fff':'#9aa1ab';g.fillText(s.stage||'Choose one',52,y+36);g.strokeStyle='#9aa1ab';g.lineWidth=3;g.beginPath();g.moveTo(SCW-80,y+30);g.lineTo(SCW-68,y+42);g.lineTo(SCW-56,y+30);g.stroke();
+ {const cy=FY.check+14;g.strokeStyle=s.focus==='check'?'#F2C14E':'#9aa1ab';g.lineWidth=3;rr(g,30,cy-18,36,36,8);g.stroke();if(s.check){g.fillStyle='#F2C14E';rr(g,30,cy-18,36,36,8);g.fill();g.strokeStyle='#1a1204';g.lineWidth=5;g.beginPath();g.moveTo(39,cy);g.lineTo(46,cy+8);g.lineTo(58,cy-8);g.stroke()}
+  g.fillStyle='#eef0f3';g.font='600 25px Inter';g.fillText('Project 307 can contact me',82,cy)}
+ {const by=FY.btn+20;const bg=g.createLinearGradient(0,by,0,by+96);if(s.sent){bg.addColorStop(0,'#3ddc84');bg.addColorStop(1,'#1f9d57')}else{bg.addColorStop(0,'#ffd978');bg.addColorStop(1,'#e3ae3b')}
+  g.fillStyle=bg;rr(g,30,by,SCW-60,96,20);g.fill();g.fillStyle=s.sent?'#04140a':'#1a1204';g.font='800 31px Inter';g.textAlign='center';g.fillText(s.sent?'SENT ✓':'SEND MY APPLICATION',SCW/2,by+50);g.textAlign='left';
+  if(s.tap>0&&s.tap<1){g.strokeStyle=`rgba(255,255,255,${.8*(1-s.tap)})`;g.lineWidth=6;g.beginPath();g.arc(SCW/2,by+48,30+190*s.tap,0,7);g.stroke();g.fillStyle=`rgba(255,255,255,${.35*(1-s.tap)})`;g.beginPath();g.arc(SCW/2,by+48,40+60*s.tap,0,7);g.fill()}}
+ if(s.dim>0){g.fillStyle=`rgba(0,0,0,${.55*s.dim})`;g.fillRect(0,0,SCW,SCH)}
+ if(s.ban>0){const by=-250+(96+250)*s.ban;g.fillStyle='rgba(36,36,44,.97)';rr(g,18,by,SCW-36,230,34);g.fill();g.strokeStyle='rgba(255,255,255,.12)';g.lineWidth=2;g.stroke();
+  g.fillStyle='#FF2A2A';rr(g,40,by+26,64,64,16);g.fill();g.fillStyle='#fff';g.font='34px Anton';g.textAlign='center';g.fillText('307',72,by+60);g.textAlign='left';
+  g.fillStyle='rgba(255,255,255,.75)';g.font='700 24px Inter';g.fillText('PROJECT 307',122,by+46);g.textAlign='right';g.fillText('now',SCW-46,by+46);g.textAlign='left';
+  g.fillStyle='#fff';g.font='800 38px Inter';g.fillText('Got your idea.',122,by+98);g.font='600 30px Inter';g.fillStyle='#e6e6ea';g.fillText("Let's talk. We'll be in touch.",40,by+168);g.fillText('',40,by+200)}
+ frameMask(g)}
+const typed=(s,t0,d,t)=>s.slice(0,Math.floor(clamp((t-t0)/d)*s.length+.001));
+function formAt(t){const s={name:typed(NAME,T.name,.4,t),build:t>=T.build?BUILD:'',idea:typed(IDEA,T.idea,2.0,t),stage:t>=T.stage?STAGE:'',check:t>=T.check,
+  focus:t<T.name-.05?'':t<T.build-.05?'name':t<T.idea-.05?'build':t<T.stage-.1?'idea':t<T.check-.1?'stage':t<T.tap-.25?'check':'',
+  cur:Math.floor(t*2.5)%2===0,tap:t>=T.tap?clamp((t-T.tap)/.45):0,sent:t>=T.tap+.12,dim:clamp((t-T.note+.1)/.25),ban:t>=T.note?eob(clamp((t-T.note)/.4)):0};
+ if(t<T.c1){s.name='';s.idea='';}return s}
+let scKey='';function drawScreen(t){const s=formAt(t);const k=JSON.stringify(s);if(k===scKey)return;scKey=k;drawForm(SC.getContext('2d'),s);scT.needsUpdate=true}
+// ---------------- the sheet that flies off the screen ----------------
+const SHC=cv(SCW,SCH);drawForm(SHC.getContext('2d'),{name:NAME,build:BUILD,idea:IDEA,stage:STAGE,check:true,focus:'',cur:false,tap:0,sent:false,dim:0,ban:0});
+{const g=SHC.getContext('2d');g.fillStyle='rgba(255,42,42,.08)';g.fillRect(0,0,SCW,SCH);g.strokeStyle='#ff2a2a';g.lineWidth=8;rr(g,6,6,SCW-12,SCH-12,40);g.stroke()}
+const sheetT=tex(SHC);sheetT.wrapS=sheetT.wrapT=THREE.ClampToEdgeWrapping;
+const sheet=new THREE.Mesh(new THREE.PlaneGeometry(SW,SH),new THREE.MeshBasicMaterial({map:sheetT,toneMapped:false,side:THREE.DoubleSide,transparent:true}));sheet.renderOrder=3;scene.add(sheet);
+// ---------------- the FILE 004 dossier, up the desk (-z) ----------------
+const FZ=-.205,FW=.118,FL=.162;
+const FD=grp(0,0,FZ,scene);
+const baseC=cv(512,704,(g,w,h)=>{g.fillStyle='#2a0707';g.fillRect(0,0,w,h);speck(g,w,h,5000,.12,'0,0,0',2);g.strokeStyle='rgba(255,60,60,.35)';g.lineWidth=4;g.strokeRect(24,24,w-48,h-48);
+ g.fillStyle='rgba(255,90,90,.55)';g.font='800 34px Mono';g.textAlign='center';g.fillText('APPLICATIONS',w/2,h-60)});
+mesh(new THREE.BoxGeometry(FW,.003,FL),[std({color:0x2a0707}),std({color:0x2a0707}),std({map:tex(baseC),roughness:.8}),std({color:0x1a0404}),std({color:0x2a0707}),std({color:0x2a0707})],0,.0015,0,FD);
+const flapC=cv(512,704,(g,w,h)=>{g.fillStyle='#5c0d0d';g.fillRect(0,0,w,h);speck(g,w,h,7000,.14,'0,0,0',2);
+ g.fillStyle='#ece6d8';g.fillRect(70,120,w-140,150);g.fillStyle='#1a1a1a';g.font='800 30px Mono';g.textAlign='center';g.fillText('PROJECT 307',w/2,172);g.font='400 86px Anton';g.fillText('FILE 004',w/2,250);
+ g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=3;g.setLineDash([12,10]);g.strokeRect(40,40,w-80,h-80);g.setLineDash([]);
+ g.save();g.translate(w/2,470);g.rotate(-.12);g.strokeStyle='rgba(255,210,210,.8)';g.lineWidth=7;g.strokeRect(-170,-48,340,96);g.fillStyle='rgba(255,210,210,.85)';g.font='800 50px Mono';g.fillText('OPEN',0,18);g.restore()});
+const flapT=tex(flapC);flapT.center.set(.5,.5);flapT.rotation=Math.PI;   // the label reads the right way once the flap is shut
+const hinge=grp(-FW/2,.0032,0,FD);
+const flap=mesh(new THREE.BoxGeometry(FW,.0024,FL),[std({color:0x5c0d0d}),std({color:0x5c0d0d}),std({color:0x3a0808,roughness:.85}),std({map:flapT,roughness:.7}),std({color:0x5c0d0d}),std({color:0x5c0d0d})],-FW/2,0,0,hinge);
+const FOPEN=.06;
+// ---------------- post ----------------
+const rt=new THREE.WebGLRenderTarget(W,H,{type:THREE.HalfFloatType,samples:Q.has('nomsaa')?0:4});
+const composer=new EffectComposer(renderer,rt);composer.setPixelRatio(1);composer.setSize(W,H);
+composer.addPass(new RenderPass(scene,camera));
+const bokeh=new BokehPass(scene,camera,{focus:.2,aperture:.05,maxblur:.015});composer.addPass(bokeh);
+const bloom=new UnrealBloomPass(new THREE.Vector2(W/2,H/2),.45,.5,1.2);composer.addPass(bloom);
+composer.addPass(new OutputPass());
+const grade=new ShaderPass({uniforms:{tDiffuse:{value:null},time:{value:0},zoom:{value:1},rb:{value:0},bright:{value:0}},
+ vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform sampler2D tDiffuse;uniform float time,zoom,rb,bright;varying vec2 vUv;
+ float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+ void main(){vec2 uv=(vUv-.5)/zoom+.5;vec3 c=vec3(0.);
+  if(rb>.0005){for(int i=0;i<12;i++){float k=float(i)/11.;c+=texture2D(tDiffuse,(uv-.5)*(1.-rb*k)+.5).rgb;}c/=12.;}
+  else{vec2 o=(uv-.5)*.0016;c=vec3(texture2D(tDiffuse,uv+o).r,texture2D(tDiffuse,uv).g,texture2D(tDiffuse,uv-o).b);}
+  c=pow(c,vec3(.97));float l=dot(c,vec3(.3,.59,.11));c=mix(c,c*vec3(.94,1.0,1.08),.6*(1.-smoothstep(.1,.5,l)));c=mix(c,vec3(1.,.97,.92),bright);
+  vec2 d=vUv-.5;d.x*=.56;c*=1.-smoothstep(.3,.98,length(d)*1.3)*.8;
+  c+=(h(vUv*vec2(1080.,1920.)+fract(time*7.3)*91.)-.5)*.035;gl_FragColor=vec4(c,1.);}`});
+composer.addPass(grade);
+// ---------------- camera ----------------
+// reading view: right above the screen, following the field being filled
+const focusY=t=>t<T.idea?430:t<T.stage?lerp(560,700,clamp((t-T.idea)/2)):t<T.tap-.3?780:820;
+function camAt(t){const c={p:V(0,0,0),look:V(0,0,0),fov:44,ap:.04,rb:0};
+ const hero0={p:V(0,.07,.205),l:V(0,0,-.018)},hero1={p:V(0,.095,.175),l:V(0,0,-.012)};
+ const zf=zOf(lerp(560,focusY(t),ss(clamp((t-T.c1)/.6)))),read={p:V(0,.165,zf+.03),l:V(0,0,zf)};
+ const wide={p:V(0,.3,-.06),l:V(0,0,-.11)},fold={p:V(0,.26,FZ+.05),l:V(0,0,FZ-.012)},note={p:V(0,.225,.035),l:V(0,0,-.022)};
+ const seg=(a,b,k)=>{c.p.copy(a.p).lerp(b.p,k);c.look.copy(a.l).lerp(b.l,k)};
+ if(t<1.7)seg(hero0,hero1,ss(t/1.7));
+ else if(t<T.fly)seg(hero1,read,eio(clamp((t-1.7)/.7)));
+ else if(t<T.fly+.9)seg(read,wide,eio(clamp((t-T.fly)/.75)));
+ else if(t<T.back)seg(wide,fold,eio(clamp((t-T.fly-.9)/.5)));
+ else seg(fold,note,eio(clamp((t-T.back)/.6)));
+ if(t>=T.end-.3){const k=eio(clamp((t-T.end+.3)/.3));c.p.lerp(V(0,.05,-.02),k);c.fov=lerp(44,64,k);c.rb=.08*Math.sin(Math.PI*k)}
+ const s=1.3;c.p.add(V(Math.sin(t*1.3)*.0008+Math.sin(t*2.9)*.0003,Math.sin(t*1.7+3)*.0006,Math.sin(t*1.1+5)*.0005));
+ // buzz shake
+ if(t>=T.buzz&&t<T.buzz+.6){const a=t-T.buzz;c.p.x+=Math.sin(a*120)*.0012*(1-a/.6)}
+ return c}
+// ---------------- overlay ----------------
+const $=id=>document.getElementById(id);const show=(id,o)=>{$(id).style.opacity=o};
+function words(el,text,base,offs,gold=[]){el.innerHTML='';const ws=text.split(' ');return ws.map((w,i)=>{if(i)el.appendChild(document.createTextNode(' '));const s=document.createElement('span');s.className='w'+(gold.includes(i)?' gd':'');s.textContent=w;el.appendChild(s);return {s,at:base+(offs[i]??i*.12)}})}
+function stepWords(L,t,d=.24,bl=12,dy=22,pop=.1){for(const o of L){const k=eox((t-o.at)/d);o.s.style.opacity=k;o.s.style.filter=k<.99?`blur(${(1-k)*bl}px)`:'none';o.s.style.transform=`translateY(${(1-k)*dy}px) scale(${1+pop*Math.exp(-(t-o.at)*9)*(t>=o.at?1:0)})`}}
+// [text, start, word offsets, red words, end, top px]
+const CAP={c1:['Fill in the form.',T.c1,[0,.12,.24,.36],[3],T.c2-.05,215],c2:['Tell us what you want to build.',T.c2,[],[5],T.c3-.05,215],c3:['Hit send.',T.c3,[0,.15],[1],T.stamp-.15,215],
+ c4:['We read every one.',T.c4,[],[2],T.back+.2,215],c5:["Then we get back to you.",T.c5,[],[3],T.end-.05,215]};let capK='',capW=null;
+function showCap(t){let on=null;for(const k in CAP)if(t>=CAP[k][1]-.05&&t<CAP[k][4])on=k;const cap=$('cap');
+ if(!on){cap.style.opacity=0;capK='';return}if(capK!==on){capW=words(cap,CAP[on][0],CAP[on][1],CAP[on][2],CAP[on][3]);capK=on;cap.style.top=CAP[on][5]+'px'}
+ stepWords(capW,t);const ko=clamp((t-(CAP[on][4]-.15))/.15);cap.style.opacity=1-ko;cap.style.transform=`translateY(${-ko*20}px)`}
+window.renderAt=function(t){
+ const c=camAt(t);camera.position.copy(c.p);camera.fov=c.fov;camera.updateProjectionMatrix();camera.lookAt(c.look);camera.updateMatrixWorld();
+ bokeh.uniforms.focus.value=c.p.distanceTo(c.look);bokeh.uniforms.aperture.value=c.ap;
+ drawScreen(t);
+ // phone buzz
+ PH.rotation.set(0,0,0);PH.position.set(0,0,0);if(t>=T.buzz&&t<T.buzz+.6){const a=t-T.buzz;PH.rotation.y=Math.sin(a*95)*.05*(1-a/.6);PH.position.x=Math.sin(a*130)*.0015*(1-a/.6)}
+ // the sheet: lifts off the screen, arcs up the desk into the dossier
+ const fa=t-T.fly;sheet.visible=fa>=0&&t<T.shut+.4;
+ if(sheet.visible){const k1=eo(clamp(fa/.35)),k2=eio(clamp((fa-.3)/.85));
+  const p=V(0,PT+.0012+.045*k1,0).lerp(V(0,.004,FZ),k2);p.y+=Math.sin(k2*Math.PI)*.06;sheet.position.copy(p);
+  sheet.rotation.set(-Math.PI/2+.35*Math.sin(k2*Math.PI),0,.25*Math.sin(k2*Math.PI));sheet.scale.setScalar(lerp(1,.9,k2));}
+ // the flap shuts on the sheet
+ const fk=t<T.shut?0:eob(clamp((t-T.shut)/.32));hinge.rotation.z=FOPEN-(Math.PI+FOPEN)*Math.min(fk,1)-(fk>1?(fk-1)*.0:0);
+ scene.updateMatrixWorld(true);
+ // text
+ const hk=t<T.c1;show('hook',hk?1-clamp((t-T.c1+.15)/.15):0);if(hk)$('hook').style.transform=`scale(${1+.05*Math.exp(-t*6)})`;
+ show('top',t<T.end?1:0);
+ showCap(t);
+ {const a=t-T.stamp;const on=a>=0&&t<T.back+.2;$('stamp').style.opacity=on?clamp(a/.04)*(1-clamp((t-T.back)/.2)):0;$('stamp').firstChild.style.transform=`rotate(-8deg) scale(${on?1+1.2*(1-eo(clamp(a/.16))):1})`}
+ const en=t>=T.end;show('end',en?1:0);if(en){const a=t-T.end;$('ew').style.transform=`scale(${eob(clamp(a/.3))})`;$('eq').style.opacity=clamp((a-.2)/.2);$('eb').style.opacity=clamp((a-.4)/.2);$('eb').style.transform=`scale(${1+.06*Math.sin(Math.max(0,a-.6)*5)})`;$('el').style.opacity=clamp((a-.6)/.2);$('ecs').style.opacity=clamp((a-.8)/.2)}
+ let zm=1;const pz=(a,k,d)=>{if(t>=a&&t<a+d)zm*=1+k*(1-eo((t-a)/d))};pz(0,.06,.35);pz(T.c1,.04,.3);pz(T.tap,.05,.25);pz(T.fly,.04,.3);pz(T.stamp,.08,.3);pz(T.buzz,.04,.25);
+ grade.uniforms.zoom.value=zm;grade.uniforms.time.value=t;grade.uniforms.rb.value=c.rb;grade.uniforms.bright.value=clamp((t-T.end+.15)/.15);
+ let fl=0;if(t>=T.tap&&t<T.tap+.06)fl=.18;if(t>=T.stamp&&t<T.stamp+.05)fl=.22;if(t>=T.end&&t<T.end+.15)fl=1-(t-T.end)/.15;show('flash',fl);
+ if(t<T.end+.02){renderer.shadowMap.needsUpdate=true;composer.render()}};
+window.ready=true;
+</script></body></html>
