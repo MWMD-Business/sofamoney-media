@@ -428,6 +428,31 @@ h1 .ln:nth-child(2)>span{animation-delay:.12s}
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
   .lid{transform:scaleY(0)}
 }
+
+/* v2 colour pass: forest green + gold stay the base; each section gets its own accent so the page isn't all green */
+:root{--coral:#FF8A65;--sky:#5EC8FF;--violet:#B69CFF;--pink:#FF7EB6;--acc:var(--mint);--acc2:var(--gold)}
+#scan,#faq{--acc:var(--sky);--acc2:var(--violet)}
+#receipt-sec{--acc:var(--gold);--acc2:var(--coral)}
+section[aria-labelledby="h-stats"],#subs{--acc:var(--coral);--acc2:var(--pink)}
+#how,#game{--acc:var(--violet);--acc2:var(--sky)}
+#plans{--acc:var(--gold);--acc2:var(--sky)}
+#join{--acc:var(--pink);--acc2:var(--gold)}
+.sec{isolation:isolate}
+.sec::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(55% 48% at 94% 6%,color-mix(in srgb,var(--acc) 26%,transparent),transparent 72%),radial-gradient(48% 42% at 3% 97%,color-mix(in srgb,var(--acc2) 20%,transparent),transparent 72%)}
+.sec.alt{background:color-mix(in srgb,var(--acc) 7%,var(--bg2))}
+.sec h2::after{content:"";display:block;width:72px;height:5px;margin-top:18px;border-radius:9px;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.sec .eyebrow{color:var(--acc)}
+.hero{background:radial-gradient(38% 34% at 72% 78%,rgba(182,156,255,.2),transparent 70%),radial-gradient(30% 30% at 12% 18%,rgba(94,200,255,.16),transparent 70%)}
+.progress{background:linear-gradient(90deg,var(--sky),var(--violet),var(--pink),var(--coral),var(--gold))}
+.step:nth-of-type(1){--acc:var(--sky)}.step:nth-of-type(2){--acc:var(--mint)}.step:nth-of-type(3){--acc:var(--coral)}.step:nth-of-type(4){--acc:var(--pink)}
+.step .n{color:var(--acc)}
+.mission:nth-child(1){--m:var(--sky)}.mission:nth-child(2){--m:var(--coral)}.mission:nth-child(3){--m:var(--violet)}.mission:nth-child(4){--m:var(--mint)}
+.mission:hover{border-color:var(--m)}.mission em{color:var(--m)}
+.bdg:nth-child(1){--b:var(--sky)}.bdg:nth-child(2){--b:var(--mint)}.bdg:nth-child(3){--b:var(--coral)}.bdg:nth-child(4){--b:var(--violet)}.bdg:nth-child(5){--b:var(--gold)}.bdg:nth-child(6){--b:var(--pink)}
+.bdg.got>div{border-color:var(--b);background:linear-gradient(160deg,color-mix(in srgb,var(--b) 22%,var(--card)),var(--card))}
+.stat:nth-child(1) strong{color:var(--sky)}.stat:nth-child(3) strong{color:var(--coral)}
+.plan:not(.gold){border-color:color-mix(in srgb,var(--sky) 40%,var(--line2));background:linear-gradient(170deg,color-mix(in srgb,var(--sky) 10%,var(--card)),var(--card) 60%)}
+.plan:not(.gold) li::before{background-color:var(--sky)}
 </style>
 </head>
 <body>
