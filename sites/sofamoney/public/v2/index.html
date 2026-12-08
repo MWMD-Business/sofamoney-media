@@ -430,52 +430,12 @@ h1 .ln:nth-child(2)>span{animation-delay:.12s}
   .lid{transform:scaleY(0)}
 }
 
-/* v2 colour pass: forest green + gold stay the base; each section gets its own accent so the page isn't all green */
-:root{--coral:#FF8A65;--sky:#5EC8FF;--violet:#B69CFF;--pink:#FF7EB6;--acc:var(--mint);--acc2:var(--gold)}
-#scan,#faq{--acc:var(--sky);--acc2:var(--violet)}
-#receipt-sec{--acc:var(--gold);--acc2:var(--coral)}
-section[aria-labelledby="h-stats"],#subs{--acc:var(--coral);--acc2:var(--pink)}
-#how,#game{--acc:var(--violet);--acc2:var(--sky)}
-#plans{--acc:var(--gold);--acc2:var(--sky)}
-#join{--acc:var(--pink);--acc2:var(--gold)}
-.sec{isolation:isolate}
-.sec::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(55% 48% at 94% 6%,color-mix(in srgb,var(--acc) 26%,transparent),transparent 72%),radial-gradient(48% 42% at 3% 97%,color-mix(in srgb,var(--acc2) 20%,transparent),transparent 72%)}
-.sec.alt{background:color-mix(in srgb,var(--acc) 7%,var(--bg2))}
-.sec h2::after{content:"";display:block;width:72px;height:5px;margin-top:18px;border-radius:9px;background:linear-gradient(90deg,var(--acc),var(--acc2))}
-.sec .eyebrow{color:var(--acc)}
-.hero{background:radial-gradient(38% 34% at 72% 78%,rgba(182,156,255,.2),transparent 70%),radial-gradient(30% 30% at 12% 18%,rgba(94,200,255,.16),transparent 70%)}
-.progress{background:linear-gradient(90deg,var(--sky),var(--violet),var(--pink),var(--coral),var(--gold))}
-.step:nth-of-type(1){--acc:var(--sky)}.step:nth-of-type(2){--acc:var(--mint)}.step:nth-of-type(3){--acc:var(--coral)}.step:nth-of-type(4){--acc:var(--pink)}
-.step .n{color:var(--acc)}
-.mission:nth-child(1){--m:var(--sky)}.mission:nth-child(2){--m:var(--coral)}.mission:nth-child(3){--m:var(--violet)}.mission:nth-child(4){--m:var(--mint)}
-.mission:hover{border-color:var(--m)}.mission em{color:var(--m)}
-.bdg:nth-child(1){--b:var(--sky)}.bdg:nth-child(2){--b:var(--mint)}.bdg:nth-child(3){--b:var(--coral)}.bdg:nth-child(4){--b:var(--violet)}.bdg:nth-child(5){--b:var(--gold)}.bdg:nth-child(6){--b:var(--pink)}
-.bdg.got>div{border-color:var(--b);background:linear-gradient(160deg,color-mix(in srgb,var(--b) 22%,var(--card)),var(--card))}
-.stat:nth-child(1) strong{color:var(--sky)}.stat:nth-child(3) strong{color:var(--coral)}
-.plan:not(.gold){border-color:color-mix(in srgb,var(--sky) 40%,var(--line2));background:linear-gradient(170deg,color-mix(in srgb,var(--sky) 10%,var(--card)),var(--card) 60%)}
-.plan:not(.gold) li::before{background-color:var(--sky)}
+:root{--coral:#FF8A65;--sky:#5EC8FF;--violet:#B69CFF;--pink:#FF7EB6}
 
-/* ===== v2 fun layer: Eddie guide, punching bag, mystery boxes, tilt, magnetic buttons, click coins ===== */
-#guide{position:fixed;left:0;top:0;z-index:85;width:74px;height:74px;pointer-events:none;will-change:transform}
-#guide .ed{position:absolute;inset:0;pointer-events:auto;cursor:pointer;border:0;padding:0;background:none;transition:transform .25s var(--spring)}
-#guide .ed svg{width:100%;height:100%;filter:drop-shadow(0 8px 16px rgba(0,0,0,.45))}
-#guide .ed:hover{transform:scale(1.12) rotate(-6deg)}#guide.spin .ed{animation:gspin .7s var(--ease)}
-@keyframes gspin{to{transform:rotate(360deg) scale(1.1)}}
-#guide .pt{position:absolute;top:22px;font-size:28px;opacity:0;transition:opacity .3s;animation:gpt .8s ease-in-out infinite alternate}
-#guide .pt.r{left:70px}#guide .pt.l{right:70px;transform:scaleX(-1);animation-name:gptl}
-@keyframes gpt{to{translate:6px 0}}@keyframes gptl{to{translate:-6px 0}}
-#guide.point .pt.on{opacity:1}
-#guide .gb{position:absolute;bottom:84px;left:50%;translate:-50% 0;width:max-content;max-width:220px;padding:9px 13px;border-radius:14px 14px 14px 4px;background:var(--gold);color:var(--bg);font:700 13.5px/1.3 var(--f-b);box-shadow:0 10px 26px rgba(0,0,0,.4);opacity:0;scale:.8;transition:opacity .3s,scale .3s var(--spring)}
-#guide .gb.on{opacity:1;scale:1}#guide.low .gb{bottom:auto;top:84px}
-#guide.rt .gb{left:auto;right:0;translate:none;border-radius:14px 14px 4px 14px}#guide.lt .gb{left:0;translate:none}
-@media (max-width:560px){.mbox{flex-direction:column;align-items:stretch}.mb-steps{flex:none}.mb-steps li{display:block}}
-#guide .bob{position:absolute;inset:0;animation:gbob 2.4s ease-in-out infinite}@keyframes gbob{50%{translate:0 -7px}}
-@media (pointer:coarse){#guide{width:56px;height:56px}#guide .gb{bottom:64px;font-size:12.5px}#guide.low .gb{top:64px}#guide .pt{top:14px;font-size:22px}#guide .pt.r{left:54px}#guide .pt.l{right:54px}}
-.peek-ed{position:absolute;right:0;top:18%;width:64px;height:64px;translate:70% 0;rotate:-18deg;border:0;padding:0;background:none;cursor:pointer;z-index:3;transition:translate .7s var(--spring),rotate .7s var(--spring)}
-.peek-ed svg{width:100%;height:100%}.peek-ed.l{right:auto;left:0;translate:-70% 0;rotate:18deg}
-.sec.seen .peek-ed{translate:28% 0}.sec.seen .peek-ed.l{translate:-28% 0}.peek-ed:hover{translate:0 0!important;rotate:0deg}
+/* ===== v2 fun layer: punching bag, tilt, magnetic buttons, click coins ===== */
+
 #coinHud{position:fixed;right:16px;top:86px;z-index:84;display:flex;gap:8px;align-items:center;padding:7px 12px;border-radius:999px;background:rgba(13,26,20,.85);border:1px solid var(--line2);font:700 13px/1 var(--f-m);color:var(--gold);backdrop-filter:blur(8px);transition:scale .25s var(--spring)}
-#coinHud.pop{scale:1.18}#coinHud .s{color:var(--mint)}
+#coinHud.pop{scale:1.18}
 .plus{position:fixed;z-index:96;pointer-events:none;font:800 18px/1 var(--f-d);color:var(--gold);text-shadow:0 2px 8px rgba(0,0,0,.6);animation:plus 1s var(--ease) forwards}
 @keyframes plus{to{translate:0 -60px;opacity:0}}
 /* punching bag */
@@ -496,29 +456,8 @@ section[aria-labelledby="h-stats"],#subs{--acc:var(--coral);--acc2:var(--pink)}
 .pow{position:fixed;z-index:96;pointer-events:none;font:800 34px/1 var(--f-d);color:var(--gold);-webkit-text-stroke:2px #3a1c1a;rotate:-10deg;animation:pow .7s var(--ease) forwards}
 @keyframes pow{0%{scale:.3}30%{scale:1.2}100%{scale:1;translate:0 -40px;opacity:0}}
 @media (max-width:760px){.ring{grid-template-columns:1fr;padding:22px}.bag-rig{height:280px}}
-/* mystery boxes */
-.mbox{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;margin:26px 0 8px}
-.mb-box{position:relative;width:92px;height:84px;border:0;padding:0;background:none;cursor:pointer;animation:mbw 3s ease-in-out infinite}
-.mb-box:hover{animation:mbs .4s linear infinite}
-@keyframes mbw{0%,80%,100%{rotate:0deg}85%{rotate:-6deg}90%{rotate:6deg}95%{rotate:-3deg}}
-@keyframes mbs{25%{rotate:-5deg}75%{rotate:5deg}}
-.mb-body{position:absolute;left:6px;right:6px;bottom:0;height:58px;display:grid;place-items:center;border-radius:8px;background:linear-gradient(160deg,#c98a3e,#8a5420);box-shadow:inset 0 0 0 3px rgba(0,0,0,.15),0 12px 22px rgba(0,0,0,.4);font:800 28px/1 var(--f-d);color:#ffe7a6}
-.mb-body::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:12px;margin-left:-6px;background:var(--gold)}
-.mb-lid{position:absolute;left:0;right:0;top:14px;height:18px;border-radius:6px;background:linear-gradient(160deg,#dca055,#9a6228);box-shadow:0 4px 8px rgba(0,0,0,.3);transition:transform .6s var(--spring);z-index:2}
-.mb-lid::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:12px;margin-left:-6px;background:var(--gold-hi)}
-.mbox.open .mb-box{animation:none;cursor:default}.mbox.open .mb-lid{transform:translate(30px,-34px) rotate(38deg)}
-.mb-item{position:absolute;left:50%;bottom:30px;translate:-50% 0;font-size:40px;opacity:0;transition:translate .6s var(--spring),opacity .3s;z-index:1}
-.mbox.open .mb-item{opacity:1;translate:-50% -46px}
-.mb-tag{padding:7px 12px;border-radius:999px;background:var(--gold);color:var(--bg);font:800 13px/1 var(--f-b);animation:gbob 1.6s ease-in-out infinite}
-.mbox.open .mb-tag{display:none}
-.mb-steps{display:grid;gap:6px;margin:0;padding:0;list-style:none;flex:1 1 230px}
-.mb-steps li{display:flex;gap:8px;align-items:baseline;font:600 14px/1.35 var(--f-b);color:var(--mute);animation:mbin .4s var(--ease) both}
-.mb-steps li b{color:var(--text)}.mb-steps li.sold{font:800 16px/1.3 var(--f-d);color:var(--gold)}
-@keyframes mbin{from{opacity:0;translate:-10px 0}}
-.mbox.scanning .mb-body{box-shadow:0 0 0 3px var(--sky),0 0 30px color-mix(in srgb,var(--sky) 60%,transparent)}
 .sub .ic{transition:rotate .3s var(--spring),scale .3s var(--spring)}.sub:hover .ic{rotate:-12deg;scale:1.15}
 .mission:active{scale:.96}
-@media (prefers-reduced-motion:reduce){#guide .bob,.mb-box,.mb-tag{animation:none}}
 </style>
 </head>
 <body>
@@ -701,7 +640,7 @@ section[aria-labelledby="h-stats"],#subs{--acc:var(--coral);--acc2:var(--pink)}
         <li><i style="background:var(--red)" aria-hidden="true"></i>Leaking out: what it costs a year</li>
       </ul>
     </div>
-    <div class="mbox" data-em="📷" data-nm="Old film camera" data-lo="60" data-hi="90" data-sold="75"><button type="button" class="mb-box" aria-label="Mystery box: click to open and sell what is inside"><span class="mb-lid"></span><span class="mb-body">?</span></button><div class="mb-tag">Click me 📦</div><ol class="mb-steps" aria-live="polite"></ol></div>
+    
     <div class="printer" id="printer">
       <div class="slot" aria-hidden="true"><i></i></div>
       <div class="feed">
@@ -736,7 +675,7 @@ section[aria-labelledby="h-stats"],#subs{--acc:var(--coral);--acc2:var(--pink)}
 <section class="sec" aria-labelledby="h-stats">
   <div class="wrap">
     <p class="eyebrow">Why it matters</p>
-    <h2 id="h-stats">Most of us pay for things we forgot about.</h2><div class="mbox" data-em="🧸" data-nm="Teddy from 1985" data-lo="35" data-hi="60" data-sold="50"><button type="button" class="mb-box" aria-label="Mystery box: click to open and sell what is inside"><span class="mb-lid"></span><span class="mb-body">?</span></button><div class="mb-tag">Click me 📦</div><ol class="mb-steps" aria-live="polite"></ol></div>
+    <h2 id="h-stats">Most of us pay for things we forgot about.</h2>
     <div class="stats-grid">
       <div class="stat"><strong data-to="60" data-dec="0" data-suf="%">60%</strong><p>of 1,000 Irish adults surveyed admitted paying for subscriptions they don’t use.</p><cite>Revolut survey, Nov 2025 · <a href="https://www.echolive.ie/nationalnews/arid-41746251.html" target="_blank" rel="noopener">The Echo</a></cite></div>
       <div class="stat"><strong data-to="70.68" data-dec="2" data-pre="€">€70.68</strong><p>a year lost, on average, by Irish consumers to subscriptions they don’t use.</p><cite>Revolut, Nov 2025 · <a href="https://www.echolive.ie/nationalnews/arid-41746251.html" target="_blank" rel="noopener">The Echo</a></cite></div>
@@ -753,7 +692,7 @@ section[aria-labelledby="h-stats"],#subs{--acc:var(--coral);--acc2:var(--pink)}
       <div>
         <article class="step"><span class="n">01 · SCAN</span><h3>Scan a room.</h3><p>Hit the big gold Scan button. The AI finds things worth selling and gives you a price range for each.</p><div class="mini" aria-hidden="true"></div></article>
         <article class="step"><span class="n">02 · SORT</span><h3>Keep, sell or donate.</h3><p>Swipe through your finds. Everything you save lands in My Stuff with its value, so you always know your number.</p><div class="mini" aria-hidden="true"></div></article>
-        <article class="step"><span class="n">03 · LIST</span><h3>Your ad, written for you.</h3><div class="mbox" data-em="🎮" data-nm="Retro game console" data-lo="140" data-hi="180" data-sold="160"><button type="button" class="mb-box" aria-label="Mystery box: click to open and sell what is inside"><span class="mb-lid"></span><span class="mb-body">?</span></button><div class="mb-tag">Click me 📦</div><ol class="mb-steps" aria-live="polite"></ol></div><p>Sofa Money writes the ad for you. Copy it straight to DoneDeal, Adverts.ie, eBay, Vinted or Facebook Marketplace.</p><div class="mini" aria-hidden="true"></div></article>
+        <article class="step"><span class="n">03 · LIST</span><h3>Your ad, written for you.</h3><p>Sofa Money writes the ad for you. Copy it straight to DoneDeal, Adverts.ie, eBay, Vinted or Facebook Marketplace.</p><div class="mini" aria-hidden="true"></div></article>
         <article class="step"><span class="n">04 · SLAY</span><h3>Slay your subscriptions.</h3><p>Add your subscriptions and get a reminder before each one renews. Mark it sold or cancelled and watch your goal fill up.</p><div class="mini" aria-hidden="true"></div></article>
       </div>
       <div class="phone-wrap" aria-hidden="true">
@@ -925,7 +864,7 @@ section[aria-labelledby="h-stats"],#subs{--acc:var(--coral);--acc2:var(--pink)}
 
 <section class="sec" id="faq" aria-labelledby="h-faq" tabindex="-1">
   <div class="wrap faq-grid">
-    <div><p class="eyebrow">Questions</p><h2 id="h-faq">Good to know.</h2><div class="mbox" data-em="💿" data-nm="Box of old vinyl records" data-lo="30" data-hi="50" data-sold="45"><button type="button" class="mb-box" aria-label="Mystery box: click to open and sell what is inside"><span class="mb-lid"></span><span class="mb-body">?</span></button><div class="mb-tag">Click me 📦</div><ol class="mb-steps" aria-live="polite"></ol></div></div>
+    <div><p class="eyebrow">Questions</p><h2 id="h-faq">Good to know.</h2></div>
     <div class="faq">
       <details open><summary>When can I get it?</summary><div class="a"><p>Sofa Money is built and getting ready for the App Store and Google Play. Join the waitlist and you’ll hear first.</p></div></details>
       <details><summary>How does the AI know what my stuff is worth?</summary><div class="a"><p>It recognises the item in your photo and estimates a price range based on what similar items sell for. It’s a guide, never a promise.</p></div></details>
@@ -1158,49 +1097,19 @@ window.SM={toast:toast,burst:burst,buzz:buzz,RM:RM};
 </script>
 <script>/* renewal dates relative to today, so the example never goes stale */document.querySelectorAll('.rn').forEach(function(e){var d=new Date();d.setDate(d.getDate()+(+e.getAttribute('data-in')));e.textContent='Renews '+d.toLocaleDateString('en-IE',{day:'numeric',month:'short'})});</script>
 
-<div id="guide" aria-hidden="true"><div class="bob"><button class="ed" type="button" tabindex="-1" aria-label="Euro Eddie"><svg viewBox="0 0 200 200"><use href="#eddie"/></svg></button><span class="pt r">👉</span><span class="pt l">👉</span><div class="gb" id="gb"></div></div></div>
-<div id="coinHud" aria-live="polite" title="Click anywhere on the page to find coins">🪙 <span id="hudC">0</span> <span class="s" id="hudS"></span></div>
+<div id="coinHud" aria-live="polite" title="Click anywhere on the page to find coins">🪙 <span id="hudC">0</span></div>
 <script>
-/* v2 fun layer: Eddie guide that follows you and points at things, punching bag Sub Slayer, mystery boxes that sell like the app, tilt, magnets, click coins */
+/* v2 fun layer: punching bag Sub Slayer, tilt, magnets, click coins */
 (function(){
 var SM=window.SM||{toast:function(){},burst:function(){},buzz:function(){},RM:false},RM=SM.RM,d=document,$=function(s,c){return(c||d).querySelector(s)},$$=function(s,c){return Array.prototype.slice.call((c||d).querySelectorAll(s))};
 var EUR=new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR',maximumFractionDigits:0}),FINE=matchMedia('(pointer:fine)').matches;
-var G=$('#guide'),gb=$('#gb'),ptR=$('#guide .pt.r'),ptL=$('#guide .pt.l'),W=innerWidth,H=innerHeight;
-addEventListener('resize',function(){W=innerWidth;H=innerHeight});
-var TIPS=[['.hero','#liftBtn','Lift the cushion. Go on!'],['#scan','#scanBtn','Hit this. Watch the money appear!'],['#receipt-sec','.printer','Your home’s receipt. Fancy, right?'],['[aria-labelledby="h-stats"]','.stats-grid','60%! People pay for stuff they forgot.'],['#how','#phone','This is the app. Keep scrolling!'],['#subs','#bag','Punch the subscriptions! 🥊'],['#game','.missions','Do a mission. Level up!'],['#plans','.plan.gold','Gold’s coming soon 👀'],['#join','#wName','Get on the list. First off the sofa!'],['#faq','.faq','Questions? I got answers.']];
-var HYPE=['Ka-ching! 💰','You found me! 👑','Every euro counts, legend.','Lift. That. Cushion.','I go where the money goes.','Sub Slayer energy! ⚔️','Psst… open a box 📦'];
-var x=W-110,y=H-120,tx=x,ty=y,mx=-1,my=-1,lastMove=0,mode='point',say='',sayT=0,faceL=false;
-function bubble(t,ms){if(t===say&&!ms)return;say=t;gb.textContent=t;gb.classList.add('on');clearTimeout(sayT);if(ms)sayT=setTimeout(function(){say='';gb.classList.remove('on')},ms)}
-function current(){var best=null;TIPS.forEach(function(t){var s=$(t[0]);if(!s)return;var r=s.getBoundingClientRect();if(r.top<H*.55&&r.bottom>H*.45)best=t});return best}
-function boxInView(){var b=null;$$('.mbox:not(.open)').forEach(function(m){var r=m.getBoundingClientRect();if(!b&&r.top>70&&r.bottom<H-40)b=m});return b}
-if(FINE&&!RM)addEventListener('pointermove',function(e){mx=e.clientX;my=e.clientY;lastMove=performance.now()},{passive:true});
-function aim(){var now=performance.now(),sz=G.offsetWidth;
- if(RM){tx=16;ty=H-sz-90;var c=current();if(c)bubble(c[2]);return}
- if(FINE&&mx>=0&&now-lastMove<1600){mode='follow';var dx=mx-(x+sz/2),dy=my-(y+sz/2);
-  if(dx*dx+dy*dy>90*90){tx=mx+34;ty=my+26}                 // you can catch him if you get close
-  G.classList.remove('point');return}
- mode='point';var c=current(),el=null,txt='';var bx=boxInView();
- if(bx){el=$('.mb-box',bx);txt='Click the box! I’ll sell what’s inside 📦'}else if(c){el=$(c[1]);txt=c[2]}
- if(!el){tx=W-sz-16;ty=H-sz-90;G.classList.remove('point');return}
- var r=el.getBoundingClientRect(),cy=Math.min(Math.max(r.top+r.height/2-sz/2,80),H-sz-80),left=r.left-sz-44;
- if(left>8){tx=left;faceL=false}else{tx=Math.min(r.right+44,W-sz-8);faceL=true}
- if(r.bottom<0||r.top>H){tx=W-sz-16;cy=H-sz-90}
- ty=cy;G.classList.add('point');ptR.classList.toggle('on',!faceL);ptL.classList.toggle('on',faceL);if(!sayT||!gb.classList.contains('on')||say.indexOf('!')>-1)bubble(txt)}
-(function loop(){aim();var k=mode==='follow'?.09:.06;x+=(tx-x)*k;y+=(ty-y)*k;G.classList.toggle('low',y<150);G.classList.toggle('rt',x>innerWidth-170);G.classList.toggle('lt',x<110);
- G.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';requestAnimationFrame(loop)})();
-$('#guide .ed').addEventListener('click',function(e){G.classList.remove('spin');void G.offsetWidth;G.classList.add('spin');bubble(HYPE[Math.floor(Math.random()*HYPE.length)],2200);SM.burst(e.clientX,e.clientY,10);SM.buzz(20)});
-/* Eddie peeks out of every section; click him for a line */
-var LINES={scan:'Point, shoot, money. Easy.','receipt-sec':'Look at that receipt. Beautiful.',how:'Four taps. That’s it.',subs:'No mercy for subscriptions.',game:'Couch Potato? Not today.',plans:'Free to start. Gold to flex.',join:'Waitlist. Now. Please. 🙏',faq:'Ask me anything. Well… almost.'};
-$$('.sec').forEach(function(s,i){var b=d.createElement('button');b.type='button';b.className='peek-ed'+(i%2?' l':'');b.setAttribute('aria-label','Euro Eddie peeking');b.innerHTML='<svg viewBox="0 0 200 200" aria-hidden="true"><use href="#eddie"/></svg>';
- b.addEventListener('click',function(e){SM.toast(LINES[s.id]||'Yo! Still here 👀');SM.burst(e.clientX,e.clientY,8);SM.buzz(15)});s.appendChild(b)});
-if('IntersectionObserver' in window){var so=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add('seen')})},{threshold:.25});$$('.sec').forEach(function(s){so.observe(s)})}else $$('.sec').forEach(function(s){s.classList.add('seen')});
 /* coin jar: click empty space anywhere to find coins */
-var coins=0,soldTot=0,hud=$('#coinHud');
-function hudPop(){$('#hudC').textContent=coins;$('#hudS').textContent=soldTot?'· sold '+EUR.format(soldTot):'';hud.classList.remove('pop');void hud.offsetWidth;hud.classList.add('pop')}
+var coins=0,hud=$('#coinHud');
+function hudPop(){$('#hudC').textContent=coins;hud.classList.remove('pop');void hud.offsetWidth;hud.classList.add('pop')}
 function plus(t,x0,y0){var p=d.createElement('div');p.className='plus';p.textContent=t;p.style.left=(x0-10)+'px';p.style.top=(y0-20)+'px';d.body.appendChild(p);setTimeout(function(){p.remove()},1000)}
-d.addEventListener('click',function(e){if(e.target.closest('a,button,input,label,select,textarea,summary,details,.tg,#guide,.bag-rig,.mbox,.sub,.scard'))return;
+d.addEventListener('click',function(e){if(e.target.closest('a,button,input,label,select,textarea,summary,details,.tg,.bag-rig,.sub,.scard'))return;
  coins++;plus('+🪙',e.clientX,e.clientY);SM.burst(e.clientX,e.clientY,6);hudPop();
- if(coins===5)bubble('5 coins! You’re a natural 🪙',2400);if(coins%20===0)SM.toast(coins+' coins found. Imagine what’s down your real sofa 👀')});
+ if(coins%20===0)SM.toast(coins+' coins found. Imagine what’s down your real sofa 👀')});
 /* punching bag: 3 punches KO the next subscription and flip its switch in the list (the list does the maths) */
 var bag=$('#bag'),glove=$('#glove'),ang=0,vel=0,hits=0,HITS=3,words=['POW!','BAM!','WHAM!','KO!'];
 function rows(){return $$('#sublist .sub')}
@@ -1208,26 +1117,18 @@ function nameOf(r){return $('.nm',r).textContent}
 function nextSub(){return rows().filter(function(r){return!$('input',r).checked})[0]}
 function showNext(){var r=nextSub();hits=0;$('#hpFill').style.width='100%';bag.classList.toggle('ko',!r);$('#rematch').hidden=!!r;
  if(r){$('#bagName').textContent=nameOf(r);$('#bagPrice').textContent=$('.price',r).textContent}else{$('#bagName').textContent='All slain!';$('#bagPrice').textContent='🏆 Champion'}}
-function punch(e){var r=nextSub();if(!r){bubble('Nothing left to punch! 🏆',2000);return}
+function punch(e){var r=nextSub();if(!r){SM.toast('Nothing left to punch! 🏆');return}
  var bb=bag.getBoundingClientRect(),cx=e&&e.clientX?e.clientX:bb.left+bb.width/2,cy=e&&e.clientY?e.clientY:bb.top+bb.height/2,dir=cx<bb.left+bb.width/2?1:-1;
  vel+=dir*(RM?0:.22);hits++;SM.buzz(25);glove.classList.add('hit');setTimeout(function(){glove.classList.remove('hit')},140);
  $('#hpFill').style.width=(100*(HITS-hits)/HITS)+'%';
  var p=d.createElement('div');p.className='pow';p.textContent=words[hits>=HITS?3:(hits-1)%3];p.style.left=(cx-40)+'px';p.style.top=(cy-30)+'px';d.body.appendChild(p);setTimeout(function(){p.remove()},700);
  if(hits>=HITS){var inp=$('input',r),yr=parseFloat(r.getAttribute('data-p'))*12;inp.checked=true;inp.dispatchEvent(new Event('change',{bubbles:true}));
-  $('#koTxt').textContent='KO! '+nameOf(r)+' slain: '+EUR.format(yr)+' a year back in your pocket.';SM.burst(cx,cy,18);bubble('KNOCKOUT! 🥊',1800);setTimeout(showNext,500)}}
+  $('#koTxt').textContent='KO! '+nameOf(r)+' slain: '+EUR.format(yr)+' a year back in your pocket.';SM.burst(cx,cy,18);setTimeout(showNext,500)}}
 bag.addEventListener('click',punch);
 $('#rematch').addEventListener('click',function(){rows().forEach(function(r){var i=$('input',r);if(i.checked){i.checked=false;i.dispatchEvent(new Event('change',{bubbles:true}))}});$('#koTxt').textContent='Round 2. Fight! 🔔';showNext()});
 $('#sublist').addEventListener('change',function(){if(hits===0)showNext()});
 showNext();
 (function swing(){vel+=-ang*.06;vel*=.94;ang+=vel;bag.style.transform='rotate('+(ang*28).toFixed(2)+'deg) scaleY('+(1-Math.min(Math.abs(vel)*.4,.06)).toFixed(3)+')';requestAnimationFrame(swing)})();
-/* mystery boxes: open one and it goes through the app's flow, step by step */
-$$('.mbox').forEach(function(m){var btn=$('.mb-box',m),list=$('.mb-steps',m),it=d.createElement('span');it.className='mb-item';it.textContent=m.dataset.em;btn.appendChild(it);
- btn.addEventListener('click',function(e){if(m.classList.contains('open'))return;m.classList.add('open','scanning');SM.buzz(30);SM.burst(e.clientX,e.clientY,10);
-  var lo=+m.dataset.lo,hi=+m.dataset.hi,sold=+m.dataset.sold,nm=m.dataset.nm,T=RM?60:850;
-  var steps=['📸 <b>Scanned:</b> '+nm,'💶 <b>AI estimate:</b> '+EUR.format(lo)+'–'+EUR.format(hi).replace('€',''),'✍️ <b>Ad written</b> for you. Saved to My Stuff','📲 <b>You posted it</b> on DoneDeal, Vinted, eBay…','✅ <b>Marked as sold:</b> '+EUR.format(sold)];
-  steps.forEach(function(h,i){setTimeout(function(){var li=d.createElement('li');li.innerHTML=h;list.appendChild(li);if(i===1)m.classList.remove('scanning');SM.buzz(10)},T*(i+1))});
-  setTimeout(function(){var li=d.createElement('li');li.className='sold';li.textContent='SOLD! +'+EUR.format(sold)+' · +60 XP';list.appendChild(li);
-   var r=btn.getBoundingClientRect();SM.burst(r.left+r.width/2,r.top,20);soldTot+=sold;hudPop();SM.toast(nm+' sold for '+EUR.format(sold)+'. Ka-ching!');bubble('Ka-ching! '+EUR.format(sold)+' 💰',2200)},T*6)})});
 /* 3D tilt on cards and magnetic buttons (mouse only) */
 if(FINE&&!RM){$$('.plan,.stat,.rank-card,.viewer,.bdg,.scard').forEach(function(c){c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect(),px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;c.style.transform='perspective(900px) rotateY('+(px*9).toFixed(2)+'deg) rotateX('+(-py*9).toFixed(2)+'deg) translateY(-4px)'});c.addEventListener('pointerleave',function(){c.style.transform=''})});
  $$('.btn').forEach(function(b){b.addEventListener('pointermove',function(e){var r=b.getBoundingClientRect();b.style.translate=((e.clientX-r.left-r.width/2)*.18).toFixed(1)+'px '+((e.clientY-r.top-r.height/2)*.3).toFixed(1)+'px'});b.addEventListener('pointerleave',function(){b.style.translate=''})})}
