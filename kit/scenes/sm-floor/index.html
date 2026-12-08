@@ -154,7 +154,7 @@ const EDC=cv(512,512,(g,w)=>{const c=256,r=256;const gr=g.createRadialGradient(c
  for(const s of[-1,1]){g.beginPath();g.arc(c+s*r*.3,c-r*.07,r*.11,0,7);g.fill()}g.beginPath();g.moveTo(c-r*.3,c+r*.2);g.quadraticCurveTo(c,c+r*.78,c+r*.3,c+r*.2);g.closePath();g.fill()});
 const EDT=tex(EDC);EDT.center.set(.5,.5);EDT.rotation=Math.PI/2;
 const ER=.03;const eddie=new THREE.Group();scene.add(eddie);eddie.visible=false;
-{const mG=std({color:0xc99a40,metalness:1,roughness:.4,envMapIntensity:.5}),mF=std({color:0xd8c49a,metalness:.6,roughness:.5,map:EDT,envMapIntensity:.4});
+{const mG=std({color:0x9a7430,metalness:.9,roughness:.6,envMapIntensity:.3}),mF=std({color:0x8a7650,metalness:.2,roughness:.85,map:EDT,envMapIntensity:.2});
  const geo=new THREE.CylinderGeometry(ER,ER,.007,64);geo.rotateX(Math.PI/2);const m=new THREE.Mesh(geo,[mG,mF,mG]);m.castShadow=true;eddie.add(m)}
 // ---------------- dust ----------------
 const NP=500,dp=new Float32Array(NP*3),dseed=[];for(let i=0;i<NP;i++)dseed.push([R(),R(),R(),R()]);
