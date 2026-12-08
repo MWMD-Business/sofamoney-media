@@ -1248,55 +1248,42 @@ var list=$('#sublist');if(list){
 })();
 </script>
 <style>
-#drop{position:fixed;left:0;top:0;z-index:85;width:clamp(150px,16vw,210px);pointer-events:none;visibility:hidden;will-change:transform}
-#drop svg{display:block;width:100%;height:auto;overflow:visible}
-#drop .arm{transform-box:view-box}
-#drop .sw{opacity:0}
-#dropSay{position:absolute;left:50%;bottom:100%;margin-bottom:-6px;translate:-50% 0;width:max-content;max-width:190px;padding:7px 12px;border-radius:14px;background:var(--gold);color:var(--bg);font:800 13.5px/1.2 var(--f-b);text-align:center;box-shadow:0 10px 24px -8px rgba(0,0,0,.6)}
+#goldRain{position:fixed;inset:0;z-index:86;pointer-events:none;display:none}
+#goldBand{position:fixed;left:0;right:0;top:0;z-index:85;pointer-events:none;display:none;background:rgba(242,193,78,.07);
+ -webkit-backdrop-filter:sepia(1) saturate(3.2) hue-rotate(-6deg) brightness(1.12);backdrop-filter:sepia(1) saturate(3.2) hue-rotate(-6deg) brightness(1.12);
+ -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 45%,#000 97%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 45%,#000 97%,transparent 100%);will-change:transform}
 </style>
-<div id="drop" aria-hidden="true">
- <div id="dropSay"></div>
- <svg viewBox="0 0 300 380">
-  <defs><radialGradient id="dg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFE9A8"/><stop offset=".55" stop-color="#F2C14E"/><stop offset="1" stop-color="#B8892A"/></radialGradient></defs>
-  <g id="dCoin"><circle cx="150" cy="255" r="118" fill="#8A6418"/><circle cx="150" cy="250" r="118" fill="url(#dg)"/><circle cx="150" cy="250" r="96" fill="none" stroke="#D9A53A" stroke-width="8"/>
-   <text x="150" y="292" text-anchor="middle" font-family="Space Grotesk,Arial" font-weight="700" font-size="120" fill="#B8892A">€</text>
-   <path d="M70 180a110 110 0 0 1 60-50" stroke="#FFF2C8" stroke-width="12" stroke-linecap="round" fill="none" opacity=".7"/></g>
-  <g id="dEd">
-   <g class="arm" id="armL"><path d="M112 98 C80 80 52 96 50 128" stroke="#B8892A" stroke-width="30" stroke-linecap="round" fill="none"/><path d="M112 98 C80 80 52 96 50 128" stroke="#F2C14E" stroke-width="22" stroke-linecap="round" fill="none"/>
-    <ellipse id="bL" cx="80" cy="84" rx="31" ry="23" fill="#F2C14E" stroke="#B8892A" stroke-width="4"/><path d="M68 84q10-6 22 0" stroke="#D9A53A" stroke-width="3" fill="none"/>
-    <path d="M50 126 L46 150" stroke="#B8892A" stroke-width="22" stroke-linecap="round"/><path d="M50 126 L46 150" stroke="#F2C14E" stroke-width="15" stroke-linecap="round"/><circle cx="46" cy="156" r="15" fill="#F2C14E" stroke="#B8892A" stroke-width="4"/></g>
-   <g class="arm" id="armR"><path d="M188 98 C220 80 248 96 250 128" stroke="#B8892A" stroke-width="30" stroke-linecap="round" fill="none"/><path d="M188 98 C220 80 248 96 250 128" stroke="#F2C14E" stroke-width="22" stroke-linecap="round" fill="none"/>
-    <ellipse id="bR" cx="220" cy="84" rx="31" ry="23" fill="#F2C14E" stroke="#B8892A" stroke-width="4"/><path d="M210 84q10-6 22 0" stroke="#D9A53A" stroke-width="3" fill="none"/>
-    <path d="M250 126 L254 150" stroke="#B8892A" stroke-width="22" stroke-linecap="round"/><path d="M250 126 L254 150" stroke="#F2C14E" stroke-width="15" stroke-linecap="round"/><circle cx="254" cy="156" r="15" fill="#F2C14E" stroke="#B8892A" stroke-width="4"/></g>
-   <use href="#eddie" x="95" y="30" width="110" height="110"/>
-   <g class="sw"><path d="M92 46q-6 10 0 14q6-4 0-14z" fill="#8FD3FF"/><path d="M212 40q-6 10 0 14q6-4 0-14z" fill="#8FD3FF"/></g>
-  </g>
- </svg>
-</div>
+<canvas id="goldRain" aria-hidden="true"></canvas><div id="goldBand" aria-hidden="true"></div>
 <script>
-/* every 30 s a giant coin falls down the page with muscly Euro Eddie failing to steer it */
+/* gold rain: 10 s after load, then every minute. Thousands of coins and bits fall slowly;
+   everything they fall through turns gold, then fades back. */
 (function(){
 if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-var el=document.getElementById('drop'),say=document.getElementById('dropSay'),ed=document.getElementById('dEd'),aL=document.getElementById('armL'),aR=document.getElementById('armR'),sw=el.querySelector('.sw'),busy=false,n=0;
-var LINES=[[0,'I got this! 💪'],[.3,'Easy... easy...'],[.55,'LEFT! NO, RIGHT!'],[.78,'I DON’T GOT THIS!']];
-function drop(){if(busy||document.hidden)return;busy=true;n++;
- var W=innerWidth,H=innerHeight,w=el.offsetWidth,h=w*380/300,x0=W*(.2+Math.random()*.6)-w/2,D=5200+Math.random()*800,t0=performance.now(),dir=Math.random()<.5?-1:1,last='';
- el.style.visibility='visible';
- (function f(t){var p=Math.min(1,(t-t0)/D),s=(t-t0)/1000,wild=.35+p*1.4;
-  var y=-h-40+(H+2*h+80)*Math.pow(p,1.55);
-  var x=x0+dir*Math.sin(s*2.1)*W*.12*wild+Math.sin(s*5.3+1)*18*wild;x=Math.max(-w*.2,Math.min(W-w*.8,x));
-  var r=dir*Math.sin(s*2.6)*22*wild+Math.sin(s*9)*4*wild;
-  el.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) rotate('+r.toFixed(1)+'deg)';
-  ed.setAttribute('transform','rotate('+(-r*.7).toFixed(1)+' 150 210) translate(0 '+(Math.sin(s*14)*3).toFixed(1)+')');
-  var fl=Math.sin(s*11),fr=Math.sin(s*11+Math.PI);
-  aL.setAttribute('transform','translate(112 98) scale('+(1+.1*fl).toFixed(3)+') rotate('+(fl*7).toFixed(1)+') translate(-112 -98)');
-  aR.setAttribute('transform','translate(188 98) scale('+(1+.1*fr).toFixed(3)+') rotate('+(fr*7).toFixed(1)+') translate(-188 -98)');
-  sw.style.opacity=p>.3?String(.5+.5*Math.sin(s*12)):'0';
-  var l='';LINES.forEach(function(k){if(p>=k[0])l=k[1]});if(l!==last){say.textContent=l;last=l}
-  say.style.rotate=(-r).toFixed(1)+'deg';
-  if(p<1){requestAnimationFrame(f);return}
-  el.style.visibility='hidden';busy=false})(t0)}
-setInterval(drop,30000);window.SMdrop=drop;
+var cv=document.getElementById('goldRain'),band=document.getElementById('goldBand'),cx=cv.getContext('2d'),busy=false;
+var DPR=Math.min(1.5,devicePixelRatio||1),SMALL=innerWidth<760,N=SMALL?1100:2600,CROSS=9;   /* front takes 9 s to cross the screen */
+function sprite(sz,draw){var c=document.createElement('canvas');c.width=c.height=Math.ceil(sz*DPR);var g=c.getContext('2d');g.scale(DPR,DPR);draw(g,sz);return c}
+function coin(g,s){var r=s/2;var gr=g.createRadialGradient(r*.7,r*.6,1,r,r,r);gr.addColorStop(0,'#FFF0C0');gr.addColorStop(.55,'#F2C14E');gr.addColorStop(1,'#B8892A');
+ g.fillStyle=gr;g.beginPath();g.arc(r,r,r-.5,0,7);g.fill();g.strokeStyle='#D9A53A';g.lineWidth=s*.07;g.beginPath();g.arc(r,r,r*.72,0,7);g.stroke();
+ g.fillStyle='#9A6E1C';g.font='700 '+(s*.5)+'px Space Grotesk,Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('€',r,r*1.06)}
+var SPR=[sprite(22,coin),sprite(16,coin),sprite(12,coin),
+ sprite(20,function(g,s){var gr=g.createLinearGradient(0,0,s,s);gr.addColorStop(0,'#FFE9A8');gr.addColorStop(1,'#C9932A');g.fillStyle=gr;g.beginPath();g.moveTo(s*.2,s*.3);g.lineTo(s*.8,s*.3);g.lineTo(s,s*.75);g.lineTo(0,s*.75);g.closePath();g.fill()}),
+ sprite(14,function(g,s){var r=s/2;g.fillStyle='#FFF4C8';g.beginPath();for(var i=0;i<8;i++){var a=i*Math.PI/4,l=i%2?r*.28:r;g.lineTo(r+Math.cos(a)*l,r+Math.sin(a)*l)}g.closePath();g.fill()})];
+['💎','⌚','📱','🎸','🎮','👟','💍','🎧','📷','💰'].forEach(function(e){SPR.push(sprite(22,function(g,s){g.font=(s*.86)+'px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(e,s/2,s/2+1)}))});
+var P=new Array(N);
+function pick(){var r=Math.random();return r<.7?(r<.25?0:r<.5?1:2):r<.82?3:r<.9?4:5+Math.floor(Math.random()*10)}
+function run(){if(busy||document.hidden)return;busy=true;
+ var W=innerWidth,H=innerHeight,sp=H/CROSS;cv.width=W*DPR;cv.height=H*DPR;cv.style.display=band.style.display='block';band.style.height=(H*.75)+'px';
+ for(var i=0;i<N;i++)P[i]={s:pick(),x:Math.random()*W,y:-20-Math.pow(Math.random(),.7)*H*.45,v:sp*(.85+Math.random()*.4),ph:Math.random()*6.3,f:1.5+Math.random()*3,a:8+Math.random()*22,rot:(Math.random()-.5)*4,sc:.7+Math.random()*.6};
+ var t0=performance.now();
+ (function f(t){var e=(t-t0)/1000,front=sp*1.18*e-30,alive=0;
+  band.style.transform='translateY('+(front-H*.75)+'px)';
+  cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);
+  for(var i=0;i<N;i++){var p=P[i],y=p.y+p.v*e;if(y>H+30)continue;alive++;if(y<-30)continue;
+   var im=SPR[p.s],w=im.width/DPR,flip=p.s<3?Math.cos(e*p.f+p.ph):1,a=p.rot*e+p.ph,c=Math.cos(a)*p.sc*DPR,s=Math.sin(a)*p.sc*DPR;
+   cx.setTransform(c*flip,s*flip,-s,c,(p.x+Math.sin(e*1.3+p.ph)*p.a)*DPR,y*DPR);cx.drawImage(im,-w/2,-w/2,w,w)}
+  if(alive||front<H*1.8){requestAnimationFrame(f);return}
+  cv.style.display=band.style.display='none';busy=false})(t0)}
+setTimeout(function(){run();setInterval(run,60000)},10000);window.SMgold=run;
 })();
 </script>
 </body>
