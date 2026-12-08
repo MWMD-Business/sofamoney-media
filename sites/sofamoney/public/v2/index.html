@@ -1247,5 +1247,57 @@ var list=$('#sublist');if(list){
 }
 })();
 </script>
+<style>
+#drop{position:fixed;left:0;top:0;z-index:85;width:clamp(150px,16vw,210px);pointer-events:none;visibility:hidden;will-change:transform}
+#drop svg{display:block;width:100%;height:auto;overflow:visible}
+#drop .arm{transform-box:view-box}
+#drop .sw{opacity:0}
+#dropSay{position:absolute;left:50%;bottom:100%;margin-bottom:-6px;translate:-50% 0;width:max-content;max-width:190px;padding:7px 12px;border-radius:14px;background:var(--gold);color:var(--bg);font:800 13.5px/1.2 var(--f-b);text-align:center;box-shadow:0 10px 24px -8px rgba(0,0,0,.6)}
+</style>
+<div id="drop" aria-hidden="true">
+ <div id="dropSay"></div>
+ <svg viewBox="0 0 300 380">
+  <defs><radialGradient id="dg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFE9A8"/><stop offset=".55" stop-color="#F2C14E"/><stop offset="1" stop-color="#B8892A"/></radialGradient></defs>
+  <g id="dCoin"><circle cx="150" cy="255" r="118" fill="#8A6418"/><circle cx="150" cy="250" r="118" fill="url(#dg)"/><circle cx="150" cy="250" r="96" fill="none" stroke="#D9A53A" stroke-width="8"/>
+   <text x="150" y="292" text-anchor="middle" font-family="Space Grotesk,Arial" font-weight="700" font-size="120" fill="#B8892A">€</text>
+   <path d="M70 180a110 110 0 0 1 60-50" stroke="#FFF2C8" stroke-width="12" stroke-linecap="round" fill="none" opacity=".7"/></g>
+  <g id="dEd">
+   <g class="arm" id="armL"><path d="M112 98 C80 80 52 96 50 128" stroke="#B8892A" stroke-width="30" stroke-linecap="round" fill="none"/><path d="M112 98 C80 80 52 96 50 128" stroke="#F2C14E" stroke-width="22" stroke-linecap="round" fill="none"/>
+    <ellipse id="bL" cx="80" cy="84" rx="31" ry="23" fill="#F2C14E" stroke="#B8892A" stroke-width="4"/><path d="M68 84q10-6 22 0" stroke="#D9A53A" stroke-width="3" fill="none"/>
+    <path d="M50 126 L46 150" stroke="#B8892A" stroke-width="22" stroke-linecap="round"/><path d="M50 126 L46 150" stroke="#F2C14E" stroke-width="15" stroke-linecap="round"/><circle cx="46" cy="156" r="15" fill="#F2C14E" stroke="#B8892A" stroke-width="4"/></g>
+   <g class="arm" id="armR"><path d="M188 98 C220 80 248 96 250 128" stroke="#B8892A" stroke-width="30" stroke-linecap="round" fill="none"/><path d="M188 98 C220 80 248 96 250 128" stroke="#F2C14E" stroke-width="22" stroke-linecap="round" fill="none"/>
+    <ellipse id="bR" cx="220" cy="84" rx="31" ry="23" fill="#F2C14E" stroke="#B8892A" stroke-width="4"/><path d="M210 84q10-6 22 0" stroke="#D9A53A" stroke-width="3" fill="none"/>
+    <path d="M250 126 L254 150" stroke="#B8892A" stroke-width="22" stroke-linecap="round"/><path d="M250 126 L254 150" stroke="#F2C14E" stroke-width="15" stroke-linecap="round"/><circle cx="254" cy="156" r="15" fill="#F2C14E" stroke="#B8892A" stroke-width="4"/></g>
+   <use href="#eddie" x="95" y="30" width="110" height="110"/>
+   <g class="sw"><path d="M92 46q-6 10 0 14q6-4 0-14z" fill="#8FD3FF"/><path d="M212 40q-6 10 0 14q6-4 0-14z" fill="#8FD3FF"/></g>
+  </g>
+ </svg>
+</div>
+<script>
+/* every 30 s a giant coin falls down the page with muscly Euro Eddie failing to steer it */
+(function(){
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var el=document.getElementById('drop'),say=document.getElementById('dropSay'),ed=document.getElementById('dEd'),aL=document.getElementById('armL'),aR=document.getElementById('armR'),sw=el.querySelector('.sw'),busy=false,n=0;
+var LINES=[[0,'I got this! 💪'],[.3,'Easy... easy...'],[.55,'LEFT! NO, RIGHT!'],[.78,'I DON’T GOT THIS!']];
+function drop(){if(busy||document.hidden)return;busy=true;n++;
+ var W=innerWidth,H=innerHeight,w=el.offsetWidth,h=w*380/300,x0=W*(.2+Math.random()*.6)-w/2,D=5200+Math.random()*800,t0=performance.now(),dir=Math.random()<.5?-1:1,last='';
+ el.style.visibility='visible';
+ (function f(t){var p=Math.min(1,(t-t0)/D),s=(t-t0)/1000,wild=.35+p*1.4;
+  var y=-h-40+(H+2*h+80)*Math.pow(p,1.55);
+  var x=x0+dir*Math.sin(s*2.1)*W*.12*wild+Math.sin(s*5.3+1)*18*wild;x=Math.max(-w*.2,Math.min(W-w*.8,x));
+  var r=dir*Math.sin(s*2.6)*22*wild+Math.sin(s*9)*4*wild;
+  el.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) rotate('+r.toFixed(1)+'deg)';
+  ed.setAttribute('transform','rotate('+(-r*.7).toFixed(1)+' 150 210) translate(0 '+(Math.sin(s*14)*3).toFixed(1)+')');
+  var fl=Math.sin(s*11),fr=Math.sin(s*11+Math.PI);
+  aL.setAttribute('transform','translate(112 98) scale('+(1+.1*fl).toFixed(3)+') rotate('+(fl*7).toFixed(1)+') translate(-112 -98)');
+  aR.setAttribute('transform','translate(188 98) scale('+(1+.1*fr).toFixed(3)+') rotate('+(fr*7).toFixed(1)+') translate(-188 -98)');
+  sw.style.opacity=p>.3?String(.5+.5*Math.sin(s*12)):'0';
+  var l='';LINES.forEach(function(k){if(p>=k[0])l=k[1]});if(l!==last){say.textContent=l;last=l}
+  say.style.rotate=(-r).toFixed(1)+'deg';
+  if(p<1){requestAnimationFrame(f);return}
+  el.style.visibility='hidden';busy=false})(t0)}
+setInterval(drop,30000);window.SMdrop=drop;
+})();
+</script>
 </body>
 </html>
