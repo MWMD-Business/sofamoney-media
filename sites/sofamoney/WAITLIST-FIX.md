@@ -1,5 +1,7 @@
 # Waitlist form fix (saved 4 Dec, do it when Mohammed says go)
 
+> **RESOLVED (8 Dec):** the live form already has the hidden form-name field and sign-ups are saving (3 in Netlify). Nothing to do.
+
 **Problem:** the bio link https://sofamoney.netlify.app says "You're on the list!" but saves nothing.
 The Netlify form `waitlist` has 0 submissions; Mohammed's own test sign-up never arrived.
 
