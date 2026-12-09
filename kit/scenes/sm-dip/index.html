@@ -1,0 +1,178 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Gold Dip (Sofa Money, 9 Dec), for Instagram + TikTok @sofamoney.official. 10.5 s, no voice.
+     Copies the hydro-dip format: a dull grey EUR 4 vase on a rod is dipped slowly through a swirling gold-and-black
+     paint film in a clear tank and comes out marbled and shiny. Price jumps to EUR 640. "Some things just need a second look."
+     All objects and the marble pattern are original (procedural). Units: metres. -->
+<style>
+@font-face{font-family:Inter;font-weight:700;src:url(/node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2)}
+@font-face{font-family:Inter;font-weight:800;src:url(/node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2)}
+@font-face{font-family:Grot;font-weight:700;src:url(/node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2)}
+@font-face{font-family:Anton;src:url(/node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2)}
+html,body{margin:0;background:#000;width:1080px;height:1920px;overflow:hidden}
+canvas{position:absolute;left:0;top:0}
+#ov{position:absolute;inset:0;pointer-events:none;font-family:Inter;color:#fff}
+.bar{position:absolute;left:0;right:0;height:120px;background:#000;z-index:20}
+#top{position:absolute;left:0;right:0;top:228px;text-align:center;font:800 46px Inter;letter-spacing:.16em;color:rgba(255,255,255,.95);text-shadow:0 3px 14px rgba(0,0,0,.45)}
+#pct{position:absolute;left:0;right:0;top:280px;text-align:center;font:400 210px/1 Anton;color:#fff;text-shadow:0 8px 34px rgba(0,0,0,.45)}
+#pct.g{background:linear-gradient(180deg,#FFE9A8 0%,#F2C14E 50%,#C9932A 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 8px 26px rgba(0,0,0,.5))}
+#big{position:absolute;left:0;right:0;top:236px;text-align:center;font:400 170px/.98 Anton;color:#fff;text-shadow:0 8px 34px rgba(0,0,0,.5)}
+#tag{position:absolute;width:400px;text-align:center;opacity:0;transform-origin:50% 100%}#tag span{display:inline-block;font:400 84px/1 Anton;padding:14px 34px 10px;border-radius:60px;background:rgba(40,40,44,.78);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#tag.g span{background:linear-gradient(180deg,#FFE7A0,#E9B54A);color:#2a1a04}
+#q{position:absolute;left:0;right:0;top:236px;text-align:center;font:400 96px/1.02 Anton;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.55);opacity:0}
+#q span{color:#F2C14E}
+#handle{position:absolute;left:0;right:0;top:1395px;text-align:center;font:700 46px Inter;color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.6);opacity:0}
+#handle b{color:#F2C14E}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:15}
+</style></head><body>
+<div id="ov">
+ <div id="top"></div>
+ <div id="big">DIP IT</div>
+ <div id="tag"><span>€4</span></div>
+ <div id="q">SOME THINGS JUST<br><span>NEED A SECOND LOOK</span></div>
+ <div id="handle"><b>@sofamoney.official</b></div>
+ <div id="flash"></div>
+ <div class="bar" style="top:0"></div><div class="bar" style="bottom:0"></div>
+</div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+await Promise.all(['700 40px Inter','800 40px Inter','700 40px Grot','40px Anton'].map(f=>document.fonts.load(f)));
+const W=1080,H=1920;
+// ---------------- timeline (s); audio.py reads it and re-runs the same physics ----------------
+// timeline (s); audio.py reads it
+const T={dip:1.8,deep:3.5,rise:4.3,out:6.0,spin:6.1,tag:6.9,eddie:7.4,msg:8.0,len:10.5};
+window.T=T;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));const ss=x=>{x=clamp(x);return x*x*(3-2*x)};const lerp=(a,b,k)=>a+(b-a)*k;
+const eio=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};const eob=x=>{x=clamp(x);const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const eo=x=>1-Math.pow(1-clamp(x),3);
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(100);
+const V=(x,y,z)=>new THREE.Vector3(x,y,z),V2=(x,y)=>new THREE.Vector2(x,y);
+const hash=(a,b=0)=>{const s=Math.sin((a*1.37+.11)*127.1+(b*2.11+.37)*311.7)*43758.5453;return s-Math.floor(s)};
+// ---------------- renderer ----------------
+const renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(W,H);renderer.setPixelRatio(1);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
+document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x8d9096);
+const camera=new THREE.PerspectiveCamera(34,W/H,.01,20);
+function cv(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw&&draw(c.getContext('2d'),w,h,c);return c}
+function tex(c,{srgb=true,rep=[1,1]}={}){const t=new THREE.CanvasTexture(c);t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);t.anisotropy=8;return t}
+function nrm(c,str=2,rep=[1,1]){const w=c.width,h=c.height;const s=c.getContext('2d').getImageData(0,0,w,h).data;const o=document.createElement('canvas');o.width=w;o.height=h;const ox=o.getContext('2d');const id=ox.createImageData(w,h);const d=id.data;
+ const Hh=(x,y)=>s[(((y+h)%h)*w+((x+w)%w))*4]/255;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const dx=(Hh(x+1,y)-Hh(x-1,y))*str,dy=(Hh(x,y+1)-Hh(x,y-1))*str;const l=Math.hypot(dx,dy,1);const i=(y*w+x)*4;d[i]=(-dx/l*.5+.5)*255;d[i+1]=(dy/l*.5+.5)*255;d[i+2]=(1/l*.5+.5)*255;d[i+3]=255}
+ ox.putImageData(id,0,0);return tex(o,{srgb:false,rep})}
+function mesh(geo,mat,x=0,y=0,z=0,p=scene,cast=true){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;p.add(m);return m}
+const grp=(x=0,y=0,z=0,p=scene)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g};
+const std=o=>new THREE.MeshStandardMaterial(o),phys=o=>new THREE.MeshPhysicalMaterial(o);
+const glowT=tex(cv(128,128,(g,w,h)=>{const rg=g.createRadialGradient(64,64,0,64,64,64);rg.addColorStop(0,'rgba(255,255,255,1)');rg.addColorStop(.25,'rgba(255,255,255,.4)');rg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=rg;g.fillRect(0,0,w,h)}));
+// ---------------- grey studio (the look of The Last Slice, our best reel) ----------------
+const pm=new THREE.PMREMGenerator(renderer);
+scene.environment=pm.fromScene((()=>{const es=new THREE.Scene();es.background=new THREE.Color(0x6a6d72);
+ const sb=new THREE.Mesh(new THREE.PlaneGeometry(3,2),new THREE.MeshBasicMaterial({color:new THREE.Color(6,6,6),side:THREE.DoubleSide}));sb.position.set(-1.5,2.4,1.2);sb.lookAt(0,0,0);es.add(sb);
+ const fl=new THREE.Mesh(new THREE.PlaneGeometry(2,1.2),new THREE.MeshBasicMaterial({color:new THREE.Color(2.4,2.4,2.5),side:THREE.DoubleSide}));fl.position.set(2,1.2,1.5);fl.lookAt(0,0,0);es.add(fl);
+ const c=new THREE.Mesh(new THREE.PlaneGeometry(8,8),new THREE.MeshBasicMaterial({color:new THREE.Color(.35,.35,.37),side:THREE.DoubleSide}));c.rotation.x=Math.PI/2;c.position.y=-.5;es.add(c);return es})(),.02).texture;
+{const m=std({color:0x8a8d93,roughness:.95});const fl=mesh(new THREE.PlaneGeometry(8,4),m,0,0,0,scene,false);fl.rotation.x=-Math.PI/2;
+ mesh(new THREE.PlaneGeometry(8,4),m,0,2,-1.6,scene,false);
+ const cu=mesh(new THREE.CylinderGeometry(.4,.4,8,32,1,true,Math.PI,Math.PI/2),std({color:0x8a8d93,roughness:.95,side:THREE.BackSide}),0,.4,-1.2,scene,false);cu.rotation.z=Math.PI/2}
+scene.add(new THREE.HemisphereLight(0xf0f2ff,0x5a5048,.55));
+const key=new THREE.SpotLight(0xfff6ec,14,0,.6,.9,2);key.position.set(-.9,1.6,1.0);key.target.position.set(0,.05,0);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.bias=-.0003;key.shadow.radius=6;scene.add(key,key.target);
+const fill=new THREE.DirectionalLight(0xe8eeff,.6);fill.position.set(1.4,.8,1.2);scene.add(fill);
+const goldL=new THREE.PointLight(0xffc04a,0,1.5,2);goldL.position.set(0,.2,.1);scene.add(goldL);
+// ---------------- marbled paint: one GLSL function shared by the film and the vase coat ----------------
+const MARBLE=`
+float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*vn(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}
+vec3 marble(vec2 p,float tm,out float gold){vec2 q=vec2(fbm(p+tm*.07),fbm(p+vec2(5.2,1.3)-tm*.05));float v=fbm(p+3.2*q);
+ float s=sin(v*26.+q.x*6.);gold=smoothstep(.15,.45,s);float blk=smoothstep(-.35,-.65,s);
+ vec3 c=mix(vec3(.93,.9,.84),vec3(1.,.74,.28),gold);return mix(c,vec3(.03,.03,.035),blk);}`;
+// ---------------- the tank: clear acrylic box of water on the studio floor ----------------
+const TW=.5,TD=.34,TH=.4,WY=.36;
+const mAcr=phys({color:0xffffff,roughness:.03,transparent:true,opacity:.1,envMapIntensity:.8,depthWrite:false});
+for(const[w,h,d,x,y,z]of[[TW,TH,.01,0,TH/2,TD/2],[TW,TH,.01,0,TH/2,-TD/2],[.01,TH,TD,-TW/2,TH/2,0],[.01,TH,TD,TW/2,TH/2,0],[TW,.01,TD,0,.005,0]])mesh(new THREE.BoxGeometry(w,h,d),mAcr,x,y,z,scene,false);
+const water=mesh(new THREE.BoxGeometry(TW-.02,WY-.01,TD-.02),phys({color:0x9cc6d6,roughness:.05,transparent:true,opacity:.22,envMapIntensity:.6,depthWrite:false}),0,.005+(WY-.01)/2,0,scene,false);
+const filmU={tm:{value:0},hole:{value:new THREE.Vector3(0,0,0)}};
+const film=mesh(new THREE.PlaneGeometry(TW-.02,TD-.02,1,1),new THREE.ShaderMaterial({uniforms:filmU,transparent:true,
+ vertexShader:`varying vec2 vP;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+ fragmentShader:`uniform float tm;uniform vec3 hole;varying vec2 vP;${MARBLE}
+ void main(){float g;vec3 c=marble(vP*7.,tm,g);float d=length(vP-hole.xy);float a=smoothstep(hole.z-.01,hole.z+.012,d);
+  c*=.75+.25*g;gl_FragColor=vec4(pow(c,vec3(2.2))*.9,.97*a);}`}),0,WY+.001,0,scene,false);film.rotation.x=-Math.PI/2;
+// ---------------- the vase: dull grey clay until the coat line passes over it ----------------
+const prof=[[0,0],[.05,0],[.056,.008],[.075,.05],[.09,.11],[.088,.16],[.07,.21],[.045,.25],[.036,.275],[.042,.295],[.05,.305],[.045,.31],[.034,.3]].map(([r,y])=>V2(r,y));
+const vgeo=new THREE.LatheGeometry(prof,80);
+const coatU={coat:{value:-1},tm:{value:0}};
+const mVase=std({color:0x8b8780,roughness:.85,metalness:0,envMapIntensity:.8});
+mVase.onBeforeCompile=sh=>{Object.assign(sh.uniforms,coatU);
+ sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vObj;').replace('#include <begin_vertex>','#include <begin_vertex>\nvObj=position;');
+ sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float coat;uniform float tm;varying vec3 vObj;\n'+MARBLE)
+  .replace('#include <color_fragment>','#include <color_fragment>\nfloat gld=0.;float cov=smoothstep(coat+.004,coat-.004,vObj.y);vec3 mc=marble(vec2(atan(vObj.z,vObj.x)*.55,vObj.y*3.2)*2.2+vec2(3.1,.7),2.,gld);diffuseColor.rgb=mix(diffuseColor.rgb,pow(mc,vec3(2.2)),cov);')
+  .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,mix(.12,.25,gld),cov);')
+  .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,gld,cov);')};
+const vase=grp(0,0,0);mesh(vgeo,mVase,0,0,0,vase);mesh(new THREE.CircleGeometry(.03,32),std({color:0x0b0b0d,roughness:.9}),0,.298,0,vase).rotation.x=-Math.PI/2;
+const rod=mesh(new THREE.CylinderGeometry(.006,.006,1.2,12),std({color:0x9aa0a6,metalness:1,roughness:.3}),0,.88,0,vase);   // dipping rod in the mouth
+// vase base height over time (s -> y)
+const KEYS=[[0,.5],[T.dip,.37],[T.deep,.035],[T.rise,.035],[T.out,.6]];
+function baseY(t){for(let i=0;i<KEYS.length-1;i++){const[a,ya]=KEYS[i],[b,yb]=KEYS[i+1];if(t<b)return ya+(yb-ya)*eio((t-a)/(b-a))}return .6}
+const DRIP=[];for(let i=0;i<10;i++){const m=mesh(new THREE.SphereGeometry(.004,10,6),phys({color:0xdde8ee,roughness:.02,transparent:true,opacity:.6,envMapIntensity:1.5}),0,0,0,scene,false);m.visible=false;DRIP.push(m)}
+const SPK=[];for(let i=0;i<14;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowT,color:new THREE.Color(3.2,2.5,1.1),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));s.visible=false;scene.add(s);SPK.push(s)}
+
+// ---------------- Euro Eddie ----------------
+const EDC=cv(512,512,()=>{});const EDT=tex(EDC);EDT.center.set(.5,.5);EDT.rotation=Math.PI/2;
+{const g=EDC.getContext('2d'),w=512,c=256,r=256;const gr=g.createRadialGradient(c*.78,c*.68,10,c,c,r);gr.addColorStop(0,'#fff0c0');gr.addColorStop(.55,'#f2cf78');gr.addColorStop(1,'#c99a34');g.fillStyle=gr;g.fillRect(0,0,w,w);
+ g.strokeStyle='#e8b54a';g.lineWidth=28;g.beginPath();g.arc(c,c,r*.93,0,7);g.stroke();const ink='#5a3a0a';g.fillStyle=ink;g.font='700 70px Grot';g.textAlign='center';g.textBaseline='middle';g.fillText('€',c,c-r*.55);
+ for(const s of[-1,1]){g.beginPath();g.arc(c+s*r*.3,c-r*.07,r*.11,0,7);g.fill()}g.beginPath();g.moveTo(c-r*.3,c+r*.2);g.quadraticCurveTo(c,c+r*.78,c+r*.3,c+r*.2);g.closePath();g.fill();EDT.needsUpdate=true}
+const ER=.07;const eL=new THREE.SpotLight(0xfff2dc,0,0,.35,.6,2);eL.position.set(.3,1.3,3.2);scene.add(eL,eL.target);const eddie=grp(0,0,0);const eSpin=grp(0,0,0,eddie);eddie.visible=false;
+{const mG=std({color:0xe9b956,metalness:1,roughness:.26,envMapIntensity:1.0}),mF=std({color:0xe8dcc4,metalness:.3,roughness:.55,map:EDT,envMapIntensity:.5,emissive:0x2a1c04,emissiveIntensity:.5});
+ const geo=new THREE.CylinderGeometry(ER,ER,.012,64);geo.rotateX(Math.PI/2);const m=new THREE.Mesh(geo,[mG,mF,mG]);m.castShadow=true;eSpin.add(m)}
+// ---------------- render ----------------
+const C0=[V(0,1.3,1.55),V(0,.5,0)],C1=[V(.16,.78,1.25),V(0,.28,0)],C2=[V(0,.95,1.5),V(0,.6,0)];
+const be=document.getElementById('big'),tg=document.getElementById('tag'),qe=document.getElementById('q');
+window.renderAt=function(t){
+ const y=baseY(t);vase.position.set(0,y,0);
+ let maxc=-1;for(let s=0;s<=t;s+=1/60)maxc=Math.max(maxc,WY-baseY(s));coatU.coat.value=Math.min(.33,maxc);coatU.tm.value=t;filmU.tm.value=t;
+ const sp=t-T.spin;vase.rotation.set(sp>0?.18*ss(sp/.6):0,t*.15+(sp>0?ss(sp/2.2)*Math.PI*2:0),0);
+ // the film opens where the vase goes through and stays open
+ const inR=y<WY&&y+.31>WY?(()=>{const u=WY-y;let r=.05;for(let i=0;i<prof.length-1;i++)if(u>=prof[i].y&&u<=prof[i+1].y)r=prof[i].x+(prof[i+1].x-prof[i].x)*(u-prof[i].y)/(prof[i+1].y-prof[i].y);return r})():0;
+ filmU.hole.value.set(0,0,Math.max(t>T.dip?.095*ss((t-T.dip)/.8):0,inR+.008));
+ // drips after it comes out
+ DRIP.forEach((d,i)=>{const t0=T.out-.3+i*.22;const a=t-t0;d.visible=a>0&&a<.5;if(!d.visible)return;const ang=hash(i,1)*6.3,r=.03+.03*hash(i,2);d.position.set(Math.cos(ang)*r,y-.002-1.5*a*a,Math.sin(ang)*r)});
+ SPK.forEach((s,i)=>{const t0=T.spin+.2+i*.12;const a=t-t0;s.visible=a>0&&a<.45;if(!s.visible)return;const ang=hash(i,4)*6.3;s.position.set(Math.cos(ang)*.1,y+.05+.22*hash(i,5),Math.sin(ang)*.1+.02);s.scale.setScalar(.035*(1-a/.45)+.004);s.material.opacity=1-a/.45});
+ goldL.position.set(.15,y+.2,.3);goldL.intensity=sp>0?.12*ss(sp/.5):0;
+ // Eddie pops up beside the tank
+ const ea=t-T.eddie;eddie.visible=ea>0;eL.intensity=0;if(eddie.visible){const kk=eob(clamp(ea/.45));eddie.scale.setScalar(Math.max(.001,kk));eddie.position.set(-.2,.48+.12*kk+.008*Math.sin(ea*4),.12);eL.target.position.copy(eddie.position);eL.intensity=5*kk;
+  eSpin.rotation.y=.3+(1-ss(ea/.6))*Math.PI*4;eSpin.rotation.x=-.1;eSpin.rotation.z=Math.sin(ea*3)*.07*(ea>.6?1:0)}
+ // camera: overhead-ish to see the swirl, low and close for the dip, up to the shiny vase
+ let p=C0[0].clone(),look=C0[1].clone();const k1=ss((t-T.dip+.6)/1.4);p.lerp(C1[0],k1);look.lerp(C1[1],k1);
+ const k2=ss((t-T.rise)/(T.out-T.rise+.4));p.lerp(C2[0],k2);look.lerp(C2[1],k2);
+ camera.position.copy(p);camera.lookAt(look);camera.updateMatrixWorld();scene.updateMatrixWorld(true);
+ // overlays: price pill follows the vase (grey EUR 4, then gold EUR 640)
+ be.style.opacity=t<T.msg-.2?1:1-clamp((t-T.msg+.2)/.2);
+ tg.style.left=(W/2-200)+'px';tg.style.top='470px';
+ const gold=t>=T.tag;tg.firstChild.textContent=gold?'€640':'€4';tg.className=gold?'g':'';tg.style.opacity=(t<T.dip-.3||gold)&&t<T.len?1:0;
+ tg.style.transform=`scale(${gold?.7+.3*eob(clamp((t-T.tag)/.35)):1})`;
+ const ma=t-T.msg;qe.style.opacity=ma<0?0:clamp(ma/.15);qe.style.transform=`scale(${ma<0?1:.85+.15*eob(clamp(ma/.35))})`;
+ const hd=ma-.6;document.getElementById('handle').style.opacity=hd<0?0:clamp(hd/.2);
+ document.getElementById('flash').style.opacity=gold&&t-T.tag<.1?.35*(1-(t-T.tag)/.1):0;
+ grade.uniforms.time.value=t;renderer.shadowMap.needsUpdate=true;composer.render()};
+
+// ---------------- post ----------------
+const rt=new THREE.WebGLRenderTarget(W,H,{type:THREE.HalfFloatType,samples:4});
+const composer=new EffectComposer(renderer,rt);composer.setPixelRatio(1);composer.setSize(W,H);
+composer.addPass(new RenderPass(scene,camera));
+composer.addPass(new ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);c.rgb=clamp(c.rgb,0.,40.);if(any(isnan(c.rgb))||any(isinf(c.rgb)))c.rgb=vec3(0.);gl_FragColor=c;}`}));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W/2,H/2),.3,.5,.92));
+composer.addPass(new OutputPass());
+const grade=new ShaderPass({uniforms:{tDiffuse:{value:null},time:{value:0}},
+ vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform sampler2D tDiffuse;uniform float time;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;vec2 d=vUv-.5;d.x*=.56;c*=1.-smoothstep(.35,1.,length(d)*1.3)*.45;c+=(h(vUv*vec2(1080.,1920.)+fract(time*7.3)*91.)-.5)*.025;gl_FragColor=vec4(c,1.);}`});
+composer.addPass(grade);
+window.ready=true;
+</script></body></html>
