@@ -104,7 +104,7 @@ const FACE=cv(256,256,(g,w,h)=>{const c=128;const gr=g.createRadialGradient(c*.8
  g.strokeStyle='#c9952e';g.lineWidth=14;g.beginPath();g.arc(c,c,c*.86,0,7);g.stroke();g.fillStyle='#a87522';g.font='700 130px Grot';g.textAlign='center';g.textBaseline='middle';g.fillText('€',c,c+6)});
 const FT=tex(FACE);FT.center.set(.5,.5);FT.rotation=Math.PI/2;const mFace=std({map:FT,metalness:.85,roughness:.3,envMapIntensity:1.0});
 const coinGeo=new THREE.CylinderGeometry(CR,CR,.006,28);coinGeo.rotateX(Math.PI/2);
-const NC=SIM.spawns.length;const coins=new THREE.InstancedMesh(coinGeo,[mGold,mFace,mFace],Math.max(1,NC));coins.castShadow=true;scene.add(coins);
+const NC=SIM.spawns.length;const coins=new THREE.InstancedMesh(coinGeo,[mGold,mFace,mFace],Math.max(1,NC));coins.castShadow=true;coins.frustumCulled=false;scene.add(coins);
 const FLY=.42;
 function coinPos(i,t){const s=SIM.spawns[i],sl=SLOTS[s.slot],a=clamp((t-s.t)/FLY);const p0=V(s.x,s.y,0),p2=V(sl.x+(hash(i,20)-.5)*.008,sl.y+(hash(i,21)-.5)*.006,sl.z),p1=V((s.x+sl.x)/2+(hash(i,1)-.5)*.1,Math.max(s.y,sl.y)+.1,0);
  const e=a*a*(3-2*a)*.4+a*.6,u=1-e;return{p:V(u*u*p0.x+2*u*e*p1.x+e*e*p2.x,u*u*p0.y+2*u*e*p1.y+e*e*p2.y,u*u*p0.z+2*u*e*p1.z+e*e*p2.z).add(RC),a}}
