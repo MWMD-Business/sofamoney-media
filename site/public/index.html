@@ -1,0 +1,1060 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sofa Money | There's money in your sofa</title>
+<meta name="description" content="Scan a room and Sofa Money's AI shows what your stuff could sell for. Track every subscription, get your ads written in one tap and level up from Couch Potato to Sofa Millionaire.">
+<meta property="og:title" content="Sofa Money | There's money in your sofa">
+<meta property="og:description" content="AI room scan, one-tap listings and a subscription slayer. Coming soon to iPhone and Android.">
+<meta name="theme-color" content="#0D1A14">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='54' fill='%23F2C14E'/%3E%3Ccircle cx='60' cy='60' r='40' fill='none' stroke='%23B8892A' stroke-width='6'/%3E%3Ctext x='60' y='78' text-anchor='middle' font-family='Arial' font-weight='700' font-size='52' fill='%230D1A14'%3E€%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{
+  --bg:#0D1A14; --bg2:#0A140F; --card:#15281F; --card2:#1B3328; --line:#24402F; --line2:#2F5240;
+  --gold:#F2C14E; --gold-hi:#FFDC85; --gold-ink:#7A5410; --gold-deep:#B8892A;
+  --text:#EEF3EC; --mute:#A9BBB0; --dim:#7D9285;
+  --mint:#7BE0A6; --mint-ink:#0F5A35; --red:#FF7B72; --red-bg:#3A1C1A; --blue:#8FB2FF;
+  --f-d:"Space Grotesk",system-ui,sans-serif; --f-b:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --f-m:"JetBrains Mono",ui-monospace,monospace;
+  --ease:cubic-bezier(.22,1,.36,1); --spring:cubic-bezier(.34,1.56,.64,1);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:400 17px/1.6 var(--f-b);-webkit-font-smoothing:antialiased;overflow-x:clip}
+::selection{background:var(--gold);color:var(--bg)}
+img,svg{display:block;max-width:100%}
+a{color:var(--gold)}
+button{font-family:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:8px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{width:100%;max-width:1220px;margin-inline:auto;padding-inline:max(18px,env(safe-area-inset-left,0px))}
+html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}
+.grain{position:fixed;inset:0;z-index:100;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:80;background:linear-gradient(90deg,var(--mint),var(--gold));transform-origin:0 50%;transform:scaleX(0)}
+.cursor{position:fixed;left:0;top:0;width:340px;height:340px;margin:-170px 0 0 -170px;border-radius:50%;pointer-events:none;z-index:1;background:radial-gradient(circle,rgba(242,193,78,.10),transparent 65%);transition:opacity .3s;opacity:0}
+
+/* shared */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 26px;border-radius:999px;border:2px solid var(--gold);background:var(--gold);color:var(--bg);font:700 16px/1 var(--f-b);text-decoration:none;white-space:nowrap;cursor:pointer;transition:transform .35s var(--spring),box-shadow .35s var(--ease),background-color .25s,color .25s}
+.btn:hover{box-shadow:0 6px 0 var(--mint),0 18px 40px -12px rgba(242,193,78,.5)}
+.btn:active{scale:.97}
+.btn.line{background:transparent;color:var(--text);border-color:var(--line2)}
+.btn.line:hover{border-color:var(--gold);box-shadow:none}
+.btn.sm{min-height:44px;padding:0 18px;font-size:15px}
+.btn .arr{transition:transform .25s}.btn:hover .arr{transform:translateX(4px)}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;margin:0;font:700 12.5px/1.3 var(--f-m);letter-spacing:.14em;text-transform:uppercase;color:var(--mint)}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--gold)}
+h1,h2,h3{font-family:var(--f-d);margin:0;text-wrap:balance}
+h2{margin-top:14px;font-weight:700;font-size:clamp(36px,4.8vw,64px);line-height:1;letter-spacing:-.035em}
+.lede2{max-width:38rem;margin:18px 0 0;color:var(--mute);font-size:clamp(16px,1.3vw,19px)}
+.ex{display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;background:rgba(242,193,78,.14);color:var(--gold);font:700 10.5px/1.2 var(--f-m);letter-spacing:.08em;text-transform:uppercase;vertical-align:middle}
+.sec{position:relative;padding-block:clamp(84px,11vw,140px)}
+.alt{background:var(--bg2);border-block:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:90;display:flex;align-items:center;gap:12px;max-width:min(92vw,520px);padding:12px 18px 12px 12px;border-radius:18px;background:var(--card2);border:1px solid var(--line2);box-shadow:0 20px 50px -12px rgba(0,0,0,.6);font-weight:600;font-size:15px;transform:translate(-50%,160%);opacity:0;transition:transform .5s var(--spring),opacity .3s}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.toast .mini-eddie{flex:none;width:36px;height:36px}
+
+/* nav */
+.nav{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;right:12px;z-index:60;display:flex;justify-content:center;pointer-events:none}
+.nav-in{pointer-events:auto;width:100%;max-width:1180px;display:flex;align-items:center;gap:10px;padding:7px 7px 7px 14px;border-radius:999px;background:rgba(13,26,20,.72);border:1px solid var(--line);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);transition:background-color .3s,box-shadow .3s}
+.nav.scrolled .nav-in{background:rgba(13,26,20,.92);box-shadow:0 16px 40px -20px rgba(0,0,0,.7)}
+.logo{display:inline-flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font:700 20px/1 var(--f-d);letter-spacing:-.02em;white-space:nowrap;background:none;border:0;padding:0;cursor:pointer}
+.logo svg{width:34px;height:34px;transition:transform .7s var(--spring)}
+.logo:hover svg{transform:rotate(-14deg) scale(1.08)}
+.logo b{color:var(--gold)}
+.links{display:flex;gap:2px;margin-left:auto}
+.links a{padding:11px 14px;border-radius:999px;color:var(--mute);font:500 15px/1 var(--f-b);text-decoration:none;transition:background-color .25s,color .25s}
+.links a:hover{background:var(--card);color:var(--text)}
+@media (max-width:920px){.links{display:none}.nav .btn{margin-left:auto}}
+
+/* hero */
+.hero{position:relative;isolation:isolate;overflow:clip;padding-top:calc(env(safe-area-inset-top,0px) + clamp(110px,15vh,160px));padding-bottom:clamp(60px,8vw,100px)}
+.hero::before{content:"";position:absolute;z-index:-1;right:-14vw;top:-20vw;width:min(80vw,1000px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(123,224,166,.14),transparent 64%)}
+.hero::after{content:"";position:absolute;z-index:-1;left:-18vw;bottom:-24vw;width:min(60vw,760px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(242,193,78,.13),transparent 62%)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
+.pill{display:inline-flex;align-items:center;gap:9px;padding:8px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line2);font:600 12.5px/1.2 var(--f-m);letter-spacing:.04em;color:var(--mute)}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--mint);animation:live 2s infinite}
+@keyframes live{0%{box-shadow:0 0 0 0 rgba(123,224,166,.6)}70%{box-shadow:0 0 0 10px rgba(123,224,166,0)}100%{box-shadow:0 0 0 0 rgba(123,224,166,0)}}
+h1{margin-top:22px;font-weight:700;font-size:clamp(52px,7.2vw,108px);line-height:.92;letter-spacing:-.05em}
+h1 .ln{display:block;overflow:hidden;padding-bottom:.06em}
+h1 .ln>span{display:block;transform:translateY(108%);animation:rise 1s var(--ease) forwards}
+h1 .ln:nth-child(2)>span{animation-delay:.12s}
+@keyframes rise{to{transform:none}}
+.hl{position:relative;display:inline-block;color:var(--gold)}
+.hl svg{position:absolute;left:-3%;bottom:-.14em;width:106%;height:.32em;overflow:visible;pointer-events:none}
+.hl path{fill:none;stroke:var(--mint);stroke-width:9;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.1s .8s var(--ease) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.lede{max-width:34rem;margin:26px 0 0;font-size:clamp(17px,1.45vw,21px);color:var(--mute)}
+.word{display:inline-block;color:var(--text);font-weight:600;transition:opacity .25s,transform .25s}
+.word.out{opacity:0;transform:translateY(-8px)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.found{display:grid;gap:6px;max-width:32rem;margin-top:28px;padding:18px 22px;border-radius:22px;background:var(--card);border:1px solid var(--line2)}
+.found-top{display:flex;justify-content:space-between;gap:10px}
+.found small{font:700 11.5px/1 var(--f-m);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.found strong{font:700 clamp(40px,4.2vw,56px)/1 var(--f-d);letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--gold)}
+.found span{font-size:14.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.fade{opacity:0;transform:translateY(16px);animation:fadeUp .9s var(--ease) forwards;animation-delay:var(--d,.3s)}
+@keyframes fadeUp{to{opacity:1;transform:none}}
+
+.stage{position:relative;justify-self:center;width:100%;max-width:620px;aspect-ratio:600/660}
+.sofa{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto;overflow:visible}
+.cush{transform-box:fill-box;transform-origin:50% 100%;transition:transform .7s var(--spring)}
+.peek{transform-box:fill-box;transform-origin:50% 50%;transition:transform .7s var(--spring)}
+.stage.lifted #cushL{transform:translate(-10px,-36px) rotate(-12deg)}
+.stage.lifted #cushR{transform:translate(10px,-36px) rotate(12deg)}
+.stage.lifted .peek{transform:translateY(-18px) scale(1.14)}
+.tags{position:absolute;left:0;right:0;top:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;padding:0 1%}
+.tag{display:inline-flex;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:2px;justify-self:start;max-width:100%;padding:9px 13px;border-radius:14px;background:var(--card2);border:1px solid var(--line2);box-shadow:0 14px 30px -18px rgba(0,0,0,.8);font:600 14px/1.25 var(--f-b);rotate:var(--r,0deg);will-change:transform}
+.tag:nth-child(even){justify-self:end}
+.tag i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--mint)}
+.tag b{font:700 13.5px/1.25 var(--f-m);color:var(--mint)}
+.tag.leak{background:var(--red-bg);border-color:#5B2A26}
+.tag.leak i{background:var(--red)}.tag.leak b{color:var(--red)}
+.coin{position:absolute;width:7.5%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 34% 30%,var(--gold-hi),var(--gold) 58%,var(--gold-deep));box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),0 8px 16px -8px rgba(0,0,0,.8);font:700 clamp(11px,1.2vw,15px)/1 var(--f-d);color:var(--gold-ink);will-change:transform}
+.land{animation:land .5s var(--spring)}
+@keyframes land{0%{scale:1.18 .78}100%{scale:1 1}}
+.eddie-wrap{position:absolute;right:-2%;top:44%;width:21%;z-index:5;cursor:pointer;background:none;border:0;padding:0}
+.eddie{width:100%;height:auto;overflow:visible;animation:hover 3.2s ease-in-out infinite}
+.eddie-wrap.hype .eddie{animation:hype .7s var(--spring)}
+@keyframes hover{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-10px) rotate(4deg)}}
+@keyframes hype{0%{transform:scale(1)}30%{transform:scale(1.25) rotate(-12deg)}60%{transform:scale(.92) rotate(8deg)}100%{transform:scale(1)}}
+.lid{transform-box:fill-box;transform-origin:50% 50%;animation:blink 4.6s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
+.bubble{position:absolute;right:62%;bottom:88%;width:max-content;max-width:220px;padding:10px 14px;border-radius:16px 16px 4px 16px;background:var(--gold);color:var(--bg);font:700 13.5px/1.3 var(--f-b);box-shadow:0 14px 30px -12px rgba(0,0,0,.6);transform-origin:100% 100%;transition:transform .45s var(--spring),opacity .25s;text-align:left}
+.bubble.pop{transform:scale(0);opacity:0}
+@media (max-width:960px){.hero-grid{grid-template-columns:minmax(0,1fr)}.stage{max-width:520px}}
+@media (max-width:560px){.stage{aspect-ratio:600/860}.tag{padding:7px 10px;font-size:12.5px}.tag b{font-size:12px}.eddie-wrap{top:40%;width:24%}.bubble{max-width:160px;font-size:12px}}
+
+/* marquee */
+.marquee{overflow:hidden;padding-block:16px;background:var(--gold);color:var(--bg);border-block:1px solid var(--gold-deep)}
+.track{display:flex;gap:14px;width:max-content;animation:mq 38s linear infinite}
+.marquee:hover .track{animation-play-state:paused}
+@keyframes mq{to{transform:translateX(-50%)}}
+.chip{flex:none;display:inline-flex;align-items:center;gap:8px;border:1.5px solid currentColor;background:transparent;color:inherit;border-radius:999px;padding:8px 16px;font:700 15px/1.2 var(--f-d);cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
+.chip:hover{background:var(--bg);color:var(--gold)}
+
+/* scan demo */
+.scan-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,6vw,80px);align-items:center}
+.scan-steps{display:grid;gap:10px;margin:28px 0 0;padding:0;list-style:none}
+.scan-steps li{display:flex;gap:12px;align-items:flex-start;color:var(--mute);font-size:15.5px}
+.scan-steps b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--card2);border:1px solid var(--line2);font:700 12px/1 var(--f-m);color:var(--gold)}
+.scan-ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:26px}
+.scan-total{font:700 15px/1.3 var(--f-m);color:var(--mute)}
+.scan-total strong{display:block;font:700 34px/1.1 var(--f-d);color:var(--gold);letter-spacing:-.02em}
+.viewer{position:relative;border-radius:28px;padding:12px;background:var(--card);border:1px solid var(--line2);box-shadow:0 40px 90px -50px rgba(0,0,0,.9)}
+.viewer-top{display:flex;justify-content:space-between;align-items:center;padding:4px 8px 12px;font:700 11.5px/1 var(--f-m);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.viewer-top .rec{display:inline-flex;align-items:center;gap:7px;color:var(--red)}
+.viewer-top .rec i{width:8px;height:8px;border-radius:50%;background:var(--red);animation:recb 1s steps(2) infinite}
+@keyframes recb{50%{opacity:.2}}
+.room{position:relative;aspect-ratio:16/11;border-radius:18px;overflow:hidden;background:#1A2C23}
+.room svg{width:100%;height:100%}
+.room.scanning svg{filter:saturate(.6) brightness(.85)}
+.sweep{position:absolute;left:0;right:0;top:0;height:3px;background:var(--gold);box-shadow:0 0 18px 6px rgba(242,193,78,.55),0 0 60px 20px rgba(242,193,78,.18);opacity:0;pointer-events:none}
+.grid-ov{position:absolute;inset:0;opacity:0;pointer-events:none;background-image:linear-gradient(rgba(242,193,78,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(242,193,78,.12) 1px,transparent 1px);background-size:28px 28px;transition:opacity .4s}
+.room.scanning .grid-ov{opacity:1}
+.bx{position:absolute;border:2px solid var(--gold);border-radius:10px;opacity:0;transform:scale(1.3);transition:opacity .25s,transform .45s var(--spring);pointer-events:none}
+.bx::before,.bx::after{content:"";position:absolute;width:12px;height:12px;border:3px solid var(--gold)}
+.bx::before{left:-4px;top:-4px;border-right:0;border-bottom:0;border-radius:6px 0 0 0}
+.bx::after{right:-4px;bottom:-4px;border-left:0;border-top:0;border-radius:0 0 6px 0}
+.bx.on{opacity:1;transform:none}
+.bx span{position:absolute;left:-2px;top:-34px;padding:5px 9px;border-radius:8px;background:var(--gold);color:var(--bg);font:700 11.5px/1.2 var(--f-m);white-space:nowrap}
+.bx.low span{top:auto;bottom:-34px}
+.ai-note{margin:10px 6px 2px;font:500 11.5px/1.4 var(--f-m);color:var(--dim)}
+
+/* receipt */
+.rcpt-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:start}
+.rcpt-copy{position:sticky;top:120px}
+.legend{display:flex;flex-wrap:wrap;gap:10px 18px;margin:24px 0 0;padding:0;list-style:none;font-size:15px;color:var(--mute)}
+.legend li{display:inline-flex;align-items:center;gap:8px}
+.legend i{width:12px;height:12px;border-radius:50%}
+.printer{position:relative;justify-self:center;width:100%;max-width:440px}
+.slot{position:relative;z-index:2;height:28px;border-radius:16px;background:#050A07;box-shadow:inset 0 -8px 0 #000,0 0 0 1px var(--line2);display:flex;align-items:center;justify-content:flex-end;padding:0 16px}
+.slot i{width:7px;height:7px;border-radius:50%;background:var(--mint);animation:live 1.4s infinite}
+.feed{overflow:hidden;margin-top:-12px;padding:0 20px 22px}
+.receipt{position:relative;padding:34px 24px 26px;background:#FBF8EF;font:500 13.5px/1.55 var(--f-m);color:#14201A;box-shadow:0 30px 60px -30px rgba(0,0,0,.8);will-change:transform}
+.receipt::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:12px;background:linear-gradient(-45deg,transparent 8px,#FBF8EF 0) 0 0/16px 16px repeat-x,linear-gradient(45deg,transparent 8px,#FBF8EF 0) 0 0/16px 16px repeat-x}
+.r-head{text-align:center;display:grid;gap:3px;padding-bottom:14px;border-bottom:2px dashed #CFC8B6}
+.r-head svg{width:40px;height:40px;margin:0 auto 4px}
+.r-head b{font:700 22px/1.1 var(--f-d);letter-spacing:-.01em}
+.r-head span{font-size:11.5px;color:#5D6B62}
+.r-sec{margin-top:16px;font-weight:700;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:#0F6A40}
+.r-sec.r{color:#C2372E}
+.r-row{display:flex;align-items:baseline;gap:8px;margin-top:5px}
+.r-row .d{flex:1;min-width:12px;border-bottom:2px dotted #CFC8B6;transform:translateY(-4px)}
+.r-row .v{font-variant-numeric:tabular-nums;white-space:nowrap}
+.r-row.r .v{color:#C2372E}
+.r-sub{display:flex;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px dashed #CFC8B6;font-weight:700}
+.r-total{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px;padding-top:14px;border-top:2px dashed #CFC8B6}
+.r-total b{font:700 14px/1 var(--f-m);letter-spacing:.1em}
+.r-total strong{font:700 30px/1 var(--f-d);color:#8A6212;font-variant-numeric:tabular-nums}
+.barcode{height:34px;margin:14px auto 0;width:70%;background:repeating-linear-gradient(90deg,#14201A 0 2px,transparent 2px 4px,#14201A 4px 5px,transparent 5px 8px,#14201A 8px 11px,transparent 11px 12px)}
+.r-foot{margin-top:12px;text-align:center;font-size:11.5px;color:#5D6B62;display:grid;gap:2px}
+
+/* stats */
+.stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px);margin-top:44px}
+.stat{display:grid;gap:12px;align-content:start;padding-top:22px;border-top:1px solid var(--line2)}
+.stat strong{font:700 clamp(50px,6.2vw,88px)/.95 var(--f-d);letter-spacing:-.05em;font-variant-numeric:tabular-nums;color:var(--mint)}
+.stat:nth-child(2) strong{color:var(--gold)}.stat:nth-child(3) strong{color:var(--red)}
+.stat p{margin:0;max-width:22rem;font-size:16.5px;color:var(--mute)}
+.stat cite{font:500 12px/1.5 var(--f-m);font-style:normal;color:var(--dim)}
+.stat cite a{color:var(--blue)}
+
+/* phone tour */
+.tour{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,90px);margin-top:20px}
+.step{display:flex;flex-direction:column;justify-content:center;gap:14px;min-height:74vh;padding-block:6vh;transition:opacity .45s}
+.tour-js .step{opacity:.3}.tour-js .step.on{opacity:1}
+.step .n{font:700 12.5px/1 var(--f-m);letter-spacing:.12em;color:var(--gold)}
+.step h3{font-weight:700;font-size:clamp(30px,3.3vw,46px);line-height:1;letter-spacing:-.03em}
+.step p{margin:0;max-width:30rem;color:var(--mute)}
+.mini{display:none}
+.phone-wrap{position:sticky;top:92px;height:min(78vh,720px);display:grid;place-items:center}
+.phone{position:relative;height:100%;aspect-ratio:9/19;max-width:100%;padding:11px;border-radius:48px;background:#050A07;box-shadow:0 0 0 1px var(--line2),0 50px 100px -50px rgba(0,0,0,.95)}
+.phone::before{content:"";position:absolute;z-index:3;top:20px;left:50%;width:28%;height:20px;margin-left:-14%;border-radius:20px;background:#050A07}
+.screen{position:relative;height:100%;overflow:hidden;border-radius:38px;background:var(--bg)}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;gap:9px;padding:48px 14px 16px;opacity:0;transform:translateY(16px) scale(.98);transition:opacity .45s,transform .7s var(--ease)}
+.scr.on{opacity:1;transform:none}
+.s-title{margin:0;font:700 19px/1.1 var(--f-d)}
+.s-lab{font:700 10px/1.2 var(--f-m);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.cam{position:relative;flex:1;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,#243B30,#1A2C23)}
+.cam .o{position:absolute;border-radius:6px;background:#3B574A}
+.cam .b2{position:absolute;border:2px solid var(--gold);border-radius:8px}
+.cam .pt{position:absolute;padding:4px 7px;border-radius:7px;background:var(--gold);color:var(--bg);font:700 9.5px/1.2 var(--f-m);white-space:nowrap}
+.cam .sw{position:absolute;left:0;right:0;height:2px;background:var(--gold);box-shadow:0 0 14px 4px rgba(242,193,78,.5);animation:camsw 2.6s ease-in-out infinite}
+@keyframes camsw{0%{top:4%}50%{top:94%}100%{top:4%}}
+.shut{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:16px;background:var(--card);font-size:12.5px;font-weight:600}
+.shut i{width:38px;height:38px;border-radius:50%;border:4px solid var(--gold);box-shadow:inset 0 0 0 3px var(--card);background:var(--gold)}
+.it{display:flex;align-items:center;gap:10px;padding:10px 11px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:12.5px}
+.it .ic{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--card2);font-size:16px}
+.it .g{flex:1;min-width:0}.it b{display:block;font-weight:700}.it small{color:var(--dim);font-size:11px}
+.it em{font-style:normal;font:700 10px/1 var(--f-m);padding:5px 8px;border-radius:999px;background:rgba(123,224,166,.14);color:var(--mint)}
+.it em.gd{background:rgba(242,193,78,.16);color:var(--gold)}
+.it em.rd{background:var(--red-bg);color:var(--red)}
+.ad{padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:12px;color:var(--mute);display:grid;gap:6px}
+.ad b{color:var(--text);font-size:13.5px}
+.mk{display:flex;flex-wrap:wrap;gap:6px}
+.mk span{padding:6px 9px;border-radius:999px;background:var(--card2);border:1px solid var(--line2);font:600 10.5px/1 var(--f-b)}
+.mk span.on{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.goal{padding:12px;border-radius:16px;background:linear-gradient(135deg,#2A2410,var(--card));border:1px solid #4A3D18;display:grid;gap:7px}
+.goal b{font:700 24px/1 var(--f-d);color:var(--gold)}
+.bar{height:9px;border-radius:999px;background:var(--card2);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--mint),var(--gold))}
+.scr-note{margin-top:auto;text-align:center;font:500 10px/1.3 var(--f-m);color:var(--dim)}
+
+/* subs */
+.subs{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);gap:24px;align-items:start;margin-top:40px}
+.sublist{margin:0;padding:0;list-style:none;border:1px solid var(--line2);border-radius:26px;overflow:hidden;background:var(--card)}
+.sub{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--line);transition:background-color .3s}
+.sub:last-child{border-bottom:0}
+.sub .ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:#fff;font:700 16px/1 var(--f-d);background:var(--c,var(--mint-ink))}
+.sub .nm{font-weight:700;line-height:1.3}
+.sub .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:3px;font-size:13.5px;color:var(--dim)}
+.badge{display:inline-flex;padding:4px 8px;border-radius:999px;font:700 10.5px/1.1 var(--f-m)}
+.badge.red{background:var(--red-bg);color:var(--red)}.badge.gold{background:rgba(242,193,78,.14);color:var(--gold)}.badge.blue{background:rgba(143,178,255,.14);color:var(--blue)}
+.price{font:700 15px/1 var(--f-m);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sub.cut{background:rgba(255,123,114,.06)}
+.sub.cut .price{color:var(--red);text-decoration:line-through}
+.tg{position:relative;display:inline-flex;align-items:center;gap:8px;cursor:pointer;font:600 13px/1 var(--f-b);color:var(--dim)}
+.tg input{position:absolute;opacity:0;width:1px;height:1px}
+.tg .sw{position:relative;width:46px;height:28px;border-radius:999px;background:var(--line2);transition:background-color .3s}
+.tg .sw::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4);transition:transform .35s var(--spring)}
+.tg input:checked+.sw{background:var(--red)}
+.tg input:checked+.sw::after{transform:translateX(18px)}
+.tg input:focus-visible+.sw{outline:3px solid var(--gold);outline-offset:3px}
+.tg .lab::before{content:"Keep"}
+.tg input:checked~.lab::before{content:"Slay";color:var(--red)}
+.summary{position:sticky;top:104px;display:grid;gap:16px;padding:26px;border-radius:26px;background:linear-gradient(160deg,#1E2A12,var(--card) 70%);border:1px solid #4A3D18}
+.summary small{font:700 11.5px/1.3 var(--f-m);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.summary .tot{font:700 32px/1 var(--f-d);font-variant-numeric:tabular-nums}
+.summary .tot span{font:500 15px/1.4 var(--f-b);color:var(--mute)}
+.summary .yr{margin:-8px 0 0;font:700 14.5px/1.3 var(--f-m);color:var(--mute)}
+.summary .save{font:700 clamp(44px,4vw,56px)/1 var(--f-d);letter-spacing:-.04em;color:var(--gold);font-variant-numeric:tabular-nums}
+.summary hr{width:100%;height:1px;margin:0;border:0;background:var(--line2)}
+.summary p{margin:0;font-size:15px;color:var(--mute)}
+.slayer{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--bg);border:1px solid var(--line2);font-size:14px;color:var(--mute);transition:border-color .3s,color .3s}
+.slayer.got{border-color:var(--gold);color:var(--text)}
+.slayer .bd{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--card2);font-size:17px;filter:grayscale(1);transition:filter .3s,transform .5s var(--spring)}
+.slayer.got .bd{filter:none;transform:rotate(360deg) scale(1.1);background:var(--gold)}
+
+/* game */
+.game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start;margin-top:40px}
+.rank-card{padding:28px;border-radius:28px;background:var(--card);border:1px solid var(--line2);display:grid;gap:18px;position:relative;overflow:hidden}
+.rank-card::after{content:"";position:absolute;inset:-50%;background:linear-gradient(115deg,transparent 45%,rgba(242,193,78,.08) 50%,transparent 55%);animation:sheen 6s ease-in-out infinite;pointer-events:none}
+@keyframes sheen{0%,55%{transform:translateX(-50%)}85%,100%{transform:translateX(50%)}}
+.rank-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.rank-name{font:700 clamp(28px,3vw,38px)/1 var(--f-d);letter-spacing:-.02em;color:var(--gold);transition:transform .4s var(--spring)}
+.rank-name.up{animation:rankup .7s var(--spring)}
+@keyframes rankup{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+.streak{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:#2C1A0E;border:1px solid #5A3416;font:700 14px/1 var(--f-m);color:#FFA463}
+.streak .fl{display:inline-block;animation:flick 1.2s ease-in-out infinite}
+@keyframes flick{0%,100%{transform:scale(1) rotate(-4deg)}50%{transform:scale(1.15) rotate(4deg)}}
+.xp-bar{height:16px;border-radius:999px;background:var(--bg);border:1px solid var(--line2);overflow:hidden}
+.xp-bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--mint),var(--gold));transition:width .7s var(--ease)}
+.xp-txt{display:flex;justify-content:space-between;font:600 12.5px/1 var(--f-m);color:var(--dim)}
+.ladder{display:flex;gap:6px;flex-wrap:wrap}
+.ladder span{padding:7px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line2);font:600 12px/1 var(--f-b);color:var(--dim);transition:all .4s}
+.ladder span.done{background:rgba(123,224,166,.12);border-color:var(--mint);color:var(--mint)}
+.ladder span.now{background:var(--gold);border-color:var(--gold);color:var(--bg)}
+.missions{display:grid;gap:10px}
+.mission{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border-radius:18px;background:var(--bg);border:1px solid var(--line2);cursor:pointer;text-align:left;font:600 15px/1.3 var(--f-b);transition:border-color .25s,transform .2s}
+.mission:hover{border-color:var(--gold)}
+.mission:active{transform:scale(.98)}
+.mission .ic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--card2);font-size:18px}
+.mission em{margin-left:auto;font-style:normal;font:700 12px/1 var(--f-m);color:var(--gold);white-space:nowrap}
+.mission.did{opacity:.55}
+.mission.did em::after{content:" ✓"}
+.badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.bdg{perspective:800px}
+.bdg>div{position:relative;display:grid;place-items:center;gap:6px;padding:18px 10px;border-radius:20px;background:var(--card);border:1px solid var(--line2);text-align:center;transition:transform .7s var(--spring),border-color .3s}
+.bdg .em{font-size:30px;filter:grayscale(1) brightness(.5);transition:filter .4s}
+.bdg b{font:700 13px/1.2 var(--f-d)}
+.bdg small{font:600 10.5px/1.2 var(--f-m);color:var(--dim)}
+.bdg.got>div{border-color:var(--gold);transform:rotateY(360deg);background:linear-gradient(160deg,#2A2410,var(--card))}
+.bdg.got .em{filter:none}
+.burst{position:fixed;width:16px;height:16px;border-radius:50%;pointer-events:none;z-index:95;background:radial-gradient(circle at 34% 30%,var(--gold-hi),var(--gold) 58%,var(--gold-deep))}
+
+/* plans */
+.plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:40px;max-width:940px}
+.plan{position:relative;display:flex;flex-direction:column;gap:16px;padding:30px;border-radius:28px;background:var(--card);border:1px solid var(--line2);overflow:hidden;transition:transform .4s var(--spring)}
+.plan:hover{transform:translateY(-6px)}
+.plan.gold{border:2px solid var(--gold);background:linear-gradient(170deg,#2A2410,var(--card) 60%)}
+.plan h3{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700;font-size:28px}
+.plan h3 span{padding:5px 10px;border-radius:999px;background:var(--gold);color:var(--bg);font:700 10.5px/1 var(--f-m);letter-spacing:.1em;text-transform:uppercase}
+.amt{font:700 48px/1 var(--f-d);letter-spacing:-.04em}
+.amt small{font:500 15px/1 var(--f-b);letter-spacing:0;color:var(--mute)}
+.plan p.who{margin:0;color:var(--mute);font-size:15.5px}
+.plan ul{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.plan li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.4}
+.plan li::before{content:"";flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;background:var(--mint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230D1A14' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/12px no-repeat}
+.plan.gold li::before{background-color:var(--gold)}
+.plan .btn{margin-top:auto;width:100%}
+.themes{display:flex;gap:8px;margin-top:2px}
+.themes button{width:32px;height:32px;border-radius:50%;border:2px solid var(--line2);cursor:pointer;transition:transform .3s var(--spring),border-color .2s}
+.themes button:hover,.themes button[aria-pressed="true"]{transform:scale(1.15);border-color:var(--gold)}
+.plans-note{margin:22px 0 0;font:500 12.5px/1.5 var(--f-m);color:var(--dim)}
+
+/* waitlist + share */
+.share{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,90px);align-items:center}
+.wform{display:grid;gap:14px;margin-top:28px;max-width:32rem}
+.wform .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.wform label{display:grid;gap:6px;font:700 11.5px/1.3 var(--f-m);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.wform input,.wform select{width:100%;min-height:52px;padding:0 16px;border-radius:16px;border:1.5px solid var(--line2);background:var(--card);color:var(--text);font:500 16px var(--f-b);letter-spacing:0;text-transform:none;transition:border-color .2s,box-shadow .2s}
+.wform input:focus,.wform select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(242,193,78,.18)}
+.wform .check{display:flex;gap:10px;align-items:flex-start;font:500 14px/1.45 var(--f-b);letter-spacing:0;text-transform:none;color:var(--mute)}
+.wform .check input{width:20px;min-height:20px;height:20px;margin-top:2px;accent-color:var(--gold)}
+.hp{position:absolute;left:-9999px}
+.status{padding:14px 16px;border-radius:14px;background:var(--card2);border:1px solid var(--line2);font-size:15px}
+.scard{justify-self:center;width:100%;max-width:400px;aspect-ratio:4/5;display:flex;flex-direction:column;justify-content:space-between;padding:30px;border-radius:34px;background:var(--gold);color:var(--bg);box-shadow:0 40px 90px -46px rgba(0,0,0,.9);transition:background-color .45s,color .45s,transform .2s;rotate:-2deg;transform-style:preserve-3d}
+.scard[data-style="forest"]{background:var(--card2);color:var(--text);border:1px solid var(--line2)}
+.scard[data-style="mint"]{background:var(--mint);color:var(--bg)}
+.scard .top{display:flex;align-items:center;justify-content:space-between;font:700 18px/1 var(--f-d)}
+.scard .top svg{width:44px;height:44px}
+.scard .k{font:700 14px/1.2 var(--f-m);letter-spacing:.1em;text-transform:uppercase}
+.scard .v{margin-top:8px;font:700 clamp(58px,7.2vw,92px)/.9 var(--f-d);letter-spacing:-.06em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.scard .w{font-size:17px;line-height:1.4;margin:10px 0 0}
+.scard .tagline{font:700 12.5px/1.3 var(--f-m)}
+.sctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.money-in{display:flex;align-items:center;gap:6px;padding:0 16px;border-radius:16px;border:1.5px solid var(--line2);background:var(--card);font:700 24px/1 var(--f-d);max-width:180px}
+.money-in input{width:100%;min-width:0;height:52px;border:0;outline:0;background:transparent;font:700 24px/1 var(--f-d);color:var(--text)}
+.sw-c{width:36px;height:36px;border-radius:50%;border:2px solid var(--line2);cursor:pointer}
+.sw-c[aria-pressed="true"]{border-color:var(--text);transform:scale(1.1)}
+
+/* faq */
+.faq-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(32px,6vw,90px);align-items:start}
+.faq details{border-bottom:1px solid var(--line2)}
+.faq details:first-child{border-top:1px solid var(--line2)}
+.faq summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0;cursor:pointer;font:700 clamp(18px,1.6vw,21px)/1.3 var(--f-d)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--card2);color:var(--gold);font:500 22px/1 var(--f-d);transition:transform .35s var(--spring)}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq .a{max-width:44rem;padding:0 0 22px;color:var(--mute)}
+.faq .a p{margin:0}
+
+/* project 307 */
+.p307{background:#000;color:#fff;padding-block:48px;font-family:var(--f-m);border-top:1px solid #1a1a1a}
+.p307-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px}
+.p307 .k{font-size:12px;letter-spacing:.2em;color:#FF3B30}
+.p307 p{margin:8px 0 14px;font-size:16px;line-height:1.5}
+.handles{display:flex;flex-wrap:wrap;gap:10px}
+.handle{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid #fff;border-radius:999px;color:#fff;text-decoration:none;font-weight:700;font-size:14px;transition:background .2s,color .2s}
+.handle:hover{background:#fff;color:#000}
+.handle.g{border-color:var(--gold);color:var(--gold)}.handle.g:hover{background:var(--gold);color:#000}
+.handle.r{border-color:#FF3B30;color:#FF3B30}.handle.r:hover{background:#FF3B30;color:#000}
+.stamp{flex:none;width:120px;height:120px;border-radius:50%;border:4px solid #FF3B30;color:#FF3B30;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 2.1rem/1 var(--f-m);background:transparent;cursor:pointer;transform:rotate(-12deg);transition:transform .6s var(--spring)}
+.stamp small{font-size:.58rem;letter-spacing:.2em;margin-top:5px}
+.stamp:hover{transform:rotate(0) scale(1.05)}
+.stamp.slam{animation:slam .5s var(--spring)}
+@keyframes slam{0%{transform:scale(1.6) rotate(-30deg);opacity:0}100%{transform:rotate(-12deg);opacity:1}}
+
+/* footer */
+.foot{overflow:clip;background:var(--gold);color:var(--bg);padding-block:clamp(70px,10vw,120px) calc(env(safe-area-inset-bottom,0px) + 40px)}
+.wordmark{display:flex;justify-content:center;margin:0;font:700 min(15vw,228px)/.86 var(--f-d);letter-spacing:-.06em;white-space:nowrap;overflow:clip;padding-bottom:.06em}
+.wordmark span{display:inline-block;transition:transform .4s var(--spring)}
+.wordmark span:hover{transform:translateY(-12%) rotate(-6deg)}
+.foot-tag{margin:18px 0 0;text-align:center;font:700 15px/1.4 var(--f-m);letter-spacing:.08em}
+.foot-row{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:24px;margin-top:56px;padding-top:28px;border-top:2px solid rgba(13,26,20,.2);font-size:14.5px}
+.foot-row p{margin:0;max-width:36rem}
+.foot a{color:var(--bg);font-weight:700}
+.srcs{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+
+@media (max-width:960px){
+  .rcpt-grid,.share,.faq-grid,.subs,.scan-grid,.game{grid-template-columns:minmax(0,1fr)}
+  .rcpt-copy,.summary{position:static}
+  .stats-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:899px){
+  .tour{grid-template-columns:minmax(0,1fr)}
+  .step{min-height:0;padding-block:28px}
+  .tour-js .step{opacity:1}
+  .tour-js .phone-wrap{display:none}
+  .tour-js .mini{display:block;position:relative;width:min(100%,290px);aspect-ratio:9/19;margin-top:8px;padding:9px;border-radius:38px;background:#050A07;box-shadow:0 0 0 1px var(--line2)}
+  .tour-js .mini .scr{position:absolute;inset:9px;border-radius:30px;overflow:hidden;background:var(--bg);padding-top:24px}
+}
+@media (max-width:640px){
+  .plan-grid,.wform .row{grid-template-columns:minmax(0,1fr)}
+  .sub{grid-template-columns:auto minmax(0,1fr) auto;row-gap:8px;padding:14px}
+  .sub .price{grid-column:2;text-align:left}
+  .sub .tg{grid-column:3;grid-row:1/span 2}
+  .tg .lab{display:none}
+  .badges{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  .lid{transform:scaleY(0)}
+}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<div class="cursor" id="cursor" aria-hidden="true"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="eddie" viewBox="0 0 200 200">
+      <ellipse cx="100" cy="192" rx="54" ry="7" fill="#000" opacity=".25"/>
+      <circle cx="100" cy="96" r="84" fill="#B8892A"/>
+      <circle cx="100" cy="92" r="80" fill="#F2C14E"/>
+      <circle cx="100" cy="92" r="64" fill="none" stroke="#D9A53A" stroke-width="6"/>
+      <path d="M44 56a72 72 0 0 1 40-30" stroke="#FFE7A6" stroke-width="9" stroke-linecap="round" fill="none"/>
+      <path d="M58 52l26 6M142 52l-26 6" stroke="#5A3E0C" stroke-width="7" stroke-linecap="round"/>
+      <g class="eyes"><circle cx="76" cy="80" r="15" fill="#fff"/><circle cx="124" cy="80" r="15" fill="#fff"/>
+        <g class="pupils"><circle cx="78" cy="82" r="7" fill="#0D1A14"/><circle cx="126" cy="82" r="7" fill="#0D1A14"/><circle cx="80" cy="79" r="2.4" fill="#fff"/><circle cx="128" cy="79" r="2.4" fill="#fff"/></g>
+        <rect class="lid" x="60" y="64" width="32" height="32" rx="16" fill="#F2C14E"/><rect class="lid" x="108" y="64" width="32" height="32" rx="16" fill="#F2C14E"/></g>
+      <path d="M62 112q38 40 76 0z" fill="#5A1E14"/>
+      <path d="M68 113h64v8q-32 10-64 0z" fill="#fff"/>
+      <path d="M84 132q16 10 32 0" stroke="#FF7B72" stroke-width="7" stroke-linecap="round" fill="none"/>
+      <text x="100" y="168" text-anchor="middle" font-family="Space Grotesk,Arial" font-weight="700" font-size="24" fill="#7A5410">€</text>
+    </symbol>
+  </defs>
+</svg>
+
+<nav class="nav" id="nav" aria-label="Main">
+  <div class="nav-in">
+    <button class="logo" id="logo" type="button" aria-label="Sofa Money, back to top">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="18" y="32" width="84" height="42" rx="16" fill="#1F6B4D"/><circle cx="60" cy="58" r="13" fill="#F2C14E"/><rect x="24" y="60" width="35" height="24" rx="9" fill="#2E8A63"/><rect x="61" y="60" width="35" height="24" rx="9" fill="#2E8A63"/><rect x="8" y="48" width="22" height="42" rx="11" fill="#175239"/><rect x="90" y="48" width="22" height="42" rx="11" fill="#175239"/><rect x="22" y="84" width="76" height="8" rx="4" fill="#175239"/></svg>
+      <span>Sofa <b>Money</b></span>
+    </button>
+    <div class="links">
+      <a href="#scan">AI scan</a>
+      <a href="#how">How it works</a>
+      <a href="#subs">Sub Slayer</a>
+      <a href="#game">Level up</a>
+      <a href="#plans">Plans</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <a class="btn sm" href="#join">Get early access</a>
+  </div>
+</nav>
+
+<main id="main">
+
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="pill fade" style="--d:.05s"><i aria-hidden="true"></i>Coming soon to iPhone &amp; Android</span>
+      <h1><span class="ln"><span>There’s <span class="hl">money<svg viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 20C60 8 120 6 170 12C210 17 250 22 296 10"/></svg></span></span></span><span class="ln"><span>in your sofa.</span></span></h1>
+      <p class="lede fade" style="--d:.35s">Point your camera at a room and Sofa Money’s AI shows what your stuff could <span class="word" id="word">sell for</span>. Then it slays the subscriptions you forgot.</p>
+      <div class="cta fade" style="--d:.5s">
+        <button class="btn" type="button" id="liftBtn">Lift the cushion <span class="arr" aria-hidden="true">→</span></button>
+        <a class="btn line" href="#scan">Try the AI scan</a>
+      </div>
+      <div class="found fade" style="--d:.65s" role="status" aria-live="polite">
+        <div class="found-top"><small>Found so far</small><span class="ex">Example</span></div>
+        <strong id="foundTotal">€1,221.64</strong>
+        <span id="foundSplit">€430.00 in stuff · €791.64 a year leaking</span>
+      </div>
+    </div>
+
+    <div class="stage fade" id="stage" style="--d:.2s">
+      <div class="tags" aria-label="Example finds">
+        <span class="tag" data-v="160" style="--r:-3deg"><i aria-hidden="true"></i>Games console <b>€160</b></span>
+        <span class="tag leak" data-v="468" style="--r:2deg"><i aria-hidden="true"></i>Gym you skip <b>€468/yr</b></span>
+        <span class="tag leak" data-v="131.88" style="--r:1.5deg"><i aria-hidden="true"></i>2nd streaming <b>€131.88/yr</b></span>
+        <span class="tag" data-v="70" style="--r:-2deg"><i aria-hidden="true"></i>Coffee machine <b>€70</b></span>
+        <span class="tag" data-v="120" style="--r:2.5deg"><i aria-hidden="true"></i>Old phone <b>€120</b></span>
+        <span class="tag leak" data-v="96" style="--r:-1.5deg"><i aria-hidden="true"></i>Broadband rise <b>€96/yr</b></span>
+        <span class="tag leak" data-v="59.88" style="--r:-2.5deg"><i aria-hidden="true"></i>Trial ends Friday <b>€59.88/yr</b></span>
+        <span class="tag" data-v="45" style="--r:2deg"><i aria-hidden="true"></i>Kids’ bike <b>€45</b></span>
+        <span class="tag" data-v="35" style="--r:1deg"><i aria-hidden="true"></i>Winter coat <b>€35</b></span>
+        <span class="tag leak" data-v="35.88" style="--r:-2deg"><i aria-hidden="true"></i>Spare cloud storage <b>€35.88/yr</b></span>
+      </div>
+      <svg class="sofa" viewBox="0 0 600 420" aria-hidden="true">
+        <ellipse cx="300" cy="398" rx="268" ry="15" fill="#000" fill-opacity=".35"/>
+        <rect x="104" y="350" width="18" height="42" rx="5" fill="#05100A"/>
+        <rect x="478" y="350" width="18" height="42" rx="5" fill="#05100A"/>
+        <rect x="92" y="96" width="416" height="200" rx="54" fill="#1F6B4D"/>
+        <rect x="116" y="120" width="180" height="138" rx="40" fill="#257A58"/>
+        <rect x="304" y="120" width="180" height="138" rx="40" fill="#257A58"/>
+        <circle cx="206" cy="190" r="5" fill="#0D3B28" fill-opacity=".6"/>
+        <circle cx="394" cy="190" r="5" fill="#0D3B28" fill-opacity=".6"/>
+        <g transform="rotate(-14 176 176)"><rect x="128" y="132" width="96" height="88" rx="26" fill="#F2C14E"/><path d="M142 176H210" stroke="#B8892A" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"/></g>
+        <g class="peek" id="coinPeek"><circle cx="300" cy="262" r="26" fill="#F2C14E"/><circle cx="300" cy="262" r="17" fill="none" stroke="#FFDC85" stroke-width="4"/><text x="300" y="270" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="22" fill="#7A5410">€</text></g>
+        <rect x="64" y="304" width="472" height="58" rx="24" fill="#175239"/>
+        <g id="cushL" class="cush"><rect x="100" y="256" width="198" height="72" rx="26" fill="#2E8A63"/><rect x="118" y="266" width="160" height="10" rx="5" fill="#fff" fill-opacity=".18"/></g>
+        <g id="cushR" class="cush"><rect x="302" y="256" width="198" height="72" rx="26" fill="#2E8A63"/><rect x="320" y="266" width="160" height="10" rx="5" fill="#fff" fill-opacity=".18"/></g>
+        <rect x="34" y="196" width="94" height="168" rx="44" fill="#175239"/>
+        <rect x="472" y="196" width="94" height="168" rx="44" fill="#175239"/>
+        <rect x="48" y="206" width="66" height="14" rx="7" fill="#fff" fill-opacity=".1"/>
+        <rect x="486" y="206" width="66" height="14" rx="7" fill="#fff" fill-opacity=".1"/>
+      </svg>
+      <span class="coin" style="left:3%;top:89%" aria-hidden="true">€</span>
+      <span class="coin" style="left:20%;top:92%" aria-hidden="true">€</span>
+      <span class="coin" style="left:72%;top:92.5%" aria-hidden="true">€</span>
+      <span class="coin" style="left:88%;top:88.5%" aria-hidden="true">€</span>
+      <button class="eddie-wrap" id="eddie" type="button" aria-label="Euro Eddie, the Sofa Money mascot. Click him for a hype line.">
+        <span class="bubble" id="bubble">Yo! I’m Euro Eddie. Click me 👊</span>
+        <svg class="eddie" viewBox="0 0 200 200" aria-hidden="true"><use href="#eddie"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="marquee" aria-label="Things people find. Click one.">
+  <div class="track" id="track">
+    <button class="chip" type="button" data-say="An old iPhone in a drawer? That’s easily €100+ on DoneDeal!">📱 Old phone in a drawer</button>
+    <button class="chip" type="button" data-say="Two streaming apps with the same shows. Slay one, save €131 a year!">📺 Double streaming</button>
+    <button class="chip" type="button" data-say="That guitar you ‘will learn someday’? Somebody wants it TODAY!">🎸 The guitar you never play</button>
+    <button class="chip" type="button" data-say="Free trial ending Friday? I’ll remind you before it charges. Hype!">⏰ Trial ending Friday</button>
+    <button class="chip" type="button" data-say="Gym not used since June = €468 a year. That’s a holiday, mate!">🏋️ Gym since June</button>
+    <button class="chip" type="button" data-say="Kids grew out of the bike? Your Adverts ad is written in one tap!">🚲 Outgrown kids’ bike</button>
+    <button class="chip" type="button" data-say="Coffee machine collecting dust? €60–€80 on Facebook Marketplace!">☕ Dusty coffee machine</button>
+  </div>
+</div>
+
+<section class="sec" id="scan" aria-labelledby="h-scan" tabindex="-1">
+  <div class="wrap scan-grid">
+    <div>
+      <p class="eyebrow">The AI room scan</p>
+      <h2 id="h-scan">Snap a room. Watch the money appear.</h2>
+      <p class="lede2">A gold line sweeps your photo, boxes pop onto things worth selling and the prices roll up. Try it on our sample room. <span class="ex">Demo</span></p>
+      <ol class="scan-steps">
+        <li><b>1</b>Take one photo of any room.</li>
+        <li><b>2</b>The AI spots items and estimates a price range from similar sales.</li>
+        <li><b>3</b>Save the good ones to My Stuff and list them in one tap.</li>
+      </ol>
+      <div class="scan-ctl">
+        <button class="btn" type="button" id="scanBtn">Run the scan <span class="arr" aria-hidden="true">→</span></button>
+        <div class="scan-total" aria-live="polite">Found in this room<strong id="scanTotal">€0</strong></div>
+      </div>
+    </div>
+    <div class="viewer">
+      <div class="viewer-top"><span>Living room · sample</span><span class="rec"><i aria-hidden="true"></i>AI scan</span></div>
+      <div class="room" id="room">
+        <svg viewBox="0 0 640 440" aria-hidden="true">
+          <rect width="640" height="300" fill="#21382C"/>
+          <rect y="300" width="640" height="140" fill="#2C2219"/>
+          <path d="M0 300h640" stroke="#3B2E22" stroke-width="6"/>
+          <g fill="#2C4A3B"><rect x="380" y="40" width="200" height="130" rx="6"/></g>
+          <rect x="392" y="52" width="176" height="106" rx="3" fill="#36604B"/>
+          <path d="M392 158l50-46 34 28 40-40 52 58z" fill="#2A4E3C"/>
+          <circle cx="530" cy="80" r="12" fill="#F2C14E" opacity=".5"/>
+          <rect x="40" y="110" width="200" height="8" rx="3" fill="#4A3828"/>
+          <rect x="58" y="70" width="70" height="40" rx="6" fill="#151515"/><rect x="62" y="74" width="40" height="32" rx="3" fill="#2A2A2A"/><circle cx="114" cy="82" r="4" fill="#555"/><circle cx="114" cy="96" r="4" fill="#555"/>
+          <rect x="150" y="62" width="14" height="48" rx="2" fill="#7A4B2A"/><rect x="166" y="66" width="12" height="44" rx="2" fill="#3C5E8A"/><rect x="180" y="58" width="16" height="52" rx="2" fill="#8A3C3C"/><rect x="198" y="70" width="12" height="40" rx="2" fill="#C9A24A"/>
+          <rect x="60" y="250" width="260" height="56" rx="8" fill="#3B2E22"/>
+          <rect x="70" y="160" width="220" height="90" rx="6" fill="#0B0B0B"/><rect x="76" y="166" width="208" height="78" rx="3" fill="#1C2A34"/>
+          <rect x="120" y="268" width="80" height="16" rx="4" fill="#E8E8E8"/><rect x="124" y="272" width="30" height="8" rx="2" fill="#CFCFCF"/>
+          <path d="M210 270l26 0 6 14h-38z" fill="#222"/>
+          <g transform="rotate(-12 470 300)"><ellipse cx="470" cy="330" rx="38" ry="44" fill="#9A5B2C"/><ellipse cx="470" cy="288" rx="28" ry="32" fill="#9A5B2C"/><circle cx="470" cy="318" r="12" fill="#2A1A0C"/><rect x="464" y="170" width="12" height="110" fill="#5A3416"/><rect x="460" y="156" width="20" height="22" rx="4" fill="#3A220E"/></g>
+          <rect x="560" y="200" width="6" height="140" fill="#C9C9C9"/><path d="M540 200h46l-12-44h-22z" fill="#F2E3B8"/><ellipse cx="563" cy="342" rx="22" ry="6" fill="#999"/>
+          <rect x="360" y="370" width="90" height="40" rx="6" fill="#C24A3A"/><path d="M360 380h90" stroke="#fff" stroke-width="3"/><rect x="372" y="358" width="66" height="14" rx="5" fill="#E8E8E8"/>
+        </svg>
+        <div class="grid-ov" aria-hidden="true"></div>
+        <div class="sweep" id="sweep" aria-hidden="true"></div>
+        <div class="bx" style="left:8%;top:14%;width:15%;height:12%" data-y="14" data-lo="80" data-hi="120"><span>Speaker €80–€120</span></div>
+        <div class="bx" style="left:10%;top:35%;width:36%;height:23%" data-y="35" data-lo="180" data-hi="240"><span>43″ TV €180–€240</span></div>
+        <div class="bx low" style="left:17%;top:59%;width:22%;height:8%" data-y="59" data-lo="140" data-hi="180"><span>Games console €140–€180</span></div>
+        <div class="bx" style="left:65%;top:34%;width:16%;height:46%" data-y="34" data-lo="90" data-hi="140"><span>Acoustic guitar €90–€140</span></div>
+        <div class="bx" style="left:55%;top:80%;width:16%;height:15%" data-y="80" data-lo="35" data-hi="60"><span>Trainers €35–€60</span></div>
+      </div>
+      <p class="ai-note">Sample room. Prices are AI estimates shown as a range, never a promise.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="receipt-sec" aria-labelledby="h-receipt">
+  <div class="wrap rcpt-grid">
+    <div class="rcpt-copy">
+      <p class="eyebrow">Your home’s receipt</p>
+      <h2 id="h-receipt">Every euro, itemised.</h2>
+      <p class="lede2">What you’re sitting on and what’s leaking out, printed like a till receipt. Scroll and it prints. <span class="ex">Example</span></p>
+      <ul class="legend">
+        <li><i style="background:var(--mint)" aria-hidden="true"></i>Sitting on: what your stuff could sell for</li>
+        <li><i style="background:var(--red)" aria-hidden="true"></i>Leaking out: what it costs a year</li>
+      </ul>
+    </div>
+    <div class="printer" id="printer">
+      <div class="slot" aria-hidden="true"><i></i></div>
+      <div class="feed">
+        <div class="receipt" id="receipt">
+          <div class="r-head">
+            <svg viewBox="0 0 200 200" aria-hidden="true"><use href="#eddie"/></svg>
+            <b>SOFA MONEY</b><span>Example home · one scan · subs added</span><span id="rDate">--</span>
+          </div>
+          <div class="r-sec">Sitting on</div>
+          <div class="r-row"><span>Games console + 2 games</span><i class="d"></i><span class="v">€160.00</span></div>
+          <div class="r-row"><span>Old phone, 2 years</span><i class="d"></i><span class="v">€120.00</span></div>
+          <div class="r-row"><span>Coffee machine</span><i class="d"></i><span class="v">€70.00</span></div>
+          <div class="r-row"><span>Kids’ bike</span><i class="d"></i><span class="v">€45.00</span></div>
+          <div class="r-row"><span>Winter coat, worn twice</span><i class="d"></i><span class="v">€35.00</span></div>
+          <div class="r-sub"><span>Could sell for</span><span>€430.00</span></div>
+          <div class="r-sec r">Leaking out, per year</div>
+          <div class="r-row r"><span>Gym, not used since June</span><i class="d"></i><span class="v">€468.00</span></div>
+          <div class="r-row r"><span>2nd streaming, same shows</span><i class="d"></i><span class="v">€131.88</span></div>
+          <div class="r-row r"><span>Broadband price rise</span><i class="d"></i><span class="v">€96.00</span></div>
+          <div class="r-row r"><span>Photo trial, charges Fri</span><i class="d"></i><span class="v">€59.88</span></div>
+          <div class="r-row r"><span>Spare cloud storage</span><i class="d"></i><span class="v">€35.88</span></div>
+          <div class="r-sub"><span>Leaking a year</span><span>€791.64</span></div>
+          <div class="r-total"><b>FOUND</b><strong>€1,221.64</strong></div>
+          <div class="barcode" aria-hidden="true"></div>
+          <div class="r-foot"><span>Thank you for lifting the cushion</span><span>@sofamoney.official · A Project 307 brand</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="h-stats">
+  <div class="wrap">
+    <p class="eyebrow">Why it matters</p>
+    <h2 id="h-stats">Most of us pay for things we forgot about.</h2>
+    <div class="stats-grid">
+      <div class="stat"><strong data-to="60" data-dec="0" data-suf="%">60%</strong><p>of 1,000 Irish adults surveyed admitted paying for subscriptions they don’t use.</p><cite>Revolut survey, Nov 2025 · <a href="https://www.echolive.ie/nationalnews/arid-41746251.html" target="_blank" rel="noopener">The Echo</a></cite></div>
+      <div class="stat"><strong data-to="70.68" data-dec="2" data-pre="€">€70.68</strong><p>a year lost, on average, by Irish consumers to subscriptions they don’t use.</p><cite>Revolut, Nov 2025 · <a href="https://www.echolive.ie/nationalnews/arid-41746251.html" target="_blank" rel="noopener">The Echo</a></cite></div>
+      <div class="stat"><strong data-to="688" data-dec="0" data-pre="£" data-suf="m">£688m</strong><p>spent on unused subscriptions in one year in the UK.</p><cite>Citizens Advice, Mar 2024 · <a href="https://www.citizensadvice.org.uk/about-us/media-centre/press-releases/consumers-spend-688-million-on-unused-subscriptions-in-the-last-year/" target="_blank" rel="noopener">press release</a></cite></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="how" aria-labelledby="h-how" tabindex="-1">
+  <div class="wrap">
+    <p class="eyebrow">How it works</p>
+    <h2 id="h-how">Four taps from sofa to sorted.</h2>
+    <div class="tour" id="tour">
+      <div>
+        <article class="step"><span class="n">01 · SCAN</span><h3>Scan a room.</h3><p>Hit the big gold Scan button. The AI finds things worth selling and gives you a price range for each.</p><div class="mini" aria-hidden="true"></div></article>
+        <article class="step"><span class="n">02 · SORT</span><h3>Keep, sell or donate.</h3><p>Swipe through your finds. Everything you save lands in My Stuff with its value, so you always know your number.</p><div class="mini" aria-hidden="true"></div></article>
+        <article class="step"><span class="n">03 · LIST</span><h3>Your ad, written in one tap.</h3><p>Sofa Money writes the ad for you. Copy it, then paste it into DoneDeal, Adverts.ie, eBay, Vinted or Facebook Marketplace yourself.</p><div class="mini" aria-hidden="true"></div></article>
+        <article class="step"><span class="n">04 · SLAY</span><h3>Slay your subscriptions.</h3><p>Add your subscriptions and get a reminder before each one renews. Mark it sold or cancelled and watch your goal fill up.</p><div class="mini" aria-hidden="true"></div></article>
+      </div>
+      <div class="phone-wrap" aria-hidden="true">
+        <div class="phone"><div class="screen" id="phone">
+          <div class="scr on">
+            <p class="s-title">Scanning…</p><span class="s-lab">Bedroom</span>
+            <div class="cam">
+              <i class="o" style="left:12%;top:20%;width:30%;height:22%"></i><i class="b2" style="left:8%;top:16%;width:38%;height:30%"></i><span class="pt" style="left:6%;top:8%">Monitor €70–€110</span>
+              <i class="o" style="left:56%;top:58%;width:30%;height:12%;background:#151515"></i><i class="b2" style="left:52%;top:54%;width:38%;height:20%"></i><span class="pt" style="left:44%;top:76%">Console €140–€180</span>
+              <i class="sw"></i>
+            </div>
+            <div class="shut"><span>2 things found<br><b style="color:var(--gold)">€210–€290</b></span><i></i></div>
+          </div>
+          <div class="scr">
+            <p class="s-title">My Stuff</p><span class="s-lab">Worth €430</span>
+            <div class="it"><span class="ic">🎮</span><span class="g"><b>Games console</b><small>€140–€180</small></span><em class="gd">Sell</em></div>
+            <div class="it"><span class="ic">📱</span><span class="g"><b>Old phone</b><small>€100–€140</small></span><em class="gd">Sell</em></div>
+            <div class="it"><span class="ic">☕</span><span class="g"><b>Coffee machine</b><small>€60–€80</small></span><em>Keep</em></div>
+            <div class="it"><span class="ic">🧥</span><span class="g"><b>Winter coat</b><small>€30–€40</small></span><em class="rd">Donate</em></div>
+            <div class="goal"><span class="s-lab">Goal: new bike</span><b>€280 / €500</b><div class="bar"><i style="width:56%"></i></div></div>
+          </div>
+          <div class="scr">
+            <p class="s-title">Your listing</p>
+            <div class="ad"><b>Games console + 2 games, great condition</b>Barely used, all cables and both controllers included. Collection in Navan or can post. €160 ono.<span class="s-lab" style="margin-top:4px">Written by Sofa Money</span></div>
+            <span class="s-lab">Post it on</span>
+            <div class="mk"><span class="on">DoneDeal</span><span>Adverts.ie</span><span>eBay</span><span>Vinted</span><span>FB Marketplace</span></div>
+            <div class="it"><span class="ic">✅</span><span class="g"><b>Mark as sold</b><small>Adds €160 to your goal</small></span><em class="gd">+50 XP</em></div>
+          </div>
+          <div class="scr">
+            <p class="s-title">Subscriptions</p><span class="s-lab">€148.93 a month</span>
+            <div class="it"><span class="ic">📺</span><span class="g"><b>Streaming B</b><small>Renews in 3 days</small></span><em class="rd">Slay</em></div>
+            <div class="it"><span class="ic">🏋️</span><span class="g"><b>Gym</b><small>Not used in months</small></span><em class="rd">Slay</em></div>
+            <div class="it"><span class="ic">🎵</span><span class="g"><b>Music app</b><small>Renews in 23 days</small></span><em>Keep</em></div>
+            <div class="it"><span class="ic">🏆</span><span class="g"><b>Sub Slayer badge</b><small>€599.88 a year saved</small></span><em class="gd">Unlocked</em></div>
+            <p class="scr-note">Preview screens · example amounts</p>
+          </div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="subs" aria-labelledby="h-subs" tabindex="-1">
+  <div class="wrap">
+    <p class="eyebrow">Sub Slayer</p>
+    <h2 id="h-subs">Every subscription. One list. Zero mercy.</h2>
+    <p class="lede2">Flip a switch to see what slaying it keeps in your pocket. Slay three to unlock the badge. <span class="ex">Example</span></p>
+    <div class="subs">
+      <ul class="sublist" id="sublist">
+        <li class="sub" data-p="10.99"><span class="ic" style="--c:#3B5BDB" aria-hidden="true">S</span><div><div class="nm">Streaming service A</div><div class="meta">Renews in 5 days</div></div><span class="price">€10.99/mo</span><label class="tg"><input type="checkbox"><span class="sw" aria-hidden="true"></span><span class="lab" aria-hidden="true"></span><span class="sr">Slay streaming service A</span></label></li>
+        <li class="sub" data-p="10.99"><span class="ic" style="--c:#1F6B4D" aria-hidden="true">S</span><div><div class="nm">Streaming service B</div><div class="meta">Renews in 9 days <span class="badge blue">Same shows as A</span></div></div><span class="price">€10.99/mo</span><label class="tg"><input type="checkbox"><span class="sw" aria-hidden="true"></span><span class="lab" aria-hidden="true"></span><span class="sr">Slay streaming service B</span></label></li>
+        <li class="sub" data-p="10.99"><span class="ic" style="--c:#222" aria-hidden="true">M</span><div><div class="nm">Music app</div><div class="meta">Renews in 23 days</div></div><span class="price">€10.99/mo</span><label class="tg"><input type="checkbox"><span class="sw" aria-hidden="true"></span><span class="lab" aria-hidden="true"></span><span class="sr">Slay the music app</span></label></li>
+        <li class="sub" data-p="39"><span class="ic" style="--c:#B0342B" aria-hidden="true">G</span><div><div class="nm">Gym membership</div><div class="meta">Renews in 22 days <span class="badge red">Not used in months</span></div></div><span class="price">€39.00/mo</span><label class="tg"><input type="checkbox"><span class="sw" aria-hidden="true"></span><span class="lab" aria-hidden="true"></span><span class="sr">Slay the gym membership</span></label></li>
+        <li class="sub" data-p="2.99"><span class="ic" style="--c:#4A5A52" aria-hidden="true">C</span><div><div class="nm">Cloud storage, 200 GB</div><div class="meta">Renews tomorrow <span class="badge gold">You use 12 GB</span></div></div><span class="price">€2.99/mo</span><label class="tg"><input type="checkbox"><span class="sw" aria-hidden="true"></span><span class="lab" aria-hidden="true"></span><span class="sr">Slay cloud storage</span></label></li>
+        <li class="sub" data-p="8.99"><span class="ic" style="--c:#7A5410" aria-hidden="true">N</span><div><div class="nm">News app</div><div class="meta">Renews in 12 days <span class="badge red">Price up €2</span></div></div><span class="price">€8.99/mo</span><label class="tg"><input type="checkbox"><span class="sw" aria-hidden="true"></span><span class="lab" aria-hidden="true"></span><span class="sr">Slay the news app</span></label></li>
+        <li class="sub" data-p="59.99"><span class="ic" style="--c:#2E8A63" aria-hidden="true">M</span><div><div class="nm">Meal box, 2 a month</div><div class="meta">Renews in 27 days <span class="badge gold">Pause instead?</span></div></div><span class="price">€59.99/mo</span><label class="tg"><input type="checkbox"><span class="sw" aria-hidden="true"></span><span class="lab" aria-hidden="true"></span><span class="sr">Slay the meal box</span></label></li>
+        <li class="sub" data-p="4.99"><span class="ic" style="--c:#C2372E" aria-hidden="true">P</span><div><div class="nm">Photo editor</div><div class="meta"><span class="badge gold">Free trial ends Friday</span></div></div><span class="price">€4.99/mo</span><label class="tg"><input type="checkbox"><span class="sw" aria-hidden="true"></span><span class="lab" aria-hidden="true"></span><span class="sr">Slay the photo editor</span></label></li>
+      </ul>
+      <aside class="summary" aria-live="polite">
+        <small>You pay</small>
+        <div class="tot"><b id="subMonth">€148.93</b> <span>a month</span></div>
+        <p class="yr"><span id="subYear">€1,787.16</span> a year</p>
+        <hr>
+        <small>Slay the <span id="subN">0</span> you switched off and keep</small>
+        <div class="save" id="subSave">€0.00</div>
+        <p>a year, back in your pocket.</p>
+        <div class="slayer" id="slayer"><span class="bd" aria-hidden="true">🏆</span><span id="slayerTxt">Slay 3 to unlock the <b>Sub Slayer</b> badge</span></div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="game" aria-labelledby="h-game" tabindex="-1">
+  <div class="wrap">
+    <p class="eyebrow">Level up</p>
+    <h2 id="h-game">From Couch Potato to Sofa Millionaire.</h2>
+    <p class="lede2">Daily missions, XP, streaks and badges turn decluttering into a game. Do a mission below and see. <span class="ex">Demo</span></p>
+    <div class="game">
+      <div class="rank-card">
+        <div class="rank-top"><div><span class="s-lab">Your rank</span><div class="rank-name" id="rankName">Couch Potato</div></div><span class="streak" title="Day streak"><span class="fl" aria-hidden="true">🔥</span><span id="streak">1</span> day</span></div>
+        <div class="xp-bar" role="progressbar" aria-label="XP to next rank" aria-valuemin="0" aria-valuemax="100" id="xpBar"><i id="xpFill"></i></div>
+        <div class="xp-txt"><span id="xpNow">0 XP</span><span id="xpNext">100 XP to Cushion Hunter</span></div>
+        <div class="ladder" id="ladder"><span>Couch Potato</span><span>Cushion Hunter</span><span>Sofa Scout</span><span>Sofa Boss</span><span>Sofa Millionaire</span></div>
+        <div class="missions">
+          <button class="mission" type="button" data-xp="40" data-say="Room scanned! €210 found. LET’S GOOO!"><span class="ic" aria-hidden="true">📸</span>Scan a room<em>+40 XP</em></button>
+          <button class="mission" type="button" data-xp="60" data-say="Listing’s live! Someone’s gonna snap that up."><span class="ic" aria-hidden="true">🏷️</span>List one item<em>+60 XP</em></button>
+          <button class="mission" type="button" data-xp="20" data-say="Money tip: check your renewals the 1st of every month. Big brain!"><span class="ic" aria-hidden="true">💡</span>Read today’s money tip<em>+20 XP</em></button>
+          <button class="mission" type="button" data-xp="120" data-say="SOLD! €160 in the bank. You’re on fire!"><span class="ic" aria-hidden="true">💸</span>Mark something as sold<em>+120 XP</em></button>
+        </div>
+      </div>
+      <div>
+        <div class="badges" id="badges">
+          <div class="bdg" data-at="40"><div><span class="em" aria-hidden="true">📸</span><b>First Scan</b><small>40 XP</small></div></div>
+          <div class="bdg" data-at="100"><div><span class="em" aria-hidden="true">💶</span><b>€100 Found</b><small>100 XP</small></div></div>
+          <div class="bdg" data-at="180"><div><span class="em" aria-hidden="true">🏷️</span><b>First Sale</b><small>180 XP</small></div></div>
+          <div class="bdg" data-at="240"><div><span class="em" aria-hidden="true">💰</span><b>€500 Found</b><small>240 XP</small></div></div>
+          <div class="bdg" data-at="400"><div><span class="em" aria-hidden="true">🏆</span><b>€1,000 Found</b><small>400 XP</small></div></div>
+          <div class="bdg" data-at="9999" id="slayBadge"><div><span class="em" aria-hidden="true">⚔️</span><b>Sub Slayer</b><small>Slay 3 subs</small></div></div>
+        </div>
+        <button class="btn line" type="button" id="resetGame" style="margin-top:18px">Start over</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="plans" aria-labelledby="h-plans" tabindex="-1">
+  <div class="wrap">
+    <p class="eyebrow">Plans</p>
+    <h2 id="h-plans">Free to find. Gold to go further.</h2>
+    <div class="plan-grid">
+      <article class="plan">
+        <h3>Free</h3>
+        <div class="amt">€0 <small>for good</small></div>
+        <p class="who">Everything you need to find your money.</p>
+        <ul><li>3 AI room scans</li><li>1 listing written for you</li><li>Up to 5 subscriptions with reminders</li><li>Money goal, streaks, XP and badges</li><li>Forest + gold theme</li></ul>
+        <a class="btn line" href="#join">Get early access</a>
+      </article>
+      <article class="plan gold">
+        <h3>Sofa Gold <span>Pro</span></h3>
+        <div class="amt">Soon <small>price at launch</small></div>
+        <p class="who">For serious cushion hunters.</p>
+        <ul><li>30 AI room scans</li><li>More listings written for you</li><li>Unlimited subscriptions + an extra reminder</li><li>Double XP and the Gold badge</li><li>Extra themes and custom app icons</li></ul>
+        <div><span class="s-lab">Gold themes · tap one</span><div class="themes" id="themes"><button type="button" style="background:#0F1222" aria-label="Midnight theme" data-t="Midnight"></button><button type="button" style="background:#6B3A1E" aria-label="Leather Sofa theme" data-t="Leather Sofa"></button><button type="button" style="background:#3B1E5A" aria-label="Royal theme" data-t="Royal"></button></div></div>
+        <a class="btn" href="#join">Join the waitlist</a>
+      </article>
+    </div>
+    <p class="plans-note">The app is not out yet and this page takes no payments. Gold’s price is set at launch.</p>
+  </div>
+</section>
+
+<section class="sec alt" id="join" aria-labelledby="h-join" tabindex="-1">
+  <div class="wrap share">
+    <div>
+      <p class="eyebrow">Early access</p>
+      <h2 id="h-join">Be first off the sofa.</h2>
+      <p class="lede2">Join the waitlist and we’ll tell you the second Sofa Money lands on the App Store and Google Play. 18+ only.</p>
+      <form class='wform' id='wform' method='POST' name='waitlist' data-netlify='true' netlify-honeypot='bot-field'>
+        <input type="hidden" name="form-name" value="waitlist">
+        <p class="hp"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+        <div class="row">
+          <label>First name<input name="name" id="wName" autocomplete="given-name" required></label>
+          <label>Email<input name="email" type="email" autocomplete="email" required></label>
+        </div>
+        <label>Your phone<select name="phone"><option>iPhone</option><option>Android</option></select></label>
+        <label class="check"><input type="checkbox" name="age18" value="yes" required><span>I’m 18 or over and happy to get an email when Sofa Money launches. Nothing else, promise.</span></label>
+        <button class="btn" type="submit">Join the waitlist <span class="arr" aria-hidden="true">→</span></button>
+        <div class="status" id="wStatus" role="status" hidden></div>
+      </form>
+    </div>
+    <div>
+      <div class="scard" id="shareCard" data-style="gold">
+        <div class="top"><span>Sofa Money</span><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#eddie"/></svg></div>
+        <div><div class="k"><span id="cardName">Sofa</span> found me</div><div class="v" id="shareOut">€1,221</div><p class="w">in stuff I don’t use and subscriptions I forgot.</p></div>
+        <div class="tagline">Lift the cushion · @sofamoney.official</div>
+      </div>
+      <div class="sctl">
+        <div class="money-in"><span aria-hidden="true">€</span><input id="shareAmt" type="number" inputmode="decimal" min="0" max="99999" value="1221" aria-label="Amount on the share card"></div>
+        <button class="sw-c" type="button" style="background:var(--gold)" data-s="gold" aria-pressed="true" aria-label="Gold card"></button>
+        <button class="sw-c" type="button" style="background:var(--card2)" data-s="forest" aria-pressed="false" aria-label="Forest card"></button>
+        <button class="sw-c" type="button" style="background:var(--mint)" data-s="mint" aria-pressed="false" aria-label="Mint card"></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="faq" aria-labelledby="h-faq" tabindex="-1">
+  <div class="wrap faq-grid">
+    <div><p class="eyebrow">Questions</p><h2 id="h-faq">Good to know.</h2></div>
+    <div class="faq">
+      <details open><summary>When can I get it?</summary><div class="a"><p>Sofa Money is built and getting ready for the App Store and Google Play. Join the waitlist and you’ll hear first.</p></div></details>
+      <details><summary>How does the AI know what my stuff is worth?</summary><div class="a"><p>It recognises the item in your photo and estimates a price range based on what similar items sell for. It’s a guide, never a promise.</p></div></details>
+      <details><summary>Does it connect to my bank?</summary><div class="a"><p>Not at launch. You add subscriptions yourself or pick them from a list, and Sofa Money reminds you before each one renews. A secure bank connection may come later.</p></div></details>
+      <details><summary>Where can I sell my stuff?</summary><div class="a"><p>Sofa Money writes the ad, then you post it on DoneDeal, Adverts.ie, eBay, Vinted or Facebook Marketplace.</p></div></details>
+      <details><summary>Who’s Euro Eddie?</summary><div class="a"><p>Your hype man. A gold coin who cheers every find, every sale and every subscription you slay.</p></div></details>
+      <details><summary>Is it financial advice?</summary><div class="a"><p>No. Sofa Money shows your own stuff and spending so you can decide. You must be 18 or over to use it.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<div class="p307">
+  <div class="wrap p307-in">
+    <div>
+      <span class="k">PROJECT 307 · FILE 001: SOFA MONEY</span>
+      <p>Sofa Money is part of Project 307, a group of apps and products from Navan, Ireland.</p>
+      <div class="handles">
+        <a class="handle g" href="https://www.instagram.com/sofamoney.official/" target="_blank" rel="noopener">@sofamoney.official</a>
+        <a class="handle" href="https://www.instagram.com/mwdonig/" target="_blank" rel="noopener">@mwdonig</a>
+        <a class="handle r" href="https://www.instagram.com/project307am/" target="_blank" rel="noopener">@project307am</a>
+      </div>
+    </div>
+    <button class="stamp" id="stamp" type="button" aria-label="Project 307 stamp">307<small>FILE 001</small></button>
+  </div>
+</div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="wordmark" id="wordmark" aria-label="Sofa Money">Sofa Money</p>
+    <p class="foot-tag">Lift the cushion.</p>
+    <div class="foot-row">
+      <p>© 2026 Sofa Money · Navan, Co. Meath, Ireland · <a href="https://www.instagram.com/sofamoney.official/" target="_blank" rel="noopener">@sofamoney.official</a> · Questions: <a href="mailto:mwmdbusiness@gmail.com">mwmdbusiness@gmail.com</a><br>All amounts on this page are examples.</p>
+      <ul class="srcs" aria-label="Sources">
+        <li><a href="https://www.echolive.ie/nationalnews/arid-41746251.html" target="_blank" rel="noopener">Revolut survey via The Echo, Nov 2025</a></li>
+        <li><a href="https://www.citizensadvice.org.uk/about-us/media-centre/press-releases/consumers-spend-688-million-on-unused-subscriptions-in-the-last-year/" target="_blank" rel="noopener">Citizens Advice, Mar 2024</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><svg class="mini-eddie" viewBox="0 0 200 200" aria-hidden="true"><use href="#eddie"/></svg><span id="toastTxt"></span></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+(function(){
+'use strict';
+var doc=document, root=doc.documentElement;
+var RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+var FINE=!!(window.matchMedia&&matchMedia('(hover: hover) and (pointer: fine)').matches);
+var G=window.gsap, ST=window.ScrollTrigger, MOTION=!!(G&&ST)&&!RM, lenis=null;
+function $(s,r){return (r||doc).querySelector(s)} function $$(s,r){return [].slice.call((r||doc).querySelectorAll(s))}
+var EUR=new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR'}), EUR0=new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+function fmt(n){return EUR.format(Math.round(n*100)/100)}
+function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms||20)}catch(e){}}
+function count(el,from,to,ms,render){ if(!el)return; if(RM||ms<=0){el.textContent=render(to);return} var t0=performance.now(); (function f(t){var p=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-p,3); el.textContent=render(from+(to-from)*e); if(p<1)requestAnimationFrame(f)})(t0); }
+
+/* toast with Eddie */
+var tEl=$('#toast'), tTx=$('#toastTxt'), tT;
+function toast(m){ tTx.textContent=m; tEl.classList.add('show'); clearTimeout(tT); tT=setTimeout(function(){tEl.classList.remove('show')},3200); }
+
+/* coin burst */
+function burst(x,y,n){ if(RM)return; for(var i=0;i<(n||12);i++){ (function(){ var c=doc.createElement('i'); c.className='burst'; c.style.left=(x-8)+'px'; c.style.top=(y-8)+'px'; doc.body.appendChild(c);
+  var a=Math.random()*Math.PI*2, v=80+Math.random()*140, dx=Math.cos(a)*v, dy=Math.sin(a)*v-120, t0=performance.now();
+  (function f(t){ var p=(t-t0)/900; if(p>=1){c.remove();return} c.style.transform='translate('+(dx*p)+'px,'+(dy*p+260*p*p)+'px) scale('+(1-p*.6)+')'; c.style.opacity=String(1-p); requestAnimationFrame(f)})(t0); })(); } }
+
+/* nav, progress, logo, cursor glow */
+var nav=$('#nav'), bar=$('#progress');
+function onScroll(){ nav.classList.toggle('scrolled',scrollY>24); var h=root.scrollHeight-innerHeight; bar.style.transform='scaleX('+(h>0?Math.min(1,scrollY/h):0)+')'; }
+addEventListener('scroll',onScroll,{passive:true}); onScroll();
+$('#logo').addEventListener('click',function(){ if(lenis)lenis.scrollTo(0,{duration:1.4}); else scrollTo({top:0,behavior:RM?'auto':'smooth'}); });
+var cur=$('#cursor');
+if(FINE&&!RM){ addEventListener('pointermove',function(e){ cur.style.opacity='1'; cur.style.transform='translate('+e.clientX+'px,'+e.clientY+'px)'; },{passive:true}); }
+
+/* smooth scroll */
+if(!RM&&FINE&&window.Lenis){ try{ lenis=new window.Lenis({lerp:.1,smoothWheel:true}); if(MOTION){ lenis.on('scroll',ST.update); G.ticker.add(function(t){lenis.raf(t*1000)}); G.ticker.lagSmoothing(0);} else {(function raf(t){lenis.raf(t);requestAnimationFrame(raf)})(performance.now())} }catch(e){lenis=null} }
+doc.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('a[href^="#"]'); if(!a)return; var t=doc.getElementById(a.getAttribute('href').slice(1)); if(!t)return; e.preventDefault(); if(lenis)lenis.scrollTo(t,{offset:-10,duration:1.4}); else t.scrollIntoView({behavior:RM?'auto':'smooth'}); });
+
+/* rotating word */
+var words=['sell for','be worth','make you','earn you'], wi=0, word=$('#word');
+if(!RM) setInterval(function(){ word.classList.add('out'); setTimeout(function(){ wi=(wi+1)%words.length; word.textContent=words[wi]; word.classList.remove('out'); },260); },2600);
+
+/* magnetic buttons */
+if(FINE&&!RM) $$('.btn').forEach(function(b){ b.addEventListener('pointermove',function(e){ var r=b.getBoundingClientRect(); b.style.transform='translate('+((e.clientX-r.left-r.width/2)*.15)+'px,'+((e.clientY-r.top-r.height/2)*.22)+'px)'; }); b.addEventListener('pointerleave',function(){ b.style.transform=''; }); });
+
+/* Euro Eddie: eyes follow, click for hype */
+var eddieBtn=$('#eddie'), bubble=$('#bubble'), pupils=$('.eddie .pupils')||null;
+var hype=['LET’S GOOO! That’s €160 just sitting there!','Couch Potato? Not on my watch.','Lift. That. Cushion. 💪','Sub Slayer energy right here 🔥','Your old phone wants a new home!','Every euro counts, legend.','Ka-ching! I love that sound.'], hi=0;
+eddieBtn.addEventListener('click',function(e){ buzz(30); bubble.classList.add('pop'); eddieBtn.classList.remove('hype'); void eddieBtn.offsetWidth; eddieBtn.classList.add('hype'); var r=eddieBtn.getBoundingClientRect(); burst(r.left+r.width/2,r.top+r.height/3,10);
+  setTimeout(function(){ bubble.textContent=hype[hi++%hype.length]; bubble.classList.remove('pop'); },220); });
+if(FINE&&!RM){ addEventListener('pointermove',function(e){ var ps=$$('.eddie-wrap .pupils'); if(!ps.length){ /* <use> shadow: move whole svg slightly instead */ var s=$('.eddie'); var r=s.getBoundingClientRect(); var dx=(e.clientX-(r.left+r.width/2))/innerWidth, dy=(e.clientY-(r.top+r.height/2))/innerHeight; s.style.translate=(dx*14)+'px '+(dy*10)+'px'; } },{passive:true}); }
+
+/* hero: lift the cushion */
+var stage=$('#stage'), total=$('#foundTotal'), split=$('#foundSplit'), peek=$('#coinPeek');
+var tags=$$('.tag',stage), coins=$$('.coin',stage), order=[];
+for(var i=0;i<tags.length;i++){ order.push(tags[i]); if(i%2===1&&coins[(i-1)/2]) order.push(coins[(i-1)/2]); }
+coins.forEach(function(c){ if(order.indexOf(c)<0) order.push(c); });
+var running=false;
+function show(st,lk){ total.textContent=fmt(st+lk); split.textContent=fmt(st)+' in stuff · '+fmt(lk)+' a year leaking'; }
+function play(){
+  if(running)return; running=true; var st=0,lk=0; show(0,0);
+  order.forEach(function(el){ el.style.transition='none'; el.style.opacity='0'; el.style.transform=''; });
+  stage.classList.add('lifted');
+  var pr=peek.getBoundingClientRect(), ox=pr.left+pr.width/2, oy=pr.top+pr.height/2;
+  order.forEach(function(el,k){ setTimeout(function(){
+    var r=el.getBoundingClientRect(), dx=ox-(r.left+r.width/2), dy=oy-(r.top+r.height/2), H=110+((k*37)%120), T=720+((k*53)%260), t0=performance.now();
+    el.style.opacity='1';
+    (function f(t){ var p=Math.min(1,(t-t0)/T), x=dx*(1-p), y=dy*(1-p)-H*4*p*(1-p), s=.35+.65*p;
+      el.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) scale('+s.toFixed(3)+')';
+      if(p<1){requestAnimationFrame(f);return}
+      el.style.transform=''; el.classList.remove('land'); void el.offsetWidth; el.classList.add('land');
+      var v=parseFloat(el.getAttribute('data-v')||'0'); if(v){ if(el.classList.contains('leak'))lk+=v; else st+=v; show(st,lk); }
+    })(t0); },380+k*120); });
+  setTimeout(function(){ stage.classList.remove('lifted'); running=false; order.forEach(function(el){el.style.transition=''}); bubble.textContent='€1,221 found! Told you 😎'; },380+order.length*120+1300);
+}
+$('#liftBtn').addEventListener('click',function(){ buzz(25); if(RM){stage.classList.add('lifted');setTimeout(function(){stage.classList.remove('lifted')},600);return} play(); });
+if(!RM){ var ready=(doc.fonts&&doc.fonts.ready)?doc.fonts.ready:Promise.resolve(); Promise.race([ready,new Promise(function(r){setTimeout(r,1500)})]).then(function(){ setTimeout(play,900); }); }
+
+/* marquee chips */
+var track=$('#track'); $$('.chip',track).forEach(function(c){ var k=c.cloneNode(true); k.setAttribute('aria-hidden','true'); k.tabIndex=-1; track.appendChild(k); });
+track.addEventListener('click',function(e){ var c=e.target.closest('.chip'); if(c){ buzz(15); toast(c.getAttribute('data-say')); } });
+
+/* AI scan demo */
+var room=$('#room'), sweep=$('#sweep'), bxs=$$('.bx',room), scanTotal=$('#scanTotal'), scanBtn=$('#scanBtn'), scanning=false;
+function runScan(){
+  if(scanning)return; scanning=true; scanBtn.disabled=true; buzz(20);
+  bxs.forEach(function(b){b.classList.remove('on')}); scanTotal.textContent='€0'; room.classList.add('scanning');
+  var lo=0, hi=0, hit={}, T=RM?10:2600, t0=performance.now(); sweep.style.opacity='1';
+  (function f(t){ var p=Math.min(1,(t-t0)/T), y=p*100; sweep.style.top=y+'%';
+    bxs.forEach(function(b,i){ if(!hit[i]&&y>=parseFloat(b.getAttribute('data-y'))){ hit[i]=1; b.classList.add('on'); buzz(10);
+      var pl=lo, ph=hi; lo+=+b.getAttribute('data-lo'); hi+=+b.getAttribute('data-hi');
+      count(scanTotal,0,1,500,function(e){ return EUR0.format(pl+(lo-pl)*e)+'–'+EUR0.format(ph+(hi-ph)*e).replace('€',''); }); } });
+    if(p<1){requestAnimationFrame(f);return}
+    sweep.style.opacity='0'; room.classList.remove('scanning'); scanning=false; scanBtn.disabled=false; scanBtn.firstChild.textContent='Scan again ';
+    var r=scanTotal.getBoundingClientRect(); burst(r.left+40,r.top+20,16); toast('5 things found, worth '+scanTotal.textContent+'. Ka-ching!');
+  })(t0);
+}
+scanBtn.addEventListener('click',runScan);
+if('IntersectionObserver' in window&&!RM){ var sio=new IntersectionObserver(function(es){ if(es[0].isIntersecting){ sio.disconnect(); setTimeout(runScan,500); } },{threshold:.5}); sio.observe(room); }
+
+/* receipt date */
+$('#rDate').textContent=new Date().toLocaleDateString('en-IE',{day:'numeric',month:'short',year:'numeric'});
+
+/* stats count up */
+$$('.stat strong[data-to]').forEach(function(el){ if(RM||!('IntersectionObserver' in window))return;
+  var to=+el.getAttribute('data-to'), dec=+(el.getAttribute('data-dec')||0), pre=el.getAttribute('data-pre')||'', suf=el.getAttribute('data-suf')||'';
+  var io=new IntersectionObserver(function(es){ if(es[0].isIntersecting){ io.disconnect(); count(el,0,to,1400,function(v){return pre+v.toFixed(dec)+suf}); } },{threshold:.6}); io.observe(el); });
+
+/* phone tour */
+(function(){ var steps=$$('#tour .step'), scrs=$$('#phone .scr');
+  steps.forEach(function(st,k){ var m=$('.mini',st); if(m&&scrs[k]){ var c=scrs[k].cloneNode(true); c.classList.add('on'); m.appendChild(c); } });
+  root.classList.add('tour-js');
+  function showS(i){ scrs.forEach(function(s,k){s.classList.toggle('on',k===i)}); steps.forEach(function(s,k){s.classList.toggle('on',k===i)}); }
+  showS(0); if(!('IntersectionObserver' in window))return;
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting) showS(steps.indexOf(e.target)); }); },{rootMargin:'-45% 0px -45% 0px'});
+  steps.forEach(function(s){io.observe(s)}); })();
+
+/* game state */
+var RANKS=[['Couch Potato',0],['Cushion Hunter',100],['Sofa Scout',250],['Sofa Boss',500],['Sofa Millionaire',1000]];
+var xp=0, streak=1, rankI=0, slayed=false;
+var rankName=$('#rankName'), xpFill=$('#xpFill'), xpNow=$('#xpNow'), xpNext=$('#xpNext'), ladder=$$('#ladder span'), bdgs=$$('#badges .bdg');
+function rankOf(x){ var r=0; RANKS.forEach(function(k,i){ if(x>=k[1]) r=i; }); return r; }
+function drawGame(){
+  var r=rankOf(xp), nx=RANKS[r+1];
+  rankName.textContent=RANKS[r][0];
+  if(r!==rankI){ rankName.classList.remove('up'); void rankName.offsetWidth; rankName.classList.add('up'); if(r>rankI){ var b=rankName.getBoundingClientRect(); burst(b.left+b.width/2,b.top,22); toast('RANK UP! You’re a '+RANKS[r][0]+' now. Hype!'); } rankI=r; }
+  var pct=nx?((xp-RANKS[r][1])/(nx[1]-RANKS[r][1]))*100:100; xpFill.style.width=Math.min(100,pct)+'%'; $('#xpBar').setAttribute('aria-valuenow',String(Math.round(pct)));
+  xpNow.textContent=xp+' XP'; xpNext.textContent=nx?(nx[1]-xp)+' XP to '+nx[0]:'Max rank. Legend.';
+  ladder.forEach(function(s,i){ s.className=i<r?'done':i===r?'now':''; });
+  bdgs.forEach(function(b){ var at=+b.getAttribute('data-at'); b.classList.toggle('got', b.id==='slayBadge'?slayed:xp>=at); });
+  $('#streak').textContent=streak;
+}
+$$('.mission').forEach(function(m){ m.addEventListener('click',function(){ buzz(25); var add=+m.getAttribute('data-xp'); xp+=add; if(!m.classList.contains('did')){ m.classList.add('did'); } else { streak++; }
+  var r=m.getBoundingClientRect(); burst(r.right-40,r.top+r.height/2,8); drawGame(); if(rankOf(xp)===rankI) toast(m.getAttribute('data-say')); }); });
+$('#resetGame').addEventListener('click',function(){ xp=0; streak=1; rankI=0; $$('.mission').forEach(function(m){m.classList.remove('did')}); drawGame(); toast('Fresh start. Let’s get it!'); });
+drawGame();
+
+/* subscriptions */
+(function(){ var rows=$$('#sublist .sub'), last=null;
+  function calc(){ var m=0,s=0,n=0; rows.forEach(function(r){ var p=+r.getAttribute('data-p'), cb=$('input',r); m+=p; if(cb.checked){s+=p;n++;r.classList.add('cut')} else r.classList.remove('cut'); }); return {m:m,y:m*12,s:s*12,n:n}; }
+  function render(v,anim){ $('#subMonth').textContent=fmt(v.m); $('#subYear').textContent=fmt(v.y); $('#subN').textContent=v.n;
+    if(anim&&last) count($('#subSave'),last.s,v.s,600,fmt); else $('#subSave').textContent=fmt(v.s);
+    var sl=$('#slayer'), was=sl.classList.contains('got'); sl.classList.toggle('got',v.n>=3);
+    $('#slayerTxt').innerHTML=v.n>=3?'<b>Sub Slayer</b> badge unlocked! ⚔️':'Slay '+(3-v.n)+' more to unlock the <b>Sub Slayer</b> badge';
+    if(v.n>=3&&!was){ var r=sl.getBoundingClientRect(); burst(r.left+30,r.top+20,18); toast('SUB SLAYER unlocked! Zero mercy. 🔥'); }
+    slayed=v.n>=3; drawGame(); last=v; }
+  rows.forEach(function(r){ $('input',r).addEventListener('change',function(){ buzz(15); render(calc(),true); }); });
+  render(calc(),false); })();
+
+/* Gold themes */
+$$('#themes button').forEach(function(b){ b.addEventListener('click',function(){ $$('#themes button').forEach(function(x){x.setAttribute('aria-pressed','false')}); b.setAttribute('aria-pressed','true'); toast(b.getAttribute('data-t')+' theme. Gold members only. Fancy!'); }); });
+
+/* share card */
+var amt=$('#shareAmt'), out=$('#shareOut'), card=$('#shareCard');
+function upd(){ var v=parseFloat(amt.value); if(!isFinite(v)||v<0)v=0; if(v>99999)v=99999; out.textContent=EUR0.format(Math.round(v)); }
+amt.addEventListener('input',upd); upd();
+$$('.sw-c').forEach(function(b){ b.addEventListener('click',function(){ $$('.sw-c').forEach(function(x){x.setAttribute('aria-pressed','false')}); b.setAttribute('aria-pressed','true'); card.setAttribute('data-style',b.getAttribute('data-s')); }); });
+$('#wName').addEventListener('input',function(){ var v=this.value.trim(); $('#cardName').textContent=v?v.slice(0,14)+', Sofa':'Sofa'; });
+if(FINE&&!RM){ card.addEventListener('pointermove',function(e){ var r=card.getBoundingClientRect(), x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5; card.style.transform='perspective(800px) rotateY('+(x*16)+'deg) rotateX('+(-y*16)+'deg)'; }); card.addEventListener('pointerleave',function(){ card.style.transform=''; }); }
+
+/* waitlist form */
+var wf=$('#wform'), ws=$('#wStatus');
+wf.addEventListener('submit',function(e){ if(!wf.checkValidity())return; e.preventDefault();
+  fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(wf)).toString()})
+  .then(function(r){ if(!r.ok)throw 0; ws.textContent='You’re on the list! Euro Eddie will email you at launch. 🪙'; ws.hidden=false; buzz([30,60,30]); var b=ws.getBoundingClientRect(); burst(b.left+60,b.top,24); toast('Welcome to the crew, legend!'); wf.reset(); })
+  .catch(function(){ ws.textContent='Sorry, that didn’t send. Please try again in a minute.'; ws.hidden=false; }); });
+
+/* stamp */
+$('#stamp').addEventListener('click',function(){ var s=this; s.classList.remove('slam'); void s.offsetWidth; s.classList.add('slam'); buzz(40); toast('File 001 opened: Sofa Money. Follow @project307am for the other files.'); });
+
+/* scroll motion */
+if(MOTION){
+  G.registerPlugin(ST);
+  var mm=G.matchMedia();
+  mm.add('(min-width: 961px)',function(){ G.fromTo('#receipt',{yPercent:-100},{yPercent:0,ease:'none',scrollTrigger:{trigger:'#printer',start:'top 78%',end:'bottom 70%',scrub:.6}}); });
+  mm.add('(max-width: 960px)',function(){ G.fromTo('#receipt',{clipPath:'inset(0% -12% 100% -12%)'},{clipPath:'inset(0% -12% -4% -12%)',ease:'none',scrollTrigger:{trigger:'#receipt',start:'top 88%',end:'bottom 88%',scrub:.3}}); });
+  $$('.sec h2, .lede2, .viewer, .sublist, .summary, .rank-card, .scard, .faq details, .plan, .wform').forEach(function(el){ G.from(el,{y:46,opacity:0,duration:1.1,ease:'expo.out',scrollTrigger:{trigger:el,start:'top 90%'}}); });
+  ST.batch('.bdg',{start:'top 92%',once:true,onEnter:function(b){ G.from(b,{y:50,scale:.8,opacity:0,duration:.9,ease:'back.out(1.8)',stagger:.07}); }});
+  var wm=$('#wordmark'), txt=wm.textContent; wm.textContent='';
+  txt.split('').forEach(function(ch){ var s=doc.createElement('span'); s.setAttribute('aria-hidden','true'); s.textContent=ch===' '?' ':ch; wm.appendChild(s); });
+  G.from($$('span',wm),{yPercent:110,rotation:8,duration:1.1,ease:'back.out(1.7)',stagger:.04,scrollTrigger:{trigger:wm,start:'top 92%'}});
+  G.to('#stage .sofa',{yPercent:6,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
+  if(doc.fonts&&doc.fonts.ready) doc.fonts.ready.then(function(){ST.refresh()}); addEventListener('load',function(){ST.refresh()});
+}
+})();
+</script>
+</body>
+</html>
