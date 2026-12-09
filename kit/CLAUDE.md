@@ -14,7 +14,7 @@ The owner is **Mohammed** (founder, based in Navan, Ireland). He is not a progra
 - **Ask plenty of pop-up questions, and keep every message short** (no extra words). Mohammed asked for this (26 Nov).
 - **Normal render quality by default** (7 Dec): no `HQ=1` 2x supersampling and no 60 fps for Stories unless he asks. "Top quality" Stories took too long for no real gain.
 - Show him progress early (a few test frames) so he can steer before the long render.
-- He posts the videos himself. Never try to post anything.
+- **Posting (9 Dec):** Claude auto-posts one video a day to **Instagram** at about 7:10 pm Irish time (scheduled task, see `posting/POSTING.md`, queue in `posting/queue.json`, videos in `posting/videos/`), then reminds Mohammed to add the AI label and sends a results report. **TikTok: Mohammed posts himself.** Never post anything else.
 - **Every video is for both Instagram and TikTok** (9 Dec). The handle is **@sofamoney.official on both** (never @sofamoney.app).
   Each caption file has an Instagram part and a TikTok part, plus the AI label note for each app.
 

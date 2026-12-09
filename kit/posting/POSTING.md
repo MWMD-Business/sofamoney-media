@@ -8,7 +8,7 @@ Runs every day at about 7:10 pm Irish time. Instagram only: **Mohammed posts Tik
    None left: skip posting and say so in the report ("queue empty, make more videos").
 3. Post it with Composio (Instagram account alias `sofamoney.official`, ig_user_id `40474593068798609`):
    - `INSTAGRAM_POST_IG_USER_MEDIA`: media_type `REELS`, `video_url`, `cover_url`, `caption`, share_to_feed true.
-   - Wait until the container is ready (`INSTAGRAM_GET_IG_MEDIA` / status_code `FINISHED`, check every ~20 s, up to 5 min).
+   - Wait until the container is ready (`INSTAGRAM_GET_POST_STATUS` with creation_id, status_code `FINISHED`, check every ~20 s, up to 5 min).
    - `INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH` with the creation_id.
    - Fill `posted` (date), `media_id`, `permalink` in queue.json, commit and push.
    - If anything fails, don't retry more than once; tell Mohammed what failed.
