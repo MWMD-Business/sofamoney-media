@@ -15,6 +15,8 @@ The owner is **Mohammed** (founder, based in Navan, Ireland). He is not a progra
 - **Normal render quality by default** (7 Dec): no `HQ=1` 2x supersampling and no 60 fps for Stories unless he asks. "Top quality" Stories took too long for no real gain.
 - Show him progress early (a few test frames) so he can steer before the long render.
 - He posts the videos himself. Never try to post anything.
+- **Every video is for both Instagram and TikTok** (9 Dec). The handle is **@sofamoney.official on both** (never @sofamoney.app).
+  Each caption file has an Instagram part and a TikTok part, plus the AI label note for each app.
 
 **Open job (4 Dec):** the waitlist form on sofamoney.netlify.app (the bio link) says "You're on the list!" but saves
 nothing. The fix is written up in `../sites/sofamoney/WAITLIST-FIX.md`; do it when Mohammed says go.

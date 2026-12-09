@@ -1,19 +1,29 @@
-TIKTOK CAPTION (copy from here)
---------------------------------
+INSTAGRAM CAPTION (copy from here)
+-----------------------------------
 Are you broke? 🦋💸
 Your wallet might be empty, but your stuff isn't.
 We're making Sofa Money just for you.
 Comment what you want in our next video. Top comment gets it 👇
+Scan your room with Sofa Money 👉 link in bio
 #sofamoney #broke #sidehustle #moneytok #declutter
 
-PINNED COMMENT
---------------
+TIKTOK CAPTION (copy from here)
+-------------------------------
+Are you broke? 🦋💸
+Your wallet might be empty, but your stuff isn't.
+We're making Sofa Money just for you.
+Comment what you want in our next video. Top comment gets it 👇
+Follow @sofamoney.official for more
+#sofamoney #broke #sidehustle #moneytok #declutter
+
+PINNED COMMENT (both apps)
+--------------------------
 Drop your idea here 👇 The most-liked comment becomes our next video.
 
-POSTING NOTES
--------------
-- Video: out/Are-You-Broke-FINAL.mp4 (10 s)
-- Cover: out/Are-You-Broke-cover.jpg
-- Turn ON "AI-generated content" (More options).
+POSTING NOTES (post on BOTH apps)
+---------------------------------
+- Video: out/Are-You-Broke-FINAL.mp4 (10 s)   Cover: out/Are-You-Broke-cover.jpg
+- Instagram: Advanced settings -> turn ON the AI label.
+- TikTok: More options -> turn ON "AI-generated content".
 - Keep the original sound. Post 7-9 pm.
-- After 2-3 days, pick the most-liked comment and send it to Claude for the next video.
+- After 2-3 days, pick the most-liked comment (on either app) and send it to Claude for the next video.

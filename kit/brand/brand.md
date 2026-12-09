@@ -5,7 +5,7 @@ it. It also finds subscriptions you forgot about. Tagline used in videos: "Money
 Other lines that worked: "Scan your room. Sell your stuff." / "It's not hidden. It's your stuff." /
 "Know what your stuff is worth. Before someone else does."
 
-**Handles and links:** Instagram @sofamoney.official · the link in bio is https://sofamoney.netlify.app ·
+**Handles and links:** Instagram and TikTok are both @sofamoney.official · the link in bio is https://sofamoney.netlify.app ·
 Mohammed's own account @mwdonig. Sofa Money is App 01 of Project 307 (@project307am), but **never mention
 Project 307 or 3:07/307 in Sofa Money videos.**
 

@@ -15,11 +15,11 @@ POSTING NOTES
 -------------
 - Video: out/TikTok-Intro-FINAL.mp4 (12 s)
 - Cover: out/TikTok-Intro-cover.jpg (or pick the FOLLOW frame at the end)
-- Turn ON "AI-generated content" (More options).
+- TikTok only (the video says "Hi TikTok"). Turn ON "AI-generated content" (More options).
 - Post 7-9 pm. Keep the original sound.
 
-INSTAGRAM STORY (to match)
+INSTAGRAM STORY (to match, tells Instagram followers about the TikTok)
 --------------------------
 - Image: ../stories/story-7-tiktok-launch.png
-- Add a Link sticker: tiktok.com/@sofamoney.app  (text: "Follow on TikTok")
+- Add a Link sticker: tiktok.com/@sofamoney.official  (text: "Follow on TikTok")
 - Put the sticker on the "Follow us there" button.

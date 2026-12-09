@@ -1,4 +1,4 @@
-"""TikTok intro (@sofamoney.app): 12 s groove, whoosh on each cut, boom + pop + cash on the end card. -> out/tt-intro_audio_raw.wav"""
+"""TikTok intro (@sofamoney.official): 12 s groove, whoosh on each cut, boom + pop + cash on the end card. -> out/tt-intro_audio_raw.wav"""
 import sys, numpy as np, soundfile as sf
 from pathlib import Path
 from scipy.signal import resample_poly
