@@ -1,0 +1,198 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Domino House (Sofa Money, 10 Dec), for Instagram + TikTok @sofamoney.official. ~12.8 s, no voice.
+     A domino run of household stuff (books, records, cookbooks, games...) tips room to room through a cut-open house,
+     faster and faster. Every item that falls adds its resale price to the counter. The last one is an old painting.
+     Physics in sim.js (shared with the sound). All objects are original designs. Units: metres. -->
+<style>
+@font-face{font-family:Inter;font-weight:700;src:url(/node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2)}
+@font-face{font-family:Inter;font-weight:800;src:url(/node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2)}
+@font-face{font-family:Grot;font-weight:700;src:url(/node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2)}
+@font-face{font-family:Anton;src:url(/node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2)}
+html,body{margin:0;background:#000;width:1080px;height:1920px;overflow:hidden}
+canvas{position:absolute;left:0;top:0}
+#ov{position:absolute;inset:0;pointer-events:none;font-family:Inter;color:#fff}
+.bar{position:absolute;left:0;right:0;height:120px;background:#000;z-index:20}
+#hook{position:absolute;left:60px;right:60px;top:228px;text-align:center;font:400 118px/1.02 Anton;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.55)}
+#hook span{color:#F2C14E}
+#top{position:absolute;left:0;right:0;top:228px;text-align:center;font:800 44px Inter;letter-spacing:.16em;color:rgba(255,255,255,.95);text-shadow:0 3px 14px rgba(0,0,0,.45);opacity:0}
+#pct{position:absolute;left:0;right:0;top:282px;text-align:center;font:400 190px/1 Anton;color:#fff;text-shadow:0 8px 34px rgba(0,0,0,.45);opacity:0}
+#pct.g{background:linear-gradient(180deg,#FFE9A8 0%,#F2C14E 50%,#C9932A 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 8px 26px rgba(0,0,0,.5))}
+#room{position:absolute;left:0;right:0;top:486px;text-align:center;opacity:0}
+#room b{display:inline-block;padding:10px 30px;border-radius:40px;background:rgba(10,10,12,.78);font:800 38px Inter;letter-spacing:.08em}
+.tag{position:absolute;left:0;top:0;transform:translate(-50%,-100%);padding:8px 20px;border-radius:30px;background:#111;font:800 40px Inter;color:#F2C14E;opacity:0;white-space:nowrap}
+.tag.big{font-size:64px;padding:12px 30px;color:#1a1204;background:linear-gradient(180deg,#FFE9A8 0%,#F2C14E 55%,#C9932A 100%)}
+#q{position:absolute;left:0;right:0;top:228px;text-align:center;font:400 112px/1.02 Anton;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.55);opacity:0}
+#q span{color:#F2C14E}
+#handle{position:absolute;left:0;right:0;top:1395px;text-align:center;font:700 46px Inter;color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.6);opacity:0}
+#handle b{color:#F2C14E}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:15}
+</style></head><body>
+<div id="ov">
+ <div id="hook">WAIT FOR<br><span>THE LAST ONE</span></div>
+ <div id="top">WAIT FOR THE LAST ONE</div>
+ <div id="pct">€0</div>
+ <div id="room"><b>LIVING ROOM</b></div>
+ <div id="tags"></div>
+ <div id="q">YOUR STUFF<br><span>ADDS UP</span></div>
+ <div id="handle"><b>@sofamoney.official</b></div>
+ <div id="flash"></div>
+ <div class="bar" style="top:0"></div><div class="bar" style="bottom:0"></div>
+</div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+await Promise.all(['700 40px Inter','800 40px Inter','700 40px Grot','40px Anton'].map(f=>document.fonts.load(f)));
+const W=1080,H=1920;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));const ss=x=>{x=clamp(x);return x*x*(3-2*x)};const lerp=(a,b,k)=>a+(b-a)*k;
+const eio=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};const eob=x=>{x=clamp(x);const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const eo=x=>1-Math.pow(1-clamp(x),3);
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(100);
+const V=(x,y,z)=>new THREE.Vector3(x,y,z),V2=(x,y)=>new THREE.Vector2(x,y);
+const hash=(a,b=0)=>{const s=Math.sin((a*1.37+.11)*127.1+(b*2.11+.37)*311.7)*43758.5453;return s-Math.floor(s)};
+// ---------------- renderer ----------------
+const renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(W,H);renderer.setPixelRatio(1);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
+document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x8d9096);
+const camera=new THREE.PerspectiveCamera(34,W/H,.01,20);
+function cv(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw&&draw(c.getContext('2d'),w,h,c);return c}
+function tex(c,{srgb=true,rep=[1,1]}={}){const t=new THREE.CanvasTexture(c);t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);t.anisotropy=8;return t}
+function nrm(c,str=2,rep=[1,1]){const w=c.width,h=c.height;const s=c.getContext('2d').getImageData(0,0,w,h).data;const o=document.createElement('canvas');o.width=w;o.height=h;const ox=o.getContext('2d');const id=ox.createImageData(w,h);const d=id.data;
+ const Hh=(x,y)=>s[(((y+h)%h)*w+((x+w)%w))*4]/255;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const dx=(Hh(x+1,y)-Hh(x-1,y))*str,dy=(Hh(x,y+1)-Hh(x,y-1))*str;const l=Math.hypot(dx,dy,1);const i=(y*w+x)*4;d[i]=(-dx/l*.5+.5)*255;d[i+1]=(dy/l*.5+.5)*255;d[i+2]=(1/l*.5+.5)*255;d[i+3]=255}
+ ox.putImageData(id,0,0);return tex(o,{srgb:false,rep})}
+function mesh(geo,mat,x=0,y=0,z=0,p=scene,cast=true){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;p.add(m);return m}
+const grp=(x=0,y=0,z=0,p=scene)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g};
+const std=o=>new THREE.MeshStandardMaterial(o),phys=o=>new THREE.MeshPhysicalMaterial(o);
+const glowT=tex(cv(128,128,(g,w,h)=>{const rg=g.createRadialGradient(64,64,0,64,64,64);rg.addColorStop(0,'rgba(255,255,255,1)');rg.addColorStop(.25,'rgba(255,255,255,.4)');rg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=rg;g.fillRect(0,0,w,h)}));
+// ---------------- grey studio (the look of The Last Slice, our best reel) ----------------
+const pm=new THREE.PMREMGenerator(renderer);
+scene.environment=pm.fromScene((()=>{const es=new THREE.Scene();es.background=new THREE.Color(0x6a6d72);
+ const sb=new THREE.Mesh(new THREE.PlaneGeometry(3,2),new THREE.MeshBasicMaterial({color:new THREE.Color(6,6,6),side:THREE.DoubleSide}));sb.position.set(-1.5,2.4,1.2);sb.lookAt(0,0,0);es.add(sb);
+ const fl=new THREE.Mesh(new THREE.PlaneGeometry(2,1.2),new THREE.MeshBasicMaterial({color:new THREE.Color(2.4,2.4,2.5),side:THREE.DoubleSide}));fl.position.set(2,1.2,1.5);fl.lookAt(0,0,0);es.add(fl);
+ const c=new THREE.Mesh(new THREE.PlaneGeometry(8,8),new THREE.MeshBasicMaterial({color:new THREE.Color(.35,.35,.37),side:THREE.DoubleSide}));c.rotation.x=Math.PI/2;c.position.y=-.5;es.add(c);return es})(),.02).texture;
+{const m=std({color:0x8a8d93,roughness:.95});const fl=mesh(new THREE.PlaneGeometry(8,4),m,0,0,0,scene,false);fl.rotation.x=-Math.PI/2;
+ mesh(new THREE.PlaneGeometry(8,4),m,0,2,-1.6,scene,false);
+ const cu=mesh(new THREE.CylinderGeometry(.4,.4,8,32,1,true,Math.PI,Math.PI/2),std({color:0x8a8d93,roughness:.95,side:THREE.BackSide}),0,.4,-1.2,scene,false);cu.rotation.z=Math.PI/2}
+scene.add(new THREE.HemisphereLight(0xf0f2ff,0x5a5048,.55));
+const key=new THREE.SpotLight(0xfff6ec,14,0,.6,.9,2);key.position.set(-.9,1.6,1.0);key.target.position.set(0,.05,0);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.bias=-.0003;key.shadow.radius=6;scene.add(key,key.target);
+const fill=new THREE.DirectionalLight(0xe8eeff,.6);fill.position.set(1.4,.8,1.2);scene.add(fill);
+const goldL=new THREE.PointLight(0xffc04a,0,1.5,2);goldL.position.set(0,.2,.1);scene.add(goldL);
+// ---------------- Euro Eddie ----------------
+const EDC=cv(512,512,()=>{});const EDT=tex(EDC);EDT.center.set(.5,.5);EDT.rotation=Math.PI/2;
+{const g=EDC.getContext('2d'),w=512,c=256,r=256;const gr=g.createRadialGradient(c*.78,c*.68,10,c,c,r);gr.addColorStop(0,'#fff0c0');gr.addColorStop(.55,'#f2cf78');gr.addColorStop(1,'#c99a34');g.fillStyle=gr;g.fillRect(0,0,w,w);
+ g.strokeStyle='#e8b54a';g.lineWidth=28;g.beginPath();g.arc(c,c,r*.93,0,7);g.stroke();const ink='#5a3a0a';g.fillStyle=ink;g.font='700 70px Grot';g.textAlign='center';g.textBaseline='middle';g.fillText('€',c,c-r*.55);
+ for(const s of[-1,1]){g.beginPath();g.arc(c+s*r*.3,c-r*.07,r*.11,0,7);g.fill()}g.beginPath();g.moveTo(c-r*.3,c+r*.2);g.quadraticCurveTo(c,c+r*.78,c+r*.3,c+r*.2);g.closePath();g.fill();EDT.needsUpdate=true}
+const ER=.5;const eL=new THREE.SpotLight(0xfff2dc,0,0,.35,.6,2);eL.position.set(0,10,0);scene.add(eL,eL.target);const eddie=grp(0,0,0);const eSpin=grp(0,0,0,eddie);eddie.visible=false;
+{const mG=std({color:0xe9b956,metalness:1,roughness:.26,envMapIntensity:1.0}),mF=std({color:0xe8dcc4,metalness:.3,roughness:.55,map:EDT,envMapIntensity:.5,emissive:0x2a1c04,emissiveIntensity:.5});
+ const geo=new THREE.CylinderGeometry(ER,ER,.012,64);geo.rotateX(Math.PI/2);const m=new THREE.Mesh(geo,[mG,mF,mG]);m.castShadow=true;eSpin.add(m)}
+const SIM=await import('./sim.js');const {ITEMS,at,angles,simT,TOTAL}=SIM;
+// ---------------- timeline (s): all from sim.js, so the sound matches ----------------
+const T=SIM.T;window.T=T;
+for(const o of scene.children.filter(o=>o.isMesh))scene.remove(o);   // this reel has its own floor
+{const g=mesh(new THREE.PlaneGeometry(60,60),std({color:0x8a8d93,roughness:.95}),0,-.002,0,scene,false);g.rotation.x=-Math.PI/2}
+key.position.set(-3.2,7,4.5);key.target.position.set(0,0,0);key.angle=.62;key.intensity=60;key.distance=0;key.shadow.camera.far=30;key.shadow.bias=-.0002;
+camera.far=60;
+// ---------------- the house: 4 rooms, walls cut to 1 m so we can see in ----------------
+const HX=3,HZ=2.3,WH=1.0,WT=.1;
+const wood=cv(1024,1024,(g,w,h)=>{for(let i=0;i<8;i++){const v=150+R()*30;g.fillStyle=`rgb(${v},${v*.72|0},${v*.48|0})`;g.fillRect(0,i*128,w,128);g.fillStyle='rgba(60,30,10,.55)';g.fillRect(0,i*128,w,3)}for(let i=0;i<9000;i++){g.fillStyle=`rgba(70,40,15,${R()*.12})`;g.fillRect(R()*w,R()*h,30+R()*90,1.5)}});
+const tiles=cv(512,512,(g,w,h)=>{for(let y=0;y<4;y++)for(let x=0;x<4;x++){g.fillStyle=(x+y)%2?'#e9e4da':'#3d4652';g.fillRect(x*128,y*128,128,128)}g.fillStyle='rgba(0,0,0,.25)';for(let i=0;i<=4;i++){g.fillRect(i*128-1,0,2,h);g.fillRect(0,i*128-1,w,2)}});
+const carpet=cv(256,256,(g,w,h)=>{g.fillStyle='#8f9db0';g.fillRect(0,0,w,h);for(let i=0;i<6000;i++){g.fillStyle=`rgba(${R()<.5?0:255},${R()<.5?0:255},255,${R()*.06})`;g.fillRect(R()*w,R()*h,2,2)}});
+const RM=[[-HX,0,0,HZ,std({map:tex(wood,{rep:[2.2,1.7]}),roughness:.55}),0xe8dfcf],[0,HX,0,HZ,std({map:tex(tiles,{rep:[3,2.3]}),roughness:.35}),0xdfe8e2],
+ [0,HX,-HZ,0,std({map:tex(carpet,{rep:[4,4]}),roughness:1}),0xe3dbe8],[-HX,0,-HZ,0,std({map:tex(wood,{rep:[2.2,1.7]}),roughness:.55}),0xf0e2c8]];
+mesh(new THREE.BoxGeometry(2*HX+.4,.06,2*HZ+.4),std({color:0xd9d2c6,roughness:.8}),0,-.03,0,scene,false);
+for(const[x0,x1,z0,z1,m]of RM){const f=mesh(new THREE.PlaneGeometry(x1-x0,z1-z0),m,(x0+x1)/2,.001,(z0+z1)/2,scene,false);f.rotation.x=-Math.PI/2}
+const mWall=std({color:0xf1ece4,roughness:.8}),mCap=std({color:0xd8d0c2,roughness:.7});
+const wall=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),m=mesh(new THREE.BoxGeometry(L+WT,WH,WT),mWall,(x0+x1)/2,WH/2,(z0+z1)/2);m.rotation.y=-Math.atan2(z1-z0,x1-x0)};
+wall(-HX,-HZ,HX,-HZ);wall(-HX,HZ,HX,HZ);wall(-HX,-HZ,-HX,HZ);wall(HX,-HZ,HX,HZ);
+wall(0,HZ,0,1.65);wall(0,.65,0,-.65);wall(0,-1.65,0,-HZ);   // doors at z 1.15 and -1.15
+wall(-HX,0,0,0);wall(0,0,1.0,0);wall(2.0,0,HX,0);              // door at x 1.5
+// furniture along the walls (clear of the run)
+const mSofa=phys({color:0x2f5a3f,roughness:.9,sheen:.6,sheenColor:new THREE.Color(0x6aa07a)}),mWhite=std({color:0xf2efe8,roughness:.6}),mWood=std({map:tex(wood),roughness:.6});
+mesh(new THREE.BoxGeometry(.6,.4,.6),mSofa,-2.62,.2,.38);mesh(new THREE.BoxGeometry(.6,.45,.16),mSofa,-2.62,.62,.13);for(const s of[-1,1])mesh(new THREE.BoxGeometry(.14,.55,.6),mSofa,-2.62+s*.3,.28,.38);
+mesh(new THREE.BoxGeometry(1.0,.4,.35),mWood,-1.2,.2,.2);mesh(new THREE.BoxGeometry(.9,.52,.05),std({color:0x16181c,roughness:.2}),-1.2,.68,.12);
+mesh(new THREE.BoxGeometry(.6,.9,.85),mWhite,2.65,.45,1.8);mesh(new THREE.BoxGeometry(.62,.04,.87),std({color:0x2a2c30,roughness:.4}),2.65,.92,1.8);
+mesh(new THREE.BoxGeometry(.6,1.7,.6),std({color:0xd9dde2,metalness:.6,roughness:.3}),2.65,.85,.4);
+mesh(new THREE.BoxGeometry(.6,.35,1.9),mWood,2.65,.175,-1.25);mesh(new THREE.BoxGeometry(.58,.14,1.85),mWhite,2.65,.42,-1.25);mesh(new THREE.BoxGeometry(.58,.1,1.2),std({color:0x6a7fa8,roughness:.9}),2.65,.5,-.95);
+mesh(new THREE.BoxGeometry(.5,.4,.4),std({color:0xd8463a,roughness:.6}),-2.7,.2,-2.0);mesh(new THREE.BoxGeometry(.5,.05,.4),std({color:0x3a7ad8,roughness:.6}),-2.7,.42,-2.0);
+{const r=mesh(new THREE.CylinderGeometry(.55,.55,.006,48),std({color:0x5a6aa0,roughness:1}),-1.9,.003,-1.3,scene,false)}
+// ---------------- the items (original covers and sleeves) ----------------
+const PAL=['#a8322a','#2a5aa8','#2f7a4a','#c9a13a','#6a3a8a','#d0702a','#1f6f78','#8a2a4a'];
+const looks={};
+function art(type,v){return cv(256,384,(g,w,h)=>{const c=PAL[v%PAL.length],c2=PAL[(v+3)%PAL.length];g.fillStyle=c;g.fillRect(0,0,w,h);
+ if(type==='book'||type==='cookbook'){g.fillStyle='rgba(255,255,255,.85)';g.fillRect(0,h*.3,w,h*.18);g.fillStyle=c2;g.fillRect(w*.15,h*.34,w*.7,h*.04);g.fillRect(w*.25,h*.41,w*.5,h*.03);g.strokeStyle='rgba(255,230,160,.8)';g.lineWidth=4;g.strokeRect(10,10,w-20,h-20)}
+ if(type==='dvd'){g.fillStyle='#16181c';g.fillRect(0,0,w,h);g.fillStyle=c;g.fillRect(14,14,w-28,h-28);g.fillStyle=c2;g.beginPath();g.arc(w/2,h*.55,w*.3,0,7);g.fill()}
+ if(type==='record'){g.fillStyle=c2;for(let i=8;i>0;i--){g.fillStyle=i%2?c:c2;g.beginPath();g.arc(w/2,h/2,i*16,0,7);g.fill()}}
+ if(type==='frame'||type==='painting'){g.fillStyle=type==='painting'?'#b8892e':'#5a3a1a';g.fillRect(0,0,w,h);const sk=g.createLinearGradient(0,0,0,h);sk.addColorStop(0,'#8fb6d8');sk.addColorStop(.6,'#f2d2a0');sk.addColorStop(1,'#5a7a3a');g.fillStyle=sk;g.fillRect(22,22,w-44,h-44);
+  g.fillStyle='#4a6a2a';g.beginPath();g.moveTo(22,h*.75);g.quadraticCurveTo(w*.4,h*.55,w-22,h*.7);g.lineTo(w-22,h-22);g.lineTo(22,h-22);g.fill();if(type==='painting'){g.fillStyle='#f6e8b0';g.beginPath();g.arc(w*.7,h*.32,18,0,7);g.fill()}}
+ if(type==='board'){g.fillStyle='#b98a52';g.fillRect(0,0,w,h);g.strokeStyle='rgba(90,55,20,.35)';for(let i=0;i<30;i++){g.beginPath();g.moveTo(0,i*13+R()*6);g.bezierCurveTo(w*.3,i*13+R()*10,w*.6,i*13-R()*10,w,i*13+R()*6);g.stroke()}g.fillStyle='#3a2a1a';g.beginPath();g.arc(w/2,30,10,0,7);g.fill()}
+ if(type==='tray'){g.fillStyle=c;g.fillRect(0,0,w,h);g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=8;g.strokeRect(16,16,w-32,h-32)}
+ if(type==='laptop'){g.fillStyle='#b9bec5';g.fillRect(0,0,w,h);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(0,0,w,h*.5)}
+ if(type==='game'){g.fillStyle=c;g.fillRect(0,0,w,h);for(let y=0;y<6;y++)for(let x=0;x<4;x++){g.fillStyle=(x+y)%2?c2:'#f4efe2';g.fillRect(20+x*54,60+y*48,44,38)}g.fillStyle='#fff';g.beginPath();g.arc(w*.75,30,16,0,7);g.fill()}
+ if(type==='comic'){g.fillStyle='#e8e2d0';g.fillRect(0,0,w,h);g.fillStyle=c;g.fillRect(12,60,w-24,h-72);g.fillStyle=c2;for(let y=70;y<h-20;y+=10)for(let x=20;x<w-20;x+=10){g.beginPath();g.arc(x,y,3,0,7);g.fill()}
+  g.fillStyle='#ffde3a';g.beginPath();for(let i=0;i<16;i++){const a=i/16*Math.PI*2,r=i%2?40:80;g.lineTo(w/2+Math.cos(a)*r,h*.5+Math.sin(a)*r)}g.fill();g.fillStyle='#16181c';g.fillRect(12,12,w-24,38)}})}
+function look(it){const v=Math.floor(hash(it.i,9)*8),key2=it.type+v;if(!looks[key2]){const a=tex(art(it.type,v)),edge=std({color:it.type==='book'||it.type==='cookbook'?0xf2ead8:it.type==='laptop'?0xa8adb4:it.type==='painting'?0xb8892e:0x2a2a2e,roughness:.6,metalness:it.type==='laptop'||it.type==='painting'?.6:0});
+ const face=std({map:a,roughness:it.type==='dvd'||it.type==='comic'?.15:.55,metalness:it.type==='laptop'?.7:it.type==='tray'?.3:0});looks[key2]=[face,face,edge,edge,edge,edge]}return looks[key2]}
+const PIV=ITEMS.map(it=>{const g=grp(0,0,0);g.rotation.order='YZX';const m=mesh(new THREE.BoxGeometry(it.w,it.h,it.W),look(it),-it.w/2,it.h/2,0,g);
+ const p=at(it.s+it.w/2),q=at(it.s);g.position.set(p.x,0,p.z);g.rotation.y=Math.atan2(-q.tz,q.tx);return g});
+// ---------------- camera: low at the start, chase the wave, slow-mo on the painting, crane up to see the whole house ----------------
+const sAtT=t=>{let s=ITEMS[0].s;for(let i=0;i<ITEMS.length;i++){if(ITEMS[i].r0<=t){const nx=ITEMS[i+1];s=nx?ITEMS[i].s+(nx.s-ITEMS[i].s)*clamp((t-ITEMS[i].r0)/(nx.r0-ITEMS[i].r0)):ITEMS[i].s}else break}return s};
+function chase(t){const s=sAtT(t),p=at(s);let tx=0,tz=0;for(let k=-6;k<=6;k++){const q=at(Math.max(0,s+k*.15));tx+=q.tx;tz+=q.tz}const l=Math.hypot(tx,tz);tx/=l;tz/=l;
+ return[V(p.x-tx*1.1+tz*.55,1.3,p.z-tz*1.1-tx*.55),V(p.x+tx*.5,.1,p.z+tz*.5)]}
+const OPEN=[V(-1.0,.95,2.12),V(-2.0,.06,1.25)];
+const LAST=ITEMS[ITEMS.length-1],lp2=at(LAST.s);const PAINT=[V(lp2.x-lp2.tx*1.6+lp2.tz*.5,.95,lp2.z-lp2.tz*1.6-lp2.tx*.5),V(lp2.x+lp2.tx*.35,.15,lp2.z+lp2.tz*.35)];
+const TOPV=[V(0,17,0),V(0,0,0)];
+const tagBox=document.getElementById('tags');const TAGS=[];for(let i=0;i<10;i++){const d=document.createElement('div');d.className='tag';tagBox.appendChild(d);TAGS.push(d)}
+const ROOMN=['LIVING ROOM','KITCHEN','BEDROOM','KIDS\' ROOM'];
+const pe=document.getElementById('pct'),he=document.getElementById('hook'),te=document.getElementById('top'),re=document.getElementById('room');
+const pv=new THREE.Vector3(),up0=V(0,1,0),upT=V(-1,0,0);
+window.renderAt=function(t){
+ const st=simT(t),th=angles(st);
+ PIV.forEach((g,i)=>{g.rotation.z=-th[i]});
+ // Eddie (faces the camera)
+ // camera
+ let p,lk,up=up0.clone();
+ if(t<1.2){const k=ss((t-.7)/.5),c=chase(t);p=OPEN[0].clone().lerp(c[0],k);lk=OPEN[1].clone().lerp(c[1],k)}
+ else{const c=chase(t);p=c[0];lk=c[1]}
+ const kp=ss((t-T.last+.7)/.6);p.lerp(PAINT[0],kp);lk.lerp(PAINT[1],kp);
+ const kt=eio((t-T.top)/1.4);p.lerp(TOPV[0],kt);lk.lerp(TOPV[1],kt);up.lerp(upT,ss((kt-.5)/.5)).normalize();if(kt>.5)p.x+=.001;
+ camera.up.copy(up);camera.position.copy(p);camera.lookAt(lk);camera.updateMatrixWorld();scene.updateMatrixWorld(true);
+ const ea=t-T.eddie;eddie.visible=ea>0;eL.intensity=0;if(eddie.visible){const kk=eob(clamp(ea/.45));eddie.scale.setScalar(Math.max(.001,kk));
+  eddie.position.copy(camera.position).addScaledVector(camera.getWorldDirection(pv),6);eddie.quaternion.copy(camera.quaternion);eL.position.copy(camera.position);eL.target.position.copy(eddie.position);eL.intensity=40*kk;
+  eSpin.rotation.y=(1-ss(ea/.6))*Math.PI*4;eSpin.rotation.z=Math.sin(ea*3)*.07*(ea>.6?1:0)}
+ // overlays: counter adds each item's price as it tips
+ let sum=0,lastT=-9,room=0;for(const it of ITEMS)if(it.r0<=t){sum+=it.p;lastT=it.r0;room=it.room}
+ pe.textContent='€'+sum.toLocaleString('en-US');pe.className=t>=T.end?'g':'';pe.style.transform=`scale(${1+.12*Math.exp(-Math.max(0,t-lastT)*12)+(t>=T.end?.15*Math.exp(-(t-T.end)*6):0)})`;
+ const ho=clamp((t-.9)/.25);he.style.opacity=1-ho;const ma=t-T.msg,mo=ma<0?1:1-clamp(ma/.2);pe.style.opacity=te.style.opacity=ho*mo;
+ re.style.opacity=ho*(t<T.top?1:1-clamp((t-T.top)/.3));re.firstElementChild.textContent=ROOMN[room];
+ let n=0;for(const it of ITEMS){const a=t-it.r0;if(it.p<8||a<0||a>.9||n>=TAGS.length)continue;const d=TAGS[n++];const big=it.type==='painting';
+  if(big&&a>.9)continue;d.className=big?'tag big':'tag';d.textContent='+€'+it.p;const q=at(it.s);pv.set(q.x,big?it.h*.45:it.h+.05,q.z).project(camera);
+  d.style.left=(pv.x*.5+.5)*W+'px';d.style.top=(-pv.y*.5+.5)*H-60*a+'px';d.style.opacity=Math.min(clamp(a/.08),clamp((.9-a)/.25))}
+ {const it=LAST,a=t-it.r0;if(a>.9&&t<T.top){const d=TAGS[n++];d.className='tag big';d.textContent='+€'+it.p;const q=at(it.s);pv.set(q.x,it.h*.45,q.z).project(camera);d.style.left=(pv.x*.5+.5)*W+'px';d.style.top=(-pv.y*.5+.5)*H-54+'px';d.style.opacity=clamp((T.top-t)/.25)}}
+ for(;n<TAGS.length;n++)TAGS[n].style.opacity=0;
+ const q=document.getElementById('q');q.style.opacity=ma<0?0:clamp(ma/.15);q.style.transform=`scale(${ma<0?1:.8+.2*eob(clamp(ma/.35))})`;
+ const hd=ma-.6;document.getElementById('handle').style.opacity=hd<0?0:clamp(hd/.2);
+ grade.uniforms.time.value=t;renderer.shadowMap.needsUpdate=true;composer.render()};
+
+// ---------------- post ----------------
+const rt=new THREE.WebGLRenderTarget(W,H,{type:THREE.HalfFloatType,samples:4});
+const composer=new EffectComposer(renderer,rt);composer.setPixelRatio(1);composer.setSize(W,H);
+composer.addPass(new RenderPass(scene,camera));
+composer.addPass(new ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);c.rgb=clamp(c.rgb,0.,40.);if(any(isnan(c.rgb))||any(isinf(c.rgb)))c.rgb=vec3(0.);gl_FragColor=c;}`}));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W/2,H/2),.3,.5,.92));
+composer.addPass(new OutputPass());
+const grade=new ShaderPass({uniforms:{tDiffuse:{value:null},time:{value:0}},
+ vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform sampler2D tDiffuse;uniform float time;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;vec2 d=vUv-.5;d.x*=.56;c*=1.-smoothstep(.35,1.,length(d)*1.3)*.45;c+=(h(vUv*vec2(1080.,1920.)+fract(time*7.3)*91.)-.5)*.025;gl_FragColor=vec4(c,1.);}`});
+composer.addPass(grade);
+window.ready=true;
+</script></body></html>

@@ -86,5 +86,16 @@
   "posted": null,
   "media_id": null,
   "permalink": null
+ },
+ {
+  "name": "How Many Coins Fill a House",
+  "slug": "coinhouse",
+  "caption_file": "captions/Caption-Coin-House.txt",
+  "video_url": "https://raw.githubusercontent.com/MWMD-Business/sofamoney-media/refs/heads/claude/kind-edison-3nz8u7/kit/posting/videos/coinhouse.mp4",
+  "cover_url": "https://raw.githubusercontent.com/MWMD-Business/sofamoney-media/refs/heads/claude/kind-edison-3nz8u7/kit/posting/videos/coinhouse.jpg",
+  "caption": "How many €1 coins fill a real house? 🏠\nWe did the real maths:\n1 coin = 23.25 mm × 2.33 mm = 0.99 cm³ (coin size: European Central Bank)\nHouse = 2 floors × 50 m² × 2.4 m = 240 m³\nCoins in perfect columns fill 90.7% of the space\n= 220,028,417 coins. €220 million. 1,650 tonnes 😳\nWhat's your guess for your house? 👇\nScan your room with Sofa Money 👉 link in bio\n#sofamoney #money #math #didyouknow #moneytok",
+  "posted": null,
+  "media_id": null,
+  "permalink": null
  }
 ]
