@@ -6,7 +6,7 @@
 <title>Sofa Money | There's money in your sofa</title>
 <meta name="description" content="Scan a room and Sofa Money's AI shows what your stuff could sell for. Track every subscription, get your ads written in one tap and level up from Couch Potato to Sofa Millionaire.">
 <meta property="og:title" content="Sofa Money | There's money in your sofa">
-<meta property="og:description" content="AI room scan, one-tap listings and a subscription slayer. Coming soon to iPhone and Android.">
+<meta property="og:description" content="AI room scan, ads written in one tap and a subscription slayer. Coming soon to iPhone and Android.">
 <meta name="theme-color" content="#0D1A14">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='54' fill='%23F2C14E'/%3E%3Ccircle cx='60' cy='60' r='40' fill='none' stroke='%23B8892A' stroke-width='6'/%3E%3Ctext x='60' y='78' text-anchor='middle' font-family='Arial' font-weight='700' font-size='52' fill='%230D1A14'%3E€%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,9 +14,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style>
 :root{
-  --bg:#0D1A14; --bg2:#0A140F; --card:#15281F; --card2:#1B3328; --line:#24402F; --line2:#2F5240;
+  --bg:#0A0B0B; --bg2:#070808; --card:#121514; --card2:#181D1B; --line:#212826; --line2:#2B3430;
   --gold:#F2C14E; --gold-hi:#FFDC85; --gold-ink:#7A5410; --gold-deep:#B8892A;
-  --text:#EEF3EC; --mute:#A9BBB0; --dim:#7D9285;
+  --text:#EEF2EF; --mute:#A6AFAA; --dim:#7A8480;
   --mint:#7BE0A6; --mint-ink:#0F5A35; --red:#FF7B72; --red-bg:#3A1C1A; --blue:#8FB2FF;
   --f-d:"Space Grotesk",system-ui,sans-serif; --f-b:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --f-m:"JetBrains Mono",ui-monospace,monospace;
   --ease:cubic-bezier(.22,1,.36,1); --spring:cubic-bezier(.34,1.56,.64,1);
@@ -25,6 +25,7 @@
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
 html{background:var(--bg);-webkit-text-size-adjust:100%}
+html{overflow-x:clip}
 body{margin:0;background:var(--bg);color:var(--text);font:400 17px/1.6 var(--f-b);-webkit-font-smoothing:antialiased;overflow-x:clip}
 ::selection{background:var(--gold);color:var(--bg)}
 img,svg{display:block;max-width:100%}
@@ -60,8 +61,8 @@ h2{margin-top:14px;font-weight:700;font-size:clamp(36px,4.8vw,64px);line-height:
 
 /* nav */
 .nav{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;right:12px;z-index:60;display:flex;justify-content:center;pointer-events:none}
-.nav-in{pointer-events:auto;width:100%;max-width:1180px;display:flex;align-items:center;gap:10px;padding:7px 7px 7px 14px;border-radius:999px;background:rgba(13,26,20,.72);border:1px solid var(--line);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);transition:background-color .3s,box-shadow .3s}
-.nav.scrolled .nav-in{background:rgba(13,26,20,.92);box-shadow:0 16px 40px -20px rgba(0,0,0,.7)}
+.nav-in{pointer-events:auto;width:100%;max-width:1180px;display:flex;align-items:center;gap:10px;padding:7px 7px 7px 14px;border-radius:999px;background:rgba(10,11,11,.72);border:1px solid var(--line);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);transition:background-color .3s,box-shadow .3s}
+.nav.scrolled .nav-in{background:rgba(10,11,11,.92);box-shadow:0 16px 40px -20px rgba(0,0,0,.7)}
 .logo{display:inline-flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font:700 20px/1 var(--f-d);letter-spacing:-.02em;white-space:nowrap;background:none;border:0;padding:0;cursor:pointer}
 .logo svg{width:34px;height:34px;transition:transform .7s var(--spring)}
 .logo:hover svg{transform:rotate(-14deg) scale(1.08)}
@@ -150,7 +151,7 @@ h1 .ln:nth-child(2)>span{animation-delay:.12s}
 .viewer-top .rec{display:inline-flex;align-items:center;gap:7px;color:var(--red)}
 .viewer-top .rec i{width:8px;height:8px;border-radius:50%;background:var(--red);animation:recb 1s steps(2) infinite}
 @keyframes recb{50%{opacity:.2}}
-.room{position:relative;aspect-ratio:16/11;border-radius:18px;overflow:hidden;background:#1A2C23}
+.room{position:relative;aspect-ratio:16/11;border-radius:18px;overflow:hidden;background:#151917}
 .room svg{width:100%;height:100%}
 .room.scanning svg{filter:saturate(.6) brightness(.85)}
 .sweep{position:absolute;left:0;right:0;top:0;height:3px;background:var(--gold);box-shadow:0 0 18px 6px rgba(242,193,78,.55),0 0 60px 20px rgba(242,193,78,.18);opacity:0;pointer-events:none}
@@ -215,11 +216,11 @@ h1 .ln:nth-child(2)>span{animation-delay:.12s}
 .phone{position:relative;height:100%;aspect-ratio:9/19;max-width:100%;padding:11px;border-radius:48px;background:#050A07;box-shadow:0 0 0 1px var(--line2),0 50px 100px -50px rgba(0,0,0,.95)}
 .phone::before{content:"";position:absolute;z-index:3;top:20px;left:50%;width:28%;height:20px;margin-left:-14%;border-radius:20px;background:#050A07}
 .screen{position:relative;height:100%;overflow:hidden;border-radius:38px;background:var(--bg)}
-.scr{position:absolute;inset:0;display:flex;flex-direction:column;gap:9px;padding:48px 14px 16px;opacity:0;transform:translateY(16px) scale(.98);transition:opacity .45s,transform .7s var(--ease)}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;gap:9px;padding:48px 14px 16px;opacity:0;transform:translateX(calc(var(--dir,1)*60px)) scale(.97);transition:opacity .45s,transform .7s var(--ease)}
 .scr.on{opacity:1;transform:none}
 .s-title{margin:0;font:700 19px/1.1 var(--f-d)}
 .s-lab{font:700 10px/1.2 var(--f-m);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
-.cam{position:relative;flex:1;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,#243B30,#1A2C23)}
+.cam{position:relative;flex:1;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,#1E2422,#151917)}
 .cam .o{position:absolute;border-radius:6px;background:#3B574A}
 .cam .b2{position:absolute;border:2px solid var(--gold);border-radius:8px}
 .cam .pt{position:absolute;padding:4px 7px;border-radius:7px;background:var(--gold);color:var(--bg);font:700 9.5px/1.2 var(--f-m);white-space:nowrap}
@@ -266,7 +267,7 @@ h1 .ln:nth-child(2)>span{animation-delay:.12s}
 .tg input:focus-visible+.sw{outline:3px solid var(--gold);outline-offset:3px}
 .tg .lab::before{content:"Keep"}
 .tg input:checked~.lab::before{content:"Slay";color:var(--red)}
-.summary{position:sticky;top:104px;display:grid;gap:16px;padding:26px;border-radius:26px;background:linear-gradient(160deg,#1E2A12,var(--card) 70%);border:1px solid #4A3D18}
+.summary{position:sticky;top:104px;display:grid;gap:16px;padding:26px;border-radius:26px;background:linear-gradient(160deg,#10231A,var(--card) 70%);border:1px solid #1F4A33}
 .summary small{font:700 11.5px/1.3 var(--f-m);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
 .summary .tot{font:700 32px/1 var(--f-d);font-variant-numeric:tabular-nums}
 .summary .tot span{font:500 15px/1.4 var(--f-b);color:var(--mute)}
@@ -425,6 +426,75 @@ h1 .ln:nth-child(2)>span{animation-delay:.12s}
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
   .lid{transform:scaleY(0)}
 }
+
+:root{--coral:#FF8A65;--sky:#5EC8FF;--violet:#B69CFF;--pink:#FF7EB6}
+
+/* ===== v2 fun layer: punching bag, tilt, magnetic buttons, click coins ===== */
+
+#coinHud{position:fixed;right:16px;top:86px;z-index:84;display:flex;gap:8px;align-items:center;padding:7px 12px;border-radius:999px;background:rgba(10,11,11,.85);border:1px solid var(--line2);font:700 13px/1 var(--f-m);color:var(--gold);backdrop-filter:blur(8px);transition:scale .25s var(--spring)}
+#coinHud.pop{scale:1.18}
+.plus{position:fixed;z-index:96;pointer-events:none;font:800 18px/1 var(--f-d);color:var(--gold);text-shadow:0 2px 8px rgba(0,0,0,.6);animation:plus 1s var(--ease) forwards}
+@keyframes plus{to{translate:0 -60px;opacity:0}}
+/* punching bag */
+.ring{display:grid;grid-template-columns:1fr minmax(220px,320px);gap:30px;align-items:center;margin:34px 0 26px;padding:26px 30px;border-radius:28px;background:linear-gradient(150deg,color-mix(in srgb,var(--coral) 14%,var(--card)),var(--card) 65%);border:1px solid color-mix(in srgb,var(--coral) 40%,var(--line2))}
+.ring h3{margin:8px 0 6px;font-size:clamp(26px,3vw,36px);line-height:1.05;letter-spacing:-.03em}.ring p{margin:0;color:var(--mute)}
+.hp{height:12px;margin-top:16px;border-radius:9px;background:var(--bg);border:1px solid var(--line2);overflow:hidden}.hp i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--coral),var(--pink));transition:width .3s var(--spring)}
+.ko{min-height:1.5em;margin-top:10px!important;font:700 15px/1.4 var(--f-b);color:var(--gold)!important}
+.bag-rig{position:relative;height:300px;display:flex;justify-content:center}
+.chain{position:absolute;top:0;left:50%;width:4px;height:44px;margin-left:-2px;background:repeating-linear-gradient(#8a8a8a 0 6px,#5a5a5a 6px 10px);border-radius:2px}
+.bag{position:absolute;top:40px;width:130px;height:220px;border:0;padding:0;cursor:pointer;border-radius:40px 40px 56px 56px;background:linear-gradient(90deg,#9e2c22,#e0533f 38%,#c23b2e 62%,#7d1f17);box-shadow:inset 0 -14px 0 rgba(0,0,0,.2),0 24px 40px rgba(0,0,0,.45);transform-origin:50% -40px;color:#fff;transition:filter .2s}
+.bag:hover{filter:brightness(1.08)}.bag:focus-visible{outline:3px solid var(--gold);outline-offset:6px}
+.bag-top{position:absolute;top:12px;left:12px;right:12px;height:14px;border-radius:8px;background:rgba(0,0,0,.25)}
+.bag-lbl{position:absolute;left:10px;right:10px;top:84px;display:grid;gap:4px;padding:10px 6px;border-radius:12px;background:rgba(0,0,0,.32);text-align:center}
+.bag-lbl b{font:700 14px/1.15 var(--f-b)}.bag-lbl small{font:700 12px/1 var(--f-m);color:var(--gold-hi)}
+.bag.ko{background:linear-gradient(90deg,#3a4a42,#5d6b62 50%,#3a4a42)}
+.glove{position:absolute;top:120px;left:-10px;font-size:54px;opacity:0;pointer-events:none;transition:transform .12s,opacity .12s}
+.glove.hit{opacity:1;transform:translateX(70px) scale(1.1)}
+.pow{position:fixed;z-index:96;pointer-events:none;font:800 34px/1 var(--f-d);color:var(--gold);-webkit-text-stroke:2px #3a1c1a;rotate:-10deg;animation:pow .7s var(--ease) forwards}
+@keyframes pow{0%{scale:.3}30%{scale:1.2}100%{scale:1;translate:0 -40px;opacity:0}}
+@media (max-width:760px){.ring{grid-template-columns:1fr;padding:22px}.bag-rig{height:280px}}
+.sub .ic{transition:rotate .3s var(--spring),scale .3s var(--spring)}.sub:hover .ic{rotate:-12deg;scale:1.15}
+.mission:active{scale:.96}
+</style>
+<style>
+/* motion layer (13 interactions): darker base, green highlights */
+.scr.out{transform:translateX(calc(var(--dir,1)*-60px)) scale(.97)}
+.eyebrow::before{background:var(--mint)}
+.links{position:relative}
+.links .ind{position:absolute;left:0;top:0;height:100%;width:0;border-radius:999px;background:rgba(123,224,166,.12);box-shadow:inset 0 0 0 1px rgba(123,224,166,.28);opacity:0;pointer-events:none;transition:left .45s var(--spring),width .45s var(--spring),opacity .25s}
+.links a{position:relative;z-index:1}.links a:hover{background:transparent}.links a.on{color:var(--mint)}
+.spot-host{isolation:isolate}
+.spot{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;opacity:0;transition:opacity .3s;background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),rgba(123,224,166,.13),transparent 65%)}
+.spot-host:hover>.spot{opacity:1}
+.sorts{position:relative;display:inline-flex;gap:2px;margin:26px 0 14px;padding:4px;border-radius:999px;background:var(--card);border:1px solid var(--line2)}
+.sorts button{position:relative;z-index:1;border:0;background:none;padding:9px 14px;border-radius:999px;font:600 13.5px/1 var(--f-b);color:var(--mute);cursor:pointer;transition:color .25s}
+.sorts button[aria-pressed="true"]{color:var(--bg)}
+.sorts .ind{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius:999px;background:var(--mint);transition:left .45s var(--spring),width .45s var(--spring)}
+.sorts-hint{margin:0 0 0 12px;font:600 12px/1.3 var(--f-m);color:var(--dim)}
+.sub .ic{cursor:grab;touch-action:none}
+.sub.drag{position:relative;z-index:5;background:var(--card2);box-shadow:0 18px 40px -14px rgba(0,0,0,.8),0 0 0 1px var(--mint);cursor:grabbing}
+.sub.drag .ic{cursor:grabbing}
+.sub.flash{animation:subflash 1s var(--ease)}
+@keyframes subflash{0%{background:rgba(123,224,166,.22)}100%{background:transparent}}
+.faq summary::after{display:none}
+.faq .ico{position:relative;flex:none;width:30px;height:30px;border-radius:50%;background:var(--card2);transition:background-color .3s,rotate .5s var(--spring)}
+.faq .ico i{position:absolute;left:50%;top:50%;width:12px;height:2px;margin:-1px 0 0 -6px;border-radius:2px;background:var(--mint);transition:transform .45s var(--spring)}
+.faq .ico i+i{transform:rotate(90deg)}
+.faq details[open] .ico{rotate:180deg;background:rgba(123,224,166,.14)}
+.faq details[open] .ico i+i{transform:rotate(0deg) scaleX(0)}
+.faq details.closing .ico{rotate:0deg;background:var(--card2)}.faq details.closing .ico i+i{transform:rotate(90deg)}
+.faq .a{overflow:hidden}
+#toTop{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:83;display:flex;align-items:center;gap:0;height:48px;padding:0 15px;border-radius:999px;border:1px solid var(--line2);background:rgba(18,21,20,.9);color:var(--mint);font:700 14px/1 var(--f-b);cursor:pointer;backdrop-filter:blur(8px);opacity:0;translate:0 20px;pointer-events:none;transition:opacity .3s,translate .45s var(--spring),gap .4s var(--spring),border-color .3s}
+#toTop.show{opacity:1;translate:0 0;pointer-events:auto}
+#toTop span{display:inline-block;max-width:0;overflow:hidden;white-space:nowrap;opacity:0;transition:max-width .45s var(--spring),opacity .25s}
+#toTop:hover,#toTop:focus-visible{gap:8px;border-color:var(--mint)}
+#toTop:hover span,#toTop:focus-visible span{max-width:110px;opacity:1}
+@media (max-width:760px),(hover:none){#toTop{display:none}}
+#undoBar{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:91;display:flex;align-items:center;gap:14px;max-width:min(92vw,480px);padding:10px 10px 10px 18px;border-radius:16px;background:var(--card2);border:1px solid var(--line2);box-shadow:0 20px 50px -12px rgba(0,0,0,.7);font-weight:600;font-size:14.5px;overflow:hidden;transform:translate(-50%,24px);opacity:0;pointer-events:none;transition:transform .45s var(--spring),opacity .25s}
+#undoBar.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+#undoBar button{flex:none;border:0;border-radius:10px;padding:9px 14px;background:rgba(123,224,166,.14);color:var(--mint);font:700 14px/1 var(--f-b);cursor:pointer}
+#undoBar .t{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--mint);transform-origin:0 50%}
+@media (prefers-reduced-motion:reduce){.links .ind,.sorts .ind,#toTop,#toTop span,#undoBar,.faq .ico,.faq .ico i{transition:none}}
 </style>
 </head>
 <body>
@@ -477,7 +547,7 @@ h1 .ln:nth-child(2)>span{animation-delay:.12s}
     <div>
       <span class="pill fade" style="--d:.05s"><i aria-hidden="true"></i>Coming soon to iPhone &amp; Android</span>
       <h1><span class="ln"><span>There’s <span class="hl">money<svg viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 20C60 8 120 6 170 12C210 17 250 22 296 10"/></svg></span></span></span><span class="ln"><span>in your sofa.</span></span></h1>
-      <p class="lede fade" style="--d:.35s">Point your camera at a room and Sofa Money’s AI shows what your stuff could <span class="word" id="word">sell for</span>. Then it slays the subscriptions you forgot.</p>
+      <p class="lede fade" style="--d:.35s">Point your camera at a room and Sofa Money’s AI shows what your stuff could <span class="word" id="word">sell for</span>. Then it helps you slay the subscriptions you forgot.</p>
       <div class="cta fade" style="--d:.5s">
         <button class="btn" type="button" id="liftBtn">Lift the cushion <span class="arr" aria-hidden="true">→</span></button>
         <a class="btn line" href="#scan">Try the AI scan</a>
@@ -540,7 +610,7 @@ h1 .ln:nth-child(2)>span{animation-delay:.12s}
     <button class="chip" type="button" data-say="That guitar you ‘will learn someday’? Somebody wants it TODAY!">🎸 The guitar you never play</button>
     <button class="chip" type="button" data-say="Free trial ending Friday? I’ll remind you before it charges. Hype!">⏰ Trial ending Friday</button>
     <button class="chip" type="button" data-say="Gym not used since June = €468 a year. That’s a holiday, mate!">🏋️ Gym since June</button>
-    <button class="chip" type="button" data-say="Kids grew out of the bike? Your Adverts ad is written in one tap!">🚲 Outgrown kids’ bike</button>
+    <button class="chip" type="button" data-say="Kids grew out of the bike? I’ll write the ad, you pop it on Adverts!">🚲 Outgrown kids’ bike</button>
     <button class="chip" type="button" data-say="Coffee machine collecting dust? €60–€80 on Facebook Marketplace!">☕ Dusty coffee machine</button>
   </div>
 </div>
@@ -554,7 +624,7 @@ h1 .ln:nth-child(2)>span{animation-delay:.12s}
       <ol class="scan-steps">
         <li><b>1</b>Take one photo of any room.</li>
         <li><b>2</b>The AI spots items and estimates a price range from similar sales.</li>
-        <li><b>3</b>Save the good ones to My Stuff and list them in one tap.</li>
+        <li><b>3</b>Save the good ones to My Stuff and get the ad written for you.</li>
       </ol>
       <div class="scan-ctl">
         <button class="btn" type="button" id="scanBtn">Run the scan <span class="arr" aria-hidden="true">→</span></button>
@@ -607,6 +677,7 @@ h1 .ln:nth-child(2)>span{animation-delay:.12s}
         <li><i style="background:var(--red)" aria-hidden="true"></i>Leaking out: what it costs a year</li>
       </ul>
     </div>
+    
     <div class="printer" id="printer">
       <div class="slot" aria-hidden="true"><i></i></div>
       <div class="feed">
@@ -658,7 +729,7 @@ h1 .ln:nth-child(2)>span{animation-delay:.12s}
       <div>
         <article class="step"><span class="n">01 · SCAN</span><h3>Scan a room.</h3><p>Hit the big gold Scan button. The AI finds things worth selling and gives you a price range for each.</p><div class="mini" aria-hidden="true"></div></article>
         <article class="step"><span class="n">02 · SORT</span><h3>Keep, sell or donate.</h3><p>Swipe through your finds. Everything you save lands in My Stuff with its value, so you always know your number.</p><div class="mini" aria-hidden="true"></div></article>
-        <article class="step"><span class="n">03 · LIST</span><h3>Your ad, written in one tap.</h3><p>Sofa Money writes the ad for you. Copy it, then paste it into DoneDeal, Adverts.ie, eBay, Vinted or Facebook Marketplace yourself.</p><div class="mini" aria-hidden="true"></div></article>
+        <article class="step"><span class="n">03 · LIST</span><h3>Your ad, written for you.</h3><p>Sofa Money writes the ad for you. Copy it, then paste it into DoneDeal, Adverts.ie, eBay, Vinted or Facebook Marketplace yourself.</p><div class="mini" aria-hidden="true"></div></article>
         <article class="step"><span class="n">04 · SLAY</span><h3>Slay your subscriptions.</h3><p>Add your subscriptions and get a reminder before each one renews. Mark it sold or cancelled and watch your goal fill up.</p><div class="mini" aria-hidden="true"></div></article>
       </div>
       <div class="phone-wrap" aria-hidden="true">
@@ -690,8 +761,8 @@ h1 .ln:nth-child(2)>span{animation-delay:.12s}
           <div class="scr">
             <p class="s-title">Subscriptions</p><span class="s-lab">€148.93 a month</span>
             <div class="it"><span class="ic">📺</span><span class="g"><b>Streaming B</b><small>Renews in 3 days</small></span><em class="rd">Slay</em></div>
-            <div class="it"><span class="ic">🏋️</span><span class="g"><b>Gym</b><small>Not used in months</small></span><em class="rd">Slay</em></div>
-            <div class="it"><span class="ic">🎵</span><span class="g"><b>Music app</b><small>Renews in 23 days</small></span><em>Keep</em></div>
+            <div class="it"><span class="ic">🏋️</span><span class="g"><b>Gym</b><small>Not used since June</small></span><em class="rd">Slay</em></div>
+            <div class="it"><span class="ic">🎵</span><span class="g"><b>Music app</b><small class="rn" data-in="3">Renews in 3 days</small></span><em>Keep</em></div>
             <div class="it"><span class="ic">🏆</span><span class="g"><b>Sub Slayer badge</b><small>€599.88 a year saved</small></span><em class="gd">Unlocked</em></div>
             <p class="scr-note">Preview screens · example amounts</p>
           </div>
@@ -706,15 +777,19 @@ h1 .ln:nth-child(2)>span{animation-delay:.12s}
     <p class="eyebrow">Sub Slayer</p>
     <h2 id="h-subs">Every subscription. One list. Zero mercy.</h2>
     <p class="lede2">Flip a switch to see what slaying it keeps in your pocket. Slay three to unlock the badge. <span class="ex">Example</span></p>
+    <div class="ring" id="ring">
+      <div class="ring-txt"><p class="eyebrow">Sub Slayer · fight mode</p><h3>Punch your subscriptions.</h3><p>Three hits and it’s KO’d. Watch the savings jump. <span class="ex">Demo</span></p><div class="hp" aria-hidden="true"><i id="hpFill"></i></div><p class="ko" id="koTxt" aria-live="polite"></p><button class="btn line" type="button" id="rematch" hidden>Rematch</button></div>
+      <div class="bag-rig"><div class="chain" aria-hidden="true"></div><button class="bag" id="bag" type="button" aria-label="Punch the subscription"><span class="bag-top" aria-hidden="true"></span><span class="bag-lbl"><b id="bagName">Streaming service A</b><small id="bagPrice">€10.99/mo</small></span></button><div class="glove" id="glove" aria-hidden="true">🥊</div></div>
+    </div>
     <div class="subs">
       <ul class="sublist" id="sublist">
-        <li class="sub" data-p="10.99"><span class="ic" style="--c:#3B5BDB" aria-hidden="true">S</span><div><div class="nm">Streaming service A</div><div class="meta">Renews in 5 days</div></div><span class="price">€10.99/mo</span><label class="tg"><input type="checkbox"><span class="sw" aria-hidden="true"></span><span class="lab" aria-hidden="true"></span><span class="sr">Slay streaming service A</span></label></li>
-        <li class="sub" data-p="10.99"><span class="ic" style="--c:#1F6B4D" aria-hidden="true">S</span><div><div class="nm">Streaming service B</div><div class="meta">Renews in 9 days <span class="badge blue">Same shows as A</span></div></div><span class="price">€10.99/mo</span><label class="tg"><input type="checkbox"><span class="sw" aria-hidden="true"></span><span class="lab" aria-hidden="true"></span><span class="sr">Slay streaming service B</span></label></li>
-        <li class="sub" data-p="10.99"><span class="ic" style="--c:#222" aria-hidden="true">M</span><div><div class="nm">Music app</div><div class="meta">Renews in 23 days</div></div><span class="price">€10.99/mo</span><label class="tg"><input type="checkbox"><span class="sw" aria-hidden="true"></span><span class="lab" aria-hidden="true"></span><span class="sr">Slay the music app</span></label></li>
-        <li class="sub" data-p="39"><span class="ic" style="--c:#B0342B" aria-hidden="true">G</span><div><div class="nm">Gym membership</div><div class="meta">Renews in 22 days <span class="badge red">Not used in months</span></div></div><span class="price">€39.00/mo</span><label class="tg"><input type="checkbox"><span class="sw" aria-hidden="true"></span><span class="lab" aria-hidden="true"></span><span class="sr">Slay the gym membership</span></label></li>
-        <li class="sub" data-p="2.99"><span class="ic" style="--c:#4A5A52" aria-hidden="true">C</span><div><div class="nm">Cloud storage, 200 GB</div><div class="meta">Renews tomorrow <span class="badge gold">You use 12 GB</span></div></div><span class="price">€2.99/mo</span><label class="tg"><input type="checkbox"><span class="sw" aria-hidden="true"></span><span class="lab" aria-hidden="true"></span><span class="sr">Slay cloud storage</span></label></li>
-        <li class="sub" data-p="8.99"><span class="ic" style="--c:#7A5410" aria-hidden="true">N</span><div><div class="nm">News app</div><div class="meta">Renews in 12 days <span class="badge red">Price up €2</span></div></div><span class="price">€8.99/mo</span><label class="tg"><input type="checkbox"><span class="sw" aria-hidden="true"></span><span class="lab" aria-hidden="true"></span><span class="sr">Slay the news app</span></label></li>
-        <li class="sub" data-p="59.99"><span class="ic" style="--c:#2E8A63" aria-hidden="true">M</span><div><div class="nm">Meal box, 2 a month</div><div class="meta">Renews in 27 days <span class="badge gold">Pause instead?</span></div></div><span class="price">€59.99/mo</span><label class="tg"><input type="checkbox"><span class="sw" aria-hidden="true"></span><span class="lab" aria-hidden="true"></span><span class="sr">Slay the meal box</span></label></li>
+        <li class="sub" data-p="10.99"><span class="ic" style="--c:#3B5BDB" aria-hidden="true">S</span><div><div class="nm">Streaming service A</div><div class="meta"><span class="rn" data-in="15">Renews in 15 days</span></div></div><span class="price">€10.99/mo</span><label class="tg"><input type="checkbox"><span class="sw" aria-hidden="true"></span><span class="lab" aria-hidden="true"></span><span class="sr">Slay streaming service A</span></label></li>
+        <li class="sub" data-p="10.99"><span class="ic" style="--c:#1F6B4D" aria-hidden="true">S</span><div><div class="nm">Streaming service B</div><div class="meta"><span class="rn" data-in="19">Renews in 19 days</span> <span class="badge blue">Same shows as A</span></div></div><span class="price">€10.99/mo</span><label class="tg"><input type="checkbox"><span class="sw" aria-hidden="true"></span><span class="lab" aria-hidden="true"></span><span class="sr">Slay streaming service B</span></label></li>
+        <li class="sub" data-p="10.99"><span class="ic" style="--c:#222" aria-hidden="true">M</span><div><div class="nm">Music app</div><div class="meta"><span class="rn" data-in="3">Renews in 3 days</span></div></div><span class="price">€10.99/mo</span><label class="tg"><input type="checkbox"><span class="sw" aria-hidden="true"></span><span class="lab" aria-hidden="true"></span><span class="sr">Slay the music app</span></label></li>
+        <li class="sub" data-p="39"><span class="ic" style="--c:#B0342B" aria-hidden="true">G</span><div><div class="nm">Gym membership</div><div class="meta"><span class="rn" data-in="2">Renews in 2 days</span> <span class="badge red">Not used since June</span></div></div><span class="price">€39.00/mo</span><label class="tg"><input type="checkbox"><span class="sw" aria-hidden="true"></span><span class="lab" aria-hidden="true"></span><span class="sr">Slay the gym membership</span></label></li>
+        <li class="sub" data-p="2.99"><span class="ic" style="--c:#4A5A52" aria-hidden="true">C</span><div><div class="nm">Cloud storage, 200 GB</div><div class="meta"><span class="rn" data-in="10">Renews in 10 days</span> <span class="badge gold">Need all 200 GB?</span></div></div><span class="price">€2.99/mo</span><label class="tg"><input type="checkbox"><span class="sw" aria-hidden="true"></span><span class="lab" aria-hidden="true"></span><span class="sr">Slay cloud storage</span></label></li>
+        <li class="sub" data-p="8.99"><span class="ic" style="--c:#7A5410" aria-hidden="true">N</span><div><div class="nm">News app</div><div class="meta"><span class="rn" data-in="22">Renews in 22 days</span> <span class="badge red">Price up €2</span></div></div><span class="price">€8.99/mo</span><label class="tg"><input type="checkbox"><span class="sw" aria-hidden="true"></span><span class="lab" aria-hidden="true"></span><span class="sr">Slay the news app</span></label></li>
+        <li class="sub" data-p="59.99"><span class="ic" style="--c:#2E8A63" aria-hidden="true">M</span><div><div class="nm">Meal box, 2 a month</div><div class="meta"><span class="rn" data-in="7">Renews in 7 days</span> <span class="badge gold">Pause instead?</span></div></div><span class="price">€59.99/mo</span><label class="tg"><input type="checkbox"><span class="sw" aria-hidden="true"></span><span class="lab" aria-hidden="true"></span><span class="sr">Slay the meal box</span></label></li>
         <li class="sub" data-p="4.99"><span class="ic" style="--c:#C2372E" aria-hidden="true">P</span><div><div class="nm">Photo editor</div><div class="meta"><span class="badge gold">Free trial ends Friday</span></div></div><span class="price">€4.99/mo</span><label class="tg"><input type="checkbox"><span class="sw" aria-hidden="true"></span><span class="lab" aria-hidden="true"></span><span class="sr">Slay the photo editor</span></label></li>
       </ul>
       <aside class="summary" aria-live="polite">
@@ -744,9 +819,9 @@ h1 .ln:nth-child(2)>span{animation-delay:.12s}
         <div class="ladder" id="ladder"><span>Couch Potato</span><span>Cushion Hunter</span><span>Sofa Scout</span><span>Sofa Boss</span><span>Sofa Millionaire</span></div>
         <div class="missions">
           <button class="mission" type="button" data-xp="40" data-say="Room scanned! €210 found. LET’S GOOO!"><span class="ic" aria-hidden="true">📸</span>Scan a room<em>+40 XP</em></button>
-          <button class="mission" type="button" data-xp="60" data-say="Listing’s live! Someone’s gonna snap that up."><span class="ic" aria-hidden="true">🏷️</span>List one item<em>+60 XP</em></button>
+          <button class="mission" type="button" data-xp="60" data-say="Ad written! Post it and someone’s gonna snap it up."><span class="ic" aria-hidden="true">🏷️</span>List one item<em>+60 XP</em></button>
           <button class="mission" type="button" data-xp="20" data-say="Money tip: check your renewals the 1st of every month. Big brain!"><span class="ic" aria-hidden="true">💡</span>Read today’s money tip<em>+20 XP</em></button>
-          <button class="mission" type="button" data-xp="120" data-say="SOLD! €160 in the bank. You’re on fire!"><span class="ic" aria-hidden="true">💸</span>Mark something as sold<em>+120 XP</em></button>
+          <button class="mission" type="button" data-xp="120" data-say="SOLD! €160 back in your pocket. You’re on fire!"><span class="ic" aria-hidden="true">💸</span>Mark something as sold<em>+120 XP</em></button>
         </div>
       </div>
       <div>
@@ -777,7 +852,7 @@ h1 .ln:nth-child(2)>span{animation-delay:.12s}
         <a class="btn line" href="#join">Get early access</a>
       </article>
       <article class="plan gold">
-        <h3>Sofa Gold <span>Pro</span></h3>
+        <h3>Sofa Gold</h3>
         <div class="amt">Soon <small>price at launch</small></div>
         <p class="who">For serious cushion hunters.</p>
         <ul><li>30 AI room scans</li><li>More listings written for you</li><li>Unlimited subscriptions + an extra reminder</li><li>Double XP and the Gold badge</li><li>Extra themes and custom app icons</li></ul>
@@ -982,7 +1057,7 @@ $$('.stat strong[data-to]').forEach(function(el){ if(RM||!('IntersectionObserver
 (function(){ var steps=$$('#tour .step'), scrs=$$('#phone .scr');
   steps.forEach(function(st,k){ var m=$('.mini',st); if(m&&scrs[k]){ var c=scrs[k].cloneNode(true); c.classList.add('on'); m.appendChild(c); } });
   root.classList.add('tour-js');
-  function showS(i){ scrs.forEach(function(s,k){s.classList.toggle('on',k===i)}); steps.forEach(function(s,k){s.classList.toggle('on',k===i)}); }
+  var cur=-1; function showS(i){ if(i===cur)return; var ph=$('#phone'); ph.style.setProperty('--dir',i>cur?1:-1); scrs.forEach(function(s,k){s.classList.toggle('out',k===cur); s.classList.toggle('on',k===i)}); cur=i; steps.forEach(function(s,k){s.classList.toggle('on',k===i)}); }
   showS(0); if(!('IntersectionObserver' in window))return;
   var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting) showS(steps.indexOf(e.target)); }); },{rootMargin:'-45% 0px -45% 0px'});
   steps.forEach(function(s){io.observe(s)}); })();
@@ -1054,6 +1129,184 @@ if(MOTION){
   G.to('#stage .sofa',{yPercent:6,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
   if(doc.fonts&&doc.fonts.ready) doc.fonts.ready.then(function(){ST.refresh()}); addEventListener('load',function(){ST.refresh()});
 }
+window.SM={toast:toast,burst:burst,buzz:buzz,RM:RM};
+})();
+</script>
+<script>/* renewal dates relative to today, so the example never goes stale */document.querySelectorAll('.rn').forEach(function(e){var d=new Date();d.setDate(d.getDate()+(+e.getAttribute('data-in')));e.textContent='Renews '+d.toLocaleDateString('en-IE',{day:'numeric',month:'short'})});</script>
+
+<div id="coinHud" aria-live="polite" title="Click anywhere on the page to find coins">🪙 <span id="hudC">0</span></div>
+<script>
+/* v2 fun layer: punching bag Sub Slayer, tilt, magnets, click coins */
+(function(){
+var SM=window.SM||{toast:function(){},burst:function(){},buzz:function(){},RM:false},RM=SM.RM,d=document,$=function(s,c){return(c||d).querySelector(s)},$$=function(s,c){return Array.prototype.slice.call((c||d).querySelectorAll(s))};
+var EUR=new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR',maximumFractionDigits:0}),FINE=matchMedia('(pointer:fine)').matches;
+/* coin jar: click empty space anywhere to find coins */
+var coins=0,hud=$('#coinHud');
+function hudPop(){$('#hudC').textContent=coins;hud.classList.remove('pop');void hud.offsetWidth;hud.classList.add('pop')}
+function plus(t,x0,y0){var p=d.createElement('div');p.className='plus';p.textContent=t;p.style.left=(x0-10)+'px';p.style.top=(y0-20)+'px';d.body.appendChild(p);setTimeout(function(){p.remove()},1000)}
+d.addEventListener('click',function(e){if(e.target.closest('a,button,input,label,select,textarea,summary,details,.tg,.bag-rig,.sub,.scard'))return;
+ coins++;plus('+🪙',e.clientX,e.clientY);SM.burst(e.clientX,e.clientY,6);hudPop();
+ if(coins%20===0)SM.toast(coins+' coins found. Imagine what’s down your real sofa 👀')});
+/* punching bag: 3 punches KO the next subscription and flip its switch in the list (the list does the maths) */
+var bag=$('#bag'),glove=$('#glove'),ang=0,vel=0,hits=0,HITS=3,words=['POW!','BAM!','WHAM!','KO!'];
+function rows(){return $$('#sublist .sub')}
+function nameOf(r){return $('.nm',r).textContent}
+function nextSub(){return rows().filter(function(r){return!$('input',r).checked})[0]}
+function showNext(){var r=nextSub();hits=0;$('#hpFill').style.width='100%';bag.classList.toggle('ko',!r);$('#rematch').hidden=!!r;
+ if(r){$('#bagName').textContent=nameOf(r);$('#bagPrice').textContent=$('.price',r).textContent}else{$('#bagName').textContent='All slain!';$('#bagPrice').textContent='🏆 Champion'}}
+function punch(e){var r=nextSub();if(!r){SM.toast('Nothing left to punch! 🏆');return}
+ var bb=bag.getBoundingClientRect(),cx=e&&e.clientX?e.clientX:bb.left+bb.width/2,cy=e&&e.clientY?e.clientY:bb.top+bb.height/2,dir=cx<bb.left+bb.width/2?1:-1;
+ vel+=dir*(RM?0:.22);hits++;SM.buzz(25);glove.classList.add('hit');setTimeout(function(){glove.classList.remove('hit')},140);
+ $('#hpFill').style.width=(100*(HITS-hits)/HITS)+'%';
+ var p=d.createElement('div');p.className='pow';p.textContent=words[hits>=HITS?3:(hits-1)%3];p.style.left=(cx-40)+'px';p.style.top=(cy-30)+'px';d.body.appendChild(p);setTimeout(function(){p.remove()},700);
+ if(hits>=HITS){var inp=$('input',r),yr=parseFloat(r.getAttribute('data-p'))*12;inp.checked=true;inp.dispatchEvent(new Event('change',{bubbles:true}));
+  $('#koTxt').textContent='KO! '+nameOf(r)+' slain: '+EUR.format(yr)+' a year back in your pocket.';SM.burst(cx,cy,18);setTimeout(showNext,500)}}
+bag.addEventListener('click',punch);
+$('#rematch').addEventListener('click',function(){rows().forEach(function(r){var i=$('input',r);if(i.checked){i.checked=false;i.dispatchEvent(new Event('change',{bubbles:true}))}});$('#koTxt').textContent='Round 2. Fight! 🔔';showNext()});
+$('#sublist').addEventListener('change',function(){if(hits===0)showNext()});
+showNext();
+(function swing(){vel+=-ang*.06;vel*=.94;ang+=vel;bag.style.transform='rotate('+(ang*28).toFixed(2)+'deg) scaleY('+(1-Math.min(Math.abs(vel)*.4,.06)).toFixed(3)+')';requestAnimationFrame(swing)})();
+/* 3D tilt on cards and magnetic buttons (mouse only) */
+if(FINE&&!RM){$$('.plan,.stat,.rank-card,.viewer,.bdg,.scard').forEach(function(c){c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect(),px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;c.style.transform='perspective(900px) rotateY('+(px*9).toFixed(2)+'deg) rotateX('+(-py*9).toFixed(2)+'deg) translateY(-4px)'});c.addEventListener('pointerleave',function(){c.style.transform=''})});
+ $$('.btn').forEach(function(b){b.addEventListener('pointermove',function(e){var r=b.getBoundingClientRect();b.style.translate=((e.clientX-r.left-r.width/2)*.18).toFixed(1)+'px '+((e.clientY-r.top-r.height/2)*.3).toFixed(1)+'px'});b.addEventListener('pointerleave',function(){b.style.translate=''})})}
+})();
+</script>
+<button id="toTop" type="button" aria-label="Back to top">↑<span>Back to top</span></button>
+<div id="undoBar" role="status" aria-live="polite"><span id="undoTxt"></span><button type="button" id="undoBtn">Undo</button><i class="t"></i></div>
+<script>
+/* motion layer: button press, tab indicators, expanding FAQ, spotlight, icon morph, expanding button, sort + drag (FLIP), undo. All interruptible. */
+(function(){
+var d=document,SM=window.SM||{toast:function(){},buzz:function(){}},RM=matchMedia('(prefers-reduced-motion: reduce)').matches,FINE=matchMedia('(hover: hover) and (pointer: fine)').matches;
+var $=function(s,c){return(c||d).querySelector(s)},$$=function(s,c){return[].slice.call((c||d).querySelectorAll(s))};
+var SPRING='cubic-bezier(.34,1.56,.64,1)',EASE='cubic-bezier(.22,1,.36,1)';
+/* 01 button press: squash on press, spring back from wherever it is */
+var PRESS='.btn,.chip,.mission,.sorts button,#toTop,#undoBtn,.sw-c,#themes button,.bag';
+function curScale(el){var s=getComputedStyle(el).scale;return s&&s!=='none'?parseFloat(s):1}
+d.addEventListener('pointerdown',function(e){var b=e.target.closest&&e.target.closest(PRESS);if(!b||RM)return;var from=curScale(b);b.getAnimations().forEach(function(a){if(a.id==='press')a.cancel()});
+ var a=b.animate([{scale:from},{scale:.93}],{duration:110,easing:'ease-out',fill:'forwards'});a.id='press';
+ function up(){d.removeEventListener('pointerup',up);d.removeEventListener('pointercancel',up);var f=curScale(b);a.cancel();var r=b.animate([{scale:f},{scale:1}],{duration:480,easing:SPRING});r.id='press'}
+ d.addEventListener('pointerup',up);d.addEventListener('pointercancel',up)});
+/* 02 tab indicator: one pill slides between items */
+function slider(box,items,ind){function to(el){if(!el){ind.style.opacity='0';return}ind.style.opacity='1';ind.style.left=el.offsetLeft+'px';ind.style.width=el.offsetWidth+'px'}return to}
+var links=$('.links');if(links){var li=d.createElement('i');li.className='ind';li.setAttribute('aria-hidden','true');links.prepend(li);
+ var la=$$('a',links),active=null,moveL=slider(links,la,li);
+ la.forEach(function(a){a.addEventListener('pointerenter',function(){moveL(a)})});links.addEventListener('pointerleave',function(){moveL(active)});
+ if('IntersectionObserver' in window){var secs=la.map(function(a){return d.getElementById(a.getAttribute('href').slice(1))}).filter(Boolean);
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){active=la.filter(function(a){return a.getAttribute('href')==='#'+e.target.id})[0]||null;la.forEach(function(a){a.classList.toggle('on',a===active)});if(!links.matches(':hover'))moveL(active)}})},{rootMargin:'-40% 0px -55% 0px'});
+  secs.forEach(function(s){io.observe(s)})}}
+/* 04 + 07 expanding FAQ with a + to − morph; reverses smoothly if clicked mid-way */
+$$('.faq details').forEach(function(dt){var sm=$('summary',dt),a=$('.a',dt),anim=null;var ic=d.createElement('span');ic.className='ico';ic.setAttribute('aria-hidden','true');ic.innerHTML='<i></i><i></i>';sm.appendChild(ic);
+ sm.addEventListener('click',function(e){if(RM)return;e.preventDefault();var h0=a.getBoundingClientRect().height;if(anim)anim.cancel();
+  var opening=!dt.open||dt.classList.contains('closing');dt.classList.remove('closing');
+  if(opening){dt.open=true;var h1=a.scrollHeight;anim=a.animate([{height:h0+'px',opacity:h0?1:0},{height:h1+'px',opacity:1}],{duration:480,easing:EASE});anim.onfinish=function(){anim=null}}
+  else{dt.classList.add('closing');anim=a.animate([{height:h0+'px',opacity:1},{height:'0px',opacity:0}],{duration:380,easing:EASE});
+   anim.onfinish=function(){dt.open=false;dt.classList.remove('closing');anim=null}}})});
+/* 06 mouse spotlight on cards */
+if(FINE&&!RM)$$('.stat,.plan,.sub,.mission,.bdg,.viewer,.rank-card,.scard,.step').forEach(function(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.classList.add('spot-host');var s=d.createElement('i');s.className='spot';s.setAttribute('aria-hidden','true');c.prepend(s);
+ c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')})});
+/* 08 expanding back-to-top button */
+var tt=$('#toTop');addEventListener('scroll',function(){tt.classList.toggle('show',scrollY>900)},{passive:true});tt.addEventListener('click',function(){var l=$('#logo');if(l)l.click();else scrollTo(0,0)});
+/* 10 + 11 + 12 subscriptions: animated sorting, drag to reorder, FLIP from the live position so it can be interrupted */
+var list=$('#sublist');if(list){
+ function rowsNow(){return $$('.sub',list)}
+ var home=rowsNow();home.forEach(function(r,i){r.dataset.home=i});
+ function flip(mutate){var rs=rowsNow(),before=new Map();rs.forEach(function(r){before.set(r,r.getBoundingClientRect().top)});
+  mutate();if(RM)return;rs.forEach(function(r){r.getAnimations().forEach(function(a){if(a.id==='flip')a.cancel()});var dy=before.get(r)-r.getBoundingClientRect().top;if(Math.abs(dy)<1)return;var a=r.animate([{transform:'translateY('+dy+'px)'},{transform:'none'}],{duration:620,easing:SPRING});a.id='flip'})}
+ var bar=d.createElement('div');bar.className='sorts';bar.setAttribute('role','group');bar.setAttribute('aria-label','Sort subscriptions');
+ var KEYS=[['home','My order'],['price','Price'],['soon','Renews first'],['az','A–Z']];
+ bar.innerHTML='<i class="ind" aria-hidden="true"></i>'+KEYS.map(function(k,i){return'<button type="button" data-k="'+k[0]+'" aria-pressed="'+(i?'false':'true')+'">'+k[1]+'</button>'}).join('');
+ var wrapS=d.createElement('div');wrapS.style.cssText='display:flex;flex-wrap:wrap;align-items:center';wrapS.appendChild(bar);var hint=d.createElement('p');hint.className='sorts-hint';hint.textContent='Tip: drag an icon to reorder';wrapS.appendChild(hint);
+ $('.subs').before(wrapS);
+ var sb=$$('button',bar),sInd=$('.ind',bar),moveS=slider(bar,sb,sInd);requestAnimationFrame(function(){moveS(sb[0])});addEventListener('resize',function(){moveS($('[aria-pressed="true"]',bar))});
+ var CMP={home:function(a,b){return a.dataset.home-b.dataset.home},price:function(a,b){return b.dataset.p-a.dataset.p},az:function(a,b){return $('.nm',a).textContent.localeCompare($('.nm',b).textContent)},
+  soon:function(a,b){var x=$('.rn',a),y=$('.rn',b);return(x?+x.dataset.in:999)-(y?+y.dataset.in:999)}};
+ sb.forEach(function(b){b.addEventListener('click',function(){sb.forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});moveS(b);SM.buzz(10);var k=b.dataset.k;
+  flip(function(){rowsNow().sort(CMP[k]).forEach(function(r){list.appendChild(r)})})})});
+ /* drag the icon to reorder */
+ list.addEventListener('pointerdown',function(e){var ic=e.target.closest('.ic');if(!ic||e.button>0)return;var row=ic.closest('.sub');e.preventDefault();ic.setPointerCapture(e.pointerId);
+  var rs=rowsNow(),from=rs.indexOf(row),h=row.getBoundingClientRect().height,y0=e.clientY,mids=rs.map(function(r){var b=r.getBoundingClientRect();return b.top+b.height/2}),to=from;
+  rs.forEach(function(r){r.getAnimations().forEach(function(a){a.cancel()});if(r!==row)r.style.transition=RM?'':'transform .3s '+EASE});row.classList.add('drag');SM.buzz(10);
+  function mv(ev){var dy=ev.clientY-y0,c=mids[from]+dy;row.style.transform='translateY('+dy+'px) scale(1.02)';var o=rs.filter(function(r){return r!==row});to=0;o.forEach(function(r){if(mids[rs.indexOf(r)]<c)to++});
+   o.forEach(function(r,j){var i=rs.indexOf(r),f=j<to?j:j+1;r.style.transform=f>i?'translateY('+h+'px)':f<i?'translateY('+(-h)+'px)':''})}
+  function upd(){ic.removeEventListener('pointermove',mv);ic.removeEventListener('pointerup',upd);ic.removeEventListener('pointercancel',upd);
+   var top0=row.getBoundingClientRect().top;rs.forEach(function(r){r.style.transition='';r.style.transform=''});row.classList.remove('drag');
+   var o=rs.filter(function(r){return r!==row});o.splice(to,0,row);o.forEach(function(r){list.appendChild(r)});
+   if(to!==from){o.forEach(function(r,i){r.dataset.home=i});sb.forEach(function(x){x.setAttribute('aria-pressed',String(x===sb[0]))});moveS(sb[0])}
+   if(!RM){var dy=top0-row.getBoundingClientRect().top;var a=row.animate([{transform:'translateY('+dy+'px) scale(1.02)'},{transform:'none'}],{duration:450,easing:SPRING});a.id='flip'}}
+  ic.addEventListener('pointermove',mv);ic.addEventListener('pointerup',upd);ic.addEventListener('pointercancel',upd)});
+ /* 13 animated undo after slaying a subscription */
+ var ub=$('#undoBar'),ut=$('#undoTxt'),last=null,tm,prog=null;
+ list.addEventListener('change',function(e){var cb=e.target;if(!cb.checked){return}var row=cb.closest('.sub');last=row;
+  ut.textContent=$('.nm',row).textContent+' slain';ub.classList.add('show');clearTimeout(tm);if(prog)prog.cancel();
+  if(!RM)prog=$('.t',ub).animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:5000,easing:'linear'});tm=setTimeout(function(){ub.classList.remove('show')},5000)});
+ $('#undoBtn').addEventListener('click',function(){if(!last)return;var cb=$('input',last);clearTimeout(tm);ub.classList.remove('show');
+  if(cb.checked){cb.checked=false;cb.dispatchEvent(new Event('change',{bubbles:true}))}last.classList.remove('flash');void last.offsetWidth;last.classList.add('flash');SM.toast('Undone. '+$('.nm',last).textContent+' is back on the list.');last=null});
+}
+})();
+</script>
+<style>
+#goldRain{position:fixed;inset:0;width:100%;height:100%;z-index:86;pointer-events:none;display:none}
+.gr-host{isolation:isolate}
+.gr-layer{position:absolute;inset:0;z-index:-1;pointer-events:none;display:none;background:linear-gradient(180deg,#F8D982,#F2C14E 40%,#E9B43E)}
+.gbx{background:#F7D682!important;border-color:#C9932A!important}
+.gtx{color:#0F5A35!important;-webkit-text-fill-color:#0F5A35!important}
+</style>
+<canvas id="goldRain" aria-hidden="true"></canvas>
+<script>
+/* gold rain: once, 30 s after load. Keeps off the waitlist section and every button. Thousands of coins and treasures fall slowly down the WHOLE page
+   (top to bottom of the document, not just the screen). Whatever they pass switches to a gold background with
+   green text, then switches back after the rain has gone by. */
+(function(){
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var d=document,cv=d.getElementById('goldRain'),cx=cv.getContext('2d'),busy=false;
+var DPR=Math.min(2,devicePixelRatio||1),SMALL=innerWidth<760,N=SMALL?1200:2600,SPEED=SMALL?300:360;   /* px per second down the page */
+/* sprites drawn big once, then scaled down: crisp at any size */
+var Q=96;
+function sprite(draw){var c=d.createElement('canvas');c.width=c.height=Q;draw(c.getContext('2d'),Q);return c}
+function coinFace(g,s){var r=s/2;
+ var gr=g.createRadialGradient(r*.65,r*.55,r*.05,r,r,r);gr.addColorStop(0,'#FFF6D6');gr.addColorStop(.35,'#FBD873');gr.addColorStop(.75,'#E5AE38');gr.addColorStop(1,'#A8761E');
+ g.fillStyle=gr;g.beginPath();g.arc(r,r,r-1,0,7);g.fill();
+ g.strokeStyle='rgba(122,84,16,.55)';g.lineWidth=s*.035;for(var i=0;i<48;i++){var a=i/48*6.283;g.beginPath();g.moveTo(r+Math.cos(a)*(r-3),r+Math.sin(a)*(r-3));g.lineTo(r+Math.cos(a)*(r-1),r+Math.sin(a)*(r-1));g.stroke()}
+ g.lineWidth=s*.045;g.strokeStyle='#C99331';g.beginPath();g.arc(r,r,r*.76,0,7);g.stroke();g.strokeStyle='rgba(255,246,214,.7)';g.lineWidth=s*.02;g.beginPath();g.arc(r,r,r*.71,3.4,5.6);g.stroke();
+ g.font='700 '+(s*.56)+'px "Space Grotesk",Arial';g.textAlign='center';g.textBaseline='middle';g.fillStyle='rgba(255,246,214,.75)';g.fillText('€',r-1,r+2);g.fillStyle='#9A6A16';g.fillText('€',r+1,r+4);
+ var sh=g.createLinearGradient(0,0,s,s);sh.addColorStop(.25,'rgba(255,255,255,0)');sh.addColorStop(.4,'rgba(255,255,255,.45)');sh.addColorStop(.5,'rgba(255,255,255,0)');g.fillStyle=sh;g.beginPath();g.arc(r,r,r-1,0,7);g.fill()}
+var FACE=sprite(coinFace),EDGE=sprite(function(g,s){var r=s/2;g.fillStyle='#8A5E14';g.beginPath();g.arc(r,r,r-1,0,7);g.fill();g.strokeStyle='#C99331';g.lineWidth=s*.06;g.beginPath();g.arc(r,r,r-3,0,7);g.stroke()});
+var BAR=sprite(function(g,s){var gr=g.createLinearGradient(0,s*.25,0,s*.8);gr.addColorStop(0,'#FFF0B8');gr.addColorStop(.5,'#F2C14E');gr.addColorStop(1,'#B8862A');g.fillStyle=gr;g.beginPath();g.moveTo(s*.22,s*.28);g.lineTo(s*.78,s*.28);g.lineTo(s*.95,s*.74);g.lineTo(s*.05,s*.74);g.closePath();g.fill();g.fillStyle='rgba(255,255,255,.5)';g.fillRect(s*.26,s*.32,s*.48,s*.05)});
+var STAR=sprite(function(g,s){var r=s/2,gr=g.createRadialGradient(r,r,0,r,r,r);gr.addColorStop(0,'rgba(255,250,220,1)');gr.addColorStop(.3,'rgba(255,220,120,.8)');gr.addColorStop(1,'rgba(255,200,80,0)');g.fillStyle=gr;g.beginPath();for(var i=0;i<8;i++){var a=i*Math.PI/4,l=i%2?r*.18:r;g.lineTo(r+Math.cos(a)*l,r+Math.sin(a)*l)}g.closePath();g.fill()});
+var EMO=['💎','⌚','📱','🎸','🎮','👟','💍','🎧','📷','💰'].map(function(e){return sprite(function(g,s){g.font=(s*.82)+'px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(e,s/2,s/2+s*.04)})});
+/* page blocks that get a gold background layer, and the elements inside that switch colour */
+var hosts=[].slice.call(d.querySelectorAll('#main > *, .foot')),items=[],P=new Array(N),navIn=d.querySelector('.nav-in'),navTx=[].slice.call(d.querySelectorAll('.nav a:not(.btn),.nav .logo span')),navOn=false,KEEP='#join,.btn',keep=[];
+hosts=hosts.filter(function(h){return!h.matches(KEEP)});
+hosts.forEach(function(h){if(getComputedStyle(h).position==='static')h.style.position='relative';h.classList.add('gr-host');var l=d.createElement('div');l.className='gr-layer';l.setAttribute('aria-hidden','true');h.prepend(l);h._l=l});
+function lum(c){var m=c.match(/[\d.]+/g);if(!m)return null;var a=m.length>3?+m[3]:1;if(a<.35)return null;return(.3*m[0]+.59*m[1]+.11*m[2])/255}
+function scan(){items=[];var sy=scrollY;keep=[].slice.call(d.querySelectorAll(KEEP)).map(function(el){var f=!!el.closest('.nav'),b=el.getBoundingClientRect();return{el:el,f:f,t:b.top+(f?0:sy),b:b.bottom+(f?0:sy),l:b.left,r:b.right}});hosts.forEach(function(h){var r=h.getBoundingClientRect();h._t=r.top+sy;h._b=r.bottom+sy;
+ [].forEach.call(h.querySelectorAll('*'),function(el){if(el instanceof SVGElement||el.classList.contains('gr-layer')||el.closest(KEEP))return;var cs=getComputedStyle(el);if(cs.display==='none'||cs.visibility==='hidden')return;
+  var L=lum(cs.backgroundColor),bx=(L!==null&&L<.35)||(L===null&&/gradient/.test(cs.backgroundImage)&&cs.position!=='absolute'&&el.offsetHeight>40);
+  var tx=false;for(var n=el.firstChild;n;n=n.nextSibling)if(n.nodeType===3&&n.nodeValue.trim()){tx=true;break}
+  if(!bx&&!tx)return;var b=el.getBoundingClientRect();if(!b.height)return;items.push({el:el,t:b.top+sy,b:b.bottom+sy,bx:bx,tx:tx,on:false})})})}
+function pick(){var r=Math.random();return r<.72?0:r<.82?1:r<.9?2:3}
+function run(){if(busy||d.hidden)return;busy=true;scan();
+ var W=innerWidth,H=innerHeight,docH=d.documentElement.scrollHeight,TRAIL=H*1.1,band=H*1.15;
+ cv.width=W*DPR;cv.height=H*DPR;cv.style.display='block';
+ for(var i=0;i<N;i++){var k=pick();P[i]={k:k,e:k===3?EMO[(Math.random()*EMO.length)|0]:null,x:Math.random()*W,o:-Math.pow(Math.random(),.8)*band,m:.97+Math.random()*.06,
+  sz:k===0?14+Math.random()*16:k===1?16+Math.random()*10:k===2?10+Math.random()*12:18+Math.random()*10,ph:Math.random()*6.3,f:1.2+Math.random()*2.6,a:6+Math.random()*20,rs:(Math.random()-.5)*3}}
+ var t0=performance.now();
+ (function f(t){var e=(t-t0)/1000,front=SPEED*e-40,sy=scrollY,top=front-TRAIL;
+  hosts.forEach(function(h){var l=h._l;if(h._b<top||h._t>front){l.style.display='none';return}l.style.display='block';
+   var a=top-h._t,dd=front-h._t,m='linear-gradient(to bottom,transparent '+a+'px,#000 '+(a+H*.35)+'px,#000 '+(dd-12)+'px,transparent '+dd+'px)';l.style.webkitMaskImage=l.style.maskImage=m});
+  var nv=front>sy+8&&top<sy+70;if(nv!==navOn){navOn=nv;if(navIn)navIn.classList.toggle('gbx',nv);navTx.forEach(function(a){a.classList.toggle('gtx',nv)})}
+  for(var j=0;j<items.length;j++){var it=items[j],on=it.t<front&&it.b>top;if(on!==it.on){it.on=on;if(it.bx)it.el.classList.toggle('gbx',on);if(it.tx)it.el.classList.toggle('gtx',on)}}
+  cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);
+  for(var i=0;i<N;i++){var p=P[i],y=front*p.m+p.o-sy;if(y<-40||y>H+40)continue;
+   var x=(p.x+Math.sin(e*1.1+p.ph)*p.a)*DPR,rot=p.rs*e+p.ph,c=Math.cos(rot),s=Math.sin(rot),z=p.sz*DPR/Q;
+   if(p.k===0){var tilt=.35+.65*Math.abs(Math.cos(e*p.f+p.ph)),th=p.sz*.12*(1-tilt)*DPR+1;
+    cx.setTransform(c*z,s*z,-s*z*tilt,c*z*tilt,x-s*th,y*DPR+c*th);cx.drawImage(EDGE,-Q/2,-Q/2);
+    cx.setTransform(c*z,s*z,-s*z*tilt,c*z*tilt,x,y*DPR);cx.drawImage(FACE,-Q/2,-Q/2)}
+   else{cx.setTransform(c*z,s*z,-s*z,c*z,x,y*DPR);cx.drawImage(p.k===1?BAR:p.k===2?STAR:p.e,-Q/2,-Q/2)}}
+  cx.setTransform(1,0,0,1,0,0);keep.forEach(function(k){var y0=k.f?k.t:k.t-sy,y1=k.f?k.b:k.b-sy;if(y1<0||y0>H)return;cx.clearRect((k.l-4)*DPR,(y0-4)*DPR,(k.r-k.l+8)*DPR,(y1-y0+8)*DPR)});
+  if(top<docH+40){requestAnimationFrame(f);return}
+  cv.style.display='none';hosts.forEach(function(h){h._l.style.display='none'});items.forEach(function(it){it.el.classList.remove('gbx','gtx')});if(navIn)navIn.classList.remove('gbx');navTx.forEach(function(a){a.classList.remove('gtx')});navOn=false;busy=false})(t0)}
+setTimeout(run,30000);window.SMgold=run;
 })();
 </script>
 </body>
