@@ -1,0 +1,202 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Are you broke? (Sofa Money, 9 Dec), for TikTok @sofamoney.app. 10 s, narrator am_fenrir.
+     A leather wallet on a wooden table creaks open: empty, a moth flies out. "ARE YOU BROKE?" Pull back: a gold Sofa Money scan
+     finds money in the stuff around it (watch, old camera, vase). "We're making the app just for you." Euro Eddie pops out of the
+     wallet: "Comment what you want for our next video. Top comment gets it." All objects are original designs. Units: metres. -->
+<style>
+@font-face{font-family:Inter;font-weight:700;src:url(/node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2)}
+@font-face{font-family:Inter;font-weight:800;src:url(/node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2)}
+@font-face{font-family:Grot;font-weight:700;src:url(/node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2)}
+@font-face{font-family:Anton;src:url(/node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2)}
+html,body{margin:0;background:#000;width:1080px;height:1920px;overflow:hidden}
+canvas{position:absolute;left:0;top:0}
+#ov{position:absolute;inset:0;pointer-events:none;font-family:Inter;color:#fff}
+.bar{position:absolute;left:0;right:0;height:120px;background:#000;z-index:20}
+.big{position:absolute;left:0;right:0;top:240px;text-align:center;opacity:0}
+.big div{font:400 132px/1.0 Anton;letter-spacing:.02em;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.5)}
+.big .s{font-size:96px}
+.g{background:linear-gradient(180deg,#FFE9A8 0%,#F2C14E 50%,#C9932A 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none!important;filter:drop-shadow(0 6px 22px rgba(0,0,0,.5))}
+.tag{position:absolute;padding:12px 26px;border-radius:40px;background:linear-gradient(180deg,#FFE7A0,#E9B54A);color:#2a1a04;font:800 46px Inter;transform:translate(-50%,-100%);box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;white-space:nowrap}
+#total{position:absolute;left:0;right:0;top:1430px;text-align:center;font:800 58px Inter;color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.7);opacity:0}
+#total b{color:#F2C14E}
+#top{position:absolute;left:50%;top:1330px;transform:translateX(-50%);padding:18px 40px;border-radius:60px;background:linear-gradient(180deg,#FFE7A0,#E9B54A);color:#1d1203;font:800 58px Inter;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0}
+#handle{position:absolute;left:0;right:0;top:1460px;text-align:center;font:700 44px Inter;color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.7);opacity:0}
+#handle b{color:#F2C14E}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:15}
+</style></head><body>
+<div id="ov">
+ <div class="big" id="b1"><div>ARE YOU</div><div class="g">BROKE?</div></div>
+ <div class="big" id="b2" style="top:1170px"><div class="s">WE'RE MAKING THE APP</div><div class="g">JUST FOR YOU</div></div>
+ <div class="big" id="b3"><div class="s">COMMENT WHAT YOU</div><div class="s">WANT NEXT <span class="g">👇</span></div></div>
+ <div class="tag" id="t0">€120</div><div class="tag" id="t1">€85</div><div class="tag" id="t2">€60</div>
+ <div id="total">That's <b>€265</b> sitting there</div>
+ <div id="top">TOP COMMENT GETS IT</div>
+ <div id="handle"><b>@sofamoney.app</b></div>
+ <div id="flash"></div>
+ <div class="bar" style="top:0"></div><div class="bar" style="bottom:0"></div>
+</div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+await Promise.all(['700 40px Inter','800 40px Inter','700 40px Grot','40px Anton'].map(f=>document.fonts.load(f)));
+const W=1080,H=1920;
+// ---------------- timeline (s); audio.py checks it matches ----------------
+const T={vo1:.35,open:1.15,moth:1.4,whip:2.55,vo2:2.9,scan:3.2,tag1:3.45,tag2:3.7,tag3:3.95,total:4.3,eddie:5.0,vo3:5.4,top:7.55,handle:8.4,len:10.0};
+window.T=T;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));const ss=x=>{x=clamp(x);return x*x*(3-2*x)};const lerp=(a,b,k)=>a+(b-a)*k;
+const eio=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};const eob=x=>{x=clamp(x);const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const eo=x=>1-Math.pow(1-clamp(x),3);
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(77);
+const V=(x,y,z)=>new THREE.Vector3(x,y,z),V2=(x,y)=>new THREE.Vector2(x,y);
+const hash=(a,b=0)=>{const s=Math.sin((a*1.37+.11)*127.1+(b*2.11+.37)*311.7)*43758.5453;return s-Math.floor(s)};
+function hash2(x,y){const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)}
+function vn(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);return lerp(lerp(hash2(xi,yi),hash2(xi+1,yi),u),lerp(hash2(xi,yi+1),hash2(xi+1,yi+1),u),v)*2-1}
+// ---------------- renderer ----------------
+const renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(W,H);renderer.setPixelRatio(1);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
+document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x0e0b09);scene.fog=new THREE.Fog(0x0e0b09,1.6,4);
+const camera=new THREE.PerspectiveCamera(34,W/H,.01,20);
+function cv(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw&&draw(c.getContext('2d'),w,h,c);return c}
+function tex(c,{srgb=true,rep=[1,1]}={}){const t=new THREE.CanvasTexture(c);t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);t.anisotropy=8;return t}
+function nrm(c,str=2,rep=[1,1]){const w=c.width,h=c.height;const s=c.getContext('2d').getImageData(0,0,w,h).data;const o=document.createElement('canvas');o.width=w;o.height=h;const ox=o.getContext('2d');const id=ox.createImageData(w,h);const d=id.data;
+ const Hh=(x,y)=>s[(((y+h)%h)*w+((x+w)%w))*4]/255;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const dx=(Hh(x+1,y)-Hh(x-1,y))*str,dy=(Hh(x,y+1)-Hh(x,y-1))*str;const l=Math.hypot(dx,dy,1);const i=(y*w+x)*4;d[i]=(-dx/l*.5+.5)*255;d[i+1]=(dy/l*.5+.5)*255;d[i+2]=(1/l*.5+.5)*255;d[i+3]=255}
+ ox.putImageData(id,0,0);return tex(o,{srgb:false,rep})}
+function speck(g,w,h,n,a,col='0,0,0',sz=2){for(let i=0;i<n;i++){g.fillStyle=`rgba(${col},${R()*a})`;g.fillRect(R()*w,R()*h,sz*R()+.5,sz*R()+.5)}}
+function mesh(geo,mat,x=0,y=0,z=0,p=scene,cast=true){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;p.add(m);return m}
+const grp=(x=0,y=0,z=0,p=scene)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g};
+const std=o=>new THREE.MeshStandardMaterial(o),phys=o=>new THREE.MeshPhysicalMaterial(o);
+const glowT=tex(cv(128,128,(g,w,h)=>{const rg=g.createRadialGradient(64,64,0,64,64,64);rg.addColorStop(0,'rgba(255,255,255,1)');rg.addColorStop(.25,'rgba(255,255,255,.4)');rg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=rg;g.fillRect(0,0,w,h)}));
+const spr=(col,op)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowT,color:col,transparent:true,opacity:op,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));scene.add(s);return s};
+// ---------------- room: warm dim env, wooden table, out-of-focus lamps behind ----------------
+const pm=new THREE.PMREMGenerator(renderer);
+scene.environment=pm.fromScene((()=>{const es=new THREE.Scene();es.background=new THREE.Color(0x1c1612);
+ const sb=new THREE.Mesh(new THREE.PlaneGeometry(3,2),new THREE.MeshBasicMaterial({color:new THREE.Color(4,3.4,2.6),side:THREE.DoubleSide}));sb.position.set(-1.5,2.2,1.2);sb.lookAt(0,0,0);es.add(sb);
+ const fl=new THREE.Mesh(new THREE.PlaneGeometry(2,1),new THREE.MeshBasicMaterial({color:new THREE.Color(1.2,1.3,1.6),side:THREE.DoubleSide}));fl.position.set(2,1,1.5);fl.lookAt(0,0,0);es.add(fl);return es})(),.02).texture;
+scene.environmentIntensity=.8;
+const boardC=cv(1024,1024,(g,w,h)=>{g.fillStyle='#6e4527';g.fillRect(0,0,w,h);const r=rng(55);for(let i=0;i<420;i++){const y=r()*h,a=.05+r()*.16;g.strokeStyle=r()<.5?`rgba(40,22,10,${a})`:`rgba(170,120,75,${a*.6})`;g.lineWidth=1+r()*3;g.beginPath();g.moveTo(0,y);for(let x=0;x<=w;x+=32)g.lineTo(x,y+Math.sin(x/150+i)*3+vn(x/160,i)*7);g.stroke()}
+ for(let k=1;k<4;k++){g.fillStyle='rgba(20,10,5,.5)';g.fillRect(0,k*h/4-2,w,3)}speck(g,w,h,8000,.12,'30,15,5',2)});
+const table=mesh(new THREE.PlaneGeometry(3,3),phys({map:tex(boardC,{rep:[2,2]}),roughness:.5,clearcoat:.35,clearcoatRoughness:.3,normalMap:nrm(boardC,1,[2,2]),normalScale:V2(.3,.3)}),0,0,0,scene,false);table.rotation.x=-Math.PI/2;
+const LAMPS=[[-1.1,.55,-2.2,0xffb060],[.9,.75,-2.6,0xffc478],[1.7,.3,-1.9,0xff9a50],[-.3,1.0,-3.0,0xffd090]].map(([x,y,z,c])=>{const s=spr(new THREE.Color(c),.5);s.position.set(x,y,z);s.scale.setScalar(.9);return s});
+scene.add(new THREE.HemisphereLight(0xffe8d0,0x201810,.25));
+const key=new THREE.SpotLight(0xffe2c0,9,0,.55,.85,2);key.position.set(-.6,1.3,.7);key.target.position.set(0,0,0);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.bias=-.0003;key.shadow.radius=5;scene.add(key,key.target);
+const rim=new THREE.DirectionalLight(0x9ab4ff,.6);rim.position.set(.8,.6,-1.2);scene.add(rim);
+const goldL=new THREE.PointLight(0xffc04a,0,1.0,2);goldL.position.set(0,.12,0);scene.add(goldL);
+// ---------------- the wallet (bifold, original design) ----------------
+const WX=.11,WZ=.088,WT=.0085,WP=V(0,0,.02);
+const lC=cv(512,512,(g,w,h)=>{g.fillStyle='#808080';g.fillRect(0,0,w,h);for(let i=0;i<9000;i++){const v=100+R()*60;g.fillStyle=`rgb(${v},${v},${v})`;g.beginPath();g.arc(R()*w,R()*h,1+R()*2.5,0,7);g.fill()}});
+const outC=cv(512,512,(g,w,h)=>{g.fillStyle='#3a2213';g.fillRect(0,0,w,h);speck(g,w,h,9000,.18,'15,8,3',3);speck(g,w,h,3000,.08,'120,80,50',3);g.setLineDash([10,8]);g.strokeStyle='rgba(200,160,110,.55)';g.lineWidth=4;g.strokeRect(22,22,w-44,h-44)});
+const inC=cv(512,512,(g,w,h)=>{g.fillStyle='#5a3620';g.fillRect(0,0,w,h);speck(g,w,h,6000,.15,'20,10,4',3);
+ for(let k=0;k<3;k++){const y=150+k*90;g.fillStyle='#4a2b18';g.beginPath();g.moveTo(30,y);g.quadraticCurveTo(w/2,y-30,w-30,y);g.lineTo(w-30,h-30);g.lineTo(30,h-30);g.closePath();g.fill();g.strokeStyle='rgba(15,8,3,.6)';g.lineWidth=3;g.stroke()}
+ g.setLineDash([10,8]);g.strokeStyle='rgba(200,160,110,.45)';g.lineWidth=4;g.strokeRect(22,22,w-44,h-44)});
+const mOut=std({map:tex(outC),roughness:.62,normalMap:nrm(lC,1.5),normalScale:V2(.4,.4),envMapIntensity:.6}),mIn=std({map:tex(inC),roughness:.7,normalMap:nrm(lC,1.5),normalScale:V2(.3,.3),envMapIntensity:.5});
+const mEdge=std({color:0x2a170c,roughness:.6});
+const wallet=grp(WP.x,0,WP.z);
+mesh(new RoundedBoxGeometry(WX,WT,WZ,3,.003),[mEdge,mEdge,mIn,mOut,mEdge,mEdge],0,WT/2,0,wallet);
+const lid=grp(-WX/2,WT,0,wallet);   // hinge = spine on the left
+mesh(new RoundedBoxGeometry(WX,WT,WZ,3,.003),[mEdge,mEdge,mOut,mIn,mEdge,mEdge],WX/2,WT/2+.0004,0,lid);
+// ---------------- the moth ----------------
+const wingT=tex(cv(256,256,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#6a5c4c';g.beginPath();g.moveTo(4,110);g.bezierCurveTo(90,0,230,10,252,60);g.bezierCurveTo(250,170,170,250,90,240);g.bezierCurveTo(40,220,10,180,4,150);g.closePath();g.fill();
+ g.save();g.clip();speck(g,w,h,2500,.35,'40,30,20',4);g.strokeStyle='rgba(50,38,26,.5)';g.lineWidth=3;for(let k=0;k<5;k++){g.beginPath();g.moveTo(6,130);g.quadraticCurveTo(120,80+k*20,240,40+k*30);g.stroke()}g.fillStyle='rgba(40,30,20,.6)';g.beginPath();g.arc(170,90,16,0,7);g.fill();g.restore()}));
+const moth=grp(0,0,0);moth.visible=false;
+const mW=std({map:wingT,transparent:true,alphaTest:.3,side:THREE.DoubleSide,roughness:.9});
+mesh(new THREE.CapsuleGeometry(.0035,.014,4,8),std({color:0x5a4c3c,roughness:.9}),0,0,0,moth).rotation.x=Math.PI/2;
+const wings=[1,-1].map(sd=>{const g=grp(0,0,0,moth);const m=mesh(new THREE.PlaneGeometry(.034,.034),mW,sd*.017,0,.006,g);m.rotation.x=-Math.PI/2;if(sd<0)m.scale.x=-1;return{g,sd}});
+const DUST=[];for(let i=0;i<26;i++){const s=spr(new THREE.Color(.7,.62,.5),0);s.visible=false;DUST.push(s)}
+// ---------------- stuff around it: pocket watch, old camera, little vase ----------------
+const mGold=std({color:0xe2b45a,metalness:1,roughness:.25,envMapIntensity:1.2}),mChrome=std({color:0xd8dce2,metalness:1,roughness:.2});
+const ITEMS=[];
+{const w=grp(-.115,0,.085);w.rotation.y=.4;   // pocket watch, lying flat
+ mesh(new THREE.CylinderGeometry(.026,.026,.009,48),mGold,0,.0045,0,w);
+ const fC=cv(256,256,(g,w2)=>{g.fillStyle='#f4ecd8';g.fillRect(0,0,w2,w2);g.strokeStyle='#2a2218';g.lineWidth=3;g.beginPath();g.arc(128,128,110,0,7);g.stroke();g.fillStyle='#2a2218';for(let k=0;k<12;k++){const a=k/12*6.283;g.fillRect(128+Math.cos(a)*96-3,128+Math.sin(a)*96-3,6,6)}
+  g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(128,128);g.lineTo(128+50,128-30);g.stroke();g.lineWidth=4;g.beginPath();g.moveTo(128,128);g.lineTo(128-20,128-85);g.stroke()});
+ const face=mesh(new THREE.CircleGeometry(.022,48),phys({map:tex(fC),roughness:.3,clearcoat:1}),0,.0092,0,w,false);face.rotation.x=-Math.PI/2;
+ mesh(new THREE.CylinderGeometry(.004,.004,.008,16),mGold,0,.0045,-.03,w).rotation.x=Math.PI/2;
+ mesh(new THREE.TorusGeometry(.007,.0015,8,24),mGold,0,.0045,-.039,w).rotation.x=Math.PI/2;
+ ITEMS.push({g:w,top:.03})}
+{const c=grp(.12,0,-.045);c.rotation.y=-.3;   // old film camera (original design)
+ const lea=cv(256,256,(g,w,h)=>{g.fillStyle='#1d1b1a';g.fillRect(0,0,w,h);speck(g,w,h,5000,.25,'70,65,60',3)});
+ mesh(new RoundedBoxGeometry(.1,.055,.035,3,.004),std({map:tex(lea),roughness:.75,normalMap:nrm(lea,2),normalScale:V2(.4,.4)}),0,.0275,0,c);
+ mesh(new RoundedBoxGeometry(.1,.012,.036,3,.003),mChrome,0,.061,0,c);
+ mesh(new RoundedBoxGeometry(.03,.014,.02,3,.003),mChrome,-.01,.072,0,c);
+ const l1=mesh(new THREE.CylinderGeometry(.019,.021,.022,40),std({color:0x151515,roughness:.4}),.01,.03,.028,c);l1.rotation.x=Math.PI/2;
+ const l2=mesh(new THREE.CylinderGeometry(.014,.014,.004,40),phys({color:0x223040,metalness:.2,roughness:.05,clearcoat:1,envMapIntensity:1.5}),.01,.03,.04,c);l2.rotation.x=Math.PI/2;
+ mesh(new THREE.CylinderGeometry(.005,.005,.006,16),mChrome,.035,.07,0,c);
+ ITEMS.push({g:c,top:.09})}
+{const pts=[];for(let i=0;i<=24;i++){const k=i/24;pts.push(V2(.004+.028*Math.sin(Math.PI*Math.min(1,k*1.15))*(1-.55*ss((k-.6)/.4))+.006*(k>.92?1:0),k*.11))}pts[0]=V2(0,0);
+ const vg=new THREE.LatheGeometry(pts,48);const v=mesh(vg,phys({color:0x2a5f8a,roughness:.15,clearcoat:1,envMapIntensity:1.1}),-.1,0,-.12);
+ ITEMS.push({g:v,top:.13})}
+// scan ring on the table
+const ring=mesh(new THREE.RingGeometry(.97,1,96),new THREE.MeshBasicMaterial({color:new THREE.Color(3,2.2,.8),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,side:THREE.DoubleSide}),0,.002,0,scene,false);ring.rotation.x=-Math.PI/2;ring.visible=false;
+const ring2=mesh(new THREE.CircleGeometry(1,96),new THREE.MeshBasicMaterial({color:new THREE.Color(.9,.65,.2),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}),0,.0015,0,scene,false);ring2.rotation.x=-Math.PI/2;ring2.visible=false;
+// ---------------- Euro Eddie (mascot coin) pops out of the wallet ----------------
+const EDC=cv(512,512,()=>{});const EDT=tex(EDC);EDT.center.set(.5,.5);EDT.rotation=Math.PI/2;
+{const g=EDC.getContext('2d'),w=512,c=256,r=256;const gr=g.createRadialGradient(c*.78,c*.68,10,c,c,r);gr.addColorStop(0,'#fff0c0');gr.addColorStop(.55,'#f2cf78');gr.addColorStop(1,'#c99a34');g.fillStyle=gr;g.fillRect(0,0,w,w);
+ g.strokeStyle='#e8b54a';g.lineWidth=28;g.beginPath();g.arc(c,c,r*.93,0,7);g.stroke();const ink='#5a3a0a';g.fillStyle=ink;g.font='700 70px Grot';g.textAlign='center';g.textBaseline='middle';g.fillText('€',c,c-r*.55);
+ for(const s of[-1,1]){g.beginPath();g.arc(c+s*r*.3,c-r*.07,r*.11,0,7);g.fill()}g.beginPath();g.moveTo(c-r*.3,c+r*.2);g.quadraticCurveTo(c,c+r*.78,c+r*.3,c+r*.2);g.closePath();g.fill();EDT.needsUpdate=true}
+const ER=.036;const eddie=grp(0,0,0);const eSpin=grp(0,0,0,eddie);eddie.visible=false;
+{const mG=std({color:0xe9b956,metalness:1,roughness:.26,envMapIntensity:1.0}),mF=std({color:0xe8dcc4,metalness:.3,roughness:.55,map:EDT,envMapIntensity:.5,emissive:0x2a1c04,emissiveIntensity:.6});
+ const geo=new THREE.CylinderGeometry(ER,ER,.008,64);geo.rotateX(Math.PI/2);const m=new THREE.Mesh(geo,[mG,mF,mG]);m.castShadow=true;eSpin.add(m)}
+const SPK=[];for(let i=0;i<30;i++){const s=spr(new THREE.Color(3.2,2.5,1.1),1);s.visible=false;SPK.push(s)}
+// ---------------- camera path ----------------
+const CAM=[ // [time, position, look]
+ [0,V(0,.27,.27),V(0,.006,.025)],[2.45,V(.005,.24,.25),V(0,.006,.025)],
+ [3.25,V(0,1.02,.95),V(.005,0,-.01)],[4.9,V(.02,.98,.91),V(.005,0,-.01)],
+ [5.45,V(0,.2,.29),V(0,.05,.02)],[10,V(-.005,.19,.27),V(0,.05,.02)]];
+function camAt(t){let i=0;while(i<CAM.length-2&&t>CAM[i+1][0])i++;const [t0,p0,l0]=CAM[i],[t1,p1,l1]=CAM[i+1];const k=eio((t-t0)/(t1-t0));return[p0.clone().lerp(p1,k),l0.clone().lerp(l1,k)]}
+const TAGS=[0,1,2].map(i=>document.getElementById('t'+i));const TT=[T.tag1,T.tag2,T.tag3];
+const op=(id,v,y=0,s=1)=>{const e=document.getElementById(id);e.style.opacity=v;if(y||s!==1)e.style.transform=`translateY(${y}px) scale(${s})`;else e.style.transform=''};
+window.renderAt=function(t){
+ // wallet opens with a creak
+ const ok=t-T.open;lid.rotation.z=ok<0?0:Math.PI*.97*eob(clamp(ok/.4))*(1-.02*Math.sin(ok*20)*Math.exp(-ok*6));
+ // moth: crawls out, then flutters up past the lens
+ const ma=t-T.moth;moth.visible=ma>0&&ma<1.5;
+ if(moth.visible){const p=V(WP.x+.005,.012,WP.z).add(V(-.06*ma+.012*Math.sin(ma*9),.09*ma+.11*ma*ma+.008*Math.sin(ma*13),.15*ma*ma+.01*Math.cos(ma*11)));moth.position.copy(p);
+  moth.rotation.set(-.6*clamp(ma*2),.4*Math.sin(ma*5),.25*Math.sin(ma*7));const f=Math.sin(t*2*Math.PI*11)*1.0;wings.forEach(w=>w.g.rotation.z=w.sd*(.15+f*.55))}
+ DUST.forEach((d,j)=>{const a=t-T.open-.1;d.visible=a>0&&a<1.3;if(!d.visible)return;const dir=V(hash(j,1)-.5,hash(j,2)*.7+.2,hash(j,3)-.5).normalize();d.position.set(WP.x,.012,WP.z).addScaledVector(dir,.05*eo(a/1.3)+.02*hash(j,4));d.position.y+=.01*a;d.scale.setScalar(.012+.012*a);d.material.opacity=.18*(1-a/1.3)});
+ // scan
+ const sa=t-T.scan;ring.visible=ring2.visible=sa>0&&sa<1.1;if(ring.visible){const r=.02+.32*eo(sa/1.0);ring.scale.setScalar(r);ring2.scale.setScalar(r);ring.material.opacity=1-clamp((sa-.7)/.4);ring2.material.opacity=.25*(1-clamp(sa/1.0))}
+ goldL.intensity=sa>0?.5*Math.exp(-sa*1.5):0;
+ // Eddie pops out of the empty wallet
+ const ea=t-T.eddie;eddie.visible=ea>0;if(eddie.visible){const k=eob(clamp(ea/.4));eddie.scale.setScalar(Math.max(.001,k));
+  eddie.position.set(WP.x+.012,.012+(ER+.004)*k+.004*Math.sin(ea*4)*(ea>.5?1:0),WP.z-.004);eSpin.rotation.y=(1-ss(ea/.5))*Math.PI*4;eSpin.rotation.z=Math.sin(ea*3)*.08*(ea>.5?1:0);eSpin.rotation.x=-.42;
+  if(t>T.top){const b=t-T.top;eddie.position.y+=.03*Math.abs(Math.sin(b*7))*Math.exp(-b*2.5)}}   // happy hops at "top comment"
+ SPK.forEach((s,j)=>{const a=ea;s.visible=a>0&&a<.7;if(!s.visible)return;const d=V(hash(j,1)-.5,hash(j,2)*.8+.2,hash(j,3)-.3).normalize();s.position.set(WP.x,.03,WP.z).addScaledVector(d,.02+.08*eo(a/.7));s.scale.setScalar(.012*(1-a/.7)+.002);s.material.opacity=1-a/.7});
+ // camera with a punch on the whip and on Eddie
+ const [p,l]=camAt(t);p.add(V(Math.sin(t*1.1)*.002,Math.sin(t*1.6)*.0015,0));camera.position.copy(p);let fov=34;
+ const wa=t-T.whip;if(wa>0&&wa<.7)fov*=1+.08*Math.sin(Math.PI*wa/.7);if(ea>0&&ea<.3)fov*=1-.06*(1-eo(ea/.3));
+ camera.fov=fov;camera.updateProjectionMatrix();camera.lookAt(l);camera.updateMatrixWorld();scene.updateMatrixWorld(true);
+ // overlays
+ op('b1',t<T.whip?1:1-clamp((t-T.whip)/.12),0,1+.05*Math.exp(-t*5));
+ const b2=t-T.vo2+.15;op('b2',b2<0?0:clamp(b2/.15)*(1-clamp((t-T.eddie+.1)/.12)),(1-eo(clamp(b2/.25)))*20);
+ const b3=t-T.vo3+.1;op('b3',b3<0?0:clamp(b3/.15),(1-eo(clamp(b3/.25)))*20);
+ TAGS.forEach((e,i)=>{const a=t-TT[i];const it=ITEMS[i];const v=it.g.getWorldPosition(V(0,0,0));v.y+=it.top;v.project(camera);
+  e.style.left=((v.x+1)/2*W)+'px';e.style.top=((1-v.y)/2*H)+'px';const vis=a<0?0:clamp(a/.08)*(1-clamp((t-T.eddie+.2)/.15));e.style.opacity=vis;e.style.transform=`translate(-50%,-100%) scale(${a<0?0:eob(clamp(a/.3))})`});
+ const ta=t-T.total;op('total',ta<0?0:clamp(ta/.15)*(1-clamp((t-T.eddie+.2)/.15)),(1-eo(clamp(ta/.25)))*24);
+ const tp=t-T.top;op('top',tp<0?0:clamp(tp/.1));document.getElementById('top').style.transform=`translateX(-50%) scale(${tp<0?0:eob(clamp(tp/.3))})`;
+ const hd=t-T.handle;op('handle',hd<0?0:clamp(hd/.2));
+ const fl=t-T.scan;document.getElementById('flash').style.opacity=fl>=0&&fl<.1?.18*(1-fl/.1):0;
+ grade.uniforms.time.value=t;renderer.shadowMap.needsUpdate=true;composer.render()};
+// ---------------- post ----------------
+const rt=new THREE.WebGLRenderTarget(W,H,{type:THREE.HalfFloatType,samples:4});
+const composer=new EffectComposer(renderer,rt);composer.setPixelRatio(1);composer.setSize(W,H);
+composer.addPass(new RenderPass(scene,camera));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W/2,H/2),.35,.5,.9));
+composer.addPass(new OutputPass());
+const grade=new ShaderPass({uniforms:{tDiffuse:{value:null},time:{value:0}},
+ vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform sampler2D tDiffuse;uniform float time;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;vec2 d=vUv-.5;d.x*=.56;c*=1.-smoothstep(.3,1.,length(d)*1.3)*.6;c+=(h(vUv*vec2(1080.,1920.)+fract(time*7.3)*91.)-.5)*.03;gl_FragColor=vec4(c,1.);}`});
+composer.addPass(grade);
+window.ready=true;
+</script></body></html>
