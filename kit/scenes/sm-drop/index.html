@@ -1,0 +1,188 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Wait for the Drop (Sofa Money, 9 Dec), for Instagram + TikTok @sofamoney.official. 15 s, no voice.
+     Copies the bouncing-ball-in-a-ring format: a chrome ball bounces inside a gold ring with glass sides, every hit throws
+     coins into a growing pile and plays the next note, faster and faster. On the drop the glass shatters and everything
+     pours out. Physics in sim.js (shared with the sound). All objects are original designs. Units: metres. -->
+<style>
+@font-face{font-family:Inter;font-weight:700;src:url(/node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2)}
+@font-face{font-family:Inter;font-weight:800;src:url(/node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2)}
+@font-face{font-family:Grot;font-weight:700;src:url(/node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2)}
+@font-face{font-family:Anton;src:url(/node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2)}
+html,body{margin:0;background:#000;width:1080px;height:1920px;overflow:hidden}
+canvas{position:absolute;left:0;top:0}
+#ov{position:absolute;inset:0;pointer-events:none;font-family:Inter;color:#fff}
+.bar{position:absolute;left:0;right:0;height:120px;background:#000;z-index:20}
+#top{position:absolute;left:0;right:0;top:228px;text-align:center;font:800 46px Inter;letter-spacing:.16em;color:rgba(255,255,255,.95);text-shadow:0 3px 14px rgba(0,0,0,.45)}
+#pct{position:absolute;left:0;right:0;top:280px;text-align:center;font:400 210px/1 Anton;color:#fff;text-shadow:0 8px 34px rgba(0,0,0,.45)}
+#pct.g{background:linear-gradient(180deg,#FFE9A8 0%,#F2C14E 50%,#C9932A 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 8px 26px rgba(0,0,0,.5))}
+#big{position:absolute;left:0;right:0;top:236px;text-align:center;font:400 150px/.98 Anton;color:#fff;text-shadow:0 8px 34px rgba(0,0,0,.5);transform-origin:50% 0}
+#q{position:absolute;left:0;right:0;top:1160px;text-align:center;font:400 104px/1.02 Anton;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.55);opacity:0}
+#q span{color:#F2C14E}
+#handle{position:absolute;left:0;right:0;top:1395px;text-align:center;font:700 46px Inter;color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.6);opacity:0}
+#handle b{color:#F2C14E}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:15}
+</style></head><body>
+<div id="ov">
+ <div id="top" style="opacity:0">WAIT FOR THE DROP</div>
+ <div id="pct" style="opacity:0">€0</div>
+ <div id="big">WAIT FOR<br>THE DROP</div>
+ <div id="q">WHICH THING<br><span>BOUNCES NEXT?</span></div>
+ <div id="handle"><b>@sofamoney.official</b></div>
+ <div id="flash"></div>
+ <div class="bar" style="top:0"></div><div class="bar" style="bottom:0"></div>
+</div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {simulate,SLOTS,RR,BR,CR,DROP} from './sim.js';
+await Promise.all(['700 40px Inter','800 40px Inter','700 40px Grot','40px Anton'].map(f=>document.fonts.load(f)));
+const W=1080,H=1920;
+// ---------------- timeline (s); audio.py reads it and re-runs the same physics ----------------
+// timeline (s); the bounces come from sim.js, audio.py reads them through hits.mjs
+const T={big:1.6,drop:DROP,eddie:12.3,msg:12.7,len:15.0};
+window.T=T;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));const ss=x=>{x=clamp(x);return x*x*(3-2*x)};const lerp=(a,b,k)=>a+(b-a)*k;
+const eio=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};const eob=x=>{x=clamp(x);const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const eo=x=>1-Math.pow(1-clamp(x),3);
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(100);
+const V=(x,y,z)=>new THREE.Vector3(x,y,z),V2=(x,y)=>new THREE.Vector2(x,y);
+const hash=(a,b=0)=>{const s=Math.sin((a*1.37+.11)*127.1+(b*2.11+.37)*311.7)*43758.5453;return s-Math.floor(s)};
+// ---------------- renderer ----------------
+const renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(W,H);renderer.setPixelRatio(1);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
+document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x8d9096);
+const camera=new THREE.PerspectiveCamera(34,W/H,.01,20);
+function cv(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw&&draw(c.getContext('2d'),w,h,c);return c}
+function tex(c,{srgb=true,rep=[1,1]}={}){const t=new THREE.CanvasTexture(c);t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);t.anisotropy=8;return t}
+function nrm(c,str=2,rep=[1,1]){const w=c.width,h=c.height;const s=c.getContext('2d').getImageData(0,0,w,h).data;const o=document.createElement('canvas');o.width=w;o.height=h;const ox=o.getContext('2d');const id=ox.createImageData(w,h);const d=id.data;
+ const Hh=(x,y)=>s[(((y+h)%h)*w+((x+w)%w))*4]/255;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const dx=(Hh(x+1,y)-Hh(x-1,y))*str,dy=(Hh(x,y+1)-Hh(x,y-1))*str;const l=Math.hypot(dx,dy,1);const i=(y*w+x)*4;d[i]=(-dx/l*.5+.5)*255;d[i+1]=(dy/l*.5+.5)*255;d[i+2]=(1/l*.5+.5)*255;d[i+3]=255}
+ ox.putImageData(id,0,0);return tex(o,{srgb:false,rep})}
+function mesh(geo,mat,x=0,y=0,z=0,p=scene,cast=true){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;p.add(m);return m}
+const grp=(x=0,y=0,z=0,p=scene)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g};
+const std=o=>new THREE.MeshStandardMaterial(o),phys=o=>new THREE.MeshPhysicalMaterial(o);
+const glowT=tex(cv(128,128,(g,w,h)=>{const rg=g.createRadialGradient(64,64,0,64,64,64);rg.addColorStop(0,'rgba(255,255,255,1)');rg.addColorStop(.25,'rgba(255,255,255,.4)');rg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=rg;g.fillRect(0,0,w,h)}));
+// ---------------- grey studio (the look of The Last Slice, our best reel) ----------------
+const pm=new THREE.PMREMGenerator(renderer);
+scene.environment=pm.fromScene((()=>{const es=new THREE.Scene();es.background=new THREE.Color(0x6a6d72);
+ const sb=new THREE.Mesh(new THREE.PlaneGeometry(3,2),new THREE.MeshBasicMaterial({color:new THREE.Color(6,6,6),side:THREE.DoubleSide}));sb.position.set(-1.5,2.4,1.2);sb.lookAt(0,0,0);es.add(sb);
+ const fl=new THREE.Mesh(new THREE.PlaneGeometry(2,1.2),new THREE.MeshBasicMaterial({color:new THREE.Color(2.4,2.4,2.5),side:THREE.DoubleSide}));fl.position.set(2,1.2,1.5);fl.lookAt(0,0,0);es.add(fl);
+ const c=new THREE.Mesh(new THREE.PlaneGeometry(8,8),new THREE.MeshBasicMaterial({color:new THREE.Color(.35,.35,.37),side:THREE.DoubleSide}));c.rotation.x=Math.PI/2;c.position.y=-.5;es.add(c);return es})(),.02).texture;
+{const m=std({color:0x8a8d93,roughness:.95});const fl=mesh(new THREE.PlaneGeometry(8,4),m,0,0,0,scene,false);fl.rotation.x=-Math.PI/2;
+ mesh(new THREE.PlaneGeometry(8,4),m,0,2,-1.6,scene,false);
+ const cu=mesh(new THREE.CylinderGeometry(.4,.4,8,32,1,true,Math.PI,Math.PI/2),std({color:0x8a8d93,roughness:.95,side:THREE.BackSide}),0,.4,-1.2,scene,false);cu.rotation.z=Math.PI/2}
+scene.add(new THREE.HemisphereLight(0xf0f2ff,0x5a5048,.55));
+const key=new THREE.SpotLight(0xfff6ec,14,0,.6,.9,2);key.position.set(-.9,1.6,1.0);key.target.position.set(0,.05,0);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.bias=-.0003;key.shadow.radius=6;scene.add(key,key.target);
+const fill=new THREE.DirectionalLight(0xe8eeff,.6);fill.position.set(1.4,.8,1.2);scene.add(fill);
+const goldL=new THREE.PointLight(0xffc04a,0,1.5,2);goldL.position.set(0,.2,.1);scene.add(goldL);
+// ---------------- the ring: a gold hoop between two glass discs, on a stand ----------------
+const SIM=simulate();window.SIM={hits:SIM.hits,n:SIM.n};
+const RC=V(0,.62,0);   // ring centre
+const mGold=std({color:0xe9b956,metalness:1,roughness:.22,envMapIntensity:1.1,emissive:0xffb020,emissiveIntensity:0});
+mesh(new THREE.TorusGeometry(RR+.03,.035,32,160),mGold,RC.x,RC.y,0);
+const mGlass=phys({color:0xffffff,metalness:0,roughness:.04,transparent:true,opacity:.05,envMapIntensity:.35,depthWrite:false});
+const back=mesh(new THREE.CircleGeometry(RR+.03,96),mGlass,RC.x,RC.y,-.032,scene,false);
+const front=mesh(new THREE.CircleGeometry(RR+.03,96),mGlass,RC.x,RC.y,.032,scene,false);
+const mBlack=std({color:0x15161a,roughness:.35,metalness:.4});
+mesh(new THREE.CylinderGeometry(.2,.22,.035,64),mBlack,0,.0175,0);mesh(new THREE.CylinderGeometry(.03,.04,RC.y-RR-.06,24),mGold,0,.035+(RC.y-RR-.06)/2,0);
+// ---------------- ball + trail ----------------
+const mChrome=std({color:0xe4e8ee,metalness:1,roughness:.07,envMapIntensity:1.5});
+const ball=mesh(new THREE.SphereGeometry(BR,48,24),mChrome,0,0,0);
+const TRAIL=[];for(let j=1;j<=10;j++){const m=new THREE.Mesh(new THREE.SphereGeometry(BR*(1-j*.06),20,10),new THREE.MeshBasicMaterial({color:0xffd27a,transparent:true,opacity:.22*(1-j/11),depthWrite:false}));scene.add(m);TRAIL.push(m)}
+function ballAt(t){const f=clamp(t,0,DROP)*1000,i=Math.min(Math.floor(f),SIM.TR.length/2-2),a=f-i;return V(RC.x+SIM.TR[2*i]*(1-a)+SIM.TR[2*i+2]*a,RC.y+SIM.TR[2*i+1]*(1-a)+SIM.TR[2*i+3]*a,0)}
+// ---------------- coins: fly from each hit to the next slot in the pile ----------------
+const FACE=cv(256,256,(g,w,h)=>{const c=128;const gr=g.createRadialGradient(c*.8,c*.7,8,c,c,c);gr.addColorStop(0,'#ffeaa8');gr.addColorStop(.6,'#e9b956');gr.addColorStop(1,'#b8862a');g.fillStyle=gr;g.fillRect(0,0,w,h);
+ g.strokeStyle='#c9952e';g.lineWidth=14;g.beginPath();g.arc(c,c,c*.86,0,7);g.stroke();g.fillStyle='#a87522';g.font='700 130px Grot';g.textAlign='center';g.textBaseline='middle';g.fillText('€',c,c+6)});
+const FT=tex(FACE);FT.center.set(.5,.5);FT.rotation=Math.PI/2;const mFace=std({map:FT,metalness:.85,roughness:.3,envMapIntensity:1.0});
+const coinGeo=new THREE.CylinderGeometry(CR,CR,.006,28);coinGeo.rotateX(Math.PI/2);
+const NC=SIM.spawns.length;const coins=new THREE.InstancedMesh(coinGeo,[mGold,mFace,mFace],Math.max(1,NC));coins.castShadow=true;scene.add(coins);
+const FLY=.42;
+function coinPos(i,t){const s=SIM.spawns[i],sl=SLOTS[s.slot],a=clamp((t-s.t)/FLY);const p0=V(s.x,s.y,0),p2=V(sl.x+(hash(i,20)-.5)*.008,sl.y+(hash(i,21)-.5)*.006,sl.z),p1=V((s.x+sl.x)/2+(hash(i,1)-.5)*.1,Math.max(s.y,sl.y)+.1,0);
+ const e=a*a*(3-2*a)*.4+a*.6,u=1-e;return{p:V(u*u*p0.x+2*u*e*p1.x+e*e*p2.x,u*u*p0.y+2*u*e*p1.y+e*e*p2.y,u*u*p0.z+2*u*e*p1.z+e*e*p2.z).add(RC),a}}
+// after the drop: everything falls out of the front, analytic bounces on the floor
+const GB=4.0;const OUTV=SIM.spawns.map((s,i)=>V((SLOTS[s.slot].x)*1.6+(hash(i,2)-.5)*.5,.2+.9*hash(i,3),.7+1.1*hash(i,4)));
+function fall(p0,v0,a,y0){let p=p0.clone(),v=v0.clone(),left=a;for(let b=0;b<6;b++){const th=(v.y+Math.sqrt(v.y*v.y+2*GB*Math.max(0,p.y-y0)))/GB;
+  if(left<th){p.addScaledVector(v,left);p.y-=.5*GB*left*left;return{p,rest:false}}
+  p.addScaledVector(v,th);p.y=y0;left-=th;const vy=(v.y-GB*th)*-.3;v.set(v.x*.55,vy,v.z*.55);if(vy<.25)return{p,rest:true}}return{p,rest:true}}
+const SH=[];for(let i=0;i<36;i++){const a0=i/36*Math.PI*2,a1=(i+1)/36*Math.PI*2,r0=(RR+.03)*(.15+.5*hash(i,5)),r1=RR+.03;
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0,r1*Math.cos(a0),r1*Math.sin(a0),0,r1*Math.cos(a1),r1*Math.sin(a1),0],3));g.computeVertexNormals();
+ const m=new THREE.Mesh(g,phys({color:0xffffff,roughness:.04,transparent:true,opacity:.16,side:THREE.DoubleSide,envMapIntensity:.6,depthWrite:false}));m.visible=false;scene.add(m);
+ SH.push({m,v:V(Math.cos((a0+a1)/2)*(.4+.6*hash(i,6)),Math.sin((a0+a1)/2)*(.4+.6*hash(i,6))+.4,1.2+1.2*hash(i,7)),w:V(hash(i,8)*14-7,hash(i,9)*14-7,hash(i,10)*14-7)})}
+const dummy=new THREE.Object3D();
+const SPK=[];for(let i=0;i<10;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowT,color:new THREE.Color(3.2,2.5,1.1),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));s.visible=false;scene.add(s);SPK.push(s)}
+
+// ---------------- Euro Eddie ----------------
+const EDC=cv(512,512,()=>{});const EDT=tex(EDC);EDT.center.set(.5,.5);EDT.rotation=Math.PI/2;
+{const g=EDC.getContext('2d'),w=512,c=256,r=256;const gr=g.createRadialGradient(c*.78,c*.68,10,c,c,r);gr.addColorStop(0,'#fff0c0');gr.addColorStop(.55,'#f2cf78');gr.addColorStop(1,'#c99a34');g.fillStyle=gr;g.fillRect(0,0,w,w);
+ g.strokeStyle='#e8b54a';g.lineWidth=28;g.beginPath();g.arc(c,c,r*.93,0,7);g.stroke();const ink='#5a3a0a';g.fillStyle=ink;g.font='700 70px Grot';g.textAlign='center';g.textBaseline='middle';g.fillText('€',c,c-r*.55);
+ for(const s of[-1,1]){g.beginPath();g.arc(c+s*r*.3,c-r*.07,r*.11,0,7);g.fill()}g.beginPath();g.moveTo(c-r*.3,c+r*.2);g.quadraticCurveTo(c,c+r*.78,c+r*.3,c+r*.2);g.closePath();g.fill();EDT.needsUpdate=true}
+const ER=.12;const eL=new THREE.SpotLight(0xfff2dc,0,0,.35,.6,2);eL.position.set(.3,1.3,3.2);scene.add(eL,eL.target);const eddie=grp(0,0,0);const eSpin=grp(0,0,0,eddie);eddie.visible=false;
+{const mG=std({color:0xe9b956,metalness:1,roughness:.26,envMapIntensity:1.0}),mF=std({color:0xe8dcc4,metalness:.3,roughness:.55,map:EDT,envMapIntensity:.5,emissive:0x2a1c04,emissiveIntensity:.5});
+ const geo=new THREE.CylinderGeometry(ER,ER,.012,64);geo.rotateX(Math.PI/2);const m=new THREE.Mesh(geo,[mG,mF,mG]);m.castShadow=true;eSpin.add(m)}
+// ---------------- render ----------------
+const C0=[V(0,.66,3.2),V(0,.68,0)],C1=[V(0,.66,2.9),V(0,.68,0)],C2=[V(0,1.05,3.4),V(0,.3,.5)];
+const pe=document.getElementById('pct'),te=document.getElementById('top'),be=document.getElementById('big');
+const HITS=SIM.hits;
+window.renderAt=function(t){
+ const da=t-DROP,dropped=da>=0;
+ // ball + trail
+ const bp=ballAt(t);
+ if(dropped){const r=fall(ballAt(DROP),V(.15,.6,1.3),da,BR);ball.position.copy(r.p)}else ball.position.copy(bp);ball.rotation.set(t*3,t*2,0);
+ TRAIL.forEach((m,j)=>{m.visible=!dropped&&t>.05*(j+1);if(m.visible)m.position.copy(ballAt(t-.012*(j+1)))});
+ // hits: ring glow + sparkle at the last few
+ let glow=0;const recent=[];for(let i=HITS.length-1;i>=0;i--){const h=HITS[i];if(h.t>t)continue;const a=t-h.t;if(a>.5)break;glow+=Math.exp(-a*14);recent.push(h)}
+ mGold.emissiveIntensity=dropped?0:Math.min(.6,glow*.35);
+ SPK.forEach((s,i)=>{const h=recent[i];s.visible=!dropped&&!!h&&t-h.t<.25;if(!s.visible)return;const a=t-h.t;s.position.set(RC.x+h.x,RC.y+h.y,.03);s.scale.setScalar(.09*(1-a/.25)+.01);s.material.opacity=1-a/.25});
+ // coins
+ for(let i=0;i<NC;i++){const s=SIM.spawns[i];
+  if(t<s.t){dummy.scale.setScalar(1e-4);dummy.position.set(0,-1,0)}
+  else if(!dropped){const c=coinPos(i,t);dummy.position.copy(c.p);dummy.scale.setScalar(Math.min(1,.3+(t-s.t)/.08));dummy.rotation.set((1-c.a)*hash(i,6)*6+(hash(i,22)-.5)*.25,(1-c.a)*hash(i,7)*6+(hash(i,23)-.5)*.25,(hash(i,8)-.5)*1.4+(1-c.a)*8)}
+  else{const r=fall(coinPos(i,DROP).p,OUTV[i],da,.0035+.006*hash(i,11));dummy.position.copy(r.p);dummy.scale.setScalar(1);
+   if(r.rest)dummy.rotation.set(-Math.PI/2+.12*(hash(i,12)-.5),.12*(hash(i,13)-.5),hash(i,14)*6.3);else dummy.rotation.set(da*(hash(i,15)*16-8),da*(hash(i,16)*16-8),da*4)}
+  dummy.updateMatrix();coins.setMatrixAt(i,dummy.matrix)}
+ coins.instanceMatrix.needsUpdate=true;
+ // glass shatters at the drop
+ front.visible=!dropped;SH.forEach((s,i)=>{s.m.visible=dropped&&da<2.5;if(!s.m.visible)return;const p=V(RC.x,RC.y,.032).addScaledVector(s.v,da);p.y-=.5*GB*da*da;s.m.position.copy(p);s.m.rotation.set(s.w.x*da,s.w.y*da,s.w.z*da)});
+ goldL.position.copy(RC).setZ(.2);goldL.intensity=dropped?.4*Math.exp(-da*3):0;
+ // Eddie pops out of the pile on the floor
+ const ea=t-T.eddie;eddie.visible=ea>0;eL.intensity=0;if(eddie.visible){const kk=eob(clamp(ea/.45));eddie.scale.setScalar(Math.max(.001,kk));eddie.position.set(0,.06+.3*kk+.01*Math.sin(ea*4),1.0);eL.target.position.copy(eddie.position);eL.intensity=6*kk;
+  eSpin.rotation.y=(1-ss(ea/.6))*Math.PI*4;eSpin.rotation.x=-.1;eSpin.rotation.z=Math.sin(ea*3)*.07*(ea>.6?1:0)}
+ // camera: slow push in while it fills, punch on each hit, shake + pull back at the drop
+ let p=C0[0].clone(),look=C0[1].clone();const pk=ss(t/DROP);p.lerp(C1[0],pk);look.lerp(C1[1],pk);
+ let fov=34*(1-.012*Math.min(1,glow));
+ if(dropped){const k2=ss((da-.1)/1.3);p.lerp(C2[0],k2);look.lerp(C2[1],k2);const sh=.02*Math.max(0,1-da/.6);p.add(V(Math.sin(t*93)*sh,Math.cos(t*71)*sh,0))}
+ camera.position.copy(p);camera.fov=fov;camera.updateProjectionMatrix();camera.lookAt(look);camera.updateMatrixWorld();scene.updateMatrixWorld(true);
+ // overlays: big hook, then the money counter (each coin = €2)
+ let n=0;for(const h of HITS){if(h.t>t)break;n=h.n0+h.m}
+ const bg=clamp((t-T.big)/.25);be.style.opacity=1-bg;be.style.transform=`scale(${1-.3*bg})`;
+ te.style.opacity=pe.style.opacity=bg*(t<T.msg?1:1-clamp((t-T.msg)/.2));
+ pe.textContent='€'+(n*2).toLocaleString('en-US');pe.className=dropped?'g':'';
+ const lh=recent[0];pe.style.transform=`scale(${1+(lh?.12*Math.exp(-(t-lh.t)*12):0)+(dropped?.25*Math.exp(-da*6):0)})`;
+ const ma=t-T.msg;const q=document.getElementById('q');q.style.opacity=ma<0?0:clamp(ma/.15);q.style.transform=`scale(${ma<0?1:.8+.2*eob(clamp(ma/.35))})`;
+ const hd=ma-.6;document.getElementById('handle').style.opacity=hd<0?0:clamp(hd/.2);
+ document.getElementById('flash').style.opacity=dropped&&da<.12?.55*(1-da/.12):0;
+ grade.uniforms.time.value=t;renderer.shadowMap.needsUpdate=true;composer.render()};
+
+// ---------------- post ----------------
+const rt=new THREE.WebGLRenderTarget(W,H,{type:THREE.HalfFloatType,samples:4});
+const composer=new EffectComposer(renderer,rt);composer.setPixelRatio(1);composer.setSize(W,H);
+composer.addPass(new RenderPass(scene,camera));
+composer.addPass(new ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);c.rgb=clamp(c.rgb,0.,40.);if(any(isnan(c.rgb))||any(isinf(c.rgb)))c.rgb=vec3(0.);gl_FragColor=c;}`}));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W/2,H/2),.3,.5,.92));
+composer.addPass(new OutputPass());
+const grade=new ShaderPass({uniforms:{tDiffuse:{value:null},time:{value:0}},
+ vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform sampler2D tDiffuse;uniform float time;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;vec2 d=vUv-.5;d.x*=.56;c*=1.-smoothstep(.35,1.,length(d)*1.3)*.45;c+=(h(vUv*vec2(1080.,1920.)+fract(time*7.3)*91.)-.5)*.025;gl_FragColor=vec4(c,1.);}`});
+composer.addPass(grade);
+window.ready=true;
+</script></body></html>
