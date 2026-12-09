@@ -1,0 +1,163 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Perfect fit (Sofa Money, 9 Dec), for TikTok @sofamoney.app. 7.0 s, no voice. Satisfying loop.
+     A green velvet cushion with exact-shaped slots. Two coins, a gold bar, a ring and Euro Eddie drop in one by one and click in perfectly.
+     Then everything launches back up out of frame, so it loops. All objects are original designs. Units: metres. -->
+<style>
+@font-face{font-family:Inter;font-weight:700;src:url(/node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2)}
+@font-face{font-family:Inter;font-weight:800;src:url(/node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2)}
+@font-face{font-family:Grot;font-weight:700;src:url(/node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2)}
+@font-face{font-family:Anton;src:url(/node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2)}
+html,body{margin:0;background:#000;width:1080px;height:1920px;overflow:hidden}
+canvas{position:absolute;left:0;top:0}
+#ov{position:absolute;inset:0;pointer-events:none;font-family:Inter;color:#fff}
+.bar{position:absolute;left:0;right:0;height:120px;background:#000;z-index:20}
+#hook{position:absolute;left:0;right:0;top:230px;text-align:center}
+#hook div{font:400 128px/1.0 Anton;letter-spacing:.02em;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.5)}
+#hook .g{background:linear-gradient(180deg,#FFE9A8 0%,#F2C14E 50%,#C9932A 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 6px 22px rgba(0,0,0,.5))}
+#cnt{position:absolute;left:0;right:0;top:1440px;text-align:center;font:800 46px Inter;letter-spacing:.18em;color:rgba(255,255,255,.92);text-shadow:0 3px 14px rgba(0,0,0,.5)}
+#tag{position:absolute;left:50%;top:1465px;margin-left:-330px;width:660px;padding:14px 0;border-radius:60px;background:rgba(0,0,0,.55);text-align:center;font:700 54px Inter;color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.6);opacity:0}
+#tag b{color:#F2C14E}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:15}
+</style></head><body>
+<div id="ov">
+ <div id="hook"><div>EVERY ONE FITS</div><div class="g">PERFECTLY</div></div>
+ <div id="cnt">1 / 5</div>
+ <div id="tag">Follow <b>@sofamoney.app</b></div>
+ <div id="flash"></div>
+ <div class="bar" style="top:0"></div><div class="bar" style="bottom:0"></div>
+</div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+await Promise.all(['700 40px Inter','800 40px Inter','700 40px Grot','40px Anton'].map(f=>document.fonts.load(f)));
+const W=1080,H=1920;
+// ---------------- timeline (s); audio.py checks it matches ----------------
+const T={c1:.45,c2:1.35,c3:2.25,c4:3.15,c5:4.35,shine:4.6,tag:4.9,out:6.35,total:7.0};
+window.T=T;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));const ss=x=>{x=clamp(x);return x*x*(3-2*x)};const lerp=(a,b,k)=>a+(b-a)*k;
+const eio=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};const eob=x=>{x=clamp(x);const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const eo=x=>1-Math.pow(1-clamp(x),3);const ei=x=>{x=clamp(x);return x*x*x};
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(100);
+const V=(x,y,z)=>new THREE.Vector3(x,y,z),V2=(x,y)=>new THREE.Vector2(x,y);
+const hash=(a,b=0)=>{const s=Math.sin((a*1.37+.11)*127.1+(b*2.11+.37)*311.7)*43758.5453;return s-Math.floor(s)};
+// ---------------- renderer ----------------
+const renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(W,H);renderer.setPixelRatio(1);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
+document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x1a2620);
+const camera=new THREE.PerspectiveCamera(34,W/H,.01,20);
+function cv(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw&&draw(c.getContext('2d'),w,h,c);return c}
+function tex(c,{srgb=true,rep=[1,1]}={}){const t=new THREE.CanvasTexture(c);t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);t.anisotropy=8;return t}
+function nrm(c,str=2,rep=[1,1]){const w=c.width,h=c.height;const s=c.getContext('2d').getImageData(0,0,w,h).data;const o=document.createElement('canvas');o.width=w;o.height=h;const ox=o.getContext('2d');const id=ox.createImageData(w,h);const d=id.data;
+ const Hh=(x,y)=>s[(((y+h)%h)*w+((x+w)%w))*4]/255;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const dx=(Hh(x+1,y)-Hh(x-1,y))*str,dy=(Hh(x,y+1)-Hh(x,y-1))*str;const l=Math.hypot(dx,dy,1);const i=(y*w+x)*4;d[i]=(-dx/l*.5+.5)*255;d[i+1]=(dy/l*.5+.5)*255;d[i+2]=(1/l*.5+.5)*255;d[i+3]=255}
+ ox.putImageData(id,0,0);return tex(o,{srgb:false,rep})}
+function mesh(geo,mat,x=0,y=0,z=0,p=scene,cast=true){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;p.add(m);return m}
+const grp=(x=0,y=0,z=0,p=scene)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g};
+const std=o=>new THREE.MeshStandardMaterial(o),phys=o=>new THREE.MeshPhysicalMaterial(o);
+const glowT=tex(cv(128,128,(g,w,h)=>{const rg=g.createRadialGradient(64,64,0,64,64,64);rg.addColorStop(0,'rgba(255,255,255,1)');rg.addColorStop(.25,'rgba(255,255,255,.4)');rg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=rg;g.fillRect(0,0,w,h)}));
+// ---------------- studio: dark green backdrop, soft key ----------------
+const pm=new THREE.PMREMGenerator(renderer);
+scene.environment=pm.fromScene((()=>{const es=new THREE.Scene();es.background=new THREE.Color(0x3a4440);
+ const sb=new THREE.Mesh(new THREE.PlaneGeometry(3,2),new THREE.MeshBasicMaterial({color:new THREE.Color(6,6,5.6),side:THREE.DoubleSide}));sb.position.set(-1.5,2.4,1.2);sb.lookAt(0,0,0);es.add(sb);
+ const fl=new THREE.Mesh(new THREE.PlaneGeometry(2,1.2),new THREE.MeshBasicMaterial({color:new THREE.Color(2.4,2.2,1.8),side:THREE.DoubleSide}));fl.position.set(2,1.2,1.5);fl.lookAt(0,0,0);es.add(fl);
+ const c=new THREE.Mesh(new THREE.PlaneGeometry(8,8),new THREE.MeshBasicMaterial({color:new THREE.Color(.2,.24,.22),side:THREE.DoubleSide}));c.rotation.x=Math.PI/2;c.position.y=-.5;es.add(c);return es})(),.02).texture;
+{const fC=cv(512,512,(g,w,h)=>{g.fillStyle='#23302a';g.fillRect(0,0,w,h);for(let i=0;i<20000;i++){g.fillStyle=`rgba(0,0,0,${R()*.12})`;g.fillRect(R()*w,R()*h,2,2)}});
+ const fl=mesh(new THREE.PlaneGeometry(6,6),std({map:tex(fC,{rep:[6,6]}),roughness:.95}),0,0,0,scene,false);fl.rotation.x=-Math.PI/2}
+scene.add(new THREE.HemisphereLight(0xf0f2ff,0x3a4a40,.5));
+const key=new THREE.SpotLight(0xfff4e6,13,0,.6,.9,2);key.position.set(-.8,1.6,.9);key.target.position.set(0,0,0);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.bias=-.0003;key.shadow.radius=5;scene.add(key,key.target);
+const fill=new THREE.DirectionalLight(0xe8eeff,.5);fill.position.set(1.4,.8,1.2);scene.add(fill);
+// ---------------- the cushion: velvet base + velvet top slab with exact-shaped slots ----------------
+const CW=.40,CL=.58,BASE=.035,TOP=.022,Y0=BASE;   // slot floor is at y=BASE
+const velC=cv(512,512,(g,w,h)=>{g.fillStyle='#808080';g.fillRect(0,0,w,h);for(let i=0;i<40000;i++){const v=110+R()*40;g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(R()*w,R()*h,1.5,1.5)}});
+const vel=(c,s)=>phys({color:c,roughness:.92,sheen:.7,sheenRoughness:.6,sheenColor:new THREE.Color(s),roughnessMap:tex(velC,{srgb:false,rep:[3,3]}),normalMap:nrm(velC,.8,[3,3]),normalScale:V2(.25,.25),envMapIntensity:.7});
+const mVel=vel(0x0f3d25,0x4a9a68),mIn=vel(0x07160e,0x1e4a32);
+// slots: kind, x, z, size
+const SL=[{k:'coin',x:-.085,z:-.19,r:.048},{k:'coin',x:.095,z:-.2,r:.036},{k:'bar',x:0,z:-.065,w:.22,d:.08},{k:'ring',x:-.075,z:.095,r:.064},{k:'eddie',x:.088,z:.125,r:.075}];
+const cush=grp(0,0,0);
+mesh(new RoundedBoxGeometry(CW,BASE,CL,5,.014),mIn,0,BASE/2,0,cush);
+{const rr=(s,x,y,w,h,r)=>{s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y)};
+ const sh=new THREE.Shape();rr(sh,-CW/2,-CL/2,CW,CL,.03);
+ for(const s of SL){const p=new THREE.Path();const g=.003;   // a hair of clearance
+  if(s.k==='bar')rr(p,s.x-s.w/2-g,-s.z-s.d/2-g,s.w+2*g,s.d+2*g,.012);else p.absarc(s.x,-s.z,s.r+g,0,Math.PI*2,true);sh.holes.push(p)}
+ const geo=new THREE.ExtrudeGeometry(sh,{depth:TOP-.004,bevelEnabled:true,bevelThickness:.002,bevelSize:.002,bevelSegments:3,curveSegments:64});geo.rotateX(-Math.PI/2);
+ mesh(geo,mVel,0,BASE+.002,0,cush)}
+// ---------------- the pieces ----------------
+const mGold=std({color:0xe9b956,metalness:1,roughness:.24,envMapIntensity:1.3});
+function coinFace(sym){const C=cv(512,512,(g,w)=>{const c=256;const gr=g.createRadialGradient(c*.75,c*.7,10,c,c,256);gr.addColorStop(0,'#fff0c0');gr.addColorStop(.55,'#f0c968');gr.addColorStop(1,'#b98a2a');g.fillStyle=gr;g.fillRect(0,0,w,w);
+ g.strokeStyle='rgba(120,80,15,.7)';g.lineWidth=14;g.beginPath();g.arc(c,c,212,0,7);g.stroke();g.fillStyle='rgba(110,70,10,.8)';g.font='700 250px Grot';g.textAlign='center';g.textBaseline='middle';g.fillText(sym,c,c+8)});return tex(C)}
+function coin(r,th,map){map.center.set(.5,.5);map.rotation=Math.PI/2;const g=new THREE.CylinderGeometry(r,r,th,64);const f=std({color:0xffffff,metalness:.9,roughness:.3,map,envMapIntensity:1.2});return new THREE.Mesh(g,[mGold,f,f])}
+const PIECES=[];
+{const eur=coinFace('€');
+ const a=coin(SL[0].r,.02,eur);const b=coin(SL[1].r,.02,coinFace('2'));
+ const bar=new THREE.Mesh(new RoundedBoxGeometry(SL[2].w,.024,SL[2].d,4,.008),std({color:0xf0c050,metalness:1,roughness:.2,envMapIntensity:1.4}));
+ const ring=new THREE.Group();const RT=.013;ring.add(new THREE.Mesh(new THREE.TorusGeometry(SL[3].r-RT,RT,24,96),mGold));ring.children[0].rotation.x=Math.PI/2;
+ const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.02,0),phys({color:0xbfe8ff,metalness:0,roughness:.05,transmission:.6,thickness:.02,ior:2.0,envMapIntensity:2}));gem.position.set(0,.022,-(SL[3].r-RT));gem.scale.y=.8;ring.add(gem);
+ // Euro Eddie: the mascot coin, face up
+ const EDC=cv(512,512,(g,w)=>{const c=256,r=256;const gr=g.createRadialGradient(c*.78,c*.68,10,c,c,r);gr.addColorStop(0,'#fff0c0');gr.addColorStop(.55,'#f2cf78');gr.addColorStop(1,'#c99a34');g.fillStyle=gr;g.fillRect(0,0,w,w);
+  g.strokeStyle='#e8b54a';g.lineWidth=28;g.beginPath();g.arc(c,c,r*.93,0,7);g.stroke();const ink='#5a3a0a';g.fillStyle=ink;g.font='700 70px Grot';g.textAlign='center';g.textBaseline='middle';g.fillText('€',c,c-r*.55);
+  for(const s of[-1,1]){g.beginPath();g.arc(c+s*r*.3,c-r*.07,r*.11,0,7);g.fill()}g.beginPath();g.moveTo(c-r*.3,c+r*.2);g.quadraticCurveTo(c,c+r*.78,c+r*.3,c+r*.2);g.closePath();g.fill()});
+ const ed=coin(SL[4].r,.022,tex(EDC));ed.material[1].roughness=.6;ed.material[1].metalness=.25;ed.material[1].envMapIntensity=.45;ed.material[1].color.setHex(0xd8d0c0);
+ const H=[.02,.02,.024,.026,.022];
+ [a,b,bar,ring,ed].forEach((m,i)=>{const g=grp(0,0,0);g.add(m);m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});PIECES.push({g,h:H[i],s:SL[i],seed:i})})}
+// sparkles at each click
+const SPK=[];for(let i=0;i<60;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowT,color:new THREE.Color(3.2,2.5,1.1),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));s.visible=false;scene.add(s);SPK.push(s)}
+// ---------------- the action ----------------
+const C=[T.c1,T.c2,T.c3,T.c4,T.c5];const FALLD=[.42,.42,.42,.42,.6];
+function seat(i){const p=PIECES[i];return V(p.s.x,Y0+p.h/2,p.s.z)}
+function pieceAt(i,t){const p=PIECES[i],c=C[i],d=FALLD[i],S=seat(i);let pos=S.clone(),rot=V(0,0,0),vis=true;
+ const a=t-c;   // a<0: falling in, a>=0: seated
+ const tilt=(hash(i,3)-.5)*.6,spin=(hash(i,4)-.5)*1.2;
+ if(a<-d-.35){vis=t>=0&&i===0;pos.y=S.y+.22;rot.set(tilt,spin,tilt*.6)}   // only the first piece waits in shot at frame 0
+ else if(a<-.12){const k=clamp((a+d+.35)/(d+.23));const e=ei(k)*.6+ss(k)*.4;pos.y=lerp(S.y+.22,S.y+.012,e);rot.set(tilt*(1-ss(k*1.3)),spin*(1-ss(k)),tilt*.6*(1-ss(k*1.3)))}
+ else if(a<0){const k=ss((a+.12)/.12);pos.y=lerp(S.y+.012,S.y,k)}   // the slow squeeze in
+ else{pos.y=S.y+.0025*Math.sin(a*40)*Math.exp(-a*18)}
+ const o=t-T.out-i*.04;if(o>0){pos.y+=.12*eo(o/.35);rot.set(o*(4+i),o*(3-i),o*3)}
+ if(i===4&&a>.2&&t<T.out){const b=a-.2;pos.y+=.05*eob(clamp(b/.35))*(t<T.out?1:1);rot.x=.5*eo(clamp(b/.35));rot.z=.12*Math.sin(b*4)}   // Eddie hops up and faces us
+ return{pos,rot,vis}}
+window.renderAt=function(t){
+ PIECES.forEach((p,i)=>{const r=pieceAt(i,t);const o=t-T.out-i*.04;const sc=o>.2?Math.max(0,1-eio((o-.2)/.2)):1;p.g.visible=r.vis&&(i===0||t>=C[i]-FALLD[i]-.35)&&sc>0;p.g.scale.setScalar(Math.max(.001,sc));p.g.position.copy(r.pos);p.g.rotation.set(r.rot.x,r.rot.y,r.rot.z)});
+ // cushion squish on each click
+ let sq=0;C.forEach(c=>{const a=t-c;if(a>=0&&a<.3)sq=Math.max(sq,Math.exp(-a*16)*(1-a/.3))});cush.scale.set(1+.01*sq,1-.05*sq,1+.01*sq);
+ // sparkles: a ring of glints around the slot that just filled
+ SPK.forEach((s,j)=>{const i=j%5,a=t-C[i];let a2=t-T.out-i*.04-.3;const pf=a2>0&&a2<.5;s.visible=(a>0&&a<.6)||pf;if(!s.visible)return;if(pf){const P=PIECES[i].s,d=V(hash(j,5)-.5,hash(j,6),hash(j,7)-.5).normalize();s.position.set(P.x,Y0+.15,P.z).addScaledVector(d,.12*eo(a2/.5));s.scale.setScalar(.02*(1-a2/.5)+.002);s.material.opacity=1-a2/.5;return}const P=PIECES[i].s,ang=hash(j,1)*6.283,r0=(P.r||P.w/2)+.006;
+  s.position.set(P.x+Math.cos(ang)*r0*(1+.6*eo(a/.6)),Y0+TOP+.01+.06*eo(a/.6),P.z+Math.sin(ang)*r0*(P.k==='bar'?.5:1)*(1+.6*eo(a/.6)));s.scale.setScalar(.016*(1-a/.6)+.002);s.material.opacity=1-a/.6});
+ // camera: top-down-ish, drifts to each slot, a punch on every click
+ const cur=Math.min(4,C.filter(c=>t>=c-.55).length);const P=PIECES[Math.max(0,cur)].s;
+ let look=V(0,.02,-.1),p=V(0,1.22,.78);
+ const fz=V(0,0,0);for(let i=0;i<5;i++){const k=ss((t-(C[i]-.7))/.5);fz.lerp(V(PIECES[i].s.x*.4,0,PIECES[i].s.z*.4),k)}
+ if(t>T.c5+.2){fz.lerp(V(0,0,0),ss((t-T.c5-.2)/.6))}
+ look.add(fz);p.add(fz);p.lerp(look,.12*(t<T.c5+.2?ss(t/1.0):1-ss((t-T.c5-.2)/.6)));p.x+=Math.sin(t*.6)*.05;
+ let fov=34;C.forEach(c=>{const a=t-c;if(a>=0&&a<.3)fov*=1-.06*(1-eo(a/.3))});
+ camera.position.copy(p);camera.fov=fov;camera.updateProjectionMatrix();camera.lookAt(look);
+ scene.updateMatrixWorld(true);
+ // overlay
+ const n=C.filter(c=>t>=c).length;const el=document.getElementById('cnt');el.textContent=n>=5?'5 / 5  ✓':Math.max(1,n+ (t>=C[0]?1:0) - (t>=C[0]?1:0)+1)+' / 5';
+ el.textContent=n>=5?'5 / 5 ✓':(n+1)+' / 5';el.style.color=n>=5?'#FFE08A':'rgba(255,255,255,.92)';el.style.opacity=t<T.tag?1:1-clamp((t-T.tag)/.2);
+ C.forEach(c=>{const a=t-c;if(a>=0&&a<.2)el.style.transform=`scale(${1+.15*(1-a/.2)})`});if(!C.some(c=>t-c>=0&&t-c<.2))el.style.transform='';
+ const hk=document.getElementById('hook');hk.style.transform=`scale(${1+.04*Math.exp(-t*6)+.012*Math.sin(t*5)})`;
+ const tg=document.getElementById('tag');tg.style.opacity=clamp((t-T.tag)/.25)*(1-clamp((t-T.out-.3)/.3));tg.style.transform=`translateY(${(1-eo(clamp((t-T.tag)/.3)))*30}px)`;
+ const sh=t-T.shine;document.getElementById('flash').style.opacity=sh>=0&&sh<.12?.25*(1-sh/.12):0;
+ grade.uniforms.time.value=t;renderer.shadowMap.needsUpdate=true;composer.render()};
+// ---------------- post ----------------
+const rt=new THREE.WebGLRenderTarget(W,H,{type:THREE.HalfFloatType,samples:4});
+const composer=new EffectComposer(renderer,rt);composer.setPixelRatio(1);composer.setSize(W,H);
+composer.addPass(new RenderPass(scene,camera));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W/2,H/2),.3,.5,.92));
+composer.addPass(new OutputPass());
+const grade=new ShaderPass({uniforms:{tDiffuse:{value:null},time:{value:0}},
+ vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform sampler2D tDiffuse;uniform float time;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;vec2 d=vUv-.5;d.x*=.56;c*=1.-smoothstep(.35,1.,length(d)*1.3)*.5;c+=(h(vUv*vec2(1080.,1920.)+fract(time*7.3)*91.)-.5)*.025;gl_FragColor=vec4(c,1.);}`});
+composer.addPass(grade);
+window.ready=true;
+</script></body></html>
