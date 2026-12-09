@@ -1,0 +1,207 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Coin Flood (Sofa Money, 9 Dec), for Instagram + TikTok @sofamoney.official. ~12.5 s, no voice.
+     One coin drops onto a toy sofa in a cut-open toy house. Every beat the coins double, room by room, until the house
+     can't hold them and blows apart. Euro Eddie floats up out of the pile. All objects are original designs. Units: metres. -->
+<style>
+@font-face{font-family:Inter;font-weight:700;src:url(/node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2)}
+@font-face{font-family:Inter;font-weight:800;src:url(/node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2)}
+@font-face{font-family:Grot;font-weight:700;src:url(/node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2)}
+@font-face{font-family:Anton;src:url(/node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2)}
+html,body{margin:0;background:#000;width:1080px;height:1920px;overflow:hidden}
+canvas{position:absolute;left:0;top:0}
+#ov{position:absolute;inset:0;pointer-events:none;font-family:Inter;color:#fff}
+.bar{position:absolute;left:0;right:0;height:120px;background:#000;z-index:20}
+#top{position:absolute;left:0;right:0;top:228px;text-align:center;font:800 46px Inter;letter-spacing:.16em;color:rgba(255,255,255,.95);text-shadow:0 3px 14px rgba(0,0,0,.45)}
+#pct{position:absolute;left:0;right:0;top:280px;text-align:center;font:400 210px/1 Anton;color:#fff;text-shadow:0 8px 34px rgba(0,0,0,.45)}
+#pct.g{background:linear-gradient(180deg,#FFE9A8 0%,#F2C14E 50%,#C9932A 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 8px 26px rgba(0,0,0,.5))}
+#unit{position:absolute;left:0;right:0;top:488px;text-align:center;font:400 78px/1 Anton;letter-spacing:.06em;color:#fff;text-shadow:0 6px 24px rgba(0,0,0,.45)}
+#q{position:absolute;left:0;right:0;top:1160px;text-align:center;font:400 104px/1.02 Anton;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.55);opacity:0}
+#q span{color:#F2C14E}
+#handle{position:absolute;left:0;right:0;top:1395px;text-align:center;font:700 46px Inter;color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.6);opacity:0}
+#handle b{color:#F2C14E}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:15}
+</style></head><body>
+<div id="ov">
+ <div id="top">WAIT FOR IT</div>
+ <div id="pct">1</div>
+ <div id="unit">COIN</div>
+ <div id="q">YOUR HOUSE IS<br><span>FULL OF MONEY</span></div>
+ <div id="handle"><b>@sofamoney.official</b></div>
+ <div id="flash"></div>
+ <div class="bar" style="top:0"></div><div class="bar" style="bottom:0"></div>
+</div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+await Promise.all(['700 40px Inter','800 40px Inter','700 40px Grot','40px Anton'].map(f=>document.fonts.load(f)));
+const W=1080,H=1920;
+// ---------------- timeline (s); audio.py reads it and re-runs the same physics ----------------
+// timeline (s); audio.py reads T and the doubling steps (window.FLOOD)
+const T={drop:.55,g0:1.2,full:8.1,burst:8.6,eddie:10.0,msg:10.4,len:12.5};
+window.T=T;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));const ss=x=>{x=clamp(x);return x*x*(3-2*x)};const lerp=(a,b,k)=>a+(b-a)*k;
+const eio=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};const eob=x=>{x=clamp(x);const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const eo=x=>1-Math.pow(1-clamp(x),3);
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(100);
+const V=(x,y,z)=>new THREE.Vector3(x,y,z),V2=(x,y)=>new THREE.Vector2(x,y);
+const hash=(a,b=0)=>{const s=Math.sin((a*1.37+.11)*127.1+(b*2.11+.37)*311.7)*43758.5453;return s-Math.floor(s)};
+// ---------------- renderer ----------------
+const renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(W,H);renderer.setPixelRatio(1);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
+document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x8d9096);
+const camera=new THREE.PerspectiveCamera(34,W/H,.01,20);
+function cv(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw&&draw(c.getContext('2d'),w,h,c);return c}
+function tex(c,{srgb=true,rep=[1,1]}={}){const t=new THREE.CanvasTexture(c);t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);t.anisotropy=8;return t}
+function nrm(c,str=2,rep=[1,1]){const w=c.width,h=c.height;const s=c.getContext('2d').getImageData(0,0,w,h).data;const o=document.createElement('canvas');o.width=w;o.height=h;const ox=o.getContext('2d');const id=ox.createImageData(w,h);const d=id.data;
+ const Hh=(x,y)=>s[(((y+h)%h)*w+((x+w)%w))*4]/255;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const dx=(Hh(x+1,y)-Hh(x-1,y))*str,dy=(Hh(x,y+1)-Hh(x,y-1))*str;const l=Math.hypot(dx,dy,1);const i=(y*w+x)*4;d[i]=(-dx/l*.5+.5)*255;d[i+1]=(dy/l*.5+.5)*255;d[i+2]=(1/l*.5+.5)*255;d[i+3]=255}
+ ox.putImageData(id,0,0);return tex(o,{srgb:false,rep})}
+function mesh(geo,mat,x=0,y=0,z=0,p=scene,cast=true){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;p.add(m);return m}
+const grp=(x=0,y=0,z=0,p=scene)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g};
+const std=o=>new THREE.MeshStandardMaterial(o),phys=o=>new THREE.MeshPhysicalMaterial(o);
+const glowT=tex(cv(128,128,(g,w,h)=>{const rg=g.createRadialGradient(64,64,0,64,64,64);rg.addColorStop(0,'rgba(255,255,255,1)');rg.addColorStop(.25,'rgba(255,255,255,.4)');rg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=rg;g.fillRect(0,0,w,h)}));
+// ---------------- grey studio (the look of The Last Slice, our best reel) ----------------
+const pm=new THREE.PMREMGenerator(renderer);
+scene.environment=pm.fromScene((()=>{const es=new THREE.Scene();es.background=new THREE.Color(0x6a6d72);
+ const sb=new THREE.Mesh(new THREE.PlaneGeometry(3,2),new THREE.MeshBasicMaterial({color:new THREE.Color(6,6,6),side:THREE.DoubleSide}));sb.position.set(-1.5,2.4,1.2);sb.lookAt(0,0,0);es.add(sb);
+ const fl=new THREE.Mesh(new THREE.PlaneGeometry(2,1.2),new THREE.MeshBasicMaterial({color:new THREE.Color(2.4,2.4,2.5),side:THREE.DoubleSide}));fl.position.set(2,1.2,1.5);fl.lookAt(0,0,0);es.add(fl);
+ const c=new THREE.Mesh(new THREE.PlaneGeometry(8,8),new THREE.MeshBasicMaterial({color:new THREE.Color(.35,.35,.37),side:THREE.DoubleSide}));c.rotation.x=Math.PI/2;c.position.y=-.5;es.add(c);return es})(),.02).texture;
+{const m=std({color:0x8a8d93,roughness:.95});const fl=mesh(new THREE.PlaneGeometry(8,4),m,0,0,0,scene,false);fl.rotation.x=-Math.PI/2;
+ mesh(new THREE.PlaneGeometry(8,4),m,0,2,-1.6,scene,false);
+ const cu=mesh(new THREE.CylinderGeometry(.4,.4,8,32,1,true,Math.PI,Math.PI/2),std({color:0x8a8d93,roughness:.95,side:THREE.BackSide}),0,.4,-1.2,scene,false);cu.rotation.z=Math.PI/2}
+scene.add(new THREE.HemisphereLight(0xf0f2ff,0x5a5048,.55));
+const key=new THREE.SpotLight(0xfff6ec,14,0,.6,.9,2);key.position.set(-.9,1.6,1.0);key.target.position.set(0,.05,0);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.bias=-.0003;key.shadow.radius=6;scene.add(key,key.target);
+const fill=new THREE.DirectionalLight(0xe8eeff,.6);fill.position.set(1.4,.8,1.2);scene.add(fill);
+const goldL=new THREE.PointLight(0xffc04a,0,1.5,2);goldL.position.set(0,.2,.1);scene.add(goldL);
+// ---------------- the toy house (front open, 2 floors x 2 rooms), sits on the floor ----------------
+const HW=.7,HD=.36,FH=.28,WT=.015;   // width, depth, floor height, wall thickness
+const ROOMS=[[-HW/2+WT,-WT/2,0],[WT/2,HW/2-WT,0],[-HW/2+WT,-WT/2,1],[WT/2,HW/2-WT,1]];   // x0,x1,floor (fill order: living room first)
+const wood=cv(512,512,(g,w,h)=>{for(let i=0;i<8;i++){const v=150+R()*30;g.fillStyle=`rgb(${v},${v*.72|0},${v*.48|0})`;g.fillRect(0,i*64,w,64);g.fillStyle='rgba(60,30,10,.5)';g.fillRect(0,i*64,w,2)}for(let i=0;i<4000;i++){g.fillStyle=`rgba(70,40,15,${R()*.12})`;g.fillRect(R()*w,R()*h,20+R()*60,1)}});
+const mWood=std({map:tex(wood,{rep:[1.5,1.5]}),roughness:.6});
+const paper=(a,b,st)=>std({map:tex(cv(256,256,(g,w,h)=>{g.fillStyle=a;g.fillRect(0,0,w,h);g.fillStyle=b;for(let x=0;x<w;x+=st*2)g.fillRect(x,0,st,h);for(let i=0;i<3000;i++){g.fillStyle=`rgba(0,0,0,${R()*.04})`;g.fillRect(R()*w,R()*h,2,2)}}),{rep:[2,2]}),roughness:.9});
+const WALLS=[paper('#a9bfa0','#b4c9aa',10),paper('#e8d49a','#eedca8',6),paper('#e2b8b0','#e9c4bc',14),paper('#a9c3d6','#b6cde0',8)];
+const mExt=std({color:0xeee6d8,roughness:.75});
+const house=grp(0,0,0);const parts=[];   // every panel that blows away in the burst
+function panel(w,h,d,mat,x,y,z,dir){const m=mesh(new THREE.BoxGeometry(w,h,d),mat,x,y,z,house);m.userData={p0:m.position.clone(),dir};parts.push(m);return m}
+// shell: back, sides, middle floor, divider, ceiling (outside colour on the outer faces only, room paper inside)
+for(let r=0;r<4;r++){const[x0,x1,f]=ROOMS[r],cx=(x0+x1)/2,w=x1-x0,y0=f*FH;
+ panel(w,FH-WT,.004,WALLS[r],cx,y0+WT/2+(FH-WT)/2,-HD/2+WT+.002,V(cx*2,.3,-1.4));   // wallpaper on the back wall
+ panel(w,.002,HD-WT,mWood,cx,y0+WT+.001,WT/2,f?V(-1.4,.3,.6):null)}   // wooden floor
+panel(HW,2*FH,WT,mExt,0,FH,-HD/2+WT/2,V(0,.4,-1.6));
+panel(WT,2*FH,HD,mExt,-HW/2+WT/2,FH,0,V(-1.6,.5,.2));panel(WT,2*FH,HD,mExt,HW/2-WT/2,FH,0,V(1.6,.5,.2));
+panel(HW,WT,HD,mExt,0,FH+WT/2,0,V(-1.4,.3,.6));panel(HW,WT,HD,mExt,0,2*FH+WT/2,0,V(0,1.4,-.3));
+panel(WT,2*FH,HD,mExt,0,FH,0,V(.2,.6,.9));
+mesh(new THREE.BoxGeometry(HW+.04,WT,HD+.04),mWood,0,WT/2,0,house);   // base (stays)
+// roof: two shingled slopes
+const shing=cv(512,512,(g,w,h)=>{g.fillStyle='#7a2e22';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=32)for(let x=-((y/32)%2)*24;x<w;x+=48){const v=95+R()*40;g.fillStyle=`rgb(${v+20},${v*.42|0},${v*.32|0})`;g.fillRect(x+1,y+1,46,30);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(x,y+28,48,4)}});
+const mRoof=std({map:tex(shing,{rep:[2,1]}),roughness:.8});
+const roof=grp(0,2*FH+WT,0,house);roof.userData={p0:roof.position.clone(),dir:V(0,2.6,-.5)};parts.push(roof);
+for(const s of[-1,1]){const sl=mesh(new THREE.BoxGeometry(HW*.56,.012,HD+.05),mRoof,s*HW*.24,.11,0,roof);sl.rotation.z=-s*.6}
+{const gab=new THREE.Shape([V2(-HW/2,0),V2(HW/2,0),V2(0,.25)]);const gg=new THREE.ExtrudeGeometry(gab,{depth:.012,bevelEnabled:false});const gm=mesh(gg,mExt,0,0,-HD/2,roof)}
+// little furniture (gets buried)
+const mSofa=phys({color:0x2f5a3f,roughness:.9,sheen:.6,sheenColor:new THREE.Color(0x6aa07a)});
+const fur=(w,h,d,mat,x,y,z)=>{const m=mesh(new THREE.BoxGeometry(w,h,d),mat,x,y,z,house);if(y>FH){m.userData={p0:m.position.clone(),dir:V(-1.4,.3,.6)};parts.push(m)}return m};
+{const x=ROOMS[0][0]+.17,y=WT;fur(.22,.045,.1,mSofa,x,y+.0225,-.08);fur(.22,.07,.03,mSofa,x,y+.06,-.135);fur(.025,.06,.1,mSofa,x-.12,y+.03,-.08);fur(.025,.06,.1,mSofa,x+.12,y+.03,-.08);
+ fur(.09,.025,.06,mWood,x,y+.0125,.04)}
+{const x=ROOMS[1][0]+.17,y=WT;fur(.16,.01,.1,mWood,x,y+.07,-.02);for(const s of[-1,1])for(const u of[-1,1])fur(.008,.07,.008,mWood,x+s*.07,y+.035,-.02+u*.04)}
+{const x=ROOMS[2][0]+.15,y=FH+WT;fur(.2,.04,.15,mWood,x,y+.02,-.07);fur(.19,.025,.14,std({color:0xf2efe8,roughness:.9}),x,y+.052,-.07);fur(.2,.07,.015,mWood,x,y+.035,-.15)}
+{const x=ROOMS[3][0]+.2,y=FH+WT;fur(.015,.12,.015,std({color:0xc9a24a,metalness:.8,roughness:.3}),x,y+.06,-.1);{const m=mesh(new THREE.CylinderGeometry(.025,.04,.04,24),std({color:0xf4ead2,roughness:.8,emissive:0xffcf80,emissiveIntensity:.4}),x,y+.135,-.1,house);m.userData={p0:m.position.clone(),dir:V(-1.4,.3,.6)};parts.push(m)}
+ fur(.1,.13,.04,mWood,x-.12,y+.065,-.14)}
+for(const[x0,x1,f]of ROOMS){const l=new THREE.PointLight(0xffd59a,.03,.6,2);l.position.set((x0+x1)/2,f*FH+.17,0);house.add(l)}
+// ---------------- the coins: slot i fills room by room, bottom layer up ----------------
+const NC=2048,PER=512,LAYER=36,CR=.03;
+const coinGeo=new THREE.CylinderGeometry(CR,CR,.007,24);const mCoin=std({color:0xe9b956,metalness:1,roughness:.28,envMapIntensity:1.0});
+const coins=new THREE.InstancedMesh(coinGeo,mCoin,NC);coins.castShadow=true;coins.receiveShadow=true;scene.add(coins);
+const under=(r,x,z)=>r===0&&Math.abs(x-(ROOMS[0][0]+.17))<.12&&z<-.03?.05:0;   // the sofa lifts the first coins
+const SLOT=[];for(let i=0;i<NC;i++){const r=Math.floor(i/PER),j=i%PER,[x0,x1,f]=ROOMS[r];const l=Math.floor(j/LAYER);
+ const x=x0+CR+(x1-x0-2*CR)*hash(i,1),z=-HD/2+WT+CR+(HD-WT-2*CR)*hash(i,2);
+ SLOT.push({p:V(x,Math.min(f*FH+WT+.006+under(r,x,z)+l*.0165+.005*hash(i,3),f*FH+FH-.02),z),rx:(hash(i,4)-.5)*.9,ry:hash(i,5)*6.3,rz:(hash(i,6)-.5)*.9})}
+SLOT[0].p.set(ROOMS[0][0]+.17,WT+.05,-.075);SLOT[0].rx=SLOT[0].rz=.05;   // the first coin lands on the sofa
+// doubling: step k (1..11) adds coins [2^(k-1), 2^k); steps get a little longer as they get bigger
+const STEP=[];{let t=T.g0;for(let k=1;k<=11;k++){STEP.push(t);t+=.35+.045*k}}
+const SPAWN=new Float32Array(NC);SPAWN[0]=0;for(let k=1;k<=11;k++){const a=1<<(k-1),d=.35+.045*k;for(let i=a;i<2*a;i++)SPAWN[i]=STEP[k-1]+(i-a)/a*d*.8}
+const countAt=t=>{if(t<T.g0)return 1;let n=1;for(let k=0;k<11;k++)if(t>=STEP[k])n=2<<k;return n};
+window.FLOOD={STEP,countAt};
+// burst: each coin flies out from the house centre; analytic bounces on the studio floor
+const GB=4.0,BC=V(0,.26,-.12);
+const VEL=SLOT.map((s,i)=>{const d=s.p.clone().sub(BC).normalize();const sp=.55+1.0*hash(i,7);return V(d.x*sp*1.3,.6+1.3*hash(i,8)+d.y*.4,d.z*sp+.45*hash(i,9))});
+function coinAt(i,a){const s=SLOT[i];let p=s.p.clone(),v=VEL[i].clone(),left=a;const y0=.0035+.006*hash(i,10);
+ for(let b=0;b<6;b++){const th=(v.y+Math.sqrt(v.y*v.y+2*GB*Math.max(0,p.y-y0)))/GB;
+  if(left<th){p.addScaledVector(v,left);p.y-=.5*GB*left*left;return{p,rest:false}}
+  p.addScaledVector(v,th);p.y=y0;left-=th;const vy=(v.y-GB*th)*-.3;v.set(v.x*.55,vy,v.z*.55);if(vy<.25)return{p,rest:true}}
+ return{p,rest:true}}
+const dummy=new THREE.Object3D();
+const SPK=[];for(let i=0;i<40;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowT,color:new THREE.Color(3.2,2.5,1.1),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));s.visible=false;scene.add(s);SPK.push(s)}
+
+// ---------------- Euro Eddie ----------------
+const EDC=cv(512,512,()=>{});const EDT=tex(EDC);EDT.center.set(.5,.5);EDT.rotation=Math.PI/2;
+{const g=EDC.getContext('2d'),w=512,c=256,r=256;const gr=g.createRadialGradient(c*.78,c*.68,10,c,c,r);gr.addColorStop(0,'#fff0c0');gr.addColorStop(.55,'#f2cf78');gr.addColorStop(1,'#c99a34');g.fillStyle=gr;g.fillRect(0,0,w,w);
+ g.strokeStyle='#e8b54a';g.lineWidth=28;g.beginPath();g.arc(c,c,r*.93,0,7);g.stroke();const ink='#5a3a0a';g.fillStyle=ink;g.font='700 70px Grot';g.textAlign='center';g.textBaseline='middle';g.fillText('€',c,c-r*.55);
+ for(const s of[-1,1]){g.beginPath();g.arc(c+s*r*.3,c-r*.07,r*.11,0,7);g.fill()}g.beginPath();g.moveTo(c-r*.3,c+r*.2);g.quadraticCurveTo(c,c+r*.78,c+r*.3,c+r*.2);g.closePath();g.fill();EDT.needsUpdate=true}
+const ER=.14;const eddie=grp(0,0,0);const eSpin=grp(0,0,0,eddie);eddie.visible=false;
+{const mG=std({color:0xe9b956,metalness:1,roughness:.26,envMapIntensity:1.0}),mF=std({color:0xe8dcc4,metalness:.3,roughness:.55,map:EDT,envMapIntensity:.5,emissive:0x2a1c04,emissiveIntensity:.5});
+ const geo=new THREE.CylinderGeometry(ER,ER,.012,64);geo.rotateX(Math.PI/2);const m=new THREE.Mesh(geo,[mG,mF,mG]);m.castShadow=true;eSpin.add(m)}
+// ---------------- camera keys ----------------
+const C0=[V(-.17,.23,1.05),V(-.17,.13,0)],C1=[V(0,.62,3.1),V(0,.55,0)],C2=[V(0,.8,3.7),V(0,.38,0)];
+const pe=document.getElementById('pct'),ue=document.getElementById('unit'),te=document.getElementById('top');
+window.renderAt=function(t){
+ const ba=t-T.burst,burst=ba>=0;
+ // coins
+ for(let i=0;i<NC;i++){const s=SLOT[i];
+  if(burst){const r=coinAt(i,ba);dummy.position.copy(r.p);
+   if(r.rest)dummy.rotation.set(.12*(hash(i,12)-.5),s.ry,.12*(hash(i,13)-.5));else dummy.rotation.set(s.rx+ba*(hash(i,11)*20-10),s.ry+ba*4,s.rz+ba*(hash(i,14)*20-10));dummy.scale.setScalar(1)}
+  else{const a=t-SPAWN[i];if(a<0){dummy.scale.setScalar(1e-4);dummy.position.copy(s.p)}else{const d=i?.2:T.drop,H=i?.16:.45,f=clamp(a/d);
+   dummy.position.copy(s.p);dummy.position.y+=H*(1-f*f);dummy.scale.setScalar(Math.min(1,.4+a/.06));dummy.rotation.set(s.rx*f+(1-f)*1.2,s.ry+(1-f)*3,s.rz*f)}}
+  dummy.updateMatrix();coins.setMatrixAt(i,dummy.matrix)}
+ coins.instanceMatrix.needsUpdate=true;
+ // the house strains, then blows apart
+ const strain=clamp((t-T.full)/(T.burst-T.full));house.position.set(burst?0:Math.sin(t*70)*.003*strain*strain,0,0);
+ house.scale.set(1+(burst?0:.015*strain*strain),1,1+(burst?0:.015*strain*strain));
+ for(const m of parts){const u=m.userData;if(!u.dir)continue;if(!burst){m.position.copy(u.p0);m.rotation.set(0,0,0);continue}
+  m.position.copy(u.p0).addScaledVector(u.dir,ba*2.6);m.position.y-=.75*ba*ba*(u===roof.userData?.15:1);m.rotation.set(u.dir.z*ba*2.5,u.dir.x*ba*.8,-u.dir.x*ba*2.5)}
+ SPK.forEach((p,i)=>{p.visible=burst&&ba<.9;if(!p.visible)return;const d=V(hash(i,4)-.5,hash(i,5)*.9+.1,hash(i,6)-.5).normalize();p.position.copy(BC).addScaledVector(d,.1+.9*eo(ba/.9));p.scale.setScalar(.03*(1-ba/.9)+.004);p.material.opacity=1-ba/.9});
+ goldL.position.copy(BC);goldL.intensity=burst?.25*Math.exp(-ba*3):0;
+ // Eddie floats up out of the coins
+ const ea=t-T.eddie;eddie.visible=ea>0;if(eddie.visible){const kk=eob(clamp(ea/.45));eddie.scale.setScalar(Math.max(.001,kk));eddie.position.set(0,.1+.55*kk+.01*Math.sin(ea*4),1.4);
+  eSpin.rotation.y=(1-ss(ea/.6))*Math.PI*4;eSpin.rotation.x=-.1;eSpin.rotation.z=Math.sin(ea*3)*.07*(ea>.6?1:0)}
+ // camera: close on the first coin, slow pull back while it fills, shake, wide for the burst
+ let p=C0[0].clone(),look=C0[1].clone();p.lerp(look,.12*ss(t/T.g0));
+ const pb=eio((t-T.g0)/(T.full-.4-T.g0));p.lerp(C1[0],pb);look.lerp(C1[1],pb);
+ if(!burst)p.lerp(look,.04*strain);
+ if(burst){const k2=ss((ba-.1)/1.4);p.lerp(C2[0],k2);look.lerp(C2[1],k2)}
+ const sh=burst?.02*Math.max(0,1-ba/.6):.004*strain;p.add(V(Math.sin(t*93)*sh,Math.cos(t*71)*sh,0));
+ camera.position.copy(p);camera.lookAt(look);camera.updateMatrixWorld();scene.updateMatrixWorld(true);
+ // overlays
+ const n=countAt(t),sa=t-(n>1?STEP[Math.log2(n)-1]:T.drop);
+ pe.textContent=n.toLocaleString('en-US');ue.textContent=n>1?'COINS':'COIN';pe.className=n>=1024?'g':'';
+ pe.style.transform=`scale(${1+.22*Math.exp(-Math.max(0,sa)*10)})`;
+ const ma=t-T.msg;for(const e of[pe,ue,te])e.style.opacity=ma<0?1:1-clamp(ma/.2);
+ te.textContent=burst?'TOO MANY':'WAIT FOR IT';
+ const q=document.getElementById('q');q.style.opacity=ma<0?0:clamp(ma/.15);q.style.transform=`scale(${ma<0?1:.8+.2*eob(clamp(ma/.35))})`;
+ const hd=ma-.6;document.getElementById('handle').style.opacity=hd<0?0:clamp(hd/.2);
+ let fl=0;if(burst&&ba<.12)fl=.5*(1-ba/.12);document.getElementById('flash').style.opacity=fl;
+ grade.uniforms.time.value=t;renderer.shadowMap.needsUpdate=true;composer.render()};
+
+// ---------------- post ----------------
+const rt=new THREE.WebGLRenderTarget(W,H,{type:THREE.HalfFloatType,samples:4});
+const composer=new EffectComposer(renderer,rt);composer.setPixelRatio(1);composer.setSize(W,H);
+composer.addPass(new RenderPass(scene,camera));
+composer.addPass(new ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);c.rgb=clamp(c.rgb,0.,40.);if(any(isnan(c.rgb))||any(isinf(c.rgb)))c.rgb=vec3(0.);gl_FragColor=c;}`}));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W/2,H/2),.3,.5,.92));
+composer.addPass(new OutputPass());
+const grade=new ShaderPass({uniforms:{tDiffuse:{value:null},time:{value:0}},
+ vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform sampler2D tDiffuse;uniform float time;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;vec2 d=vUv-.5;d.x*=.56;c*=1.-smoothstep(.35,1.,length(d)*1.3)*.45;c+=(h(vUv*vec2(1080.,1920.)+fract(time*7.3)*91.)-.5)*.025;gl_FragColor=vec4(c,1.);}`});
+composer.addPass(grade);
+window.ready=true;
+</script></body></html>
