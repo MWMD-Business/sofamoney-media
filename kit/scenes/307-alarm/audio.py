@@ -78,6 +78,19 @@ for k in range(8):
     if lit != 1:
         n = int(.3 * SR); tt = np.arange(n) / SR; put(x, at, np.sin(2 * np.pi * (95 - 35 * tt) * tt) * np.exp(-tt * 10), .7)
 S['7-beep307'] = x
+# 8 DATA YELP (Mohammed: alarm 2 but custom, never heard before): the yelp's up-sweep climbs in 12 hard
+#   digital steps (like data loading) instead of a smooth glide, with a bit-crushed edge. Every sweep is the
+#   same (no tune); 2 sweeps per light, so it locks to the slow strobe, plus a thump on every flash.
+from scipy.signal import lfilter
+P = .3; u = (t % P) / P
+f = 640 + 960 * np.floor(np.clip(u / .88, 0, 1) ** .6 * 12) / 12        # 12 steps up, hold the top, snap back
+f = lfilter([.06], [1, -.94], f)                                       # tiny glide so the steps don't click
+y = osc(f, 9) + osc(f * 1.007, 9) * .6
+crush = np.repeat(y[::5], 5)[:N]                                       # 9.6 kHz sample-hold = digital grit
+x = np.tanh(1.6 * (y * .65 + crush * .35)) * .7
+for k in range(8):
+    n = int(.3 * SR); tt = np.arange(n) / SR; put(x, k * .6, np.sin(2 * np.pi * (95 - 35 * tt) * tt) * np.exp(-tt * 10), .8)
+S['8-datayelp'] = x
 
 for name, x in S.items():
     if len(sys.argv) > 1 and name not in sys.argv[1:]: continue
