@@ -68,6 +68,16 @@ for k in range(8):
         put(x, at, whoop(560 if lit == 0 else 620, 1400 if lit == 0 else 1520, .34))
         n = int(.3 * SR); tt = np.arange(n) / SR; put(x, at, np.sin(2 * np.pi * (95 - 35 * tt) * tt) * np.exp(-tt * 10), .9)
 S['6-yelp307'] = x
+# 7 BEEP 307 (Mohammed: "more of the beep"): one clean alarm beep per light, same slow strobe as 6.
+#   Red lights = low beep with a thump, white = higher beep. Beep length follows the light's fade.
+x = np.zeros(N)
+for k in range(8):
+    at = k * .6; lit = [0, 1, 2, 1][k % 4]
+    f = (880, 1320, 988)[lit]; d = .26 if lit != 1 else .18
+    put(x, at, beep(f, d) + beep(f * 2.003, d) * .25)
+    if lit != 1:
+        n = int(.3 * SR); tt = np.arange(n) / SR; put(x, at, np.sin(2 * np.pi * (95 - 35 * tt) * tt) * np.exp(-tt * 10), .7)
+S['7-beep307'] = x
 
 for name, x in S.items():
     if len(sys.argv) > 1 and name not in sys.argv[1:]: continue
