@@ -47,7 +47,7 @@ canvas{position:absolute;left:0;top:0}
 <div id="back"><div id="plate"><svg viewBox="0 0 400 400"><rect width="400" height="400" rx="16" fill="#E5322D"/>
  <text x="200" y="100" font-size="22" font-family="Mono" font-weight="800" fill="#0a0a0a" letter-spacing="18" text-anchor="middle">PROJECT</text>
  <text x="200" y="272" font-size="170" font-family="Anton" fill="#0a0a0a" letter-spacing="4" text-anchor="middle">307</text>
- <rect x="96" y="289" width="208" height="9" fill="#0a0a0a"/><rect x="98" y="291" width="68" height="5" fill="#E5322D"/><rect x="166" y="291" width="68" height="5" fill="#fff"/><rect x="234" y="291" width="68" height="5" fill="#E5322D"/>
+ <rect x="96" y="289" width="208" height="9" fill="#0a0a0a"/><defs><filter id="glow" x="-60%" y="-700%" width="220%" height="1500%"><feGaussianBlur stdDeviation="7"/></filter></defs><rect class="seg" x="98" y="291" width="68" height="5"/><rect class="seg" x="166" y="291" width="68" height="5"/><rect class="seg" x="234" y="291" width="68" height="5"/><g filter="url(#glow)"><rect class="sgl" x="98" y="289" width="68" height="9"/><rect class="sgl" x="166" y="289" width="68" height="9"/><rect class="sgl" x="234" y="289" width="68" height="9"/></g>
  <text x="203" y="326" font-size="18" font-family="Mono" font-weight="800" fill="#0a0a0a" letter-spacing="6" text-anchor="middle">BACKEND CREW</text></svg><div id="shine"></div></div></div>
 <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
 <script type="module">
@@ -152,6 +152,7 @@ const grade=composer.passes[composer.passes.length-1];
 
 const o=new THREE.Object3D(),gv=-2.4,DR=1.6;
 const pop=(el,t0,from=1.35)=>{const a=t-t0;const k=clamp(a/.28);el.style.opacity=clamp(a/.1);el.style.transform=`scale(${a<0?from:from+(1-from)*eob(k)})`};
+const SEG=[...document.querySelectorAll('.seg')],SGL=[...document.querySelectorAll('.sgl')];
 let t=0;
 window.renderAt=tt=>{t=tt;const b=t-T.boom;
  // camera: slow push in, shake on the boom
@@ -194,6 +195,11 @@ window.renderAt=tt=>{t=tt;const b=t-T.boom;
  $('front').style.transform=fk>0?`perspective(2200px) rotateY(${90*fk*fk}deg) scale(${1-.12*fk})`:'none';$('front').style.visibility=fk<1?'visible':'hidden';
  $('back').style.visibility=t>=T.flip+.3?'visible':'hidden';$('back').style.transform=`perspective(2200px) rotateY(${-90*(1-eob(bk))}deg) scale(${.88+.12*clamp(bk*1.4)})`;
  $('shine').style.backgroundPosition=`${100-100*ss(T.flip+.75,T.flip+1.45,t)}% 0`;$('shine').style.opacity=t>T.flip+.7&&t<T.flip+1.5?1:0;
+ // police lights on the red-white-red line: they flick on left to right as the badge lands, then strobe fast
+ const L0=T.flip+.6,la=t-L0,on=[0,0,0];
+ if(la>=0){if(la<.3)for(let i=0;i<3;i++)on[i]=la>=i*.07?1:0;else{const p=((la-.3)%.6)/.6;on[0]=+(p<.1||(p>=.15&&p<.25));on[1]=+((p>=.3&&p<.4)||(p>=.8&&p<.9));on[2]=+((p>=.5&&p<.6)||(p>=.65&&p<.75))}}
+ SEG.forEach((r,i)=>{const w=i===1;r.setAttribute('fill',on[i]?(w?'#ffffff':'#ff9080'):(w?'#5c5c5c':'#5a0a08'));SGL[i].setAttribute('fill',w?'#ffffff':'#ff1a0a');SGL[i].style.opacity=on[i]});
+ const rg=Math.max(on[0],on[2]);$('plate').style.filter=`drop-shadow(0 30px 60px rgba(0,0,0,.7)) drop-shadow(0 0 ${70+40*rg}px rgba(255,40,30,${(.45+.4*rg).toFixed(2)})) drop-shadow(0 0 ${50*on[1]}px rgba(255,255,255,${(.5*on[1]).toFixed(2)}))`;
  grade.uniforms.seed.value=t;
  if(fk<1)composer.render()};
 renderAt(0);
