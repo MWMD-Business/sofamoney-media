@@ -52,8 +52,25 @@ for start in (0, 2.4):
         n = int(.25 * SR); tt = np.arange(n) / SR
         put(x, start + k * .6, np.sin(2 * np.pi * (110 - 40 * tt) * tt) * np.exp(-tt * 9) * .8)
 S['5-code307'] = x
+# 6 YELP 307 (Mohammed's pick, custom): one whoop per light, in time with the slow strobe (0.6 s per light:
+#   left red, white, right red, white). Red = low whoop with a sub thump, white = short high chirp.
+x = np.zeros(N)
+def whoop(f0, f1, d, tail=.08):
+    n = int(round((d + tail) * SR)); u = np.clip(np.arange(n) / SR / d, 0, 1)
+    f = f0 + (f1 - f0) * u ** .55
+    y = osc(f, 9) + osc(f * 1.006, 9) * .6                      # two slightly detuned voices = thicker
+    e = np.minimum(1, np.arange(n) / SR / .006) * np.where(u < 1, 1, np.exp(-(np.arange(n) / SR - d) * 40))
+    return np.tanh(1.8 * y * e) * .7
+for k in range(8):
+    at = k * .6; lit = [0, 1, 2, 1][k % 4]
+    if lit == 1: put(x, at, whoop(980, 1900, .2), .55)
+    else:
+        put(x, at, whoop(560 if lit == 0 else 620, 1400 if lit == 0 else 1520, .34))
+        n = int(.3 * SR); tt = np.arange(n) / SR; put(x, at, np.sin(2 * np.pi * (95 - 35 * tt) * tt) * np.exp(-tt * 10), .9)
+S['6-yelp307'] = x
 
 for name, x in S.items():
+    if len(sys.argv) > 1 and name not in sys.argv[1:]: continue
     x = hp(lp(room(x), 9000), 120); x = np.tanh(1.6 * x / np.max(np.abs(x))) / np.tanh(1.6)
     st = np.stack([x, x], 1) * .8
     sf.write(str(OUT / f'307-alarm_{name}_raw.wav'), st, SR); print('ok', name)
