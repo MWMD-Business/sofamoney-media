@@ -11,7 +11,7 @@ canvas{position:absolute;left:0;top:0}
 #ov{position:absolute;inset:0;pointer-events:none;font-family:Inter}
 .bar{position:absolute;left:0;right:0;height:140px;background:#000}
 #denied{position:absolute;left:0;right:0;top:300px;text-align:center;font-family:Anton;font-size:140px;color:#ff2a20;letter-spacing:.02em;text-shadow:0 0 40px rgba(255,30,20,.8),0 6px 30px #000;opacity:0}
-#hud{position:absolute;inset:0;font-family:Mono;font-weight:500;font-size:32px;color:#d8ffe0;opacity:0;text-shadow:0 2px 8px #000}
+#hud{position:absolute;inset:0;font-family:Mono;font-weight:500;font-size:32px;color:#f2f2f2;opacity:0;text-shadow:0 2px 8px #000}
 #hud .tl{position:absolute;left:70px;top:190px}#hud .tl i{display:inline-block;width:22px;height:22px;border-radius:50%;background:#ff2a20;margin-right:12px;vertical-align:-2px}
 #hud .tr{position:absolute;right:70px;top:190px}
 #lock{position:absolute;left:0;top:0;font-family:Mono;font-weight:800;font-size:30px;color:#fff;background:#d81d14;padding:6px 16px;border-radius:6px;opacity:0;white-space:nowrap}
@@ -26,7 +26,7 @@ canvas{position:absolute;left:0;top:0}
 </style></head><body>
 <div id="ov">
  <div id="denied">ACCESS DENIED</div>
- <div id="hud"><div class="tl"><i></i>REC · CAM 02 · HQ</div><div class="tr" id="clock">02:42:13</div></div>
+ <div id="hud"><div class="tl"><i></i>REC · <span id="cam">CAM 02 · DESK 01</span></div><div class="tr" id="clock">02:42:13</div></div>
  <div id="lock">LOCKED</div>
  <div id="photo"><canvas id="pc" width="280" height="340"></canvas><div class="l">FACE CAPTURED</div></div>
  <div id="log"><div></div><div></div><div></div><div></div></div>
@@ -45,7 +45,7 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 
 const W=1080,H=1920;
 // Same numbers in audio.py. touch = alarm start (beep L, +.6 W, +1.2 R, +1.8 full strobe), 2.4 s
-const T={torch:.8,land:3.4,walk:3.7,arrive:4.8,self:5.05,touch:5.6,zoom:5.85,cctv:6.2,lock:6.5,photo:6.95,inc:7.4,back:8.2,vo:8.45,total:12.2};
+const T={torch:1.0,land:4.4,walk:4.8,arrive:7.0,self:7.3,reach:7.65,touch:8.0,zoom:8.25,cctv:8.55,lock:9.0,photo:9.45,inc:9.8,back:10.4,vo:10.65,total:14.2};
 window.T=T;
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const ss=x=>{x=clamp(x);return x*x*x*(x*(x*6-15)+10)};
@@ -74,13 +74,12 @@ const camera=new THREE.PerspectiveCamera(52,W/H,0.02,60);scene.add(camera);
 // night reflections: a dark box with the room's practical lights as bright patches (three r160 has no scene.environmentIntensity)
 {const es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.BoxGeometry(10,4,10),new THREE.MeshBasicMaterial({color:0x06070a,side:THREE.BackSide})));
  const ep=(w,h,c,s,x,y,z,rx,ry)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(s),side:THREE.DoubleSide}));m.position.set(x,y,z);m.rotation.set(rx,ry,0);es.add(m)};
- for(const [x,z] of [[-2.6,-1.2],[-2.6,1.2],[.2,2],[.2,-.4],[2.3,-1],[2.3,1.2]])ep(.25,.25,0xffcf9a,8,x,1.95,z,Math.PI/2,0);
- ep(6,2.4,0x2a3a66,1.2,4.9,.2,.5,0,-Math.PI/2);ep(.8,.3,0xff3020,3,0,.2,-4.9,0,0);ep(1.6,.9,0x8090b0,.8,-2.8,0,-4.9,0,0);ep(2,.15,0x9a4dff,1.5,.5,-1.6,-3,Math.PI/2,0);
+ ep(6,2.4,0x2a3a66,.4,4.9,.2,.5,0,-Math.PI/2);
  scene.environment=new THREE.PMREMGenerator(renderer).fromScene(es,.02).texture}
 
 // ---------- helpers
 const M=(c,r=.8,m=0,extra={})=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,...extra});
-const E=(c,s=1)=>new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(s),toneMapped:false});
+const E=()=>M(0x0d0d0e,.45,.2);   // lights out: every LED strip and bulb is switched off
 function mk(geo,mat,x,y,z,par=scene,cast=false){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;par.add(m);return m}
 const box=(w,h,d,mat,x,y,z,par=scene,cast=false)=>mk(new THREE.BoxGeometry(w,h,d),mat,x,y,z,par,cast);
 const rbox=(w,h,d,r,mat,x,y,z,par=scene,cast=false)=>mk(new RoundedBoxGeometry(w,h,d,3,Math.min(r,w*.49,h*.49,d*.49)),mat,x,y,z,par,cast);
@@ -92,7 +91,7 @@ function rod(par,a,b,r,mat,cast=false){const d=b.clone().sub(a),m=new THREE.Mesh
 function cable(par,pts,r=.003){return mk(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>V(...p))),40,r,6,false),mPlas,0,0,0,par)}
 const glowT=ctex(256,256,(g)=>{const r=g.createRadialGradient(128,128,0,128,128,128);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.3,'rgba(255,255,255,.4)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,256,256)});
 const washT=ctex(64,256,(g)=>{const r=g.createLinearGradient(0,0,0,256);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.25,'rgba(255,255,255,.35)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,256)});
-function glow(w,h,c,op,x,y,z,rx=0,ry=0,par=scene,tex=glowT){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,color:c,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,fog:false}));m.position.set(x,y,z);m.rotation.set(rx,ry,0);m.renderOrder=2;par.add(m);return m}
+function glow(w,h,c,op,x,y,z,rx=0,ry=0,par=scene,tex=glowT){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,color:c,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,fog:false}));m.position.set(x,y,z);m.rotation.set(rx,ry,0);m.renderOrder=2;m.visible=false;par.add(m);return m}   // halos only exist with the lights on
 const hash=(a,b)=>{const s=Math.sin(a*12.9898+b*78.233)*43758.5453;return s-Math.floor(s)};
 
 // ---------- textures
@@ -175,7 +174,7 @@ const BAR={u0:92,u1:932,v0:468,v1:492,gap:14};
 const mWall=M(0xffffff,.92,0,{map:wallT}),mFloor=M(0xffffff,.42,0,{map:plankT}),mWal=M(0xffffff,.5,0,{map:walnutT}),mOak=M(0xe6cfa8,.5,0,{map:walnutT}),mSlat=M(0xffffff,.6,0,{map:slatT});
 const mBlk=M(0x141518,.42,.65),mMetal=M(0x2a2c30,.4,.8),mBlack=M(0x0b0c0e,.5),mAlu=M(0xaeb2b8,.28,.9),mGrey=M(0x4b4e54,.32,.85),mPlas=M(0x0f1012,.5,.1);
 const mBezel=M(0x09090a,.3,.3),mOff=M(0x050608,.1,.3),mFab=M(0x15161a,.95),mSofa=M(0x3a4049,.95),mMesh=M(0x1d1f23,.85),mWhite=M(0xd7d4cd,.55),mBrass=M(0xb38c52,.32,1),mLeaf=M(0xffffff,.65,0,{map:leafT,alphaTest:.45,side:THREE.DoubleSide}),mBlade=M(0xffffff,.6,0,{map:bladeT,alphaTest:.45,side:THREE.DoubleSide});
-const scrM=(t,d=.5)=>t?new THREE.MeshBasicMaterial({map:t,color:new THREE.Color(d,d,d)}):mOff;
+const scrM=()=>mOff;   // all screens off
 
 // ---------- furniture + props builders (all local: +z = front / user side, desk top surface at ty)
 function monitor(par,x,ty,z,ry,w,h,tex,dim=.5,arm=false){const g=grp(x,ty,z,ry,par),cy=.12+h/2+.06;
@@ -238,13 +237,14 @@ box(3.75,2.8,.1,mWall,-2.17,1.4,4.05);box(3.3,2.8,.1,mWall,2.35,1.4,4.05);box(1.
 box(.96,2.06,.05,M(0x2a221b,.7),.2,1.03,4.0);box(.04,.04,.12,mMetal,.6,1.0,3.95);
 for(const [w,x] of [[.06,-.33],[.06,.73]])box(w,2.1,.06,mBlk,x,1.05,3.99);box(1.12,.06,.06,mBlk,.2,2.1,3.99);
 const reader=box(.08,.13,.03,mBlack,1.0,1.28,3.96);const rLed=new THREE.Mesh(new THREE.PlaneGeometry(.05,.012),new THREE.MeshBasicMaterial({color:0x103a1a,toneMapped:false}));rLed.position.set(1.0,1.31,3.944);rLed.rotation.y=Math.PI;scene.add(rLed);
+box(.46,.05,.045,mBlk,.2,2.035,3.96);{const m=rLed.clone();m.scale.set(8,1.5,1);m.position.set(.2,2.035,3.936);scene.add(m)}   // maglock, red when locked
 box(.9,.012,.55,M(0x1a1b1d,1),.2,.006,3.6);   // door mat
 {const c=plane(.34,.34,M(0xffffff,.5,0,{map:clockT}),.2,2.42,3.98);c.rotation.y=Math.PI;cyl(.18,.18,.02,mBlk,.2,2.42,3.99).rotation.x=Math.PI/2}
 // windows (right wall) + night city
 box(.1,2.8,1.4,mWall,4.05,1.4,-3.3);box(.1,2.8,.25,mWall,4.05,1.4,3.875);box(.14,.06,6.35,mBlk,4.0,.03,.575);box(.14,.08,6.35,mBlk,4.0,2.76,.575);
 for(const z of [-2.6,-1.54,-.48,.58,1.64,2.7,3.75])box(.08,2.72,.06,mBlk,4.0,1.4,z,scene,true);
 {const gl=plane(6.35,2.7,M(0x0b0f18,.04,.2,{transparent:true,opacity:.16}),4.0,1.4,.575);gl.rotation.y=-Math.PI/2;
- const c=plane(34,17,new THREE.MeshBasicMaterial({map:cityT,color:0xb4b4b4}),11,2,.5);c.rotation.y=-Math.PI/2}
+ const c=plane(34,17,new THREE.MeshBasicMaterial({map:cityT,color:0x5a5a5a}),11,2,.5);c.rotation.y=-Math.PI/2}
 // floor coverings: central carpet + lounge rug
 box(5.25,.01,5.65,M(0xffffff,1,0,{map:carpetT}),1.325,.005,-.125);
 box(2.55,.012,3.5,M(0xffffff,1,0,{map:rugT}),-2.68,.006,.35);
@@ -255,8 +255,7 @@ box(.012,.012,8,E(0xffd0a0,1.6),-3.96,2.74,0);glow(8,1.4,0xffb070,.08,-3.965,2.0
 box(.06,.045,2.5,mBlk,2.3,2.25,.1);box(.035,.004,2.44,E(0xffd9a8,2.5),2.3,2.226,.1);for(const z of[-1,1.2])cyl(.002,.002,.55,mBlk,2.3,2.525,z);
 // real lights (kept few: software rendering pays per light per pixel)
 function downSpot(x,z,I){const s=new THREE.SpotLight(0xffd2a0,I,6.5,.78,.9,2);s.position.set(x,2.78,z);s.target.position.set(x,0,z);scene.add(s,s.target);return s}
-downSpot(.2,1.4,3.2);downSpot(2.3,.1,3.6);downSpot(-2.5,.35,2.6);
-{const w=new THREE.DirectionalLight(0x5b72b8,.3);w.position.set(10,3,1);scene.add(w,w.target)}
+{const w=new THREE.DirectionalLight(0x5b72b8,.1);w.position.set(10,3,1);scene.add(w,w.target)}
 
 // ---------- lounge (left wall): sofa, coffee table, rug, arc lamp, art
 {const g=grp(-3.5,0,.35,Math.PI/2);for(const sx of[-1.22,1.22])for(const sz of[-.38,.38])cyl(.025,.018,.08,mBlk,sx,.04,sz,g);
@@ -271,7 +270,7 @@ downSpot(.2,1.4,3.2);downSpot(2.3,.1,3.6);downSpot(-2.5,.35,2.6);
 {const pts=[V(-3.72,.03,-1.42),V(-3.7,1.5,-1.35),V(-3.4,2.25,-1.0),V(-2.85,2.2,-.45),V(-2.55,1.95,-.12)];mk(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),60,.012,8,false),mBrass,0,0,0,scene,true);
  cyl(.17,.18,.04,M(0xd8d4cc,.3),-3.72,.02,-1.42,scene,true);const sh=mk(new THREE.SphereGeometry(.17,24,12,0,Math.PI*2,0,Math.PI/2),M(0x161616,.4,.5,{side:THREE.DoubleSide}),-2.55,1.9,-.12,scene,true);
  mk(new THREE.SphereGeometry(.05,16,10),E(0xffd09a,3),-2.55,1.86,-.12);glow(1.0,1.0,0xffb36a,.14,-2.55,1.84,-.12,Math.PI/2,0);
- const fl=new THREE.PointLight(0xffb46b,2.4,5,2);fl.position.set(-2.55,1.78,-.12);scene.add(fl)}
+}
 frame(-3.98,1.6,.35,Math.PI/2,.75,.95,artFace);frame(-3.98,1.6,-.62,Math.PI/2,.55,.7,artShapes);frame(-3.98,1.6,1.32,Math.PI/2,.55,.7,artMount);
 plantTall(-3.55,-2.25,1.0);
 // bookshelf (left wall, front)
@@ -286,7 +285,7 @@ plantTall(-3.55,-2.25,1.0);
  const tv=grp(-2.8,1.58,-3.975);rbox(1.68,.96,.035,.008,mBezel,0,0,0,tv,true);plane(1.64,.92,scrM(scrT('tv',1280,720),.42),0,0,.0182,tv);glow(2.6,1.6,0x6b8cff,.1,0,0,-.02,0,0,tv)}
 {const fx=-1.5,fz=-3.72,mf=M(0x111214,.45,.5);box(.5,.85,.03,mf,fx,.425,-3.955,scene,true);for(const s of[-1,1])box(.03,.85,.5,mf,fx+s*.235,.425,fz,scene,true);box(.5,.06,.5,mf,fx,.82,fz,scene,true);box(.5,.1,.5,mf,fx,.05,fz,scene,true);
  plane(.44,.66,E(0x9fb8e0,.22),fx,.44,-3.938);for(const y of[.33,.58])box(.44,.006,.42,M(0xcfe0ff,.6,0,{transparent:true,opacity:.35,envMapIntensity:.2}),fx,y,fz);
- const CC=[0xc4231b,0xd8d8d8,0x1d4ed8,0x111111,0x2e7d32,0xf59e0b];for(const y of[.11,.336,.586])for(let i=0;i<5;i++)cyl(.031,.031,.12,M(CC[(i+y*10|0)%CC.length],.35,.3,{emissive:CC[(i+y*10|0)%CC.length],emissiveIntensity:.35}),fx-.16+i*.08,y+.06,fz-.05+(i%2)*.09);
+ const CC=[0xc4231b,0xd8d8d8,0x1d4ed8,0x111111,0x2e7d32,0xf59e0b];for(const y of[.11,.336,.586])for(let i=0;i<5;i++)cyl(.031,.031,.12,M(CC[(i+y*10|0)%CC.length],.35,.3),fx-.16+i*.08,y+.06,fz-.05+(i%2)*.09);
  const dg=plane(.46,.76,M(0x0a0e14,.05,.1,{transparent:true,opacity:.22,envMapIntensity:.3}),fx,.44,-3.468);for(const [w,h,dx,dy] of [[.48,.025,0,.38],[.48,.025,0,-.38],[.025,.78,.23,0],[.025,.78,-.23,0]])box(w,h,.012,mf,fx+dx,.44+dy,-3.466);
  box(.015,.32,.02,mAlu,fx+.19,.5,-3.45);glow(.9,.7,0xbfd8ff,.14,fx,.004,fz+.5,-Math.PI/2,0);plantPot(scene,fx,.85,fz,1.5)}
 // ---------- server racks (back right)
@@ -304,7 +303,7 @@ const pods=PD.map(([x,z,ry])=>desk(x,z,ry,1.3,.7,mOak,0x2fd3ff));
 box(.03,.42,2.62,M(0x26302c,1),2.3,.96,.1,scene,true);for(const z of[-.55,.75]){glow(1.5,.7,0x7b5cff,.16,2.28,1.12,z,0,-Math.PI/2);glow(1.5,.7,0x2f7bff,.14,2.32,1.12,z,0,Math.PI/2)}
 {const d=pods[0],ty=.75;box(.03,.5,.03,mGrey,0,ty+.25,-.3,d);for(const s of[-1,1])rod(d,V(0,ty+.42,-.3),V(s*.24,ty+.42,-.22),.01,mGrey);
  monitor(d,-.31,ty,-.17,.18,.6,.34,scrT('code'),.55,true);monitor(d,.31,ty,-.17,-.18,.6,.34,scrT('term'),.55,true);
- pad(d,0,ty,.12,0,.9,.36,true);keyboard(d,-.05,ty+.003,.12,0,true);mouse(d,.3,ty+.003,.14);laptop(d,-.5,ty,.24,.1,null,false);mug(d,-.55,ty,-.02,0x1b1c1f);hpStand(d,.56,ty,.16);
+ pad(d,0,ty,.12,0,.9,.36,true);keyboard(d,-.05,ty+.003,.12,0);mouse(d,.3,ty+.003,.14);laptop(d,-.5,ty,.24,.1,null,false);mug(d,-.55,ty,-.02,0x1b1c1f);hpStand(d,.56,ty,.16);
  cable(d,[[.31,ty+.13,-.26],[.2,ty+.01,-.3],[0,ty+.003,-.33],[-.1,ty-.02,-.352],[-.12,.3,-.36]])}
 {const d=pods[1],ty=.75;monitor(d,0,ty,-.17,0,.82,.35,scrT('lock',640,274),.4);laptop(d,.5,ty,.0,-.25,scrT('chat'),true,true);pad(d,-.05,ty,.13,0,.8,.32);keyboard(d,-.1,ty+.003,.13);mouse(d,.22,ty+.003,.15);
  const L=deskLamp(d,-.56,ty,-.2,-2.2);glow(.7,.7,0xffc480,.2,-.5,ty+.003,.0,-Math.PI/2,0,d);plantPot(d,-.52,ty,.22);
@@ -314,21 +313,21 @@ box(.03,.42,2.62,M(0x26302c,1),2.3,.96,.1,scene,true);for(const z of[-.55,.75]){
  pad(d,.02,ty,.13,0,.8,.3);keyboard(d,-.02,ty+.003,.13);mouse(d,.28,ty+.003,.15);laptop(d,-.47,ty,.17,.25,scrT('code'),true);bottle(d,.56,ty,.2)}
 {const d=pods[3],ty=.75;box(.03,.5,.03,mGrey,0,ty+.25,-.3,d);for(const s of[-1,1])rod(d,V(0,ty+.42,-.3),V(s*.24,ty+.42,-.22),.01,mGrey);
  monitor(d,-.31,ty,-.17,.18,.6,.34,null,.5,true);monitor(d,.31,ty,-.17,-.18,.6,.34,scrT('saver'),.45,true);
- pad(d,0,ty,.12,0,.9,.36,true);keyboard(d,-.05,ty+.003,.12,0,true);mouse(d,.3,ty+.003,.14);laptop(d,-.5,ty,.22,-.15,null,false);headphones(d,.5,ty+.05,.12,.6,-Math.PI/2+.25);
+ pad(d,0,ty,.12,0,.9,.36,true);keyboard(d,-.05,ty+.003,.12,0);mouse(d,.3,ty+.003,.14);laptop(d,-.5,ty,.22,-.15,null,false);headphones(d,.5,ty+.05,.12,.6,-Math.PI/2+.25);
  {const c=cyl(.033,.033,.123,M(0xffffff,.45,.3,{map:canT}),.58,ty+.0615,-.04,d,true);c.rotation.y=2}mug(d,-.56,ty,-.03,0xb5482f)}
 chairErgo(1.25,-.6,Math.PI/2+.15);chairErgo(1.2,.8,Math.PI/2-.25,0x2a2f3a);chairGaming(3.35,-.5,-Math.PI/2-.1);chairErgo(3.45,.92,-Math.PI/2+.5);
 plantTall(3.6,2.9,1.15,M(0x1c1d20,.6));plantSnake(1.35,0,3.65,1.0);
 
 // ---------- Mohammed's desk (back wall centre): walnut slat wall, neon, RGB, lamp
 {const n=41,im=new THREE.InstancedMesh(new THREE.BoxGeometry(.045,2.8,.025),mSlat,n),d=new THREE.Object3D();for(let i=0;i<n;i++){d.position.set(-1.5+i*.075,1.4,-3.9875);d.updateMatrix();im.setMatrixAt(i,d.matrix)}im.receiveShadow=true;scene.add(im);box(3.06,2.8,.006,M(0x08080a,.9),0,1.4,-3.997)}
-const neon=plane(.9,.45,new THREE.MeshBasicMaterial({map:neonT,color:new THREE.Color(1.7,1.7,1.7),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}),0,1.96,-3.96);
+const neon=plane(.9,.45,M(0x8a8a8a,.35,0,{map:neonT,transparent:true,depthWrite:false}),0,1.96,-3.96);
 glow(2.0,1.2,0xff2a1a,.16,0,1.95,-3.968);
 const bias=glow(1.3,.9,0x8a4dff,.28,-.1,1.2,-3.97);
-box(.12,.08,.1,M(0xd6d6d6,.5),0,2.6,-3.95);{const d=new THREE.Mesh(new THREE.SphereGeometry(.05,16,12,0,Math.PI*2,0,Math.PI/2),M(0x111111,.1,.5));d.rotation.x=Math.PI/2+.4;d.position.set(0,2.57,-3.9);scene.add(d)}
+box(.12,.08,.1,M(0xd6d6d6,.5),.9,2.7,-3.95);{const d=new THREE.Mesh(new THREE.SphereGeometry(.05,16,12,0,Math.PI*2,0,Math.PI/2),M(0x111111,.1,.5));d.rotation.x=Math.PI/2+.4;d.position.set(.9,2.67,-3.9);scene.add(d)}
 const myDesk=desk(0,-3.55,0,1.8,.8,mWal,0xa040ff);
 chairErgo(-.85,-2.7,.6,0x2a2d33);
 pad(scene,-.12,.75,-3.3,0,.66,.27);
-{const L=deskLamp(scene,-.8,.75,-3.86,-.6);const p=new THREE.PointLight(0xffc98a,.9,2.4,2);p.position.set(-.66,1.08,-3.72);scene.add(p)}
+{const L=deskLamp(scene,-.8,.75,-3.86,-.6);}
 hpStand(scene,.82,.75,-3.86);plantPot(scene,.83,.75,-3.27,1.1);
 cable(scene,[[.66,.76,-3.62],[.74,.752,-3.8],[.78,.752,-3.92],[.8,.6,-3.94],[.8,.05,-3.94]]);
 // monitor showing the live CCTV feed (render target, night-vision look)
@@ -336,12 +335,12 @@ const rt=new THREE.WebGLRenderTarget(640,360);
 const monMat=new THREE.ShaderMaterial({uniforms:{map:{value:rt.texture},dim:{value:.35},red:{value:0},time:{value:0}},
  vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
  fragmentShader:`uniform sampler2D map;uniform float dim,red,time;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
- void main(){vec3 c=texture2D(map,vUv).rgb;float l=dot(c,vec3(.299,.587,.114));l=pow(clamp(l*2.2,0.,4.),.8);vec3 g=vec3(.3,1.,.4)*l;g=mix(g,vec3(1.,.12,.08)*l*1.6,red*.5);
- g*=.86+.14*sin(vUv.y*360.*3.14159);g+=(h(vUv*vec2(640.,360.)+fract(time*7.)*50.)-.5)*.12*vec3(.3,1.,.4);gl_FragColor=vec4(max(g,0.)*dim,1.);}`});
-const monBlack=new THREE.MeshBasicMaterial({color:0x020302});
+ void main(){vec3 c=texture2D(map,vUv).rgb;float l=dot(c,vec3(.299,.587,.114));l=1.-exp(-l*3.);vec3 g=vec3(l)*(1.+red*.35);
+ g*=.86+.14*sin(vUv.y*360.*3.14159);g+=(h(vUv*vec2(640.,360.)+fract(time*7.)*50.)-.5)*.12;gl_FragColor=vec4(max(g,0.)*dim,1.);}`});
+const monBlack=new THREE.MeshBasicMaterial({color:0x020202}),monOffG=M(0x030303,.12,0);
 box(.64,.375,.03,mBlack,-.1,1.17,-3.8,scene,true);box(.06,.34,.05,mMetal,-.1,.92,-3.84);box(.26,.012,.2,mMetal,-.1,.756,-3.82);
 const monScreen=plane(.62,.34875,monMat,-.1,1.17,-3.7845);
-const monGlow=new THREE.PointLight(0x7aff9a,.0,1.4,2);monGlow.position.set(-.1,1.1,-3.55);scene.add(monGlow);
+const monGlow=new THREE.PointLight(0xdfe6ff,.0,1.4,2);monGlow.position.set(-.1,1.1,-3.55);scene.add(monGlow);
 // laptop, open, security dashboard
 const lap=new THREE.Group();lap.position.set(.56,.75,-3.5);lap.rotation.y=-.38;scene.add(lap);
 rbox(.32,.016,.22,.006,M(0x3a3d42,.35,.85),0,.008,0,lap,true);
@@ -416,9 +415,10 @@ const arms=[0,1].map(()=>{const a=new THREE.Mesh(new THREE.CylinderGeometry(.05,
 function placeArm(a,from,to){const d=to.clone().sub(from);a.position.copy(from).add(to).multiplyScalar(.5);a.scale.set(1,d.length(),1);a.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize())}
 
 // ---------- CCTV cameras: 16:9 feed on the monitor, 9:16 centre crop of the same view for full screen
-const ccPos=new THREE.Vector3(0,2.55,-3.85),ccLook=new THREE.Vector3(.15,.77,.15);
-const ccRT=new THREE.PerspectiveCamera(50,16/9,.05,30),ccFull=new THREE.PerspectiveCamera(50,W/H,.05,30);
+const ccPos=new THREE.Vector3(.9,2.6,-3.85),ccLook=new THREE.Vector3(.2,.95,-2.5);
+const ccRT=new THREE.PerspectiveCamera(72,16/9,.05,30),ccFull=new THREE.PerspectiveCamera(72,W/H,.05,30);
 for(const c of[ccRT,ccFull]){c.position.copy(ccPos);c.lookAt(ccLook)}
+const ccDoor=new THREE.PerspectiveCamera(50,W/H,.05,30);ccDoor.position.set(-.6,2.6,1.2);ccDoor.lookAt(.35,1.2,4.0);
 
 // ---------- post
 const composer=new EffectComposer(renderer);const rp=new RenderPass(scene,camera);composer.addPass(rp);
@@ -429,11 +429,11 @@ const grade=new ShaderPass({uniforms:{tDiffuse:{value:null},time:{value:0},flash
  vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
  fragmentShader:`uniform sampler2D tDiffuse;uniform float time,flash,fade,nv,red,shake;varying vec2 vUv;
  float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
- void main(){vec2 uv=vUv;uv.x+=nv*shake*(h(vec2(floor(uv.y*60.),floor(time*30.)))-.5)*.04;float ca=.0015+shake*.006;vec3 c;c.r=texture2D(tDiffuse,uv+vec2(ca,0)).r;c.g=texture2D(tDiffuse,uv).g;c.b=texture2D(tDiffuse,uv-vec2(ca,0)).b;
+ void main(){vec2 uv=vUv;vec2 bd=uv-.5;uv=.5+bd*(1.-nv*.07+nv*.14*dot(bd,bd));uv.x+=nv*shake*(h(vec2(floor(uv.y*60.),floor(time*30.)))-.5)*.04;float ca=.0015+shake*.006;vec3 c;c.r=texture2D(tDiffuse,uv+vec2(ca,0)).r;c.g=texture2D(tDiffuse,uv).g;c.b=texture2D(tDiffuse,uv-vec2(ca,0)).b;
  float l=dot(c,vec3(.299,.587,.114));c=mix(c,vec3(l)*vec3(.85,.95,1.15),.2*(1.-nv));
- float n=pow(clamp(l*1.9,0.,1.),.8);vec3 g=vec3(.3,1.,.4)*n;g=mix(g,vec3(1.,.12,.08)*n*1.5,red*.5);g*=.88+.12*sin(vUv.y*1920.*1.6);c=mix(c,g,nv);
+ float n=smoothstep(.02,.95,1.-exp(-l*3.));float rd=clamp((c.r-max(c.g,c.b))*3.,0.,1.);vec3 g=mix(vec3(n)*vec3(.96,1.,1.04),vec3(1.,.13,.1)*max(n,.35)*1.3,rd);g*=.92+.08*sin(vUv.y*1920.*1.6);c=mix(c,g,nv);
  vec2 d=vUv-.5;d.x*=.56;c*=1.-(.85+nv*.3)*smoothstep(.25,.85,length(d)*1.3);
- c+=(h(vUv*vec2(1080.,1920.)+fract(time*7.)*100.)-.5)*(.06+nv*.1)*mix(vec3(1.),vec3(.3,1.,.4),nv);
+ c+=(h(vUv*vec2(1080.,1920.)+fract(time*7.)*100.)-.5)*(.06+nv*.1);
  c=mix(c,vec3(.95,1.,.95),flash);c*=1.-fade;gl_FragColor=vec4(c,1.);}`});
 composer.addPass(grade);
 
@@ -441,10 +441,10 @@ composer.addPass(grade);
 const $=id=>document.getElementById(id);
 const LOG=[[T.touch+.15,'> ACCESS DENIED · UNKNOWN USER'],[T.lock,'> DOORS LOCKED'],[T.photo+.05,'> PHOTO SAVED · FACE CAPTURED'],[T.inc,'> INCIDENT #0042 LOGGED · 02:42']];
 const pcx=$('pc').getContext('2d');
-function drawPhoto(){const g=pcx,w=280,h=340;const gr=g.createRadialGradient(140,150,20,140,170,230);gr.addColorStop(0,'#2f6b3a');gr.addColorStop(1,'#06140a');g.fillStyle=gr;g.fillRect(0,0,w,h);
- g.fillStyle='#030805';g.beginPath();g.ellipse(140,150,62,78,0,0,7);g.fill();g.beginPath();g.moveTo(20,h);g.bezierCurveTo(30,250,80,215,140,215);g.bezierCurveTo(200,215,250,250,260,h);g.fill();
+function drawPhoto(){const g=pcx,w=280,h=340;const gr=g.createRadialGradient(140,150,20,140,170,230);gr.addColorStop(0,'#6a6a6a');gr.addColorStop(1,'#0e0e0e');g.fillStyle=gr;g.fillRect(0,0,w,h);
+ g.fillStyle='#060606';g.beginPath();g.ellipse(140,150,62,78,0,0,7);g.fill();g.beginPath();g.moveTo(20,h);g.bezierCurveTo(30,250,80,215,140,215);g.bezierCurveTo(200,215,250,250,260,h);g.fill();
  g.fillStyle='#000';g.beginPath();g.ellipse(140,160,40,52,0,0,7);g.fill();
- for(let i=0;i<70;i++){g.fillStyle=`rgba(120,255,150,${R()*.08})`;g.fillRect(0,R()*h,w,2)}
+ for(let i=0;i<70;i++){g.fillStyle=`rgba(230,230,230,${R()*.08})`;g.fillRect(0,R()*h,w,2)}
  g.strokeStyle='#ff2a20';g.lineWidth=4;g.strokeRect(78,74,124,156);g.fillStyle='#ff2a20';g.font='800 16px Mono';g.fillText('98%',84,95)}
 drawPhoto();
 function dom(t,alarmI,phase){
@@ -453,7 +453,8 @@ function dom(t,alarmI,phase){
  $('denied').style.transform=`scale(${al?1+.04*alarmI:1})`;
  $('hud').style.opacity=phase==='cctv'?1:0;$('hud').querySelector('i').style.opacity=Math.floor(t*2)%2?1:.15;
  const s=13+Math.floor(t-T.cctv);$('clock').textContent='02:42:'+String(s).padStart(2,'0');
- const lk=$('lock');if(phase==='cctv'&&t>=T.lock){const p=new THREE.Vector3(1.0,1.28,3.96).project(ccFull);lk.style.opacity=1;lk.style.left=((p.x+1)/2*W-40)+'px';lk.style.top=Math.max(530,(1-p.y)/2*H-80)+'px';lk.style.transform=`scale(${1+.5*Math.exp(-(t-T.lock)*12)})`}else lk.style.opacity=0;
+ const door=phase==='cctv'&&t>=T.lock&&t<T.photo;$('cam').textContent=door?'CAM 01 · FRONT DOOR':'CAM 02 · DESK 01';
+ const lk=$('lock');if(door){const p=new THREE.Vector3(1.0,1.28,3.96).project(ccDoor);lk.style.opacity=1;lk.style.left=((p.x+1)/2*W-40)+'px';lk.style.top=Math.max(530,(1-p.y)/2*H-80)+'px';lk.style.transform=`scale(${1+.5*Math.exp(-(t-T.lock)*12)})`}else lk.style.opacity=0;
  const ph=$('photo');ph.style.opacity=phase==='cctv'&&t>=T.photo+.08?1:0;ph.style.transform=`scale(${1+.25*Math.exp(-(t-T.photo-.08)*14)}) rotate(${-2+2*Math.exp(-(t-T.photo)*10)}deg)`;
  const lg=$('log');lg.style.opacity=al?1:0;
  [...lg.children].forEach((d,i)=>{const [a,s]=LOG[i];const n=t<a?0:Math.min(s.length,Math.floor((t-a)/.012));d.textContent=s.slice(0,n);d.style.color=i===3?'#ff5a4a':'#fff'});
@@ -466,15 +467,15 @@ const CARD=[.32,.752,-3.2],MON=[-.1,1.17,-3.7845];
 const HP=[
  [0,[0.2,1.62,3.55],[0.1,1.45,0]],
  [T.torch,[0.2,1.62,3.55],[-0.2,1.4,0]],
- [1.4,[0.22,1.62,3.45],[-3.9,1.45,.4]],
- [2.1,[0.27,1.62,3.2],[-3.1,.95,-.8]],
- [2.8,[0.33,1.62,2.95],[3.1,1.15,-3.5]],
- [3.15,[0.35,1.62,2.8],[2.5,.8,.4]],
+ [1.9,[0.22,1.62,3.45],[-3.9,1.45,.4]],
+ [2.8,[0.27,1.62,3.2],[-3.1,.95,-.8]],
+ [3.6,[0.33,1.62,2.95],[3.1,1.15,-3.5]],
+ [4.0,[0.35,1.62,2.8],[2.5,.8,.4]],
  [T.land,[0.35,1.62,2.7],CARD],
  [T.walk,[0.34,1.62,2.55],CARD],
  [T.arrive,[0.28,1.6,-2.3],[.15,.9,-3.6]],
  [T.self,[0.27,1.6,-2.4],[-.1,1.18,-3.8]],
- [5.35,[0.27,1.5,-2.55],CARD],
+ [T.reach,[0.27,1.5,-2.55],CARD],
  [T.touch,[0.27,1.42,-2.68],CARD],
  [T.zoom,[0.25,1.54,-2.4],[.26,.86,-3.3]]];
 const fillD=(.34875/2)/Math.tan(26*Math.PI/180);
@@ -488,13 +489,13 @@ const C_LIT=[new THREE.Color(1,.56,.5).multiplyScalar(3),new THREE.Color(1,1,1).
 window.renderAt=function(t){
  // intruder head
  let [hp,hl]=kf(HP,t);
- const walk=(t>T.walk&&t<T.arrive)?1:0;hp.y+=walk*Math.sin(t*2*Math.PI*1.8)*.014;hp.x+=walk*Math.sin(t*Math.PI*1.8)*.01;
+ const walk=(t>T.walk&&t<T.arrive)?1:0;hp.y+=walk*Math.sin(t*2*Math.PI*1.4)*.016;hp.x+=walk*Math.sin(t*Math.PI*1.4)*.014;
  const n=.012;hl.x+=hn(t,1)*n*3;hl.y+=hn(t,2)*n*2.5;
  const sk=t>T.touch&&t<T.touch+.6?Math.exp(-(t-T.touch)*7):0;hl.x+=Math.sin(t*90)*sk*.1;hl.y+=Math.sin(t*77)*sk*.07;
  head.position.copy(hp);head.lookAt(hl);head.rotateY(Math.PI);   // lookAt aims +z; rig is built facing -z like a camera
  // hands: reach 5.15-touch, recoil after
- const rk=ss((t-5.15)/(T.touch-5.15)),bk=ss((t-T.touch-.03)/.22);
- lHand.position.set(lerp(-.26,-.035,rk)+bk*-.2,lerp(-.5,-.085,rk)+bk*-.3,lerp(-.3,-.58,rk)+bk*.25);lHand.rotation.set(-.25+rk*.15,.15-rk*.15,0);lHand.visible=t>5.1;
+ const rk=ss((t-T.reach)/(T.touch-T.reach)),bk=ss((t-T.touch-.03)/.22);
+ lHand.position.set(lerp(-.26,-.035,rk)+bk*-.2,lerp(-.5,-.085,rk)+bk*-.3,lerp(-.3,-.58,rk)+bk*.25);lHand.rotation.set(-.25+rk*.15,.15-rk*.15,0);lHand.visible=t>T.reach-.05;
  tHand.position.set(.2,-.2+bk*.04,-.38);
  torch.visible=beam.visible=ndust.visible=t>=T.torch&&t<T.back;
  torch.intensity=30*(1+.03*Math.sin(t*31));
@@ -504,11 +505,9 @@ window.renderAt=function(t){
  const rg=Math.max(on[0],on[2],t>=T.touch+1.8?on[1]:0);
  redL.intensity=rg*14+endOn*.25;whiteL.intensity=(t<T.touch+1.8?on[1]:0)*6;redAmb.intensity=rg*.5;
  hero.intensity=t>=T.back?2.2:0;
- rLed.material.color.set(t>=T.lock?0xff2010:0x103a1a);
- for(const im of rackLED){im.userData.L.forEach((L,i)=>im.setColorAt(i,_c.copy(L.c).multiplyScalar(hash(i+L.p*100,Math.floor(t*L.r+L.p))>.35?2.5:.12)));im.instanceColor.needsUpdate=true}
- _c.setHSL(.74+.06*Math.sin(t*.7),1,.55);myDesk.userData.rgb.material.color.copy(_c).multiplyScalar(2.2);myDesk.userData.rgbGlow.material.color.copy(_c);bias.material.color.copy(_c);
- for(const l of[redL,whiteL,hero])l.visible=l.intensity>0;   // software GL pays per light per pixel
- drawLaptop(t);lapGlow.intensity=.06+(t>=T.touch?.12*(Math.floor(t*4)%2):0);
+ rLed.material.color.set(t>=T.lock?0xff2010:0x050505);
+ for(const l of[redL,whiteL,hero,monGlow,lapGlow])l.visible=l.intensity>0;   // software GL pays per light per pixel
+ drawLaptop(t);lapGlow.intensity=t>=T.touch?.06+.12*(Math.floor(t*4)%2):0;lapScr.material=t>=T.touch?lapMat:monOffG;
  // body + arms (CCTV only)
  fig.position.set(hp.x,hp.y-1.62,hp.z);const dir=hl.clone().sub(hp);fig.rotation.y=Math.atan2(dir.x,dir.z);
  fig.updateMatrixWorld();head.updateMatrixWorld(true);
@@ -522,14 +521,15 @@ window.renderAt=function(t){
  else if(phase==='zoom'){const [zp,zl]=kf([[T.zoom,hp.toArray(),hl.toArray()],[T.cctv,[MON[0],MON[1],MON[2]+fillD],MON]],t);camera.position.copy(zp);camera.lookAt(zl)}
  else if(phase==='end'){const [ep,el]=kf(HERO,t);camera.position.copy(ep);camera.lookAt(el)}
  const zk=phase==='zoom'?ss((t-T.zoom)/(T.cctv-T.zoom)):0;
- monMat.uniforms.dim.value=lerp(.35,1,zk);monMat.uniforms.red.value=rg;monMat.uniforms.time.value=t;monGlow.intensity=.05*(1-zk);
+ monMat.uniforms.dim.value=lerp(.35,1,zk);monMat.uniforms.red.value=rg;monMat.uniforms.time.value=t;monGlow.intensity=(t>=T.touch?.05:0)*(1-zk);
  // live CCTV feed into the monitor (not needed while the CCTV fills the screen)
- if(phase!=='cctv'){fig.visible=true;arms.forEach(a=>a.visible=true);irL.intensity=.8;monScreen.material=monBlack;
-  renderer.setRenderTarget(rt);renderer.render(scene,ccRT);renderer.setRenderTarget(null);monScreen.material=monMat;irL.intensity=0}
- const cc=phase==='cctv';fig.visible=cc;arms.forEach(a=>a.visible=cc);irL.intensity=cc?.8:0;
- rp.camera=cc?ccFull:camera;
+ if(phase!=='cctv'&&t>=T.touch){fig.visible=true;beam.visible=ndust.visible=false;arms.forEach(a=>a.visible=true);irL.intensity=3;monScreen.material=monBlack;
+  renderer.setRenderTarget(rt);renderer.render(scene,ccRT);renderer.setRenderTarget(null);irL.intensity=0;beam.visible=ndust.visible=t>=T.torch&&t<T.back}
+ monScreen.material=t>=T.touch?monMat:monOffG;
+ const cc=phase==='cctv';fig.visible=cc;arms.forEach(a=>a.visible=cc);irL.intensity=cc?3:0;if(cc)beam.visible=ndust.visible=false;
+ rp.camera=cc?(t>=T.lock&&t<T.photo?ccDoor:ccFull):camera;
  grade.uniforms.nv.value=cc?1:0;grade.uniforms.red.value=cc?rg:0;grade.uniforms.time.value=t;
- grade.uniforms.shake.value=cc?Math.max(Math.exp(-(t-T.cctv)*14),.6*Math.exp(-Math.max(0,t-T.lock)*16)*(t>=T.lock?1:0)):sk*.6;
+ grade.uniforms.shake.value=cc?Math.max(Math.exp(-(t-T.cctv)*14),.6*Math.exp(-Math.max(0,t-T.lock)*16)*(t>=T.lock?1:0),.6*Math.exp(-Math.max(0,t-T.photo)*16)*(t>=T.photo?1:0)):sk*.6;
  grade.uniforms.flash.value=cc&&t>=T.photo?Math.exp(-(t-T.photo)*9)*.9:0;
  let fade=0;if(t>=T.back&&t<T.back+.2)fade=1-(t-T.back)/.2;if(t>T.total-.35)fade=(t-(T.total-.35))/.35;grade.uniforms.fade.value=clamp(fade);
  composer.render();dom(t,I,phase);
