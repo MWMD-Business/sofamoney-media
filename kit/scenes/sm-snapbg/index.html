@@ -1,0 +1,116 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Snapchat admin group background</title>
+<style>
+@font-face{font-family:Inter;font-weight:800;src:url(/node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2)}
+@font-face{font-family:Grot;font-weight:700;src:url(/node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2)}
+@font-face{font-family:Anton;src:url(/node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2)}
+html,body{margin:0;background:#000;overflow:hidden}
+canvas{position:absolute;left:0;top:0}
+#ui{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;pointer-events:none}
+#title{position:absolute;left:0;right:0;font:150px/1 Anton,sans-serif;letter-spacing:.01em;background:linear-gradient(#fff1b8,#f2c14e 45%,#c8902c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 30px rgba(242,193,78,.35)) drop-shadow(0 6px 0 rgba(0,0,0,.6))}
+#pill{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:18px;padding:16px 40px;border:3px solid #f2c14e;border-radius:999px;background:rgba(6,24,15,.85);box-shadow:0 0 40px rgba(30,255,140,.18);font:800 50px/1 Inter,sans-serif;letter-spacing:.22em;color:#f2c14e}
+#pill svg{width:40px;height:48px}
+#names{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:0}
+#names div{font:700 54px/1 Grot,sans-serif;letter-spacing:.08em;color:#eef3ec;padding:24px 0;width:760px;border-bottom:2px solid rgba(242,193,78,.28);text-shadow:0 2px 12px rgba(0,0,0,.8)}
+#names div:last-child{border-bottom:0}
+#names div b{color:#f2c14e;font-weight:700}
+</style></head><body>
+<div id="ui">
+ <div id="title">ADMIN GROUP</div>
+ <div id="pill"><svg viewBox="0 0 40 48"><rect x="3" y="20" width="34" height="26" rx="5" fill="#f2c14e"/><path d="M10 21v-7a10 10 0 0 1 20 0v7" fill="none" stroke="#f2c14e" stroke-width="5"/><circle cx="20" cy="32" r="4" fill="#06180f"/></svg>PRIVATE</div>
+ <div id="names"></div>
+</div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+await Promise.all(['800 40px Inter','700 40px Grot','40px Anton'].map(f=>document.fonts.load(f)));
+const W=innerWidth,H=innerHeight;
+// Mohammed first, Lee last (his order)
+const NAMES=[['MOHAMMED','DARWISH'],['BILLY','FAULKNER'],['NATHAN','FAY'],['UMER','IJAZ'],['LEE','LORENZO']];
+document.getElementById('names').innerHTML=NAMES.map(([f,l])=>`<div><b>${f}</b> ${l}</div>`).join('');
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(307);
+function cv(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);return c}
+function tex(c){const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+const std=o=>new THREE.MeshStandardMaterial(o),phys=o=>new THREE.MeshPhysicalMaterial(o);
+
+const renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(W,H);renderer.setPixelRatio(1);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x000000);
+const camera=new THREE.PerspectiveCamera(30,W/H,.05,60);camera.position.set(0,0,6);camera.lookAt(0,0,0);
+const UPX=H/(2*6*Math.tan(15*Math.PI/180)); // pixels per unit at z=0
+
+// studio reflections: warm softbox, cool fill, green strips (so the gold picks up green edges)
+const pm=new THREE.PMREMGenerator(renderer);
+scene.environment=pm.fromScene((()=>{const es=new THREE.Scene();es.background=new THREE.Color(0x020403);
+ const panel=(w,h,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m)};
+ panel(3,2,new THREE.Color(7,6,4.5),-2,2.5,2.5);panel(2,1.4,new THREE.Color(2,2.2,2.4),2.4,.5,2);
+ panel(.5,4,new THREE.Color(.2,3,1.2),-3,0,-.5);panel(.5,4,new THREE.Color(.2,3,1.2),3,0,-.5);panel(4,.6,new THREE.Color(.3,1.6,.8),0,-3,1);return es})(),.02).texture;
+const key=new THREE.SpotLight(0xfff1dc,40,0,.5,.7,2);key.position.set(-2.2,3,5);scene.add(key);
+const g1=new THREE.PointLight(0x22ff88,11,8,2);g1.position.set(-1.6,1.2,-.6);scene.add(g1);
+const g2=new THREE.PointLight(0x10d878,11,8,2);g2.position.set(1.7,-1.4,-.5);scene.add(g2);
+scene.add(new THREE.AmbientLight(0x0c2a1a,.6));
+
+// --- green: soft halo behind the badge + bokeh
+const glowT=tex(cv(256,256,(g,w)=>{const r=g.createRadialGradient(128,128,0,128,128,128);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.3,'rgba(255,255,255,.35)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,w,w)}));
+const spr=(c,o,s,x,y,z)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:glowT,color:c,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));m.scale.set(s,s,1);m.position.set(x,y,z);scene.add(m);return m};
+spr(0x0fd36e,.5,3.2,0,.35,-1.2);spr(0x22ff99,.22,2,0,.35,-.8);spr(0x0a6e3c,.3,4.2,0,0,-3);
+for(let i=0;i<110;i++){const z=-2-R()*7,f=(6-z)/6,x=(R()*2-1)*.8*f,y=(R()*2-1)*1.7*f;spr([0x1dff8a,0x0fbf6a,0x7dffc0,0xf2c14e][i%7===0?3:i%3],.12+R()*.35,.05+R()*.22*f,x,y,z)}
+
+// --- coin face (original design: rim, €, ring of dots)
+const coinFace=tex(cv(256,256,(g,w)=>{const c=128,gr=g.createRadialGradient(95,85,10,c,c,128);gr.addColorStop(0,'#fff0c2');gr.addColorStop(.6,'#e9bd5a');gr.addColorStop(1,'#a87420');g.fillStyle=gr;g.fillRect(0,0,w,w);
+ g.strokeStyle='#c58f2c';g.lineWidth=14;g.beginPath();g.arc(c,c,116,0,7);g.stroke();g.fillStyle='#b07a1e';for(let k=0;k<24;k++){const a=k/24*Math.PI*2;g.beginPath();g.arc(c+Math.cos(a)*92,c+Math.sin(a)*92,4,0,7);g.fill()}
+ g.fillStyle='#8a5a12';g.font='700 120px Grot';g.textAlign='center';g.textBaseline='middle';g.fillText('€',c,c+6)}));
+coinFace.center.set(.5,.5);coinFace.rotation=Math.PI/2;
+const goldM=std({color:0xe8b54e,metalness:1,roughness:.22}),faceM=std({color:0xffffff,map:coinFace,metalness:.85,roughness:.3});
+{const geo=new THREE.CylinderGeometry(.085,.085,.013,48);const coins=new THREE.InstancedMesh(geo,[goldM,faceM,faceM],90);coins.frustumCulled=false;
+ const o=new THREE.Object3D(),pv=new THREE.Vector3();let n=0,tries=0;
+ while(n<90&&tries<5000){tries++;const z=-3.5+R()*5.2,f=(6-z)/6,x=(R()*2-1)*.82*f,y=(R()*2-1)*1.68*f;
+  pv.set(x,y,z).project(camera);const sx=pv.x*W/2,sy=pv.y*H/2;
+  if(Math.abs(sx)<W*.42&&sy<H*.28&&sy>-H*.3)continue; // keep the badge, title and names clear
+  o.position.set(x,y,z);o.rotation.set(R()*6.3,R()*6.3,R()*6.3);const s=z>.6?1.5+R()*.6:.8+R()*.6;o.scale.set(s,s,s);o.updateMatrix();coins.setMatrixAt(n++,o.matrix)}
+ coins.count=n;scene.add(coins)}
+
+// --- the badge: gold rims, green enamel with "SOFA MONEY", Euro Eddie raised in the middle
+const BY=.36,badge=new THREE.Group();badge.position.set(0,BY,0);badge.rotation.set(.1,-.16,0);scene.add(badge);
+const enamel=tex(cv(1024,1024,(g,w)=>{const c=512,gr=g.createRadialGradient(c,c,0,c,c,512);gr.addColorStop(0,'#13583a');gr.addColorStop(.7,'#0a3523');gr.addColorStop(1,'#051a10');g.fillStyle=gr;g.fillRect(0,0,w,w);
+ g.strokeStyle='rgba(242,193,78,.55)';g.lineWidth=4;g.setLineDash([2,14]);g.beginPath();g.arc(c,c,342,0,7);g.stroke();g.setLineDash([]);
+ g.fillStyle='#f2c14e';g.font='700 80px Grot';g.textAlign='center';g.textBaseline='middle';
+ const arc=(txt,r,mid,dir)=>{const ch=[...txt],sp=.128;ch.forEach((t,i)=>{const a=mid+(i-(ch.length-1)/2)*sp*dir;g.save();g.translate(c+Math.cos(a)*r,c+Math.sin(a)*r);g.rotate(a+Math.PI/2*dir);g.fillText(t,0,0);g.restore()})};
+ arc('SOFA MONEY',420,-Math.PI/2,1);arc('EST. 2026',420,Math.PI/2,-1);
+ for(const a of[Math.PI*.98,Math.PI*.02]){g.save();g.translate(c+Math.cos(a)*420,c+Math.sin(a)*420);g.font='700 70px Grot';g.fillText('★',0,0);g.restore()}}));
+enamel.center.set(.5,.5);enamel.rotation=Math.PI/2;
+{const disc=new THREE.CylinderGeometry(.5,.5,.04,128);disc.rotateX(Math.PI/2);
+ badge.add(new THREE.Mesh(disc,[goldM,phys({map:enamel,metalness:.1,roughness:.35,clearcoat:1,clearcoatRoughness:.08}),goldM]));
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(.5,.035,32,160),std({color:0xf0c35a,metalness:1,roughness:.18}));rim.position.z=.01;badge.add(rim);
+ const rim2=new THREE.Mesh(new THREE.TorusGeometry(.322,.016,24,140),goldM);rim2.position.z=.03;badge.add(rim2);
+ // Euro Eddie (same face as in the reels)
+ const EDT=tex(cv(512,512,(g,w)=>{const c=256,r=256;const gr=g.createRadialGradient(c*.78,c*.68,10,c,c,r);gr.addColorStop(0,'#fff0c0');gr.addColorStop(.55,'#f2cf78');gr.addColorStop(1,'#c99a34');g.fillStyle=gr;g.fillRect(0,0,w,w);
+  g.strokeStyle='#e8b54a';g.lineWidth=28;g.beginPath();g.arc(c,c,r*.93,0,7);g.stroke();const ink='#5a3a0a';g.fillStyle=ink;g.font='700 70px Grot';g.textAlign='center';g.textBaseline='middle';g.fillText('€',c,c-r*.55);
+  for(const s of[-1,1]){g.beginPath();g.arc(c+s*r*.3,c-r*.07,r*.11,0,7);g.fill()}g.beginPath();g.moveTo(c-r*.3,c+r*.2);g.quadraticCurveTo(c,c+r*.78,c+r*.3,c+r*.2);g.closePath();g.fill()}));
+ EDT.center.set(.5,.5);EDT.rotation=Math.PI/2;
+ const eg=new THREE.CylinderGeometry(.29,.29,.06,96);eg.rotateX(Math.PI/2);
+ const ed=new THREE.Mesh(eg,[std({color:0xe9b956,metalness:1,roughness:.26}),std({color:0xe8dcc4,metalness:.3,roughness:.5,map:EDT,emissive:0x2a1c04,emissiveIntensity:.5}),goldM]);ed.position.z=.06;badge.add(ed)}
+
+// text positions follow the badge (overlay in CSS px)
+const by=H/2-BY*UPX,br=.5*UPX;
+const place=(id,top)=>document.getElementById(id).style.top=Math.round(top)+'px';
+place('title',by+br+70);place('pill',by+br+250);place('names',by+br+380);
+
+const rt=new THREE.WebGLRenderTarget(W,H,{type:THREE.HalfFloatType,samples:4});
+const composer=new EffectComposer(renderer,rt);composer.setPixelRatio(1);composer.setSize(W,H);
+composer.addPass(new RenderPass(scene,camera));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W/2,H/2),.45,.6,.85));
+composer.addPass(new OutputPass());
+composer.addPass(new ShaderPass({uniforms:{tDiffuse:{value:null},asp:{value:W/H}},
+ vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform sampler2D tDiffuse;uniform float asp;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;vec2 d=vUv-.5;d.x*=asp*2.1;c*=1.-smoothstep(.24,.5,length(d))*.98;c+=(h(vUv*1999.)-.5)*.012;gl_FragColor=vec4(c,1.);}`}));
+window.renderAt=()=>composer.render();
+window.ready=true;
+</script></body></html>
