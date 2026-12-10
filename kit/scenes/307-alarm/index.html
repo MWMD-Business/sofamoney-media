@@ -31,10 +31,10 @@ const $=id=>document.getElementById(id);
 document.body.style.transform=`scale(${innerWidth/1290})`;
 $('pat').innerHTML=Array(64).fill(`<div>${'307 · BACKEND CREW · '.repeat(12)}</div>`).join('');
 const SEG=[...document.querySelectorAll('.seg')],SGL=[...document.querySelectorAll('.sgl')];
-const P=.6; // one light per 0.6 s: left red, white, right red, white. The 4.8 s loop is exactly 2 rounds, so it loops seamlessly
-window.renderAt=t=>{const k=Math.floor(t/P+1e-6)%4,a=t-Math.floor(t/P+1e-6)*P,lit=[0,1,2,1][k];
- const I=a<.03?a/.03:Math.exp(-(a-.03)*7);   // quick flash, slow fade (in time with each whoop)
- const on=[0,0,0];on[lit]=I;
+const P=.6; // beep, beep, beep, full strobe: left red, white, right red (one light each), then all three strobe. 2.4 s round, 4.8 s loop = 2 rounds
+window.renderAt=t=>{const k=Math.floor(t/P+1e-6)%4,a=t-Math.floor(t/P+1e-6)*P;
+ const I=k<3?(a<.03?a/.03:Math.exp(-(a-.03)*7)):Math.exp(-(a%.15)*14);   // single: quick flash, slow fade; full: 4 fast strobes
+ const on=k<3?[0,0,0]:[I,I,I];if(k<3)on[k]=I;
  SEG.forEach((r,i)=>{const w=i===1;r.setAttribute('fill',on[i]>.3?(w?'#ffffff':'#ff9080'):(w?'#5c5c5c':'#5a0a08'));SGL[i].style.opacity=on[i]});
  $('sl').style.opacity=on[0];$('sr').style.opacity=on[2];$('sw').style.opacity=on[1];
  const rg=Math.max(on[0],on[2]);
