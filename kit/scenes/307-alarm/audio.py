@@ -92,12 +92,13 @@ def dyelp(d, f0=640, f1=1600, steps=12):
     return y * e * .7
 def thump(g):
     n = int(.3 * SR); tt = np.arange(n) / SR; return np.sin(2 * np.pi * (95 - 35 * tt) * tt) * np.exp(-tt * 10) * g
-x = np.zeros(N)
-for k in range(8):
-    at = k * .6
-    if k % 4 < 3: put(x, at, dyelp(.32)); put(x, at, thump(.6))
-    else: put(x, at, dyelp(.58, 520, 1900, 16) * 1.15 + dyelp(.58, 260, 950, 16) * .5); put(x, at, thump(1.0))
-S['8-datayelp'] = x
+# Strobe sound (Mohammed: the big whoop sounded wrong): 8 = two quick sweeps like the first data yelp, 8b = same beep
+for name, strobe in (('8-datayelp', ((0, .3), (.3, .3))), ('8b-datayelp', ((0, .32),))):
+    x = np.zeros(N)
+    for k in range(8):
+        for o, d in (((0, .32),) if k % 4 < 3 else strobe): put(x, k * .6 + o, dyelp(d))
+        put(x, k * .6, thump(.6))
+    S[name] = x
 
 for name, x in S.items():
     if len(sys.argv) > 1 and name not in sys.argv[1:]: continue
