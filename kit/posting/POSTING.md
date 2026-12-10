@@ -1,6 +1,6 @@
 # Daily Instagram post + results report (set up 9 Dec, Mohammed said yes)
 
-Runs every day at about 7:10 pm Irish time. Instagram only: **Mohammed posts TikTok himself.**
+Runs every day at about 12:10 pm Irish time (lunch break; moved from 7:10 pm on 10 Dec). Instagram only: **Mohammed posts TikTok himself.**
 
 ## Each run
 1. `git pull` the branch `claude/kind-edison-3nz8u7`, open `posting/queue.json`.
