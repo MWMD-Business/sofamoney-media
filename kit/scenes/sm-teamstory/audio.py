@@ -1,4 +1,4 @@
-"""Team story (Instagram Story, 5 s), no voice. -> out/sm-teamstory_audio_raw.wav (48 kHz).
+"""Team story (Instagram Story, 7.5 s), no voice. Ends by flipping over to the 307 BACKEND CREW badge. -> out/sm-teamstory_audio_raw.wav (48 kHz).
 Eddie rattles and swells over a riser, BOOM + cash + a shower of coin tinks, a pop and a rising note for each name,
 a whoosh for the note, a level-up chime for the follow card, and a short beat from the boom to the end.
 Times match T in index.html."""
@@ -8,7 +8,7 @@ from scipy.signal import resample_poly
 HERE = Path(__file__).resolve().parent; KIT = HERE.parents[1]; OUT = KIT / 'out'; SND = str(KIT / 'sounds') + '/'
 sys.path.insert(0, str(KIT / 'tools'))
 from sfx import *
-T = dict(boom=.95, names=[1.2, 1.62, 1.8, 1.98, 2.16], note=2.45, promo=2.95, len=5.0)
+T = dict(boom=.95, names=[1.2, 1.62, 1.8, 1.98, 2.16], note=2.45, promo=2.95, flip=5.0, len=7.5)
 D = T['len']; m = Mix(D); R = np.random.default_rng(5); B = T['boom']
 
 def load(p):
@@ -46,10 +46,15 @@ m.add(T['promo'], load(SND + 'levelup.wav'), .22); m.add(T['promo'] + .3, chime(
 b = .5; mel = [392.0, 523.25, 659.25, 523.25, 587.33, 659.25, 783.99, 659.25]; i = 0
 while True:
     t = B + .25 + i * b / 2
-    if t > D - .25: break
+    if t > T['flip'] - .1: break
     if i % 2 == 0: m.add(t, kick(.9), .42); m.add(t, pluck(98.0, .25), .26)
     if i % 4 == 2: m.add(t, snare(), .14)
     m.add(t + b / 4, hat(), .07, .25); m.add(t, pluck(mel[i % 8], .22), .07, (-.3, .3)[i % 2]); i += 1
+# the flip to the 307 badge: whoosh as the card turns, a heavy hit as the badge lands, then a slow pulse
+F = T['flip']
+m.add(F - .05, load(SND + 'whoosh.wav'), .3); m.add(F + .6, boom(1.4, 42), .8); m.add(F + .6, kick(1.0), .6); m.add(F + .62, hp(noise(.2), 2000) * np.exp(-t_(.2) * 25), .3)
+m.add(F + .75, shimmer(1.2), .14); m.add(F + .8, chime(1.6, 659.25), .12)
+for k in range(1, 4): m.add(F + .6 + k * .5, kick(.8), .3); m.add(F + .6 + k * .5, pluck(98.0, .3), .2)
 out = m.render(fade_out=.35); out = hp(out.T, 25).T
 out = out / np.max(np.abs(out)); out = np.tanh(2.2 * out) / np.tanh(2.2)
 sf.write(str(OUT / 'sm-teamstory_audio_raw.wav'), out * .8, SR); print('ok', D, 's')
