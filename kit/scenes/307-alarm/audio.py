@@ -92,11 +92,27 @@ def dyelp(d, f0=640, f1=1600, steps=12):
     return y * e * .7
 def thump(g):
     n = int(.3 * SR); tt = np.arange(n) / SR; return np.sin(2 * np.pi * (95 - 35 * tt) * tt) * np.exp(-tt * 10) * g
-# Strobe (Mohammed): 4 fast sweeps, one on each of the 4 strobe flashes; the single-light beeps stay as they are
-for name, strobe in (('8-datayelp', [(o, .15) for o in (0, .15, .3, .45)]),):
+def voice(f):
+    """Same tone as the beeps (two detuned squares + digital grit) on any pitch curve."""
+    n = len(f); u = np.arange(n) / n; d = n / SR
+    y = osc(f, 9) + osc(f * 1.007, 9) * .6
+    y = np.tanh(1.6 * (y * .65 + np.repeat(y[::5], 5)[:n] * .35))
+    return y * np.minimum(1, u * d / .005) * np.minimum(1, (1 - u) * d / .02) * .7
+hn = int(.15 * SR); ht = np.arange(hn) / SR
+# Strobe = 4 fast hits, one per flash; the single-light beeps never change.
+#   8 = fast up-sweeps (Mohammed: sounds like a normal police siren). 9a-c = custom replacements.
+hits = {
+    '8-datayelp': dyelp(.15),
+    '9a-zap': dyelp(.15, 1900, 600, 8),                                          # stepped sweep DOWN
+    '9b-chatter': voice(np.repeat(np.random.default_rng(7).choice([700, 950, 1300, 1750, 2300], 12), hn // 12 + 1)[:hn]),  # computer data chatter
+    '9c-buzz': voice(np.full(hn, 1600)) * (.5 + .5 * np.tanh(6 * np.sin(2 * np.pi * 45 * ht))),  # choppy robot buzz
+}
+for name, h in hits.items():
     x = np.zeros(N)
     for k in range(8):
-        for o, d in (((0, .32),) if k % 4 < 3 else strobe): put(x, k * .6 + o, dyelp(d))
+        if k % 4 < 3: put(x, k * .6, dyelp(.32))
+        else:
+            for o in (0, .15, .3, .45): put(x, k * .6 + o, h)
         put(x, k * .6, thump(.6))
     S[name] = x
 
