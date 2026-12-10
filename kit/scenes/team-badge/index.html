@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8"><title>The Crew team badge</title>
+<!doctype html><html><head><meta charset="utf-8"><title>Project 307 team badge</title>
 <style>
 @font-face{font-family:Inter;font-weight:800;src:url(/node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2)}
 @font-face{font-family:Anton;src:url(/node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2)}
@@ -7,7 +7,7 @@ html,body{margin:0;background:#000;overflow:hidden}
 <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
 <script type="module">
 // The team's own badge: deliberately NOT Sofa Money (no gold/green, no €, no Eddie).
-// Chrome shield, black-violet enamel, a crown with 5 violet gems (one per member), "THE CREW" banner, "MEMBERS ONLY", a chrome 307.
+// Chrome shield, black-violet enamel, a crown with 5 violet gems (one per member), "307" banner (the Project 307 team), "MEMBERS ONLY", chrome "TEAM".
 import * as THREE from 'three';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
@@ -73,19 +73,19 @@ const crown=new THREE.Group();crown.position.set(0,.1,.1);badge.add(crown);
  for(const [x,y] of [[-.53,.42],[-.25,.48],[0,.56],[.25,.48],[.53,.42]]){const m=new THREE.Mesh(new THREE.IcosahedronGeometry(.06,0),gem);m.position.set(x,y+.03,.05);m.rotation.set(.4,.6,0);crown.add(m)}
  for(const x of [-.36,-.12,.12,.36]){const m=new THREE.Mesh(new THREE.OctahedronGeometry(.035,0),gem);m.position.set(x,.04,.1);crown.add(m)}}
 
-// "THE CREW" banner across the shield
+// "307" banner across the shield
 {const s=new THREE.Shape(),bw=1.1,bh=.19;s.moveTo(-bw,bh);s.lineTo(bw,bh);s.lineTo(bw-.1,0);s.lineTo(bw,-bh);s.lineTo(-bw,-bh);s.lineTo(-bw+.1,0);s.closePath();
  const m=ext(s,.05,.02,chrome,.12);m.position.y=-.27;
  const bt=tex(cv(2200,380,(g,w,h)=>{const sx=x=>(x+bw)/(2*bw)*w,sy=y=>(bh-y)/(2*bh)*h,ins=.035;
   g.beginPath();g.moveTo(sx(-bw+ins+.04),sy(bh-ins));g.lineTo(sx(bw-ins-.04),sy(bh-ins));g.lineTo(sx(bw-.1-ins+.02),sy(0));g.lineTo(sx(bw-ins-.04),sy(-bh+ins));g.lineTo(sx(-bw+ins+.04),sy(-bh+ins));g.lineTo(sx(-bw+.1+ins-.02),sy(0));g.closePath();
   const lg=g.createLinearGradient(0,0,0,h);lg.addColorStop(0,'#6d35d6');lg.addColorStop(.5,'#3b1590');lg.addColorStop(1,'#1d0a4a');g.fillStyle=lg;g.fill();
-  const tg=g.createLinearGradient(0,h*.2,0,h*.8);tg.addColorStop(0,'#ffffff');tg.addColorStop(.55,'#d9dce4');tg.addColorStop(1,'#9aa0ad');g.fillStyle=tg;g.font='270px Anton';g.textBaseline='middle';
-  g.shadowColor='rgba(0,0,0,.55)';g.shadowOffsetY=10;g.shadowBlur=12;spaced(g,'THE CREW',w/2,h/2+8,34)}));
+  const tg=g.createLinearGradient(0,h*.2,0,h*.8);tg.addColorStop(0,'#ffffff');tg.addColorStop(.55,'#d9dce4');tg.addColorStop(1,'#9aa0ad');g.fillStyle=tg;g.font='320px Anton';g.textBaseline='middle';
+  g.shadowColor='rgba(0,0,0,.55)';g.shadowOffsetY=10;g.shadowBlur=12;spaced(g,'307',w/2,h/2+12,56)}));
  const f=new THREE.Mesh(new THREE.PlaneGeometry(2*bw,2*bh),new THREE.MeshStandardMaterial({map:bt,transparent:true,metalness:.2,roughness:.35}));f.position.set(0,-.27,.215);badge.add(f)}
 
-// big chrome 307 under the banner
+// chrome TEAM under the banner
 {const font=await new FontLoader().loadAsync('/node_modules/three/examples/fonts/helvetiker_bold.typeface.json');
- const g=new TextGeometry('307',{font,size:.24,height:.06,curveSegments:8,bevelEnabled:true,bevelThickness:.02,bevelSize:.012,bevelSegments:3});
+ const g=new TextGeometry('TEAM',{font,size:.2,height:.06,curveSegments:8,bevelEnabled:true,bevelThickness:.02,bevelSize:.012,bevelSegments:3});
  g.computeBoundingBox();const b=g.boundingBox;g.translate(-(b.max.x+b.min.x)/2,-(b.max.y+b.min.y)/2,0);
  const m=new THREE.Mesh(g,chrome);m.position.set(0,-.7,.07);badge.add(m)}
 
