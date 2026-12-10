@@ -92,8 +92,8 @@ def dyelp(d, f0=640, f1=1600, steps=12):
     return y * e * .7
 def thump(g):
     n = int(.3 * SR); tt = np.arange(n) / SR; return np.sin(2 * np.pi * (95 - 35 * tt) * tt) * np.exp(-tt * 10) * g
-# Strobe sound (Mohammed: the big whoop sounded wrong): 8 = two quick sweeps like the first data yelp, 8b = same beep
-for name, strobe in (('8-datayelp', ((0, .3), (.3, .3))), ('8b-datayelp', ((0, .32),))):
+# Strobe (Mohammed): 4 fast sweeps, one on each of the 4 strobe flashes; the single-light beeps stay as they are
+for name, strobe in (('8-datayelp', [(o, .15) for o in (0, .15, .3, .45)]),):
     x = np.zeros(N)
     for k in range(8):
         for o, d in (((0, .32),) if k % 4 < 3 else strobe): put(x, k * .6 + o, dyelp(d))
