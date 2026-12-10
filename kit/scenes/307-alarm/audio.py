@@ -1,0 +1,59 @@
+"""307 Backend Crew alarm samples (4.8 s each, loop with the wallpaper video). All synthesised.
+-> out/307-alarm_<n>_raw.wav (48 kHz stereo). Run: python scenes/307-alarm/audio.py"""
+import sys, numpy as np, soundfile as sf
+from pathlib import Path
+from scipy.signal import fftconvolve
+HERE = Path(__file__).resolve().parent; KIT = HERE.parents[1]; OUT = KIT / 'out'; OUT.mkdir(exist_ok=True)
+sys.path.insert(0, str(KIT / 'tools'))
+from sfx import SR, lp, hp, noise
+
+D = 4.8; N = int(round(D * SR)); t = np.arange(N) / SR
+
+def osc(f, odd=7, saw=False):
+    """Band-limited-ish square (odd harmonics) or saw from a frequency curve."""
+    ph = 2 * np.pi * np.cumsum(f) / SR; x = np.zeros(len(f))
+    for k in (range(1, odd + 1) if saw else range(1, odd + 1, 2)):
+        x += np.sin(k * ph) / k * (f * k < 16000)
+    return x
+def gate(x, a=.004):
+    n = int(a * SR); x[:n] *= np.linspace(0, 1, n); x[-n:] *= np.linspace(1, 0, n); return x
+def room(x, d=.5, wet=.22):
+    ir = noise(d) * np.exp(-np.arange(int(d * SR)) / SR * 9); ir /= np.abs(ir).sum() / 8
+    return x + fftconvolve(x, ir)[:len(x)] * wet
+def beep(f, d):
+    tt = np.arange(int(round(d * SR))) / SR; return gate(osc(np.full(len(tt), f), 9) * .6)
+def put(buf, at, x, g=1.0):
+    i = int(round(at * SR)); e = min(len(buf), i + len(x)); buf[i:e] += x[:e - i] * g
+
+S = {}
+# 1 WAIL: the classic slow police siren, two full rises per loop
+S['1-wail'] = osc(700 + 650 * (.5 - .5 * np.cos(2 * np.pi * t / 2.4)), 9)
+# 2 YELP: fast up-sweeps, 4 per second
+S['2-yelp'] = osc(650 + 900 * ((t * 4) % 1) ** .55, 9)
+# 3 HI-LO: two-tone nee-naw, in time with the light pattern (0.3 s per note)
+S['3-hilo'] = osc(np.where((t / .3) % 2 < 1, 960, 760), 7, saw=True) * .8
+# 4 RAID: hyper-fast warble with two air-horn blasts
+x = osc(800 + 450 * (.5 + .5 * np.sin(2 * np.pi * 11 * t)), 7) * .7
+horn = np.zeros(N)
+for at in (0, 2.4):
+    d = .7; n = int(d * SR); tt = np.arange(n) / SR
+    h = osc(np.full(n, 233.08), 15, True) + osc(np.full(n, 293.66), 15, True) * .8 + osc(np.full(n, 349.23), 15, True) * .6
+    put(horn, at, gate(lp(h, 3200), .01) * np.minimum(1, tt / .02) * .55)
+    put(x, at, -x[int(at * SR):int(at * SR) + n] * .7)       # duck the warble under the horn
+S['4-raid'] = x + horn
+# 5 CODE 307: three beeps, a gap for the zero, seven fast beeps; twice per loop, over a low pulse
+x = np.zeros(N)
+for start in (0, 2.4):
+    at = start
+    for _ in range(3): put(x, at, beep(1480, .13)); at += .2
+    at += .42
+    for _ in range(7): put(x, at, beep(1760, .07), .9); at += .11
+    for k in range(4):
+        n = int(.25 * SR); tt = np.arange(n) / SR
+        put(x, start + k * .6, np.sin(2 * np.pi * (110 - 40 * tt) * tt) * np.exp(-tt * 9) * .8)
+S['5-code307'] = x
+
+for name, x in S.items():
+    x = hp(lp(room(x), 9000), 120); x = np.tanh(1.6 * x / np.max(np.abs(x))) / np.tanh(1.6)
+    st = np.stack([x, x], 1) * .8
+    sf.write(str(OUT / f'307-alarm_{name}_raw.wav'), st, SR); print('ok', name)
