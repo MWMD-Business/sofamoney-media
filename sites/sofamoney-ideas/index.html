@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sofa Money Ideas</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=Space+Grotesk:wght@700&display=swap">
+<style>
+/* VOICE work, a private team tool
+   IDEA a shared pinboard: one column per teammate, newest idea on top
+   PICTURE the five columns themselves, full width
+   COLOUR Sofa Money forest #0d1a14, panels #15281f, gold #f2c14e, light ink #eef3ec
+   TYPE Space Grotesk 700 + Inter
+   LAYOUT laptop: header, then 5 equal columns; phone: name chips, then one column */
+:root{color-scheme:dark;--bg:#0d1a14;--deep:#070e0a;--panel:#15281f;--panel2:#1c3328;--line:#24402f;--gold:#f2c14e;--ink:#eef3ec;--soft:#9db5a6;--red:#ff9a8f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;min-height:100svh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:18px;border-bottom:1px solid var(--line);background:var(--deep)}
+.brand{font:700 24px/1 "Space Grotesk",Inter,sans-serif;color:var(--gold);letter-spacing:-.02em}
+.brand small{display:block;font:500 13px/1.4 Inter,sans-serif;color:var(--soft);letter-spacing:0;margin-top:4px}
+.me{margin-left:auto;display:flex;align-items:center;gap:10px}
+.me img{width:32px;height:32px;border-radius:50%}
+.btn{border:0;border-radius:10px;padding:10px 16px;font-weight:700;background:linear-gradient(#ffd978,#e3ae3b);color:#1a1405;min-height:44px}
+.btn:hover{filter:brightness(1.06)}
+.btn:disabled{opacity:.5;cursor:default}
+.ghost{background:none;border:1px solid var(--line);color:var(--soft);border-radius:10px;padding:8px 12px;min-height:40px}
+.ghost:hover{border-color:var(--gold);color:var(--ink)}
+.center{min-height:calc(100svh - 80px);display:grid;place-items:center;padding-block:40px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:32px;max-width:420px;width:100%;text-align:center}
+.card h1{font:700 34px/1.05 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 10px}
+.card p{color:var(--soft);margin:0 0 22px}
+.gbtn{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#1f1f1f;border:0;border-radius:10px;padding:12px 20px;font-weight:700;min-height:48px}
+.gbtn svg{width:20px;height:20px}
+.err{color:var(--red);margin-top:16px;min-height:1.5em}
+.chips{display:none;gap:8px;flex-wrap:wrap;padding-block:14px 0}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;font-weight:700;min-height:40px}
+.chip[aria-pressed=true]{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;padding-block:18px 40px;align-items:start}
+.col{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.col.mine{border-color:var(--gold)}
+.colhead{display:flex;align-items:baseline;gap:8px}
+.colhead h2{font:700 22px/1.1 "Space Grotesk",Inter,sans-serif;margin:0;letter-spacing:-.02em}
+.colhead .n{color:var(--soft);font-size:13px}
+.colhead .you{margin-left:auto;font-size:12px;font-weight:800;color:#1a1405;background:var(--gold);border-radius:6px;padding:2px 8px}
+form{display:grid;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}
+label{font-size:13px;font-weight:700;color:var(--soft)}
+input,textarea,select{width:100%;background:var(--deep);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:16px}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-offset:0;border-color:transparent}
+textarea{resize:vertical;min-height:84px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row select{flex:1 1 120px;width:auto}
+.idea{background:var(--deep);border:1px solid var(--line);border-radius:12px;padding:12px}
+.idea h3{margin:6px 0 4px;font-size:16px;line-height:1.3;overflow-wrap:anywhere}
+.idea p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:#d7e4da}
+.meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--soft)}
+.tag{border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700}
+.acts{display:flex;gap:6px;margin-top:10px}
+.acts button{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;color:var(--soft);min-height:34px}
+.acts button:hover{color:var(--ink);border-color:var(--soft)}
+.acts .sure{border-color:var(--red);color:var(--red)}
+.empty{color:var(--soft);font-size:14px;text-align:center;padding:18px 6px;border:1px dashed var(--line);border-radius:12px}
+.note{color:var(--soft);font-size:13px;padding-block:12px 0}
+@media(max-width:1000px){.chips{display:flex}.board{grid-template-columns:minmax(0,1fr)}.col:not(.show){display:none}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="brand">Sofa Money<small>Team idea board</small></div>
+  <div class="me" id="me" hidden><img id="meImg" alt=""><span id="meName"></span><button class="ghost" id="out">Sign out</button></div>
+</header>
+
+<main id="signin" class="wrap center" hidden>
+  <div class="card">
+    <h1>Ideas for Sofa Money</h1>
+    <p>Sign in with your school Google account to see the team's ideas and add your own.</p>
+    <button class="gbtn" id="in"><svg viewBox="0 0 48 48"><path fill="#ea4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.8 6C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285f4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#fbbc05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.8-6z"/><path fill="#34a853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.4 0-11.7-4.1-13.6-9.8l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>Sign in with Google</button>
+    <div class="err" id="err" role="alert"></div>
+  </div>
+</main>
+
+<main id="app" class="wrap" hidden>
+  <div class="chips" id="chips" role="group" aria-label="Show a side"></div>
+  <p class="note" id="note" role="status" hidden></p>
+  <div class="board" id="board"></div>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, connectAuthEmulator } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, query, orderBy, onSnapshot, addDoc, updateDoc, deleteDoc, doc, serverTimestamp, connectFirestoreEmulator } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// From Firebase console > Project settings > Your apps (this config is public by design; firestore.rules does the locking)
+const firebaseConfig = {
+  apiKey: "PASTE_API_KEY",
+  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
+  projectId: "PASTE_PROJECT_ID",
+  appId: "PASTE_APP_ID"
+};
+
+const SIDES = [["mohammed","Mohammed"],["billy","Billy"],["nathan","Nathan"],["lee","Lee"],["umer","Umer"]];
+const TAGS = {Video:"Video idea",App:"App feature",Marketing:"Marketing",Other:"Other"};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const show = (id, on) => { $(id).hidden = !on; };
+
+if (firebaseConfig.apiKey.startsWith("PASTE")) {
+  show("signin", true); $("in").disabled = true;
+  $("err").textContent = "Setup isn't finished yet: the Firebase settings still need adding.";
+  throw new Error("firebaseConfig not set");
+}
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app), db = getFirestore(app);
+if (location.hostname === "localhost") { // local testing only, against the Firebase emulators
+  connectAuthEmulator(auth, "http://localhost:9099", { disableWarnings: true });
+  connectFirestoreEmulator(db, "localhost", 8080);
+}
+
+const BLANK = { title: "", body: "", tag: "Video" };
+let ideas = [], mySide = null, view = null, editing = null, confirmDel = null, unsub = null, draft = { ...BLANK };
+
+// School emails look like 24<surname><firstname>@stpatscs.com. This only picks which column is yours;
+// the real allow-list is in firestore.rules, which refuses everyone else.
+function sideOf(email) {
+  const [local, domain] = (email || "").toLowerCase().split("@");
+  if (domain !== "stpatscs.com") return null;
+  const s = SIDES.find(([k]) => local.endsWith(k));
+  return s ? s[0] : null;
+}
+
+$("in").onclick = async () => {
+  $("err").textContent = "";
+  const p = new GoogleAuthProvider();
+  p.setCustomParameters({ hd: "stpatscs.com", prompt: "select_account" });
+  try { await signInWithPopup(auth, p); }
+  catch (e) { if (e.code !== "auth/popup-closed-by-user") $("err").textContent = "Sign-in didn't work: " + (e.code || e.message); }
+};
+$("out").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, user => {
+  if (unsub) { unsub(); unsub = null; }
+  ideas = [];
+  show("me", !!user); show("signin", !user); show("app", false);
+  if (!user) return;
+  $("meName").textContent = user.displayName || user.email;
+  $("meImg").src = user.photoURL || ""; $("meImg").hidden = !user.photoURL;
+  mySide = sideOf(user.email);
+  if (!mySide) return refuse(user.email);
+  view = view || mySide;
+  show("signin", false); show("app", true);
+  render();
+  unsub = onSnapshot(query(collection(db, "ideas"), orderBy("createdAt", "desc")), snap => {
+    ideas = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) }));
+    render();
+  }, e => e.code === "permission-denied" ? refuse(user.email) : note("Couldn't load ideas: " + e.code));
+});
+
+function refuse(email) {
+  show("app", false); show("signin", true);
+  $("err").textContent = email + " isn't on the Sofa Money team. Sign out and use your school account.";
+}
+function note(t) { $("note").textContent = t; show("note", true); }
+
+const when = ts => ts ? ts.toDate().toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+
+function form() {
+  const e = editing, d = draft;
+  return `<form id="f" autocomplete="off">
+    <label for="ft">${e ? "Edit your idea" : "New idea"}</label>
+    <input id="ft" maxlength="120" required placeholder="Short title" value="${esc(d.title)}">
+    <textarea id="fb" maxlength="4000" placeholder="Explain it (optional)">${esc(d.body)}</textarea>
+    <div class="row"><select id="fg" aria-label="Type">${Object.entries(TAGS).map(([k, v]) => `<option value="${k}"${d.tag === k ? " selected" : ""}>${v}</option>`).join("")}</select>
+    <button class="btn" id="fs">${e ? "Save" : "Add idea"}</button>${e ? `<button type="button" class="ghost" id="fc">Cancel</button>` : ""}</div>
+  </form>`;
+}
+
+function card(i, side) {
+  const own = i.side === mySide, canDel = own || mySide === "mohammed";
+  const edited = i.updatedAt && i.createdAt && i.updatedAt.toMillis() - i.createdAt.toMillis() > 1000;
+  return `<article class="idea">
+    <div class="meta"><span class="tag">${esc(TAGS[i.tag] || "Other")}</span><span>${esc(when(i.createdAt))}${edited ? " · edited" : ""}</span></div>
+    <h3>${esc(i.title)}</h3>${i.body ? `<p>${esc(i.body)}</p>` : ""}
+    ${canDel ? `<div class="acts">${own ? `<button data-edit="${esc(i.id)}">Edit</button>` : ""}<button data-del="${esc(i.id)}" class="${confirmDel === i.id ? "sure" : ""}">${confirmDel === i.id ? "Sure? Delete" : own ? "Delete" : "Remove"}</button></div>` : ""}
+  </article>`;
+}
+
+function render() {
+  const a = document.activeElement, keep = a && ["ft", "fb", "fg"].includes(a.id) ? [a.id, a.selectionStart, a.selectionEnd] : null;
+  const by = Object.fromEntries(SIDES.map(([k]) => [k, []]));
+  ideas.forEach(i => by[i.side] && by[i.side].push(i));
+  $("chips").innerHTML = SIDES.map(([k, n]) => `<button class="chip" data-view="${k}" aria-pressed="${k === view}">${n}${k === mySide ? " (you)" : ""} · ${by[k].length}</button>`).join("");
+  $("board").innerHTML = SIDES.map(([k, n]) => `<section class="col${k === mySide ? " mine" : ""}${k === view ? " show" : ""}">
+    <div class="colhead"><h2>${n}</h2><span class="n">${by[k].length} idea${by[k].length === 1 ? "" : "s"}</span>${k === mySide ? `<span class="you">You</span>` : ""}</div>
+    ${k === mySide ? form(k) : ""}
+    ${by[k].length ? by[k].map(i => card(i, k)).join("") : `<div class="empty">${k === mySide ? "Your ideas will show here." : "No ideas yet."}</div>`}
+  </section>`).join("");
+  const f = $("f");
+  if (!f) return;
+  f.onsubmit = save;
+  f.oninput = () => { draft = { title: $("ft").value, body: $("fb").value, tag: $("fg").value }; };
+  if ($("fc")) $("fc").onclick = () => { editing = null; draft = { ...BLANK }; render(); };
+  if (keep) { const el = $(keep[0]); el.focus(); if (keep[1] != null) try { el.setSelectionRange(keep[1], keep[2]); } catch {} }
+}
+
+$("chips").onclick = e => { const b = e.target.closest("[data-view]"); if (b) { view = b.dataset.view; render(); } };
+$("board").onclick = async e => {
+  const ed = e.target.closest("[data-edit]"), dl = e.target.closest("[data-del]");
+  if (ed) {
+    const i = ideas.find(x => x.id === ed.dataset.edit);
+    editing = i.id; draft = { title: i.title, body: i.body, tag: i.tag }; confirmDel = null; view = mySide; render(); $("ft").focus();
+  }
+  if (dl) {
+    const id = dl.dataset.del;
+    if (confirmDel !== id) { confirmDel = id; return render(); }
+    confirmDel = null;
+    try { await deleteDoc(doc(db, "ideas", id)); } catch (err) { note("Couldn't delete: " + err.code); render(); }
+  }
+};
+
+async function save(e) {
+  e.preventDefault();
+  const title = $("ft").value.trim(), body = $("fb").value.trim(), tag = $("fg").value;
+  if (!title) return $("ft").focus();
+  const was = { editing, draft };
+  editing = null; draft = { ...BLANK }; show("note", false); render(); // clear straight away so the next idea can be typed
+  try {
+    if (was.editing) await updateDoc(doc(db, "ideas", was.editing), { side: mySide, title, body, tag, updatedAt: serverTimestamp() });
+    else await addDoc(collection(db, "ideas"), { side: mySide, title, body, tag, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+  } catch (err) { ({ editing, draft } = was); render(); note("Couldn't save: " + err.code); }
+}
+</script>
+</body>
+</html>
