@@ -11,18 +11,20 @@
 /* VOICE work, a private team tool
    IDEA a shared pinboard: one column per teammate, newest idea on top
    PICTURE the five columns themselves, full width
-   COLOUR Sofa Money forest #0d1a14, panels #15281f, gold #f2c14e, light ink #eef3ec
+   COLOUR near-black #050706, green glow #1ed17a, gold #f2c14e, light ink #eef3ec
    TYPE Space Grotesk 700 + Inter
    LAYOUT laptop: header, then 5 equal columns; phone: name chips, then one column */
-:root{color-scheme:dark;--bg:#0d1a14;--deep:#070e0a;--panel:#15281f;--panel2:#1c3328;--line:#24402f;--gold:#f2c14e;--ink:#eef3ec;--soft:#9db5a6;--red:#ff9a8f}
+:root{color-scheme:dark;--bg:#050706;--deep:#030504;--panel:#0a100c;--panel2:#0e1711;--line:#1a2a20;--green:#1ed17a;--gold:#f2c14e;--ink:#eef3ec;--soft:#9db5a6;--red:#ff9a8f}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 [hidden]{display:none!important}
-body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;min-height:100svh}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;min-height:100vh;min-height:100svh;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(90% 45% at 50% -8%,rgba(30,209,122,.2),transparent 70%),radial-gradient(60% 40% at 100% 105%,rgba(242,193,78,.1),transparent 70%)}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 .wrap{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
-header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:18px;border-bottom:1px solid var(--line);background:var(--deep)}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:18px;border-bottom:1px solid transparent;border-image:linear-gradient(90deg,transparent,var(--green),var(--gold),transparent) 1;background:rgba(0,0,0,.55)}
 .brand{font:700 24px/1 "Space Grotesk",Inter,sans-serif;color:var(--gold);letter-spacing:-.02em}
 .brand small{display:block;font:500 13px/1.4 Inter,sans-serif;color:var(--soft);letter-spacing:0;margin-top:4px}
 .me{margin-left:auto;display:flex;align-items:center;gap:10px}
@@ -30,21 +32,26 @@ header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:18p
 .btn{border:0;border-radius:10px;padding:10px 16px;font-weight:700;background:linear-gradient(#ffd978,#e3ae3b);color:#1a1405;min-height:44px}
 .btn:hover{filter:brightness(1.06)}
 .btn:disabled{opacity:.5;cursor:default}
-.ghost{background:none;border:1px solid var(--line);color:var(--soft);border-radius:10px;padding:8px 12px;min-height:40px}
+.ghost{background:none;border:1px solid var(--line);color:var(--soft);border-radius:10px;padding:8px 12px;min-height:44px}
+a.ghost{display:inline-flex;align-items:center;text-decoration:none}
 .ghost:hover{border-color:var(--gold);color:var(--ink)}
-.center{min-height:calc(100svh - 80px);display:grid;place-items:center;padding-block:40px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:32px;max-width:420px;width:100%;text-align:center}
+.center{min-height:calc(100vh - 80px);min-height:calc(100svh - 80px);display:grid;place-items:center;padding-block:40px}
+.card{background:linear-gradient(180deg,#0d1611,#070b09);box-shadow:0 0 80px rgba(30,209,122,.12);border:1px solid var(--line);border-radius:18px;padding:32px;max-width:420px;width:100%;text-align:center}
 .card h1{font:700 34px/1.05 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 10px}
 .card p{color:var(--soft);margin:0 0 22px}
 .gbtn{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#1f1f1f;border:0;border-radius:10px;padding:12px 20px;font-weight:700;min-height:48px}
 .gbtn svg{width:20px;height:20px}
 .err{color:var(--red);margin-top:16px;min-height:1.5em}
+.inapp{background:rgba(242,193,78,.1);border:1px solid var(--gold);border-radius:12px;padding:14px;margin:0 0 18px;text-align:left;font-size:14px}
+.inapp b{color:var(--gold)}
+.inapp .row{margin-top:10px}
+.inapp .ghost{border-color:var(--gold);color:var(--gold)}
 .chips{display:none;gap:8px;flex-wrap:wrap;padding-block:14px 0}
-.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;font-weight:700;min-height:40px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;font-weight:700;min-height:44px}
 .chip[aria-pressed=true]{background:var(--gold);color:#1a1405;border-color:var(--gold)}
-.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;padding-block:18px 40px;align-items:start}
-.col{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px}
-.col.mine{border-color:var(--gold)}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;padding-block:18px calc(40px + env(safe-area-inset-bottom,0px));align-items:start}
+.col{background:linear-gradient(180deg,#0c140f,#070a08);border-top:2px solid rgba(30,209,122,.55);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.col.mine{border-color:var(--gold);border-top-color:var(--gold);box-shadow:0 0 40px rgba(242,193,78,.12)}
 .colhead{display:flex;align-items:baseline;gap:8px}
 .colhead h2{font:700 22px/1.1 "Space Grotesk",Inter,sans-serif;margin:0;letter-spacing:-.02em}
 .colhead .n{color:var(--soft);font-size:13px}
@@ -60,9 +67,9 @@ textarea{resize:vertical;min-height:84px}
 .idea h3{margin:6px 0 4px;font-size:16px;line-height:1.3;overflow-wrap:anywhere}
 .idea p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:#d7e4da}
 .meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--soft)}
-.tag{border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700}
+.tag{border:1px solid rgba(30,209,122,.6);color:var(--green);background:rgba(30,209,122,.08);border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700}
 .acts{display:flex;gap:6px;margin-top:10px}
-.acts button{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;color:var(--soft);min-height:34px}
+.acts button{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:14px;color:var(--soft);min-height:44px}
 .acts button:hover{color:var(--ink);border-color:var(--soft)}
 .acts .sure{border-color:var(--red);color:var(--red)}
 .empty{color:var(--soft);font-size:14px;text-align:center;padding:18px 6px;border:1px dashed var(--line);border-radius:12px}
@@ -79,6 +86,8 @@ textarea{resize:vertical;min-height:84px}
 <main id="signin" class="wrap center" hidden>
   <div class="card">
     <h1>Ideas for Sofa Money</h1>
+    <div class="inapp" id="inapp" hidden><b>Open this in your browser first.</b> Google won't let you sign in inside Snapchat, Instagram or TikTok. Tap the app's menu (⋯ or ⋮) and pick "Open in browser", or copy the link into Safari or Chrome.
+      <div class="row"><button class="ghost" id="copy">Copy link</button><a class="ghost" id="chrome" hidden>Open in Chrome</a></div></div>
     <p>Sign in with your school Google account to see the team's ideas and add your own.</p>
     <button class="gbtn" id="in"><svg viewBox="0 0 48 48"><path fill="#ea4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.8 6C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285f4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#fbbc05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.8-6z"/><path fill="#34a853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.4 0-11.7-4.1-13.6-9.8l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>Sign in with Google</button>
     <div class="err" id="err" role="alert"></div>
@@ -110,6 +119,23 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const show = (id, on) => { $(id).hidden = !on; };
 
+// Google blocks sign-in inside apps' built-in browsers (Snapchat, Instagram, TikTok, Facebook, Android web views)
+const UA = navigator.userAgent;
+if (/Snapchat|Instagram|FBAN|FBAV|FB_IAB|musical_ly|Bytedance|TikTok|; wv\)/i.test(UA)) {
+  show("inapp", true);
+  $("copy").onclick = async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Copied!"; }
+    catch { prompt("Copy this link:", location.href); }
+  };
+  if (/Android/i.test(UA)) { $("chrome").href = `intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end`; show("chrome", true); }
+}
+const SIGNIN_ERR = {
+  "auth/popup-blocked": "Your browser blocked the Google window. Allow pop-ups for this site, then tap the button again.",
+  "auth/network-request-failed": "No internet connection. Check it and try again.",
+  "auth/unauthorized-domain": "This web address isn't approved in Firebase yet (setup step 6).",
+  "auth/operation-not-supported-in-this-environment": "This browser can't sign in. Open the link in Safari or Chrome."
+};
+
 if (firebaseConfig.apiKey.startsWith("PASTE")) {
   show("signin", true); $("in").disabled = true;
   $("err").textContent = "Setup isn't finished yet: the Firebase settings still need adding.";
@@ -139,7 +165,7 @@ $("in").onclick = async () => {
   const p = new GoogleAuthProvider();
   p.setCustomParameters({ hd: "stpatscs.com", prompt: "select_account" });
   try { await signInWithPopup(auth, p); }
-  catch (e) { if (e.code !== "auth/popup-closed-by-user") $("err").textContent = "Sign-in didn't work: " + (e.code || e.message); }
+  catch (e) { if (!["auth/popup-closed-by-user", "auth/cancelled-popup-request"].includes(e.code)) $("err").textContent = SIGNIN_ERR[e.code] || "Sign-in didn't work: " + (e.code || e.message); }
 };
 $("out").onclick = () => signOut(auth);
 
