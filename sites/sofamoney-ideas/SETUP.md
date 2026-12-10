@@ -17,7 +17,7 @@ Only you can make it, because it goes on your Google account.
    Send Claude the 4 lines: `apiKey`, `authDomain`, `projectId`, `appId`.
    (These aren't secret. Every Firebase website shows them. The rules from step 5 do the locking.)
 7. After Claude puts the site online: **Authentication > Settings > Authorized domains > Add domain**, and add
-   the website's address (for example `sofamoney-ideas.netlify.app`).
+   the website's address: `sofamoneyideas.netlify.app`.
 
 ## Who can get in
 Mohammed, Billy, Nathan, Lee and Umer, each with their `@stpatscs.com` Google account. To add or remove someone,
