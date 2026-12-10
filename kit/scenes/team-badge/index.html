@@ -1,0 +1,103 @@
+<!doctype html><html><head><meta charset="utf-8"><title>The Crew team badge</title>
+<style>
+@font-face{font-family:Inter;font-weight:800;src:url(/node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2)}
+@font-face{font-family:Anton;src:url(/node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2)}
+html,body{margin:0;background:#000;overflow:hidden}
+</style></head><body>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// The team's own badge: deliberately NOT Sofa Money (no gold/green, no €, no Eddie).
+// Chrome shield, black-violet enamel, a crown with 5 violet gems (one per member), "THE CREW" banner, "MEMBERS ONLY", a chrome 307.
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {FontLoader} from 'three/addons/loaders/FontLoader.js';
+import {TextGeometry} from 'three/addons/geometries/TextGeometry.js';
+await Promise.all(['800 40px Inter','40px Anton'].map(f=>document.fonts.load(f)));
+const W=innerWidth,H=innerHeight;
+function cv(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);return c}
+function tex(c){const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+const spaced=(g,txt,x,y,sp)=>{const ch=[...txt],ws=ch.map(c=>g.measureText(c).width),tot=ws.reduce((a,b)=>a+b,0)+sp*(ch.length-1);let cx=x-tot/2;g.textAlign='left';ch.forEach((c,i)=>{g.fillText(c,cx,y);cx+=ws[i]+sp})};
+
+const renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(W,H);renderer.setPixelRatio(1);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
+document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+scene.background=tex(cv(1024,1024,(g,w)=>{const r=g.createRadialGradient(512,470,0,512,512,720);r.addColorStop(0,'#2a1650');r.addColorStop(.45,'#120a24');r.addColorStop(1,'#030206');g.fillStyle=r;g.fillRect(0,0,w,w)}));
+const camera=new THREE.PerspectiveCamera(26,W/H,.1,60);camera.position.set(0,0,6.4);camera.lookAt(0,-.02,0);
+
+// reflections: white softboxes + violet strips so the chrome reads as chrome
+const pm=new THREE.PMREMGenerator(renderer);
+scene.environment=pm.fromScene((()=>{const es=new THREE.Scene();es.background=new THREE.Color(0x030206);
+ const panel=(w,h,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m)};
+ panel(3,2,new THREE.Color(8,8,8.5),-2.2,2.6,2.6);panel(2.4,1.2,new THREE.Color(3,3,3.2),2.4,.8,2.2);panel(4,.5,new THREE.Color(2.5,2.5,2.6),0,-2.8,1.6);
+ panel(7,2.6,new THREE.Color(1.05,1.05,1.15),0,1.7,5);panel(7,2.2,new THREE.Color(.22,.1,.5),0,-1.6,5);panel(.5,4,new THREE.Color(1.6,.5,4),-3,0,-.3);panel(.5,4,new THREE.Color(1.2,.4,3.4),3,0,-.3);return es})(),.02).texture;
+const key=new THREE.SpotLight(0xffffff,50,0,.5,.7,2);key.position.set(-2.4,3,5);scene.add(key);
+const v1=new THREE.PointLight(0x9b5cff,14,8,2);v1.position.set(-1.8,1.4,1);scene.add(v1);
+const v2=new THREE.PointLight(0x7c3aed,12,8,2);v2.position.set(1.9,-1.3,1);scene.add(v2);
+scene.add(new THREE.AmbientLight(0x1a1030,.5));
+const glowT=tex(cv(256,256,(g,w)=>{const r=g.createRadialGradient(128,128,0,128,128,128);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.3,'rgba(255,255,255,.35)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,w,w)}));
+{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowT,color:0x7c3aed,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));s.scale.set(4.6,4.6,1);s.position.set(0,.1,-1.5);scene.add(s)}
+
+const chrome=new THREE.MeshStandardMaterial({color:0xdfe3ea,metalness:1,roughness:.14});
+const darkChrome=new THREE.MeshStandardMaterial({color:0x9aa0ad,metalness:1,roughness:.25});
+const badge=new THREE.Group();badge.rotation.set(.12,-.2,0);badge.position.y=-.02;scene.add(badge);
+
+// shield outline (x -1..1, y -1.2..1.1)
+const shieldPts=s=>{const p=new THREE.Shape();p.moveTo(-1*s,1.1*s);p.quadraticCurveTo(0,.98*s,1*s,1.1*s);p.lineTo(1*s,.25*s);p.quadraticCurveTo(1*s,-.7*s,0,-1.2*s);p.quadraticCurveTo(-1*s,-.7*s,-1*s,.25*s);p.closePath();return p};
+const ext=(shape,depth,bev,mat,z=0)=>{const g=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:6,curveSegments:48});const m=new THREE.Mesh(g,mat);m.position.z=z;badge.add(m);return m};
+ext(shieldPts(1),.14,.05,chrome,-.14);
+// enamel face with a sunburst, silver lettering
+const FS=.9;const face=new THREE.ShapeGeometry(shieldPts(FS),48);face.computeBoundingBox();
+const bb=face.boundingBox,fw=bb.max.x-bb.min.x,fh=bb.max.y-bb.min.y;
+{const uv=face.attributes.uv,pos=face.attributes.position;for(let i=0;i<pos.count;i++)uv.setXY(i,(pos.getX(i)-bb.min.x)/fw,(pos.getY(i)-bb.min.y)/fh)}
+const CW=1600,CH=Math.round(CW*fh/fw),px=x=>(x-bb.min.x)/fw*CW,py=y=>(bb.max.y-y)/fh*CH;
+const enamel=tex(cv(CW,CH,(g,w,h)=>{const r=g.createRadialGradient(px(0),py(.35),0,px(0),py(.2),CH*.8);r.addColorStop(0,'#2b1752');r.addColorStop(.55,'#120a22');r.addColorStop(1,'#07040d');g.fillStyle=r;g.fillRect(0,0,w,h);
+ g.save();g.translate(px(0),py(.35));for(let i=0;i<144;i++){g.rotate(Math.PI*2/144);g.fillStyle=i%2?'rgba(167,124,255,.07)':'rgba(0,0,0,.18)';g.beginPath();g.moveTo(0,0);g.lineTo(CW,-14);g.lineTo(CW,14);g.fill()}g.restore();
+ g.fillStyle='#d9dce4';g.font='800 64px Inter';g.textBaseline='middle';spaced(g,'MEMBERS ONLY',px(0),py(.84),22);
+ g.fillStyle='#a77cff';g.font='800 40px Inter';spaced(g,'EST. 2026',px(0),py(-.92),14)}));
+{const m=new THREE.Mesh(face,new THREE.MeshPhysicalMaterial({map:enamel,metalness:.1,roughness:.3,clearcoat:.45,clearcoatRoughness:.1}));m.position.z=.06;badge.add(m)}
+// thin chrome inner trim
+{const s=shieldPts(.935);s.holes.push(shieldPts(.905));ext(s,.02,.008,darkChrome,.045)}
+
+// crown with 5 violet gems
+const crown=new THREE.Group();crown.position.set(0,.1,.1);badge.add(crown);
+{const s=new THREE.Shape(),P=[[-.5,0],[.5,0],[.53,.42],[.36,.22],[.25,.48],[.12,.25],[0,.56],[-.12,.25],[-.25,.48],[-.36,.22],[-.53,.42]];
+ s.moveTo(...P[0]);P.slice(1).forEach(p=>s.lineTo(...p));s.closePath();
+ const g=new THREE.ExtrudeGeometry(s,{depth:.05,bevelEnabled:true,bevelThickness:.025,bevelSize:.02,bevelSegments:4});crown.add(new THREE.Mesh(g,chrome));
+ const band=new THREE.Mesh(new THREE.BoxGeometry(1.12,.12,.12),darkChrome);band.position.set(0,.04,.03);crown.add(band);
+ const gem=new THREE.MeshPhysicalMaterial({color:0x8b45ff,metalness:0,roughness:.05,clearcoat:1,emissive:0x5b21b6,emissiveIntensity:.6,flatShading:true});
+ for(const [x,y] of [[-.53,.42],[-.25,.48],[0,.56],[.25,.48],[.53,.42]]){const m=new THREE.Mesh(new THREE.IcosahedronGeometry(.06,0),gem);m.position.set(x,y+.03,.05);m.rotation.set(.4,.6,0);crown.add(m)}
+ for(const x of [-.36,-.12,.12,.36]){const m=new THREE.Mesh(new THREE.OctahedronGeometry(.035,0),gem);m.position.set(x,.04,.1);crown.add(m)}}
+
+// "THE CREW" banner across the shield
+{const s=new THREE.Shape(),bw=1.1,bh=.19;s.moveTo(-bw,bh);s.lineTo(bw,bh);s.lineTo(bw-.1,0);s.lineTo(bw,-bh);s.lineTo(-bw,-bh);s.lineTo(-bw+.1,0);s.closePath();
+ const m=ext(s,.05,.02,chrome,.12);m.position.y=-.27;
+ const bt=tex(cv(2200,380,(g,w,h)=>{const sx=x=>(x+bw)/(2*bw)*w,sy=y=>(bh-y)/(2*bh)*h,ins=.035;
+  g.beginPath();g.moveTo(sx(-bw+ins+.04),sy(bh-ins));g.lineTo(sx(bw-ins-.04),sy(bh-ins));g.lineTo(sx(bw-.1-ins+.02),sy(0));g.lineTo(sx(bw-ins-.04),sy(-bh+ins));g.lineTo(sx(-bw+ins+.04),sy(-bh+ins));g.lineTo(sx(-bw+.1+ins-.02),sy(0));g.closePath();
+  const lg=g.createLinearGradient(0,0,0,h);lg.addColorStop(0,'#6d35d6');lg.addColorStop(.5,'#3b1590');lg.addColorStop(1,'#1d0a4a');g.fillStyle=lg;g.fill();
+  const tg=g.createLinearGradient(0,h*.2,0,h*.8);tg.addColorStop(0,'#ffffff');tg.addColorStop(.55,'#d9dce4');tg.addColorStop(1,'#9aa0ad');g.fillStyle=tg;g.font='270px Anton';g.textBaseline='middle';
+  g.shadowColor='rgba(0,0,0,.55)';g.shadowOffsetY=10;g.shadowBlur=12;spaced(g,'THE CREW',w/2,h/2+8,34)}));
+ const f=new THREE.Mesh(new THREE.PlaneGeometry(2*bw,2*bh),new THREE.MeshStandardMaterial({map:bt,transparent:true,metalness:.2,roughness:.35}));f.position.set(0,-.27,.215);badge.add(f)}
+
+// big chrome 307 under the banner
+{const font=await new FontLoader().loadAsync('/node_modules/three/examples/fonts/helvetiker_bold.typeface.json');
+ const g=new TextGeometry('307',{font,size:.24,height:.06,curveSegments:8,bevelEnabled:true,bevelThickness:.02,bevelSize:.012,bevelSegments:3});
+ g.computeBoundingBox();const b=g.boundingBox;g.translate(-(b.max.x+b.min.x)/2,-(b.max.y+b.min.y)/2,0);
+ const m=new THREE.Mesh(g,chrome);m.position.set(0,-.7,.07);badge.add(m)}
+
+const rt=new THREE.WebGLRenderTarget(W,H,{type:THREE.HalfFloatType,samples:4});
+const composer=new EffectComposer(renderer,rt);composer.setPixelRatio(1);composer.setSize(W,H);
+composer.addPass(new RenderPass(scene,camera));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W/2,H/2),.35,.5,.88));
+composer.addPass(new OutputPass());
+composer.addPass(new ShaderPass({uniforms:{tDiffuse:{value:null}},
+ vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform sampler2D tDiffuse;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;c*=1.-smoothstep(.45,.75,length(vUv-.5))*.85;c+=(h(vUv*1999.)-.5)*.01;gl_FragColor=vec4(c,1.);}`}));
+window.renderAt=()=>composer.render();
+renderAt();window.ready=true;
+</script></body></html>

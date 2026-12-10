@@ -1,0 +1,185 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Team story: Eddie explodes into our names</title>
+<style>
+@font-face{font-family:Inter;font-weight:600;src:url(/node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2)}
+@font-face{font-family:Inter;font-weight:800;src:url(/node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2)}
+@font-face{font-family:Grot;font-weight:700;src:url(/node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2)}
+@font-face{font-family:Anton;src:url(/node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2)}
+html,body{margin:0;background:#000;overflow:hidden}
+canvas{position:absolute;left:0;top:0}
+#ui{position:absolute;inset:0;pointer-events:none;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:30px}
+#ui>*{flex:none}
+#title{font:120px/1 Anton,sans-serif;letter-spacing:.02em;margin-bottom:24px;background:linear-gradient(#fff1b8,#f2c14e 45%,#c8902c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 30px rgba(242,193,78,.35)) drop-shadow(0 6px 0 rgba(0,0,0,.6))}
+#names{display:flex;flex-direction:column;align-items:center}
+.row{width:860px;padding:16px 0;border-bottom:2px solid rgba(242,193,78,.25);text-shadow:0 2px 14px rgba(0,0,0,.9)}
+.row:last-child{border-bottom:0}
+.nm{display:inline-block;font:700 54px/1 Grot,sans-serif;letter-spacing:.07em;color:#eef3ec}
+.nm b{color:#f2c14e;font-weight:700}
+.role{margin-top:10px;font:800 24px/1 Inter,sans-serif;letter-spacing:.2em;color:#1ed17a}
+.boss{padding:24px 20px 26px;margin-bottom:12px;border:3px solid #f2c14e;border-radius:28px;background:linear-gradient(180deg,rgba(242,193,78,.18),rgba(6,24,15,.88));box-shadow:0 0 60px rgba(242,193,78,.3),inset 0 0 40px rgba(242,193,78,.1)}
+.boss .tag{display:inline-flex;align-items:center;gap:12px;padding:9px 24px 9px 18px;border-radius:999px;background:linear-gradient(#ffe28a,#e3ae3b);color:#1a1405;font:800 26px/1 Inter,sans-serif;letter-spacing:.3em;margin-bottom:16px;text-shadow:none}
+.boss .tag svg{width:38px;height:28px}
+.boss .nm{display:block;--sx:-30%;font:104px/1 Anton,sans-serif;letter-spacing:.03em;text-shadow:none;background:linear-gradient(100deg,#c8902c 0%,#f2c14e 25%,#fff8dc var(--sx),#f2c14e calc(var(--sx) + 14%),#c8902c 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.boss .role{margin-top:14px;font-size:25px;color:#eef3ec}
+#note{margin-top:22px;font:600 36px/1.35 Inter,sans-serif;color:#9db5a6}
+#note em{font-style:normal;color:#eef3ec}
+#follow{margin-top:34px;font:800 34px/1 Inter,sans-serif;letter-spacing:.24em;color:#1ed17a;text-shadow:0 0 24px rgba(30,209,122,.45)}
+#apps{margin-top:16px;font:800 50px/1 Inter,sans-serif;letter-spacing:.06em;color:#fff}
+#apps i{font-style:normal;color:#f2c14e;padding:0 16px}
+#pill{margin-top:24px;display:flex;align-items:center;gap:20px;padding:16px 40px 16px 20px;border:4px solid #f2c14e;border-radius:999px;background:rgba(6,24,15,.9);box-shadow:0 0 50px rgba(30,255,140,.25);font:700 62px/1 Grot,sans-serif;color:#f2c14e;white-space:nowrap}
+#pill img{width:84px;height:84px;border-radius:50%;box-shadow:0 0 20px rgba(242,193,78,.5)}
+#flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,#fff 0,#fff3c4 30%,#f2c14e 70%);opacity:0}
+</style></head><body>
+<div id="ui">
+ <div id="title">MEET THE TEAM</div>
+ <div id="names"></div>
+ <div id="note">These are subject to change,<br><em>but this is our current team.</em></div>
+ <div id="follow">FOLLOW US ON</div>
+ <div id="apps">INSTAGRAM<i>&amp;</i>TIKTOK</div>
+ <div id="pill"><img id="mini" alt="">@sofamoney.official</div>
+ <div id="flash"></div>
+</div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+await Promise.all(['600 40px Inter','800 40px Inter','700 40px Grot','40px Anton'].map(f=>document.fonts.load(f)));
+
+// ---------------- timeline (s): audio.py uses the same numbers ----------------
+const T={boom:.95,names:[1.2,1.62,1.8,1.98,2.16],note:2.45,promo:2.95,len:5.0};window.T=T;
+
+const W=innerWidth,H=innerHeight,$=id=>document.getElementById(id);
+// Mohammed (founder) first, Lee last
+const NAMES=[['MOHAMMED','DARWISH','BUILDING · RELEASING · MARKETING · IDEAS'],['BILLY','FAULKNER','VIDEO RELEASING · MARKETING'],['NATHAN','FAY','VIDEO RELEASING · MARKETING'],
+ ['UMER','IJAZ','MARKETING IDEAS · APP IDEAS'],['LEE','LORENZO','MARKETING IDEAS · APP IDEAS']];
+const CROWN='<svg viewBox="0 0 38 28"><path d="M2 8l8 7 9-13 9 13 8-7-3 18H5z" fill="#1a1405"/></svg>';
+$('names').innerHTML=NAMES.map(([f,l,r],k)=>k?`<div class="row"><div class="nm"><b>${f}</b> ${l}</div><div class="role">${r}</div></div>`
+ :`<div class="row boss"><div class="tag">${CROWN}FOUNDER</div><div class="nm">${f} ${l}</div><div class="role">${r}</div></div>`).join('');
+const rows=[...$('names').children],nms=rows.map(d=>d.querySelector('.nm'));
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(5);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{const k=clamp((x-a)/(b-a));return k*k*(3-2*k)};
+const eob=k=>{const c=1.9;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2)}; // ease out back
+function cv(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);return c}
+function tex(c){const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+const std=o=>new THREE.MeshStandardMaterial(o);
+
+const renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(W,H);renderer.setPixelRatio(1);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x000000);
+const camera=new THREE.PerspectiveCamera(30,W/H,.05,60);camera.position.set(0,0,6);
+const UPX=H/(2*6*Math.tan(15*Math.PI/180)); // pixels per unit at z=0
+const wy=py=>(H/2-py)/UPX, wx=px=>(px-W/2)/UPX;
+
+// studio reflections with green strips (same as the admin group background)
+const pm=new THREE.PMREMGenerator(renderer);
+scene.environment=pm.fromScene((()=>{const es=new THREE.Scene();es.background=new THREE.Color(0x020403);
+ const panel=(w,h,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m)};
+ panel(3,2,new THREE.Color(7,6,4.5),-2,2.5,2.5);panel(2,1.4,new THREE.Color(2,2.2,2.4),2.4,.5,2);
+ panel(.5,4,new THREE.Color(.2,3,1.2),-3,0,-.5);panel(.5,4,new THREE.Color(.2,3,1.2),3,0,-.5);panel(4,.6,new THREE.Color(.3,1.6,.8),0,-3,1);return es})(),.02).texture;
+const key=new THREE.SpotLight(0xfff1dc,40,0,.5,.7,2);key.position.set(-2.2,3,5);scene.add(key);
+const g1=new THREE.PointLight(0x22ff88,8,8,2);g1.position.set(-1.6,1.2,-.6);scene.add(g1);
+const g2=new THREE.PointLight(0x10d878,8,8,2);g2.position.set(1.7,-1.4,-.5);scene.add(g2);
+const hot=new THREE.PointLight(0xffc04a,0,4,2);scene.add(hot);
+scene.add(new THREE.AmbientLight(0x0c2a1a,.6));
+
+// green halo + bokeh
+const glowT=tex(cv(256,256,(g,w)=>{const r=g.createRadialGradient(128,128,0,128,128,128);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.3,'rgba(255,255,255,.35)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,w,w)}));
+const spr=(c,o,s,x,y,z)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:glowT,color:c,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));m.scale.set(s,s,1);m.position.set(x,y,z);scene.add(m);return m};
+spr(0x0a6e3c,.3,4.2,0,0,-3);
+const bokeh=[];for(let i=0;i<110;i++){const z=-2-R()*7,f=(6-z)/6,x=(R()*2-1)*.8*f,y=(R()*2-1)*1.7*f;bokeh.push([spr([0x1dff8a,0x0fbf6a,0x7dffc0,0xf2c14e][i%7===0?3:i%3],.05+R()*.17,.05+R()*.22*f,x,y,z),y,.05+R()*.1])}
+
+// ---------------- Euro Eddie (same face as in the reels) ----------------
+const EDC=cv(512,512,(g,w)=>{const c=256,r=256;const gr=g.createRadialGradient(c*.78,c*.68,10,c,c,r);gr.addColorStop(0,'#fff0c0');gr.addColorStop(.55,'#f2cf78');gr.addColorStop(1,'#c99a34');g.fillStyle=gr;g.fillRect(0,0,w,w);
+ g.strokeStyle='#e8b54a';g.lineWidth=28;g.beginPath();g.arc(c,c,r*.93,0,7);g.stroke();const ink='#5a3a0a';g.fillStyle=ink;g.font='700 70px Grot';g.textAlign='center';g.textBaseline='middle';g.fillText('€',c,c-r*.55);
+ for(const s of[-1,1]){g.beginPath();g.arc(c+s*r*.3,c-r*.07,r*.11,0,7);g.fill()}g.beginPath();g.moveTo(c-r*.3,c+r*.2);g.quadraticCurveTo(c,c+r*.78,c+r*.3,c+r*.2);g.closePath();g.fill()});
+$('mini').src=EDC.toDataURL();
+const EDT=tex(EDC);EDT.center.set(.5,.5);EDT.rotation=Math.PI/2;
+const nb=$('names').getBoundingClientRect(),EY=wy(nb.top+nb.height/2),ER=.42;
+const eddie=new THREE.Group();eddie.position.set(0,EY,0);scene.add(eddie);
+const eFace=std({color:0xe8dcc4,metalness:.3,roughness:.5,map:EDT,emissive:0xffb020,emissiveIntensity:0});
+{const geo=new THREE.CylinderGeometry(ER,ER,.07,96);geo.rotateX(Math.PI/2);eddie.add(new THREE.Mesh(geo,[std({color:0xe9b956,metalness:1,roughness:.26}),eFace,eFace]))}
+const eGlow=spr(0xffc04a,0,2.2,0,EY,-.3);
+const ring=new THREE.Mesh(new THREE.RingGeometry(.92,1,96),new THREE.MeshBasicMaterial({color:0xffe08a,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));ring.position.set(0,EY,.1);scene.add(ring);
+
+// ---------------- the explosion: coins + sparks ----------------
+const coinFace=tex(cv(128,128,(g,w)=>{const c=64,gr=g.createRadialGradient(48,42,5,c,c,64);gr.addColorStop(0,'#fff0c2');gr.addColorStop(.6,'#e9bd5a');gr.addColorStop(1,'#a87420');g.fillStyle=gr;g.fillRect(0,0,w,w);
+ g.strokeStyle='#c58f2c';g.lineWidth=8;g.beginPath();g.arc(c,c,58,0,7);g.stroke();g.fillStyle='#8a5a12';g.font='700 60px Grot';g.textAlign='center';g.textBaseline='middle';g.fillText('€',c,c+3)}));
+coinFace.center.set(.5,.5);coinFace.rotation=Math.PI/2;
+const goldM=std({color:0xe8b54e,metalness:1,roughness:.22}),faceM=std({color:0xffffff,map:coinFace,metalness:.85,roughness:.3});
+const NC=320,coins=new THREE.InstancedMesh(new THREE.CylinderGeometry(.05,.05,.009,24),[goldM,faceM,faceM],NC);coins.frustumCulled=false;scene.add(coins);
+// row centres in world units, measured from the laid-out HTML
+const rowY=nms.map(d=>{const b=d.getBoundingClientRect();return wy(b.top+b.height/2)});
+const textW=nms.map(d=>{const r=document.createRange();r.selectNodeContents(d);return r.getBoundingClientRect().width/UPX});
+const C=[];
+for(let i=0;i<NC;i++){
+ const a=R()*Math.PI*2,el=(R()-.5)*1.2,sp=1.4+R()*3.2,k=i<64?0:i<160?1+(i-64)%4:-1;
+ C.push({k,v:new THREE.Vector3(Math.cos(a)*Math.cos(el)*sp,Math.sin(a)*Math.cos(el)*sp,Math.sin(el)*sp*.8),
+  p0:new THREE.Vector3((R()-.5)*.5,EY+(R()-.5)*.5,(R()-.5)*.1),r0:new THREE.Euler(R()*6,R()*6,R()*6),w:new THREE.Vector3((R()-.5)*30,(R()-.5)*30,(R()-.5)*30),
+  s:.55+R()*.9,tx:k<0?0:(R()-.5)*textW[k]*.95,ty:k<0?0:rowY[k]+(R()-.5)*(k?.06:.12),ta:k<0?0:T.names[k]-.02*R()});
+}
+const NS=420,sG=new THREE.BufferGeometry(),sP=new Float32Array(NS*3),sC=new Float32Array(NS*3),SV=[];
+for(let i=0;i<NS;i++){const a=R()*Math.PI*2,sp=2+R()*6;SV.push([Math.cos(a)*sp,Math.sin(a)*sp,(R()-.5)*3,.3+R()*.7]);const c=new THREE.Color(R()<.25?0x37ff9c:0xffd36a);sC.set([c.r,c.g,c.b],i*3)}
+sG.setAttribute('position',new THREE.BufferAttribute(sP,3));sG.setAttribute('color',new THREE.BufferAttribute(sC,3));
+const sparks=new THREE.Points(sG,new THREE.PointsMaterial({size:.06,map:glowT,vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0}));sparks.frustumCulled=false;scene.add(sparks);
+
+// ---------------- post ----------------
+const rt=new THREE.WebGLRenderTarget(W,H,{type:THREE.HalfFloatType,samples:4});
+const composer=new EffectComposer(renderer,rt);composer.setPixelRatio(1);composer.setSize(W,H);
+composer.addPass(new RenderPass(scene,camera));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W/2,H/2),.5,.6,.85));
+composer.addPass(new OutputPass());
+composer.addPass(new ShaderPass({uniforms:{tDiffuse:{value:null},asp:{value:W/H},seed:{value:0}},
+ vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform sampler2D tDiffuse;uniform float asp,seed;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;vec2 d=vUv-.5;d.x*=asp*1.8;c*=1.-smoothstep(.3,.62,length(d))*.9;c+=(h(vUv*1999.+seed)-.5)*.014;gl_FragColor=vec4(c,1.);}`}));
+const grade=composer.passes[composer.passes.length-1];
+
+const o=new THREE.Object3D(),gv=-2.4,DR=1.6;
+const pop=(el,t0,from=1.35)=>{const a=t-t0;const k=clamp(a/.28);el.style.opacity=clamp(a/.1);el.style.transform=`scale(${a<0?from:from+(1-from)*eob(k)})`};
+let t=0;
+window.renderAt=tt=>{t=tt;const b=t-T.boom;
+ // camera: slow push in, shake on the boom
+ const sh=b>0?Math.exp(-b*7)*.05:ss(.5,T.boom,t)*.008;
+ camera.position.set(Math.sin(t*83)*sh,Math.cos(t*67)*sh,6-t*.06);camera.lookAt(0,0,0);
+ bokeh.forEach(([m,y0,v])=>m.position.y=y0+t*v);
+ // Eddie swells, trembles and heats up, then pops
+ eddie.visible=b<0;
+ if(b<0){const k=ss(0,T.boom,t),tr=k*k;
+  eddie.scale.setScalar((.75+.1*eob(clamp(t/.35)))+.35*tr+Math.sin(t*44)*.02*tr);
+  eddie.rotation.set(Math.sin(t*2.6)*.18,Math.sin(t*1.9)*.32+Math.sin(t*61)*.08*tr,Math.sin(t*53)*.12*tr);
+  eddie.position.x=Math.sin(t*97)*.03*tr;
+  eFace.emissiveIntensity=tr*.45;eGlow.material.opacity=.1+.4*tr;eGlow.scale.setScalar(1.6+1.2*tr);
+  hot.position.set(0,EY,1);hot.intensity=tr*8}
+ else{eGlow.material.opacity=.7*Math.exp(-b*6);eGlow.scale.setScalar(3.2+b*6);hot.intensity=40*Math.exp(-b*7)}
+ ring.material.opacity=b>0?.7*Math.exp(-b*4.5):0;ring.scale.setScalar(.3+b*5.5);
+ $('flash').style.opacity=b>0?Math.exp(-b*14)*.75:0;
+ // coins: fly out with drag; the first 150 curve into a name and vanish into it as it lands
+ for(let i=0;i<NC;i++){const c=C[i];if(b<0){o.scale.setScalar(.0001);o.updateMatrix();coins.setMatrixAt(i,o.matrix);continue}
+  const f=(1-Math.exp(-DR*b))/DR;
+  o.position.copy(c.p0).addScaledVector(c.v,f);o.position.y+=.5*gv*b*b*(c.k<0?1:.3);
+  let s=c.s;
+  if(c.k>=0){const w=ss(T.boom+.05,c.ta,t);o.position.lerp(new THREE.Vector3(c.tx,c.ty,0),w*w);s*=1-ss(c.ta-.06,c.ta+.04,t)}
+  else s*=1-ss(2.2,3.4,t);
+  o.rotation.set(c.r0.x+c.w.x*b,c.r0.y+c.w.y*b,c.r0.z+c.w.z*b);o.scale.setScalar(Math.max(.0001,s));o.updateMatrix();coins.setMatrixAt(i,o.matrix)}
+ coins.instanceMatrix.needsUpdate=true;
+ sparks.material.opacity=b>0?clamp(1-b/.9):0;
+ if(b>0){const f=(1-Math.exp(-3*b))/3;for(let i=0;i<NS;i++){const v=SV[i];sP.set([v[0]*f,EY+v[1]*f-.8*b*b,v[2]*f],i*3)}sG.attributes.position.needsUpdate=true}
+ // text
+ $('title').style.transform=`scale(${1+Math.sin(t*3)*.01})`;
+ rows.forEach((d,k)=>{const ta=T.names[k],e=t>ta?Math.exp(-(t-ta)*5):0;pop(d,ta,k?1.5:1.3);
+  if(k)d.style.textShadow=`0 0 ${Math.round(40*e)}px rgba(242,193,78,.95),0 2px 14px rgba(0,0,0,.9)`;
+  else{nms[0].style.filter=`drop-shadow(0 0 ${Math.round(20+50*e)}px rgba(242,193,78,${(.5+.45*e).toFixed(2)})) drop-shadow(0 5px 0 rgba(0,0,0,.6))`;
+   const sw=a=>-30+160*clamp(a/.7);nms[0].style.setProperty('--sx',(t<3.7?sw(t-ta-.1):sw(t-3.7))+'%')}});
+ pop($('note'),T.note,1.12);pop($('follow'),T.promo,1.2);pop($('apps'),T.promo+.12,1.25);
+ const pa=t-(T.promo+.3);$('pill').style.opacity=clamp(pa/.1);$('pill').style.transform=`scale(${pa<0?1.3:1.3-.3*eob(clamp(pa/.3))+Math.sin(Math.max(0,pa)*6)*.015})`;
+ $('mini').style.transform=`rotate(${Math.sin(t*5)*12}deg)`;
+ grade.uniforms.seed.value=t;
+ composer.render()};
+renderAt(0);
+window.ready=true;
+</script></body></html>
