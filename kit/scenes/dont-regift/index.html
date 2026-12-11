@@ -1,0 +1,495 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- "Don't Regift That" (Sofa Money reel, mid/late December). Built from scenes/hidden-room (room, materials, post),
+     gloved hand from scenes/sm-xray, Euro Eddie from scenes/sm-xray. Units: metres.
+     0 rip the ugly present -> dusty old camera | 2.7 Mom re-wraps it | 4.5 FREEZE "WAIT." | 5.7 scan €1,450 + Eddie
+     | 9.2 Mom snatches it "Actually... I'll keep it." | 11.1 end card. Story amounts only. -->
+<style>
+@font-face{font-family:Inter;font-weight:500;src:url(/node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2)}
+@font-face{font-family:Inter;font-weight:600;src:url(/node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2)}
+@font-face{font-family:Inter;font-weight:800;src:url(/node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2)}
+@font-face{font-family:Inter;font-weight:900;src:url(/node_modules/@fontsource/inter/files/inter-latin-900-normal.woff2)}
+@font-face{font-family:Grot;font-weight:500;src:url(/node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-500-normal.woff2)}
+@font-face{font-family:Grot;font-weight:700;src:url(/node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2)}
+@font-face{font-family:Anton;src:url(/node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2)}
+html,body{margin:0;background:#000;width:1080px;height:1920px;overflow:hidden}
+canvas{position:absolute;left:0;top:0}
+#ov{position:absolute;inset:0;pointer-events:none;font-family:Inter;color:#fff}
+.bar{position:absolute;left:0;right:0;height:136px;background:#000;z-index:20}
+.sh{text-shadow:0 4px 18px rgba(0,0,0,.85),0 2px 4px rgba(0,0,0,.9)}
+#hook{position:absolute;left:0;right:0;top:232px;text-align:center}
+#hook .a{font:400 132px/1 Anton;letter-spacing:.01em;color:#fff}
+#hook .b{font:400 200px/.98 Anton;letter-spacing:.01em;background:linear-gradient(180deg,#FFE08A 0%,#F2C14E 45%,#C9952A 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 22px rgba(0,0,0,.75)) drop-shadow(0 0 30px rgba(242,193,78,.3))}
+#hook .q{display:inline-block;margin-top:24px;font:700 46px Inter;padding:14px 34px;border-radius:60px;background:rgba(12,10,8,.72);border:3px solid rgba(242,193,78,.9);color:#fff}
+.say{position:absolute;left:70px;right:70px;top:250px;text-align:center}
+.say .w{display:inline-block;font:800 28px Inter;letter-spacing:.2em;color:#1a1405;background:#F2C14E;border-radius:30px;padding:8px 22px;margin-bottom:16px}
+.say .l{font:900 78px/1.08 Inter;letter-spacing:-.01em}
+#stamp{position:absolute;white-space:nowrap;left:50%;top:620px;transform:translate(-50%,0) rotate(-9deg);font:400 190px/1 Anton;color:#FF4B3E;border:12px solid #FF4B3E;border-radius:26px;padding:6px 44px 14px;letter-spacing:.03em;box-shadow:0 0 0 4px rgba(0,0,0,.25);background:rgba(0,0,0,.18)}
+#hud{position:absolute;left:50%;top:212px;transform:translateX(-50%);display:flex;align-items:center;gap:16px;padding:14px 26px;border-radius:50px;background:rgba(10,20,15,.8);border:2px solid rgba(242,193,78,.55);font:700 30px Grot;letter-spacing:.12em;color:#EEF3EC;white-space:nowrap}
+#hud .dot{width:16px;height:16px;border-radius:50%;background:#F2C14E;box-shadow:0 0 14px #F2C14E}
+#counter{position:absolute;left:0;right:0;top:320px;text-align:center;transform-origin:50% 0}
+#counter .l{display:inline-block;font:700 30px Grot;letter-spacing:.22em;color:#e6efe8;background:rgba(10,20,15,.78);border-radius:30px;padding:8px 22px}
+#counter .v{font:700 170px/1 Grot;letter-spacing:-.02em;color:#F2C14E;margin-top:8px;text-shadow:0 0 40px rgba(242,193,78,.45),0 6px 20px rgba(0,0,0,.8)}
+.br{position:absolute;filter:drop-shadow(0 0 10px rgba(242,193,78,.9))}
+.br i{position:absolute;width:30px;height:30px;border:6px solid #F2C14E}
+.br i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;border-top-left-radius:12px}
+.br i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;border-top-right-radius:12px}
+.br i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;border-bottom-left-radius:12px}
+.br i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;border-bottom-right-radius:12px}
+.tag{position:absolute;display:flex;align-items:baseline;gap:14px;background:rgba(9,20,14,.9);border:3px solid #F2C14E;border-radius:44px;padding:10px 26px 12px;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.55)}
+.tag .n{font:600 32px Inter;color:#d5e4da}
+.tag .v{font:700 50px/1 Grot;color:#F2C14E}
+#end{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 40%,#1C3328 0%,#0D1A14 62%,#070E0A 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:10}
+#end .k{font:900 74px/1.1 Inter;text-align:center;color:#EEF3EC;margin-bottom:60px;letter-spacing:-.01em}
+#end .k span{color:#F2C14E}
+#end .ic{width:230px;height:230px;border-radius:54px;background:url(icon.png) center/cover;box-shadow:0 0 0 3px rgba(242,193,78,.6),0 24px 60px rgba(0,0,0,.6),0 0 80px rgba(242,193,78,.25)}
+#end .w{font:700 124px/1 Grot;letter-spacing:-.02em;color:#F2C14E;margin-top:40px}
+#end .cta{margin-top:50px;padding:26px 70px;border-radius:80px;background:linear-gradient(180deg,#FFD978,#E3AE3B);color:#1A1405;font:900 52px Inter;letter-spacing:.06em;box-shadow:0 14px 40px rgba(242,193,78,.35)}
+#end .h{font:600 42px Inter;color:#cfe0d4;margin-top:30px}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:15}
+</style></head><body>
+<div id="ov">
+ <div id="hook"><div class="a sh">WORST PRESENT</div><div class="b">EVER?</div><div class="q" id="q">A dusty old camera.</div></div>
+ <div class="say" id="mom1"><div class="w">MOM</div><div class="l sh">“Just regift it<br>to your uncle.”</div></div>
+ <div id="stamp">WAIT.</div>
+ <div id="hud"><div class="dot"></div>SOFA MONEY · SCAN</div>
+ <div id="counter"><div class="l">WORTH ABOUT</div><div class="v" id="cv">€0</div></div>
+ <div class="br" id="br"><i></i><i></i><i></i><i></i></div>
+ <div class="tag" id="tag"><div class="n">Vintage film camera</div><div class="v">~€1,450</div></div>
+ <div class="say" id="mom2"><div class="w">MOM</div><div class="l sh">“Actually…<br>I’ll keep it.”</div></div>
+ <div id="end"><div class="k">Check it before<br>you <span>regift</span> it.</div><div class="ic"></div><div class="w">Sofa Money</div><div class="cta">LINK IN BIO</div><div class="h">@sofamoney.official</div></div>
+ <div id="flash"></div>
+ <div class="bar" style="top:0"></div><div class="bar" style="bottom:0"></div>
+</div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {BokehPass} from 'three/addons/postprocessing/BokehPass.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniformsLib.js';
+const W=1080,H=1920;
+// ---------------- timeline (s) — audio.py uses the same numbers ----------------
+const T={rip1:.7,lid0:1.0,lid1:1.5,cutB:2.7,f1:[2.85,3.35],f2:[3.45,3.95],f3:[4.05,4.85],freeze:4.5,cutC:5.7,
+ scanEnd:6.35,tag:6.4,count1:7.3,ed:6.9,grab0:9.15,grab1:9.45,lift1:9.95,endIn:11.1,len:15.0};
+window.T=T;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));const ss=x=>{x=clamp(x);return x*x*(3-2*x)};const lerp=(a,b,k)=>a+(b-a)*k;
+const eio=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};const eob=x=>{x=clamp(x);const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const eo=x=>1-Math.pow(1-clamp(x),3);
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(1450);
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);const V2=(x,y)=>new THREE.Vector2(x,y);
+// ---------------- renderer ----------------
+const renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(W,H);renderer.setPixelRatio(1);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+RectAreaLightUniformsLib.init();
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x050403);
+const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;
+const camera=new THREE.PerspectiveCamera(52,W/H,0.03,30);
+// ---------------- scan shader injection (from hidden-room) ----------------
+const SU={uWave:{value:-9},uWaveAmt:{value:0}};
+const ENV=.28;
+function scanify(m){m.userData.uFound={value:0};
+ m.onBeforeCompile=sh=>{sh.uniforms.uWave=SU.uWave;sh.uniforms.uWaveAmt=SU.uWaveAmt;sh.uniforms.uFound=m.userData.uFound;
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying vec3 vWN;')
+   .replace('#include <project_vertex>','#include <project_vertex>\nvWP=(modelMatrix*vec4(transformed,1.0)).xyz;vWN=normalize(mat3(modelMatrix)*objectNormal);');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying vec3 vWN;uniform float uWave;uniform float uWaveAmt;uniform float uFound;')
+   .replace('#include <opaque_fragment>',`{vec3 GOLD=vec3(1.0,0.70,0.2);float d=vWP.x-uWave;float band=exp(-d*d/0.0006);float trail=d<0.0?exp(d/0.12):0.0;
+    vec3 an=abs(normalize(vWN));vec3 f=abs(fract(vWP*28.0)-0.5);float lx=smoothstep(0.455,0.5,f.x),ly=smoothstep(0.455,0.5,f.y),lz=smoothstep(0.455,0.5,f.z);
+    float grid=an.y>0.6?max(lx,lz):(an.x>0.6?max(ly,lz):max(lx,ly));float sc=(band*1.1+grid*(band*2.6+trail*0.5))*uWaveAmt;
+    float fr=pow(1.0-clamp(abs(dot(normalize(normal),normalize(vViewPosition))),0.0,1.0),2.0);
+    outgoingLight+=GOLD*(sc+uFound*(fr*.8+0.03));}
+   #include <opaque_fragment>`);};
+ m.customProgramCacheKey=()=>'scan1';return m}
+function std(o){const m=new THREE.MeshStandardMaterial(o);m.envMapIntensity=o.envMapIntensity??ENV;return m}
+function phys(o){const m=new THREE.MeshPhysicalMaterial(o);m.envMapIntensity=o.envMapIntensity??ENV;return m}
+// ---------------- procedural textures ----------------
+function cv(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h,c);return c}
+function tex(c,{srgb=true,rep=[1,1],aniso=8}={}){const t=new THREE.CanvasTexture(c);t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);t.anisotropy=aniso;return t}
+function nrm(c,str=2,rep=[1,1]){const w=c.width,h=c.height;const s=c.getContext('2d').getImageData(0,0,w,h).data;const o=document.createElement('canvas');o.width=w;o.height=h;const ox=o.getContext('2d');const id=ox.createImageData(w,h);const d=id.data;
+ const Hh=(x,y)=>s[(((y+h)%h)*w+((x+w)%w))*4]/255;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const dx=(Hh(x+1,y)-Hh(x-1,y))*str,dy=(Hh(x,y+1)-Hh(x,y-1))*str;const l=Math.hypot(dx,dy,1);const i=(y*w+x)*4;d[i]=(-dx/l*.5+.5)*255;d[i+1]=(dy/l*.5+.5)*255;d[i+2]=(1/l*.5+.5)*255;d[i+3]=255}
+ ox.putImageData(id,0,0);return tex(o,{srgb:false,rep})}
+function speck(g,w,h,n,a,col='0,0,0',sz=2){for(let i=0;i<n;i++){g.fillStyle=`rgba(${col},${R()*a})`;g.fillRect(R()*w,R()*h,sz*R()+.5,sz*R()+.5)}}
+// oak floor
+const FLOOR_M=4.0,FPX=2048,PW=Math.round(FPX/FLOOR_M*.155);
+const floorH=cv(FPX,FPX,(g,w,h)=>{g.fillStyle='#808080';g.fillRect(0,0,w,h)});
+const floorC=cv(FPX,FPX,(g,w,h)=>{const hg=floorH.getContext('2d');
+ for(let x=0;x<w;x+=PW){let y=-R()*400;while(y<h){const L=260+R()*520;const base=[148+R()*26,100+R()*20,60+R()*14];const k=.82+R()*.3;
+   g.fillStyle=`rgb(${base[0]*k|0},${base[1]*k|0},${base[2]*k|0})`;g.fillRect(x,y,PW,L);
+   for(let j=0;j<26;j++){const gx=x+R()*PW;g.strokeStyle=`rgba(${60+R()*30|0},${35+R()*20|0},${15},${.08+R()*.16})`;g.lineWidth=.6+R()*1.6;g.beginPath();g.moveTo(gx,y);for(let yy=y;yy<y+L;yy+=40)g.lineTo(gx+Math.sin(yy*.013+j)*2.5,yy);g.stroke()}
+   g.fillStyle='rgba(25,14,6,.85)';g.fillRect(x,y,PW,2);hg.fillStyle='#2a2a2a';hg.fillRect(x,y,PW,3);y+=L}
+  g.fillStyle='rgba(25,14,6,.9)';g.fillRect(x,0,2,h);hg.fillStyle='#202020';hg.fillRect(x,0,3,h)}
+ speck(g,w,h,40000,.05,'0,0,0',2)});
+const floorMat=phys({map:tex(floorC),normalMap:nrm(floorH,3),normalScale:V2(.6,.6),roughness:.42,clearcoat:.35,clearcoatRoughness:.35});
+const wallC=cv(1024,1024,(g,w,h)=>{g.fillStyle='#b9a68e';g.fillRect(0,0,w,h);for(let i=0;i<70;i++){const x=R()*w,y=R()*h,r=60+R()*200;const rg=g.createRadialGradient(x,y,1,x,y,r);rg.addColorStop(0,`rgba(${R()<.5?'255,240,220':'90,70,50'},${R()*.06})`);rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.fillRect(x-r,y-r,2*r,2*r)}speck(g,w,h,30000,.05)});
+const wallH=cv(512,512,(g,w,h)=>{g.fillStyle='#808080';g.fillRect(0,0,w,h);speck(g,w,h,26000,.25,'255,255,255',2);speck(g,w,h,26000,.25,'0,0,0',2)});
+const wallMat=std({map:tex(wallC,{rep:[2,1.4]}),normalMap:nrm(wallH,1.2,[6,4]),normalScale:V2(.35,.35),roughness:.93});
+const velH=cv(256,256,(g,w,h)=>{g.fillStyle='#808080';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){g.fillStyle=`rgba(${R()<.5?'255,255,255':'0,0,0'},${R()*.35})`;g.fillRect(x,y,2,2)}g.filter='blur(1px)';g.drawImage(g.canvas,0,0);g.filter='none'});
+const velN=nrm(velH,1.4,[5,5]);
+const velvet=(c,sc)=>phys({color:c,roughness:.92,sheen:1,sheenRoughness:.32,sheenColor:new THREE.Color(sc),normalMap:velN,normalScale:V2(.45,.45),envMapIntensity:.15});
+const mVel=velvet(0x1c4a36,0x77b896),mMustard=velvet(0xa8741c,0xffd27a);
+const walC=cv(1024,1024,(g,w,h)=>{g.fillStyle='#5b3920';g.fillRect(0,0,w,h);for(let j=0;j<300;j++){const y=R()*h;g.strokeStyle=`rgba(${R()<.5?'30,16,6':'120,80,45'},${.08+R()*.2})`;g.lineWidth=.6+R()*2.2;g.beginPath();g.moveTo(0,y);for(let x=0;x<=w;x+=32)g.lineTo(x,y+Math.sin(x*.006+j)*6+Math.sin(x*.02+j*2)*1.5);g.stroke()}speck(g,w,h,12000,.08)});
+const walnut=()=>phys({map:tex(walC),roughness:.42,clearcoat:.7,clearcoatRoughness:.22});
+const rugC=cv(1024,1024,(g,w,h)=>{g.fillStyle='#d6cbb8';g.fillRect(0,0,w,h);speck(g,w,h,90000,.12,'90,80,70',3);speck(g,w,h,60000,.18,'255,250,240',2);
+ g.strokeStyle='rgba(52,46,42,.82)';g.lineWidth=9;g.lineCap='round';const s=128;for(let y=-s;y<h+s;y+=s)for(let x=-s;x<w+s;x+=s){g.beginPath();g.moveTo(x,y+s/2);g.lineTo(x+s/2,y);g.lineTo(x+s,y+s/2);g.lineTo(x+s/2,y+s);g.closePath();g.stroke()}
+ g.strokeStyle='rgba(52,46,42,.85)';g.lineWidth=14;g.strokeRect(34,34,w-68,h-68);speck(g,w,h,40000,.1,'90,80,70',3)});
+const rugH=cv(512,512,(g,w,h)=>{g.fillStyle='#808080';g.fillRect(0,0,w,h);speck(g,w,h,60000,.5,'255,255,255',2);speck(g,w,h,60000,.5,'0,0,0',2)});
+const rugMat=std({map:tex(rugC),normalMap:nrm(rugH,2.2,[5,5]),normalScale:V2(1,1),roughness:1,envMapIntensity:.05});
+const fabC=cv(256,256,(g,w,h)=>{g.fillStyle='#808080';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=3){g.fillStyle=`rgba(0,0,0,${.12+.1*Math.sin(y)})`;g.fillRect(0,y,w,1)}speck(g,w,h,6000,.2,'0,0,0',2)});
+const fabN=nrm(fabC,1.5,[2,2]);
+// wrapping papers (original patterns)
+const P=(bg,draw)=>tex(cv(512,512,(g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);draw(g,w,h);speck(g,w,h,6000,.05,'255,255,255',1)}));
+function star(g,x,y,r,n=5){g.beginPath();for(let i=0;i<n*2;i++){const a=i/(n*2)*Math.PI*2-Math.PI/2,rr=i%2?r*.45:r;g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}g.closePath();g.fill()}
+const pRed=P('#a3101f',(g,w,h)=>{g.fillStyle='#e8b94a';for(let y=0;y<h;y+=64)for(let x=(y/64%2)*32;x<w;x+=64)star(g,x+16,y+16,13)});
+const pGreen=P('#174d33',(g,w,h)=>{g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=10;for(let i=-8;i<16;i++){g.beginPath();g.moveTo(i*64,0);g.lineTo(i*64+h,h);g.stroke()}g.fillStyle='#d23a3a';for(let y=24;y<h;y+=90)for(let x=24;x<w;x+=90){g.beginPath();g.arc(x,y,9,0,7);g.fill()}});
+const pBlue=P('#14254d',(g,w,h)=>{g.strokeStyle='#e9eef7';g.lineWidth=4;g.lineCap='round';for(let y=40;y<h;y+=100)for(let x=(y/100%2)*50+40;x<w;x+=100){for(let k=0;k<3;k++){const a=k*Math.PI/3;g.beginPath();g.moveTo(x-Math.cos(a)*18,y-Math.sin(a)*18);g.lineTo(x+Math.cos(a)*18,y+Math.sin(a)*18);g.stroke()}}});
+const pPlaid=P('#8f1c1c',(g,w,h)=>{for(let i=0;i<w;i+=128){g.fillStyle='rgba(16,60,34,.75)';g.fillRect(i+40,0,44,h);g.fillRect(0,i+40,w,44);g.fillStyle='rgba(240,200,90,.7)';g.fillRect(i+100,0,5,h);g.fillRect(0,i+100,w,5)}});
+const pGold=P('#c99a3a',(g,w,h)=>{g.fillStyle='rgba(255,240,190,.35)';for(let y=0;y<h;y+=48)for(let x=(y/48%2)*24;x<w;x+=48){g.beginPath();g.arc(x,y,6,0,7);g.fill()}});
+// the ugly present: faded brown paper with a dated little pattern + stains
+const pUgly=P('#9a7f58',(g,w,h)=>{g.fillStyle='rgba(92,70,42,.55)';g.font='bold 34px Arial';for(let y=20;y<h;y+=70)for(let x=(y/70%2)*35;x<w;x+=70){g.beginPath();g.arc(x+10,y+12,7,0,7);g.arc(x+22,y+12,7,0,7);g.fill();g.fillRect(x+15,y-6,2,12)}
+ for(let i=0;i<9;i++){const x=R()*w,y=R()*h,r=30+R()*80;const rg=g.createRadialGradient(x,y,1,x,y,r);rg.addColorStop(0,'rgba(60,40,15,.25)');rg.addColorStop(.8,'rgba(60,40,15,.08)');rg.addColorStop(1,'rgba(60,40,15,0)');g.fillStyle=rg;g.fillRect(x-r,y-r,2*r,2*r)}speck(g,w,h,14000,.12)});
+pUgly.repeat.set(.6,.6);
+// torn-edge alpha (white = paper); 'edges' = which sides are torn: t,r,b,l
+function tornA(edges,seed){const r=rng(seed);return tex(cv(256,256,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);g.fillStyle='#fff';const j=(n)=>6+r()*n;g.beginPath();
+ const N=22;const pts=[];for(let i=0;i<=N;i++)pts.push([i/N*w,edges.includes('t')?j(16):0]);for(let i=1;i<=N;i++)pts.push([edges.includes('r')?w-j(16):w,i/N*h]);for(let i=N-1;i>=0;i--)pts.push([i/N*w,edges.includes('b')?h-j(16):h]);for(let i=N-1;i>0;i--)pts.push([edges.includes('l')?j(16):0,i/N*h]);
+ g.moveTo(...pts[0]);for(const p of pts)g.lineTo(...p);g.closePath();g.fill()}),{srgb:false,rep:[1,1]})}
+const paperM=(map,a,o={})=>{const m=std({map,alphaMap:a||null,alphaTest:a?.5:0,roughness:o.rough??.55,metalness:o.metal??0,side:THREE.DoubleSide,envMapIntensity:o.env??.5});if(a){m.alphaMap.wrapS=m.alphaMap.wrapT=THREE.ClampToEdgeWrapping}return m};
+// ---------------- helpers ----------------
+function mesh(geo,mat,x=0,y=0,z=0,p=scene,cast=true){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;p.add(m);return m}
+const rb=(w,h,d,r,mat,x,y,z,p,seg=4)=>mesh(new RoundedBoxGeometry(w,h,d,seg,Math.min(r,w/2-.0005,h/2-.0005,d/2-.0005)),mat,x,y,z,p);
+const bx=(w,h,d,mat,x,y,z,p)=>mesh(new THREE.BoxGeometry(w,h,d),mat,x,y,z,p);
+const cyl=(rt,rbm,h,mat,x,y,z,p,seg=32)=>mesh(new THREE.CylinderGeometry(rt,rbm,h,seg),mat,x,y,z,p);
+const grp=(x=0,y=0,z=0,p=scene)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g};
+const blobT=tex(cv(128,128,(g,w,h)=>{const rg=g.createRadialGradient(64,64,2,64,64,64);rg.addColorStop(0,'rgba(0,0,0,1)');rg.addColorStop(.5,'rgba(0,0,0,.55)');rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.fillRect(0,0,w,h)}),{rep:[1,1]});
+function blob(w,d,x,y,z,op=.6,p=scene){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({map:blobT,transparent:true,opacity:op,depthWrite:false,color:0x000000}));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.renderOrder=1;p.add(m);return m}
+const glowT=tex(cv(128,128,(g,w,h)=>{const rg=g.createRadialGradient(64,64,0,64,64,64);rg.addColorStop(0,'rgba(255,255,255,1)');rg.addColorStop(.25,'rgba(255,255,255,.5)');rg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=rg;g.fillRect(0,0,w,h)}),{rep:[1,1]});
+// ---------------- room shell ----------------
+const rugM=mesh(new RoundedBoxGeometry(2.3,.012,1.75,2,.004),rugMat,.1,.006,-.75,scene,false);
+const floor=mesh(new THREE.PlaneGeometry(FLOOR_M,FLOOR_M),floorMat,0,0,0);floor.rotation.x=-Math.PI/2;floor.position.z=-.1;floor.castShadow=false;
+mesh(new THREE.PlaneGeometry(4.2,2.7),wallMat,0,1.35,-2.0,scene,false);
+{const l=mesh(new THREE.PlaneGeometry(4.4,2.7),wallMat,-2.0,1.35,0,scene,false);l.rotation.y=Math.PI/2;const r=mesh(new THREE.PlaneGeometry(4.4,2.7),wallMat,2.0,1.35,0,scene,false);r.rotation.y=-Math.PI/2}
+const mTrim=std({color:0xe2dacb,roughness:.5});bx(4.2,.12,.018,mTrim,0,.06,-1.99);
+// window with falling snow
+const WIN={x:-.7,y:1.66,w:.84,h:1.02};
+const nightBg=cv(512,640,(g,w,h)=>{const lg=g.createLinearGradient(0,0,w,h);lg.addColorStop(0,'#0a1228');lg.addColorStop(.6,'#15243e');lg.addColorStop(1,'#2a3446');g.fillStyle=lg;g.fillRect(0,0,w,h);
+ for(let i=0;i<9;i++){g.fillStyle=`rgba(8,12,24,${.6+R()*.3})`;const bw=40+R()*90,bh=120+R()*260;g.fillRect(R()*w,h-bh,bw,bh)}
+ const cols=['255,178,92','255,206,140','255,236,200','255,96,80'];for(let i=0;i<30;i++){const x=R()*w,y=h*.4+R()*h*.55,r=8+R()*26;const c=cols[(R()*cols.length)|0];const rg=g.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,`rgba(${c},.9)`);rg.addColorStop(1,`rgba(${c},0)`);g.fillStyle=rg;g.beginPath();g.arc(x,y,r,0,7);g.fill()}});
+const winC=document.createElement('canvas');winC.width=512;winC.height=640;const wg=winC.getContext('2d');const winT=tex(winC);
+const flakes=Array.from({length:90},()=>({x:R()*512,y0:R()*640,sp:25+R()*45,r:1.2+R()*2.6,ph:R()*6}));
+function drawWindow(t){wg.drawImage(nightBg,0,0);wg.fillStyle='rgba(255,255,255,.85)';for(const f of flakes){const y=(f.y0+t*f.sp)%660-10;wg.beginPath();wg.arc(f.x+Math.sin(t*.8+f.ph)*8,y,f.r,0,7);wg.fill()}winT.needsUpdate=true}
+mesh(new THREE.PlaneGeometry(WIN.w,WIN.h),new THREE.MeshBasicMaterial({map:winT,color:new THREE.Color(1.3,1.3,1.4)}),WIN.x,WIN.y,-1.992,scene,false);
+const mFrame=std({color:0xe8e2d6,roughness:.45});
+{const fw=.05,fd=.07;bx(WIN.w+fw*2,fw,fd,mFrame,WIN.x,WIN.y+WIN.h/2+fw/2,-1.97);bx(WIN.w+fw*2,fw,fd,mFrame,WIN.x,WIN.y-WIN.h/2-fw/2,-1.97);bx(fw,WIN.h,fd,mFrame,WIN.x-WIN.w/2-fw/2,WIN.y,-1.97);bx(fw,WIN.h,fd,mFrame,WIN.x+WIN.w/2+fw/2,WIN.y,-1.97);
+ bx(.03,WIN.h,.04,mFrame,WIN.x,WIN.y,-1.975);bx(WIN.w+.2,.035,.14,mFrame,WIN.x,WIN.y-WIN.h/2-.07,-1.94)}
+{const wl=new THREE.RectAreaLight(0x7f9fe0,2.0,WIN.w,WIN.h);wl.position.set(WIN.x,WIN.y,-1.96);wl.lookAt(WIN.x,WIN.y-.3,0);scene.add(wl)}
+function curtain(x,w,folds,mat){const geo=new THREE.PlaneGeometry(w,2.32,90,1);const p=geo.attributes.position;for(let i=0;i<p.count;i++){const u=p.getX(i);p.setZ(i,Math.sin((u/w)*Math.PI*folds*2)*.028+Math.sin(u*41)*.004)}geo.computeVertexNormals();return mesh(geo,mat,x,1.18,-1.9)}
+const mCurt=velvet(0x8c5e1c,0xf5c46a);mCurt.side=THREE.DoubleSide;
+curtain(WIN.x-WIN.w/2-.17,.36,4.5,mCurt);curtain(WIN.x+WIN.w/2+.13,.28,3.5,mCurt);
+// ---------------- sofa (moved left) ----------------
+const sofa=grp(-1.05,0,-1.5);
+for(const sx of[-.9,.9])for(const sz of[-.37,.37])cyl(.02,.013,.1,walnut(),sx,.05,sz,sofa,16);
+rb(2.0,.26,.9,.05,mVel,0,.23,0,sofa);for(const sx of[-.9,.9])rb(.2,.6,.92,.09,mVel,sx,.40,0,sofa);
+rb(1.62,.5,.2,.08,mVel,0,.62,-.36,sofa);for(const sx of[-.4,.4]){const c=rb(.8,.47,.2,.09,mVel,sx,.71,-.21,sofa);c.rotation.x=-.16}
+for(const sx of[-.4,.4])rb(.79,.16,.66,.07,mVel,sx,.452,.1,sofa);
+{const p1=rb(.42,.40,.13,.11,mMustard,.6,.69,-.07,sofa);p1.rotation.set(-.3,-.28,-.14)}
+blob(2.3,1.1,-1.05,.003,-1.45,.75);
+// ---------------- side table + lamp (right corner) ----------------
+const stg=grp(1.5,0,-1.6);
+{const wm=walnut();cyl(.25,.25,.03,wm,0,.56,0,stg,48);cyl(.022,.03,.52,wm,0,.29,0,stg,16);cyl(.17,.19,.025,wm,0,.0125,0,stg,48);
+ const lp=[];for(let i=0;i<=16;i++){const u=i/16;lp.push(new THREE.Vector2(.02+.07*Math.sin(Math.PI*Math.pow(u,.8))+.012,u*.26))}lp.unshift(new THREE.Vector2(0,0));lp.push(new THREE.Vector2(0,.26));
+ mesh(new THREE.LatheGeometry(lp,40),phys({color:0xb5633a,roughness:.35,clearcoat:.8,clearcoatRoughness:.1}),0,.575,0,stg);
+ mesh(new THREE.CylinderGeometry(.13,.19,.23,48,1,true),new THREE.MeshStandardMaterial({color:0xf3e6c8,emissive:0xffb45a,emissiveIntensity:.75,roughness:1,side:THREE.DoubleSide}),0,.95,0,stg,false)}
+const lampL=new THREE.PointLight(0xffa552,2.2,6,2);lampL.position.set(1.5,.93,-1.6);scene.add(lampL);
+// ---------------- Christmas tree ----------------
+const TREE=V(.66,0,-1.42);const tree=grp(TREE.x,0,TREE.z);
+const needleC=cv(256,128,(g,w,h)=>{g.clearRect(0,0,w,h);g.strokeStyle='#fff';g.lineCap='round';g.lineWidth=7;g.beginPath();g.moveTo(4,h/2);g.lineTo(w-6,h/2);g.stroke();
+ g.lineWidth=3.2;for(let x=10;x<w-10;x+=7){for(const s of[-1,1]){g.beginPath();g.moveTo(x,h/2);g.lineTo(x+20,h/2+s*(46-x*.1));g.stroke()}}});
+const needleA=tex(needleC,{srgb:false});needleA.wrapS=needleA.wrapT=THREE.ClampToEdgeWrapping;
+const needleCol=cv(256,128,(g,w,h)=>{const lg=g.createLinearGradient(0,0,w,0);lg.addColorStop(0,'#13301c');lg.addColorStop(1,'#2f6236');g.fillStyle=lg;g.fillRect(0,0,w,h);speck(g,w,h,3000,.3,'10,30,14',2);speck(g,w,h,1500,.25,'120,170,110',1)});
+const mSprig=std({map:tex(needleCol),alphaMap:needleA,alphaTest:.45,side:THREE.DoubleSide,roughness:.75,envMapIntensity:.35});
+const mTreeCore=std({color:0x0f2414,roughness:.95,envMapIntensity:.2});
+cyl(.04,.05,.35,std({color:0x3b2616,roughness:.9}),0,.17,0,tree,12);
+// stand: a woven basket
+cyl(.2,.16,.2,std({color:0x8a6a3e,roughness:.85,normalMap:fabN,normalScale:V2(1.2,1.2)}),0,.1,0,tree,32);
+const TH=2.0,TR0=.56;
+for(let i=0;i<9;i++){const y0=.22+i*.19,r=TR0*(1-(y0-.15)/(TH-.1))+.03;const cg=new THREE.ConeGeometry(r*.92,.34,28,3,true);const p=cg.attributes.position;
+ for(let k=0;k<p.count;k++){const x=p.getX(k),z=p.getZ(k),y=p.getY(k);const a=Math.atan2(z,x);const f=1+.16*Math.sin(a*9+i*1.7)+.08*Math.sin(a*23+i);p.setXYZ(k,x*f,y-(y<0?.03*Math.abs(Math.sin(a*9)):0),z*f)}cg.computeVertexNormals();mesh(cg,mTreeCore,0,y0+.12,0,tree)}
+const SPR=new THREE.PlaneGeometry(.17,.07);SPR.translate(.085,0,0);
+const NSP=1700;const sprigs=new THREE.InstancedMesh(SPR,mSprig,NSP);sprigs.castShadow=false;sprigs.receiveShadow=true;tree.add(sprigs);
+{const o=new THREE.Object3D();const tr=rng(77);for(let i=0;i<NSP;i++){const u=Math.pow(tr(),.85);const y=.24+u*(TH-.3);const rr=(TR0*(1-(y-.15)/(TH-.1))+.03)*(.55+.5*tr());const a=tr()*Math.PI*2;
+  o.position.set(Math.cos(a)*rr*.75,y,Math.sin(a)*rr*.75);o.rotation.set(0,-a,0);o.rotateZ(-.25-tr()*.35);o.rotateX((tr()-.5)*1.6);o.scale.setScalar(.7+tr()*.6);o.updateMatrix();sprigs.setMatrixAt(i,o.matrix)}}
+// fairy lights: a spiral of warm bulbs (+ a few colours)
+const NL=150;const bulbs=new THREE.InstancedMesh(new THREE.SphereGeometry(.0075,8,6),new THREE.MeshBasicMaterial({color:0xffffff}),NL);bulbs.castShadow=false;tree.add(bulbs);
+const BL=[];{const o=new THREE.Object3D();const lr=rng(91);for(let i=0;i<NL;i++){const u=i/NL;const y=.25+u*(TH-.35);const rr=(TR0*(1-(y-.15)/(TH-.1))+.03)*.98;const a=u*Math.PI*2*7.5+lr()*.3;
+  o.position.set(Math.cos(a)*rr,y+(lr()-.5)*.04,Math.sin(a)*rr);o.updateMatrix();bulbs.setMatrixAt(i,o.matrix);
+  const k=lr();const c=k<.72?new THREE.Color(3.2,2.0,.8):k<.82?new THREE.Color(3.2,.6,.4):k<.91?new THREE.Color(.6,2.2,.9):new THREE.Color(.7,1.2,3.2);BL.push({c,ph:lr()*6.28,sp:1.5+lr()*2});bulbs.setColorAt(i,c)}}
+// baubles
+{const mb=[std({color:0xa8121e,metalness:1,roughness:.18,envMapIntensity:1.1}),std({color:0xd4a64a,metalness:1,roughness:.22,envMapIntensity:1.1}),std({color:0xd8dde4,metalness:1,roughness:.12,envMapIntensity:1.1}),std({color:0x1d5a3a,metalness:.9,roughness:.25,envMapIntensity:1.1})];
+ const br=rng(33);for(let i=0;i<46;i++){const y=.3+br()*(TH-.55);const rr=(TR0*(1-(y-.15)/(TH-.1))+.03)*.93;const a=br()*Math.PI*2;const s=.022+br()*.016;mesh(new THREE.SphereGeometry(s,20,14),mb[i%4],Math.cos(a)*rr,y,Math.sin(a)*rr,tree,false)}}
+const treeL1=new THREE.PointLight(0xffb060,1.6,2.6,2);treeL1.position.set(TREE.x-.15,.5,TREE.z+.35);scene.add(treeL1);
+const treeL2=new THREE.PointLight(0xffa050,1.2,2.4,2);treeL2.position.set(TREE.x+.1,1.1,TREE.z+.3);scene.add(treeL2);
+blob(1.3,1.2,TREE.x,.013,TREE.z,.6);
+// presents under the tree
+function present(w,h,d,map,rib,x,z,ry,p=scene,metal=0){const g=grp(x,0,z,p);g.rotation.y=ry;mesh(new THREE.BoxGeometry(w,h,d),std({map,roughness:metal?.32:.55,metalness:metal,envMapIntensity:.6}),0,h/2,0,g);
+ const rm=std({color:rib,roughness:.3,metalness:.3,envMapIntensity:.9});bx(w+.003,h+.003,.025,rm,0,h/2,0,g);bx(.025,h+.003,d+.003,rm,0,h/2,0,g);
+ for(const s of[-1,1]){const b=mesh(new THREE.TorusGeometry(.03,.009,8,20),rm,s*.025,h+.012,0,g);b.rotation.set(Math.PI/2,0,s*.5);b.scale.set(1,.55,1)}return g}
+present(.3,.2,.26,pGreen,0xd8b24a,.3,-1.08,.4);present(.22,.14,.2,pBlue,0xe0e0e8,.62,-.98,-.3);present(.26,.26,.26,pGold,0xa8121e,1.0,-1.12,.2,scene,.5);
+present(.18,.11,.3,pPlaid,0xe8d8a0,.86,-.88,.9);present(.2,.32,.2,pRed,0x1d5a3a,1.12,-.86,-.2);
+// ---------------- wrapping paper everywhere ----------------
+const PAP=[pRed,pGreen,pBlue,pPlaid,pGold,pUgly];
+function crumple(map,r,x,z,seed,metal=0){const g=new THREE.IcosahedronGeometry(r,2);const p=g.attributes.position;const cr=rng(seed);const memo=new Map();
+ for(let i=0;i<p.count;i++){const key=`${p.getX(i).toFixed(4)},${p.getY(i).toFixed(4)},${p.getZ(i).toFixed(4)}`;let k=memo.get(key);if(k===undefined){k=.7+cr()*.5;memo.set(key,k)}p.setXYZ(i,p.getX(i)*k,p.getY(i)*k*.8,p.getZ(i)*k)}
+ g.computeVertexNormals();const m=std({map,roughness:metal?.3:.6,metalness:metal,flatShading:true,envMapIntensity:.6});const o=mesh(g,m,x,r*.7,z);o.rotation.set(cr()*3,cr()*3,cr()*3);return o}
+const CR=[[-.12,-.28,.055],[.72,-.42,.05],[-.3,-.75,.065],[.92,-.62,.045],[.05,-.98,.05],[-.55,-.4,.06],[.6,-.12,.04],[-.08,-.55,.035],[1.12,-.38,.055],[-.42,-1.0,.05]];
+CR.forEach(([x,z,r],i)=>crumple(PAP[i%PAP.length],r,x,z,100+i,PAP[i%PAP.length]===pGold?.5:0));
+// flat torn sheets lying on the rug
+function sheet(map,w,d,x,z,ry,seed,edges='trbl'){const g=new THREE.PlaneGeometry(w,d,10,10);const p=g.attributes.position;const sr=rng(seed);for(let i=0;i<p.count;i++)p.setZ(i,(Math.sin(p.getX(i)*30+seed)*.004+Math.sin(p.getY(i)*24)*.003+.004)*(1+sr()*.2));g.computeVertexNormals();
+ const m=mesh(g,paperM(map,tornA(edges,seed)),x,.013,z);m.rotation.set(-Math.PI/2,0,ry);return m}
+sheet(pGreen,.42,.3,-.2,-.42,.5,1);sheet(pBlue,.36,.26,.78,-.3,-.4,2);sheet(pPlaid,.3,.22,-.05,-.78,1.2,3);sheet(pRed,.34,.28,.95,-.5,.8,4);sheet(pGold,.28,.2,-.45,-.15,-.7,5);
+// curly ribbons
+function curl(col,x,z,seed){const cr=rng(seed);const pts=[];for(let i=0;i<=60;i++){const u=i/60;pts.push(V(x+u*.22*Math.cos(seed)+Math.cos(u*24)*.018,.016+Math.sin(u*24)*.012+.012,z+u*.22*Math.sin(seed)+Math.sin(u*24)*.004))}
+ mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),160,.0025,5),std({color:col,metalness:.6,roughness:.25,envMapIntensity:1}),0,0,0)}
+curl(0xd4a64a,-.25,-.22,1);curl(0xb01020,.7,-.2,2.4);curl(0xc8ccd4,.1,-.85,4);curl(0xd4a64a,.85,-.7,5.5);
+// ---------------- THE BOX (battered cardboard), on the rug in front of the tree ----------------
+const BW=.28,BH=.15,BD=.21;const BX=V(.3,.012,-.56);
+const bxg=grp(BX.x,BX.y,BX.z);bxg.rotation.y=-.18;
+const cardC=cv(512,512,(g,w,h)=>{g.fillStyle='#a07a4c';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=9){g.fillStyle='rgba(80,55,25,.10)';g.fillRect(0,y,w,3)}
+ for(let i=0;i<14;i++){const x=R()*w,y=R()*h,r=20+R()*90;const rg=g.createRadialGradient(x,y,1,x,y,r);rg.addColorStop(0,`rgba(${R()<.5?'60,40,18':'40,28,14'},.35)`);rg.addColorStop(.7,'rgba(60,40,18,.12)');rg.addColorStop(1,'rgba(60,40,18,0)');g.fillStyle=rg;g.fillRect(x-r,y-r,2*r,2*r)}
+ g.fillStyle='rgba(200,180,140,.55)';g.fillRect(40,200,440,34);g.fillStyle='rgba(120,90,50,.4)';g.fillRect(40,200,440,3);
+ g.strokeStyle='rgba(50,32,14,.5)';g.lineWidth=2;for(let i=0;i<30;i++){const x=R()*w,y=R()*h;g.beginPath();g.moveTo(x,y);g.lineTo(x+(R()-.5)*60,y+(R()-.5)*20);g.stroke()}
+ speck(g,w,h,20000,.12,'40,25,10',2);speck(g,w,h,5000,.1,'230,210,170',1)});
+const mCard=std({map:tex(cardC),roughness:.92,normalMap:nrm(cardC,1.2),normalScale:V2(.5,.5),envMapIntensity:.3,side:THREE.DoubleSide});
+const mCardIn=std({color:0x7a5a34,roughness:.95,envMapIntensity:.2,side:THREE.DoubleSide});
+function dented(w,h,d,seed,amt=.004){const g=new THREE.BoxGeometry(w,h,d,6,4,6);const p=g.attributes.position;const dr=rng(seed);const ph=[dr()*6,dr()*6,dr()*6];
+ for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);const n=Math.sin(x*41+ph[0])*Math.sin(y*37+ph[1])+Math.sin(z*29+ph[2])*.6;p.setXYZ(i,x+n*amt*(Math.abs(x)>w/2-.001?-Math.sign(x):0),y,z+n*amt*(Math.abs(z)>d/2-.001?-Math.sign(z):0))}g.computeVertexNormals();return g}
+const WT=.005;
+mesh(new THREE.BoxGeometry(BW,WT,BD),mCardIn,0,WT/2,0,bxg);
+mesh(dented(BW,BH,WT,1),[mCard,mCard,mCard,mCard,mCard,mCardIn],0,BH/2,BD/2-WT/2,bxg);
+mesh(dented(BW,BH,WT,2),[mCard,mCard,mCard,mCard,mCardIn,mCard],0,BH/2,-BD/2+WT/2,bxg);
+mesh(dented(WT,BH,BD-2*WT,3),mCard,BW/2-WT/2,BH/2,0,bxg);mesh(dented(WT,BH,BD-2*WT,4),mCard,-BW/2+WT/2,BH/2,0,bxg);
+const lidG=grp(0,BH,-BD/2-.004,bxg);
+{const LW=BW+.012,LD=BD+.012;mesh(dented(LW,.006,LD,5,.002),mCard,0,.003,LD/2,lidG);
+ mesh(new THREE.BoxGeometry(LW,.032,.004),mCard,0,-.013,LD-.002,lidG);mesh(new THREE.BoxGeometry(.004,.032,LD),mCard,LW/2-.002,-.013,LD/2,lidG);mesh(new THREE.BoxGeometry(.004,.032,LD),mCard,-LW/2+.002,-.013,LD/2,lidG);mesh(new THREE.BoxGeometry(LW,.032,.004),mCard,0,-.013,.002,lidG)}
+// crumpled old newspaper inside
+{const npC=cv(256,256,(g,w,h)=>{g.fillStyle='#d8d0bc';g.fillRect(0,0,w,h);g.fillStyle='rgba(40,40,40,.55)';for(let y=8;y<h;y+=9)for(let x=6;x<w;x+=64)g.fillRect(x,y,50-R()*20,3);speck(g,w,h,3000,.15)});const npT=tex(npC);
+ const kids=[];for(let i=0;i<8;i++){const a=i/8*Math.PI*2;const m=crumple(npT,.042+R()*.015,0,0,320+i);scene.remove(m);bxg.add(m);m.position.set(Math.cos(a)*.085,.045,Math.sin(a)*.06);kids.push(m)}}
+// the dusty vintage camera (original rangefinder design), lying tilted back in the paper, lens up toward us
+const camG=grp(0,.055,-.02,bxg);const CAM0={p:V(0,.055,-.02),r:new THREE.Euler(-.55,0,0)};camG.rotation.copy(CAM0.r);
+const camIn=grp(0,0,0,camG);camIn.scale.setScalar(1.55);camIn.position.set(0,-.045,0);
+const camMats=[];
+{const leatherC=cv(256,256,(g,w,h)=>{g.fillStyle='#808080';g.fillRect(0,0,w,h);for(let i=0;i<5000;i++){g.fillStyle=`rgba(${R()<.5?'255,255,255':'0,0,0'},${R()*.5})`;g.beginPath();g.arc(R()*w,R()*h,1+R()*2,0,7);g.fill()}});
+ const dustC=cv(256,256,(g,w,h)=>{g.fillStyle='#1a1816';g.fillRect(0,0,w,h);speck(g,w,h,9000,.22,'170,160,140',2);speck(g,w,h,800,.3,'200,190,170',3)});
+ const mL=scanify(std({map:tex(dustC),roughness:.85,normalMap:nrm(leatherC,2.5),normalScale:V2(.8,.8),envMapIntensity:.3}));
+ const mC=scanify(std({color:0x8e8a80,metalness:1,roughness:.55,envMapIntensity:.35}));const mK=scanify(std({color:0x0d0d0d,roughness:.5}));
+ camMats.push(mL,mC,mK);const ci=camIn;
+ rb(.142,.058,.05,.006,mL,0,.029,0,ci);rb(.144,.026,.052,.005,mC,0,.071,0,ci);rb(.146,.006,.054,.002,mC,0,.0025,0,ci);
+ const ring=cyl(.027,.027,.01,mC,0,.034,.03,ci,40);ring.rotation.x=Math.PI/2;const bar=cyl(.024,.024,.04,mK,0,.034,.055,ci,40);bar.rotation.x=Math.PI/2;
+ for(let i=0;i<4;i++)mesh(new THREE.TorusGeometry(.0245,.0018,8,40),mK,0,.034,.042+i*.008,ci);
+ const fr=cyl(.023,.023,.006,mC,0,.034,.077,ci,40);fr.rotation.x=Math.PI/2;
+ const gm=scanify(phys({color:0x05080f,metalness:.2,roughness:.28,clearcoat:.35,clearcoatRoughness:.2,envMapIntensity:.5}));camMats.push(gm);mesh(new THREE.CircleGeometry(.018,40),gm,0,.034,.0805,ci);
+ cyl(.009,.009,.008,mC,-.05,.088,0,ci,24);cyl(.011,.011,.006,mC,.045,.087,-.004,ci,24);cyl(.004,.004,.006,mK,.045,.092,-.004,ci,12);
+ const wm=scanify(phys({color:0x223344,roughness:.05,metalness:.5}));camMats.push(wm);bx(.022,.012,.002,wm,-.045,.072,.026,ci);bx(.012,.012,.002,wm,.04,.072,.026,ci);
+ for(const s of[-1,1]){const lug=cyl(.004,.004,.008,mC,s*.074,.06,0,ci,10);lug.rotation.z=Math.PI/2}}
+// the kraft wrapping (ugly present) — side sheets with torn tops, and the top sheet that gets ripped off
+const kraftSides=grp(0,0,0,bxg);
+{const sH=BH-.034;const mk=(w,x,z,ry,seed)=>{const m=mesh(new THREE.PlaneGeometry(w,sH),paperM(pUgly,tornA('t',seed),{rough:.7}),x,sH/2+.001,z,kraftSides);m.rotation.y=ry};
+ mk(BW+.004,0,BD/2+.003,0,11);mk(BW+.004,0,-BD/2-.003,Math.PI,12);mk(BD+.004,BW/2+.003,0,Math.PI/2,13);mk(BD+.004,-BW/2-.003,0,-Math.PI/2,14)}
+const ripG=grp(0,BH+.008,-BD/2-.008,bxg);
+const RIPW=BW+.016,RIPD=BD+.02;
+{const g=new THREE.PlaneGeometry(RIPW,RIPD,12,16);g.rotateX(-Math.PI/2);g.translate(0,0,RIPD/2);const ta=tornA('rb',21);const fm=paperM(pUgly,ta,{rough:.7});fm.side=THREE.FrontSide;mesh(g,fm,0,0,0,ripG);const bm=paperM(null,ta,{rough:.8});bm.color.set(0xcdbd9c);bm.emissive.set(0x2a2015);bm.side=THREE.BackSide;mesh(g,bm,0,0,0,ripG);ripG.userData.geo=g;ripG.userData.base=Float32Array.from(g.attributes.position.array);
+ // the side flap of the top sheet that hangs down the left side (stays on the box)
+}
+// paper shreds flying from the tear
+const SHR=[];{const sm=paperM(pUgly,null,{rough:.7});const sr=rng(55);for(let i=0;i<16;i++){const s=new THREE.Shape();const a=.012+sr()*.02;s.moveTo(0,0);s.lineTo(a,sr()*.006);s.lineTo(a*.4+sr()*.01,a*(.6+sr()*.5));s.closePath();
+ const m=mesh(new THREE.ShapeGeometry(s),sm,0,0,0,bxg,false);SHR.push({m,p:V(-.02+sr()*.16,BH+.02,-.08+sr()*.16),v:V(.15+sr()*.5,.5+sr()*.7,(sr()-.5)*.4),w:V(sr()*12,sr()*12,sr()*12),t0:-.12+sr()*.4})}}
+// dust puff when the lid opens
+const DUST=[];{const dr=rng(66);for(let i=0;i<26;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowT,color:0xc8b89a,transparent:true,depthWrite:false,opacity:0}));bxg.add(s);DUST.push({s,p:V((dr()-.5)*.22,BH+.01,(dr()-.5)*.16),v:V((dr()-.5)*.2,.08+dr()*.16,(dr()-.5)*.12+.04),sc:.018+dr()*.03,t0:T.lid0+.1+dr()*.25})}}
+// floating dust motes catching the light
+const motes=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(Array.from({length:220},()=>[-.3+R()*1.2,.05+R()*.9,-1.3+R()*1.2]).flat(),3)),new THREE.PointsMaterial({color:0xffd9a0,size:.004,transparent:true,opacity:.3,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(motes);
+// ---------------- new wrapping paper (Mom re-wraps it): a cross under the box, 4 flaps with 2 hinges each ----------------
+const wrapG=grp(0,0,0,bxg);
+const mWrap=paperM(pRed,null,{rough:.42,env:.7});pRed.repeat.set(1.4,1.4);
+mesh(new THREE.PlaneGeometry(BW+.012,BD+.012).rotateX(-Math.PI/2),mWrap,0,.0008,0,wrapG,false);
+const FL=[];
+function flap(axis,sgn,width,topLen,seed){const h1=grp(0,0,0,wrapG);const S=BH+.014;
+ // flat: segment extends outward along axis*sgn from the box edge
+ const along=axis==='x'?V(sgn,0,0):V(0,0,sgn);
+ const edge=axis==='x'?(BW/2+.004):(BD/2+.004);h1.position.copy(along.clone().multiplyScalar(edge)).setY(.0008);
+ const g1=new THREE.PlaneGeometry(axis==='x'?S:width,axis==='x'?width:S).rotateX(-Math.PI/2);g1.translate(along.x*S/2,0,along.z*S/2);mesh(g1,mWrap,0,0,0,h1,true);
+ const h2=grp(along.x*S,0,along.z*S,h1);
+ const g2=new THREE.PlaneGeometry(axis==='x'?topLen:width,axis==='x'?width:topLen).rotateX(-Math.PI/2);g2.translate(along.x*topLen/2,0,along.z*topLen/2);mesh(g2,paperM(pRed,tornA(axis==='x'?(sgn>0?'r':'l'):(sgn>0?'b':'t'),seed),{rough:.42,env:.7}),0,0,0,h2,true);
+ const f={h1,h2,axis,sgn,S,topLen,set(k){const a1=Math.PI/2*ss(clamp(k*1.7)),a2=Math.PI/2*ss(clamp(k*1.7-.75)); // fold up, then over the top
+   if(axis==='x'){h1.rotation.z=sgn*a1;h2.rotation.z=sgn*a2}else{h1.rotation.x=-sgn*a1;h2.rotation.x=-sgn*a2}},
+  tip(){return h2.localToWorld(V(along.x*topLen*.8,.006,along.z*topLen*.8))}};FL.push(f);return f}
+const fL=flap('x',-1,BD+.03,BW/2+.03,41),fR=flap('x',1,BD+.03,BW/2+.03,42),fF=flap('z',1,BW+.03,BD/2+.03,43),fB=flap('z',-1,BW+.03,BD/2+.03,44);
+// gift tag "To: Uncle Pete"
+const tagC=cv(256,140,()=>{});const tagT=tex(tagC);
+function drawTag(){const g=tagC.getContext('2d');g.fillStyle='#f3ead6';g.fillRect(0,0,256,140);g.strokeStyle='#b8902f';g.lineWidth=6;g.strokeRect(6,6,244,128);g.fillStyle='#2a1a0a';g.font='800 40px Inter';g.textAlign='center';g.textBaseline='middle';g.fillText('To: Uncle',128,52);g.fillText('Pete',128,98);
+ g.fillStyle='#7a5a34';g.beginPath();g.arc(28,70,9,0,7);g.fill();tagT.needsUpdate=true}
+const giftTag=mesh(new THREE.PlaneGeometry(.1,.055).rotateX(-Math.PI/2),std({map:tagT,roughness:.7,side:THREE.DoubleSide}),.07,.0025,BD/2+.12,wrapG,false);giftTag.rotation.y=.25;
+// ---------------- gloved hands (from sm-xray: palm down, fingers point -z, sleeve back toward the camera) ----------------
+function makeHand(p,gloveCol,sleeveCol,knit){const mG=std({color:gloveCol,roughness:.5,envMapIntensity:.8});const g=grp(0,0,0,p);mesh(new RoundedBoxGeometry(.085,.026,.09,4,.012),mG,0,0,0,g);
+ const F=[];for(let i=0;i<4;i++){const k=grp(-.03+i*.02,-.002,-.045,g);const L=[.042,.048,.046,.036][i];const f1=mesh(new THREE.CapsuleGeometry(.0095,L*.5,6,12),mG,0,0,-L*.32,k);f1.rotation.x=Math.PI/2;
+  const k2=grp(0,0,-L*.62,k);const f2=mesh(new THREE.CapsuleGeometry(.0088,L*.42,6,12),mG,0,0,-L*.26,k2);f2.rotation.x=Math.PI/2;F.push([k,k2])}
+ const th=grp(-.045,-.006,.01,g);th.rotation.y=.7;const t1=mesh(new THREE.CapsuleGeometry(.011,.03,6,12),mG,0,0,-.025,th);t1.rotation.x=Math.PI/2;
+ const cuff=mesh(new THREE.CylinderGeometry(.036,.038,.03,20),mG,0,.004,.055,g);cuff.rotation.x=Math.PI/2;
+ let sl;if(knit){const kc=cv(256,256,(g2,w,h)=>{g2.fillStyle='#a3141f';g2.fillRect(0,0,w,h);g2.fillStyle='#f2ead8';for(let y=0;y<h;y+=64){g2.fillRect(0,y+40,w,10);for(let x=0;x<w;x+=32){g2.beginPath();g2.moveTo(x,y+20);g2.lineTo(x+8,y+8);g2.lineTo(x+16,y+20);g2.lineTo(x+8,y+32);g2.fill()}}speck(g2,w,h,8000,.2,'0,0,0',2)});
+  sl=std({map:tex(kc,{rep:[2,1]}),roughness:.95,normalMap:fabN,normalScale:V2(1,1),envMapIntensity:.4})}else sl=std({color:sleeveCol,roughness:.95,normalMap:fabN,normalScale:V2(.6,.6),envMapIntensity:.5});
+ sl.side=THREE.DoubleSide;const arm=grp(0,.01,.06,g);arm.rotation.x=-.55;mesh(new THREE.CylinderGeometry(.05,.042,.24,24,1,true),sl,0,0,.13,arm).rotation.x=Math.PI/2;
+ mesh(new THREE.TorusGeometry(.041,.009,10,24),sl,0,0,.01,arm);
+ return{g,curl(k){for(const[a,b]of F){a.rotation.x=-.25-.85*k;b.rotation.x=-.2-1.0*k}th.rotation.x=-.3-.5*k}}}
+const hR=makeHand(scene,0x161718,0x1f5a3a),hLft=makeHand(scene,0x161718,0x1f5a3a),hMom=makeHand(scene,0x4a1418,0,true);
+// ---------------- Euro Eddie (from sm-xray) ----------------
+const EDC=cv(512,512,()=>{});const EDT=tex(EDC);EDT.center.set(.5,.5);EDT.rotation=Math.PI/2;
+function drawEddie(){const g=EDC.getContext('2d'),w=512,c=256,r=256;const gr=g.createRadialGradient(c*.78,c*.68,10,c,c,r);gr.addColorStop(0,'#fff0c0');gr.addColorStop(.55,'#f2cf78');gr.addColorStop(1,'#c99a34');g.fillStyle=gr;g.fillRect(0,0,w,w);
+ g.strokeStyle='#e8b54a';g.lineWidth=28;g.beginPath();g.arc(c,c,r*.93,0,7);g.stroke();const ink='#5a3a0a';g.fillStyle=ink;g.font='700 70px Grot';g.textAlign='center';g.textBaseline='middle';g.fillText('€',c,c-r*.55);
+ for(const s of[-1,1]){g.beginPath();g.arc(c+s*r*.3,c-r*.07,r*.11,0,7);g.fill()}g.beginPath();g.moveTo(c-r*.3,c+r*.2);g.quadraticCurveTo(c,c+r*.78,c+r*.3,c+r*.2);g.closePath();g.fill();EDT.needsUpdate=true}
+const ER=.055;const eddie=grp(0,0,0);const eSpin=grp(0,ER,0,eddie);eddie.visible=false;
+{const mG=new THREE.MeshStandardMaterial({color:0xe9b956,metalness:1,roughness:.26,envMapIntensity:1.2}),mF=new THREE.MeshStandardMaterial({color:0xfff0cc,metalness:.85,roughness:.34,map:EDT,envMapIntensity:1.2,emissive:0x4a3208,emissiveIntensity:.8});
+ const geo=new THREE.CylinderGeometry(ER,ER,.01,64);geo.rotateX(Math.PI/2);const m=new THREE.Mesh(geo,[mG,mF,mG]);m.castShadow=true;eSpin.add(m)}
+bxg.updateMatrixWorld(true);const EDP=bxg.localToWorld(V(-.085,BH-.005,-.035));
+const edGlow=new THREE.PointLight(0xffc860,0,.5,2);scene.add(edGlow);
+// ---------------- lights ----------------
+scene.add(new THREE.HemisphereLight(0x46557a,0x2a1c12,.16));
+const key=new THREE.SpotLight(0xffc48a,5.5,6,.55,.9,2);key.position.set(-.25,1.75,.25);key.target.position.copy(BX);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.bias=-.0004;key.shadow.normalBias=.01;key.shadow.radius=5;key.shadow.camera.near=.5;key.shadow.camera.far=4;scene.add(key,key.target);
+const fillR=new THREE.PointLight(0xffb27a,.7,5,2);fillR.position.set(1.2,1.0,.6);scene.add(fillR);
+const scanL=new THREE.PointLight(0xffc040,0,.9,2);scanL.position.set(BX.x,.45,BX.z+.15);scene.add(scanL);
+// ---------------- post ----------------
+const rt=new THREE.WebGLRenderTarget(W,H,{type:THREE.HalfFloatType,samples:4});
+const composer=new EffectComposer(renderer,rt);composer.setPixelRatio(1);composer.setSize(W,H);
+composer.addPass(new RenderPass(scene,camera));
+const bokeh=new BokehPass(scene,camera,{focus:.9,aperture:.006,maxblur:.009});composer.addPass(bokeh);
+const bloom=new UnrealBloomPass(new THREE.Vector2(W/2,H/2),.5,.55,.9);composer.addPass(bloom);
+composer.addPass(new OutputPass());
+const grade=new ShaderPass({uniforms:{tDiffuse:{value:null},time:{value:0},desat:{value:0},dark:{value:0},zoom:{value:1},gold:{value:0}},
+ vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform sampler2D tDiffuse;uniform float time,desat,dark,zoom,gold;varying vec2 vUv;
+ float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+ void main(){vec2 uv=(vUv-.5)/zoom+.5;vec2 o=(uv-.5)*.0016;vec3 c=vec3(texture2D(tDiffuse,uv+o).r,texture2D(tDiffuse,uv).g,texture2D(tDiffuse,uv-o).b);
+  float l=dot(c,vec3(.299,.587,.114));c=mix(c,vec3(l),desat);c=mix(c,vec3(l)*vec3(1.15,.95,.6),gold);
+  c=pow(c,vec3(.97));c=mix(c,c*vec3(1.04,1.0,.94),.5);
+  vec2 d=vUv-.5;d.x*=.56;c*=1.-smoothstep(.32,.98,length(d)*1.3)*.8;
+  c+=(h(vUv*vec2(1080.,1920.)+fract(time*7.3)*91.)-.5)*.04;c*=1.-dark;gl_FragColor=vec4(c,1.);}`});
+composer.addPass(grade);
+// ---------------- camera ----------------
+const LOOK=V(BX.x+.03,.2,BX.z-.18);
+const shots={A0:[V(.16,.6,.24),LOOK],A1:[V(.18,.55,.12),V(BX.x+.02,.17,BX.z-.15)],B0:[V(.2,.7,.2),V(BX.x+.02,.1,BX.z-.08)],B1:[V(.21,.67,.14),V(BX.x+.02,.1,BX.z-.08)],
+ C0:[V(.15,.6,.22),LOOK],C1:[V(.18,.55,.12),V(BX.x+.02,.17,BX.z-.15)]};
+function camAt(st,t){let a,b,k;
+ if(st<T.cutB){a=shots.A0;b=shots.A1;k=ss(st/T.cutB)}
+ else if(st<T.cutC){a=shots.B0;b=shots.B1;k=ss((st-T.cutB)/(T.freeze-T.cutB))}
+ else{a=shots.C0;b=shots.C1;k=eo((st-T.cutC)/(T.endIn-T.cutC))}
+ const p=a[0].clone().lerp(b[0],k),l=a[1].clone().lerp(b[1],k);
+ const hh=(t>=T.freeze&&t<T.cutC)?0:1;p.add(V(Math.sin(t*1.3)*.003*hh,Math.sin(t*1.7+1)*.0025*hh,0));l.add(V(Math.sin(t*.9+2)*.002*hh,Math.sin(t*1.1)*.0015*hh,0));
+ return{p,l}}
+// ---------------- overlay ----------------
+const $=id=>document.getElementById(id);const show=(id,o)=>{$(id).style.opacity=o};
+const fmt=v=>'€'+Math.round(v).toLocaleString('en-US');
+const box3=new THREE.Box3(),vv=new THREE.Vector3();
+// the camera's own (oriented) corners, so the bracket hugs it
+function screenBox(o){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<8;i++){vv.set(i&1?.073:-.073,i&2?.086:-.003,i&4?.083:-.028).applyMatrix4(o.matrixWorld).project(camera);const sx=(vv.x*.5+.5)*W,sy=(-vv.y*.5+.5)*H;x0=Math.min(x0,sx);x1=Math.max(x1,sx);y0=Math.min(y0,sy);y1=Math.max(y1,sy)}return{x0,y0,x1,y1}}
+// put a hand (palm-down model) at a world point with yaw/pitch/roll
+function placeHand(h,p,yaw,pitch=0,roll=0,curl=.3,vis=true){h.g.visible=vis;if(!vis)return;h.g.position.copy(p);h.g.rotation.set(0,0,0);h.g.rotateY(yaw);h.g.rotateX(pitch);h.g.rotateZ(roll);h.curl(curl)}
+const tmpE=new THREE.Euler();
+window.renderAt=function(t){
+ const st=(t>=T.freeze&&t<T.cutC)?T.freeze:t;   // freeze frame
+ const shot=st<T.cutB?'A':st<T.cutC?'B':'C';
+ drawWindow(st);
+ for(let i=0;i<NL;i++){const b=BL[i];const tw=.65+.35*Math.sin(st*b.sp+b.ph);bulbs.setColorAt(i,b.c.clone().multiplyScalar(tw))}bulbs.instanceColor.needsUpdate=true;
+ treeL1.intensity=1.5+.2*Math.sin(st*2.1);
+ // ---- shot A: rip + lid ----
+ const A=shot==='A';kraftSides.visible=A;
+ // rip: top sheet hinged at the box's left top edge, lifted by the right hand, then torn off and thrown up-right
+ {const k=clamp((st+.35)/(T.rip1+.35));ripG.visible=A&&st<T.rip1+.4;
+  const ang=lerp(.0,2.4,eio(k*.75+.25));ripG.rotation.set(-ang,0,0);ripG.position.set(0,BH+.008,-BD/2-.008);
+  if(st>T.rip1-.15){const f=st-(T.rip1-.15);ripG.position.add(V(f*.7,f*1.1,-f*.5));ripG.rotation.x=-ang-f*3;ripG.rotation.z=-f*2.5}
+  // bend the sheet (paper sag) by curling the vertices
+  const g=ripG.userData.geo,b=ripG.userData.base,pa=g.attributes.position;for(let i=0;i<pa.count;i++){const x=b[i*3],z=b[i*3+2];pa.setXYZ(i,x,Math.sin(z/RIPD*Math.PI)*.025*(.4+k)-Math.pow(z/RIPD,2)*.03*Math.sin(k*Math.PI)+Math.sin(x*30+st*4)*.003,z)}pa.needsUpdate=true;g.computeVertexNormals()}
+ for(const s of SHR){const a=st-s.t0;s.m.visible=A&&a>0&&a<1.4;if(!s.m.visible)continue;s.m.position.copy(s.p).addScaledVector(s.v,a).add(V(0,-1.6*a*a,0));if(s.m.position.y<.005)s.m.position.y=.005;s.m.rotation.set(s.w.x*a,s.w.y*a,s.w.z*a)}
+ // lid
+ let lidA=0;if(shot==='A')lidA=-1.95*eob(clamp((st-T.lid0)/(T.lid1-T.lid0)));else if(shot==='B')lidA=0;else lidA=-1.95;lidG.rotation.x=lidA;
+ for(const d of DUST){const a=st-d.t0;const on=A&&a>0&&a<1.6;d.s.visible=on;if(!on)continue;d.s.position.copy(d.p).addScaledVector(d.v,Math.min(a,1.6)*(1-a*.25));const sc=d.sc*(1+a*1.6);d.s.scale.set(sc,sc,1);d.s.material.opacity=.28*Math.sin(clamp(a/1.6)*Math.PI)*clamp(a/.15)}
+ // our hands (shot A)
+ bxg.updateMatrixWorld(true);
+ if(A){ // right hand: on the torn sheet's free edge, then on the lid front, then away
+  let p,yaw=.9,pitch=.2,roll=-.3,curl=.75;const LC=()=>lidG.localToWorld(V(BW/2-.035,.004,BD+.012)).add(V(.01,.018,.02));
+  if(st<T.rip1){p=ripG.localToWorld(V(RIPW*.28,.0,RIPD*.97)).add(V(.02,.01,.0))}
+  else if(st<T.lid0){const k=ss((st-T.rip1)/(T.lid0-T.rip1));const e0=V(BX.x+.32,BX.y+.42,BX.z+.12);p=e0.lerp(LC(),k);roll=lerp(-.3,0,k);pitch=lerp(.2,.3,k)}
+  else if(st<T.lid1+.15){p=LC();pitch=.3+(-lidA)*.3;roll=0;curl=.65}
+  else{const k=ss((st-T.lid1-.15)/.6);p=LC().add(V(.25*k,-.05*k,.2*k));pitch=.5;roll=0;curl=.5}
+  placeHand(hR,p,yaw,pitch,roll,curl,st<T.lid1+.75);
+  // left hand steadies the box from the left side
+  const k2=ss((st-1.7)/.6);const lp=bxg.localToWorld(V(-BW/2-.035,BH*.62,.03)).add(V(-.08*k2,-.02*k2,.25*k2));placeHand(hLft,lp,-.25,.05,Math.PI/2-.15,.35,st<2.3)}
+ else{hR.g.visible=false;hLft.g.visible=false}
+ // ---- shot B: Mom re-wraps; shot C: flat paper ----
+ wrapG.visible=shot!=='A';
+ const fk=(w)=>clamp((st-w[0])/(w[1]-w[0]));
+ if(shot==='B'){fL.set(fk(T.f1));fR.set(fk(T.f2));fF.set(fk(T.f3)*1.0);fB.set(0)}else{for(const f of FL)f.set(0)}
+ // Mom's hand
+ let momVis=false;
+ if(shot==='B'){momVis=true;let p,yaw=Math.PI/2,pitch=.15,roll=0,curl=.55;
+  const cur=st<T.f1[1]?fL:st<T.f2[1]?fR:fF;const wnd=st<T.f1[1]?T.f1:st<T.f2[1]?T.f2:T.f3;
+  if(st<T.f1[0]){const k=ss((st-T.cutB)/(T.f1[0]-T.cutB));p=fL.tip().add(V(.0,.03,0)).lerp(V(BX.x+.4,BX.y+.25,BX.z+.05),1-k)}
+  else{p=cur.tip().add(V(0,.03,0));const gap=st<T.f2[0]&&st>=T.f1[1]?ss((st-T.f1[1])/(T.f2[0]-T.f1[1])):st<T.f3[0]&&st>=T.f2[1]?ss((st-T.f2[1])/(T.f3[0]-T.f2[1])):-1;
+   if(gap>=0){const from=(st<T.f2[0]?fL:fR).tip().add(V(0,.03,0)),to=(st<T.f2[0]?fR:fF).tip().add(V(0,.03,0));p=from.lerp(to,gap).add(V(0,.06*Math.sin(gap*Math.PI),0))}}
+  if(cur===fF&&st>=T.f2[1]){yaw=lerp(Math.PI/2,1.2,ss((st-T.f2[1])/.25));pitch=.25}
+  placeHand(hMom,p,yaw,pitch,roll,curl)}
+ // ---- shot C: the camera in the box, Mom snatches it at the end ----
+ camG.position.copy(CAM0.p);camG.rotation.copy(CAM0.r);
+ if(shot==='C'&&st>=T.grab0){momVis=true;const kin=ss((st-T.grab0)/(T.grab1-T.grab0));const camTop=bxg.localToWorld(CAM0.p.clone().add(V(0,.06,.03)));
+  const start=V(BX.x+.45,BX.y+.3,BX.z+.15);let p=start.clone().lerp(camTop,kin);let curl=lerp(.3,.85,ss((st-T.grab1+.06)/.12));
+  if(st>T.grab1){const kl=eio((st-T.grab1)/(T.lift1-T.grab1));const off=V(.4*kl,.5*kl+.05*Math.sin(kl*Math.PI),-.25*kl);p=camTop.clone().add(off);
+   const lp=bxg.worldToLocal(p.clone().add(V(0,-.06,-.03)));camG.position.copy(lp);camG.rotation.set(lerp(-.95,-.2,kl),lerp(0,.6,kl),lerp(0,-.4,kl))}
+  placeHand(hMom,p,lerp(Math.PI/2,1.25,kin),.3,0,curl,st<T.lift1+.05)}
+ if(!momVis)hMom.g.visible=false;
+ // ---- camera ----
+ const c=camAt(st,t);camera.position.copy(c.p);camera.lookAt(c.l);camera.updateMatrixWorld();
+ bokeh.uniforms.focus.value=camera.position.distanceTo(bxg.localToWorld(V(0,BH,0)));
+ scene.updateMatrixWorld(true);
+ // ---- scan (shot C) ----
+ const sc=shot==='C'&&st<T.endIn;let wx=-9,wa=0;
+ if(sc&&st<T.scanEnd+.3){const x0=BX.x-.22,x1=BX.x+.22;wx=lerp(x0,x1,clamp((st-T.cutC)/(T.scanEnd-T.cutC)));if(st>T.scanEnd)wx=x1+(st-T.scanEnd)*2;wa=clamp((st-T.cutC)/.15)*clamp((T.scanEnd+.3-st)/.3)}
+ SU.uWave.value=wx;SU.uWaveAmt.value=wa;
+ const found=sc&&st>=T.tag?(.55+.45*Math.exp(-(st-T.tag)*3))*(st<T.grab0?1:clamp(1-(st-T.grab0)/.3)):0;for(const m of camMats)m.userData.uFound.value=found;
+ scanL.intensity=sc?(wa*.6+found*.25):0;
+ // bracket + tag
+ {const on=sc&&st>=T.tag&&st<T.grab0;const k=on?clamp((st-T.tag)/.22):0;const sb=screenBox(camIn);const pad=18;const s=1.25-.25*eo(k);
+  const br=$('br');br.style.opacity=on?k:0;br.style.left=(sb.x0-pad)+'px';br.style.top=(sb.y0-pad)+'px';br.style.width=(sb.x1-sb.x0+pad*2)+'px';br.style.height=(sb.y1-sb.y0+pad*2)+'px';br.style.transform=`scale(${s})`;
+  const tg=$('tag');const tk=on?eob(clamp((st-T.tag-.05)/.3)):0;tg.style.opacity=on?clamp(tk*1.5):0;const tw=tg.offsetWidth,th=tg.offsetHeight;let tx=(sb.x0+sb.x1)/2-tw/2,ty=sb.y1+pad+22;
+  tx=clamp(tx,70,W-70-tw);ty=clamp(ty,300,1440-th);tg.style.left=tx+'px';tg.style.top=ty+'px';tg.style.transform=`scale(${.6+.4*tk})`;tg.style.transformOrigin='50% 0'}
+ // HUD + counter
+ show('hud',sc?clamp((st-T.cutC)/.2):0);
+ const cvis=sc&&st>=T.tag?clamp((st-T.tag)/.2)*(st<T.grab0?1:clamp(1-(st-T.grab0)/.2)):0;show('counter',cvis);
+ $('cv').textContent=fmt(1450*eo(clamp((st-T.tag)/(T.count1-T.tag))));
+ {const pk=clamp((st-T.count1)/.3);$('counter').style.transform=`scale(${1+.12*Math.sin(pk*Math.PI)})`}
+ if(sc&&st>=T.grab0)show('hud',clamp(1-(st-T.grab0)/.2));
+ // Eddie pops up next to the box at the scan
+ {const on=shot==='C'&&st>=T.ed&&st<T.endIn;eddie.visible=on;edGlow.intensity=0;if(on){const a=st-T.ed,k=eob(clamp(a/.35));eddie.position.copy(EDP);eddie.position.y+=.03*k+.06*Math.max(0,Math.sin(Math.min(a,.9)/.9*Math.PI))*Math.exp(-a*.8);
+  eddie.scale.setScalar(Math.max(.001,k));let face=Math.atan2(camera.position.x-EDP.x,camera.position.z-EDP.z);
+  if(st>T.grab1){face+=.5*ss((st-T.grab1)/.35)}   // turns to watch Mom take it
+  eddie.rotation.y=face+(1-k)*Math.PI*4;eSpin.rotation.z=Math.sin(a*6)*.14*Math.exp(-a*1.5);}}
+ // ---- text ----
+ show('hook',t<T.cutB?1:0);$('q').style.opacity=clamp((t-1.45)/.15);$('q').style.transform=`scale(${.8+.2*eob(clamp((t-1.45)/.3))})`;
+ show('mom1',t>=T.cutB+.1&&t<T.freeze?clamp((t-T.cutB-.1)/.15):0);
+ const sv=t>=T.freeze&&t<T.cutC;show('stamp',sv?1:0);$('stamp').style.transform=`translate(-50%,0) rotate(-9deg) scale(${sv?1.6-.6*eob(clamp((t-T.freeze)/.18)):1})`;
+ show('mom2',t>=T.grab1&&t<T.endIn?clamp((t-T.grab1)/.15):0);
+ const ev=t>=T.endIn;show('end',ev?clamp((t-T.endIn)/.25):0);$('end').style.transform=`scale(${ev?1.06-.06*eo(clamp((t-T.endIn)/.5)):1})`;
+ // ---- grade ----
+ grade.uniforms.time.value=t;grade.uniforms.desat.value=sv?.9:0;grade.uniforms.zoom.value=sv?1.05+.03*clamp((t-T.freeze)/.6):1;
+ grade.uniforms.gold.value=0;grade.uniforms.dark.value=0;
+ let fl=0;if(t>=T.freeze&&t<T.freeze+.07)fl=.55;if(t>=T.cutB&&t<T.cutB+.05)fl=.25;if(t>=T.cutC&&t<T.cutC+.07)fl=.45;if(t>=T.count1&&t<T.count1+.07)fl=.3;if(t>=T.endIn&&t<T.endIn+.07)fl=.4;show('flash',fl);
+ motes.rotation.y=st*.02;motes.position.y=Math.sin(st*.3)*.02;
+ composer.render();
+};
+await Promise.all(['500 40px Inter','600 40px Inter','800 40px Inter','900 40px Inter','700 40px Grot','500 40px Grot','40px Anton'].map(f=>document.fonts.load(f)));
+drawTag();drawEddie();
+window.ready=true;
+</script></body></html>

@@ -1,0 +1,9 @@
+[
+ {"id":"n1","voice":"am_fenrir","text":"How to cook two hundred euro from your junk drawer.","speed":1.08},
+ {"id":"n2","voice":"am_fenrir","text":"Two tangled up chargers.","speed":1.1},
+ {"id":"n3","voice":"am_fenrir","text":"A pinch of foreign coins.","speed":1.05},
+ {"id":"n4","voice":"am_fenrir","text":"One forgotten watch.","speed":1.05},
+ {"id":"n5","voice":"am_fenrir","text":"Bake for ten seconds.","speed":1.05},
+ {"id":"e1","voice":"am_puck","text":"Smells like money!","speed":1.15,"pitch":6},
+ {"id":"n6","voice":"am_fenrir","text":"Recipe by Sofa Money. Link in bio.","speed":1.05}
+]

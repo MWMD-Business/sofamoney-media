@@ -1,0 +1,39 @@
+[
+ {
+  "id": "n1",
+  "voice": "am_fenrir",
+  "text": "I put my old stuff in a teleport box.",
+  "speed": 1.1
+ },
+ {
+  "id": "n2",
+  "voice": "am_fenrir",
+  "text": "Every single time, it pays me.",
+  "speed": 1.1
+ },
+ {
+  "id": "n3",
+  "voice": "am_fenrir",
+  "text": "It's a cardboard box.",
+  "speed": 1.0
+ },
+ {
+  "id": "n4",
+  "voice": "am_fenrir",
+  "text": "It was Sofa Money all along.",
+  "speed": 1.05
+ },
+ {
+  "id": "e1",
+  "voice": "am_puck",
+  "text": "It's called scanning, darling.",
+  "speed": 1.15,
+  "pitch": 6
+ },
+ {
+  "id": "n5",
+  "voice": "am_fenrir",
+  "text": "Your stuff is worth more than you think. Sofa Money. Link in bio.",
+  "speed": 1.05
+ }
+]
