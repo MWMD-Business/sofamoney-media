@@ -222,7 +222,8 @@ e = lp(np.abs(vox), 9, 1); e = np.clip(e / (np.max(e) + 1e-9) * 5, 0, 1)
 sh = int(.06 * SR); e = np.concatenate([e[sh:], np.zeros(sh)])
 duck = 1 - .72 * lp(e, 6, 1).clip(0, 1)
 duck[int(12.8 * SR):] = np.minimum(duck[int(12.8 * SR):], 1 - .85 * lp(e, 6, 1).clip(0, 1)[int(12.8 * SR):])   # clear 'link in bio'
-bed = (mus * .55 + fx * .7) * duck[:, None]
+mg = np.ones(N); mg[int(12.6 * SR):int(14.55 * SR)] = .35   # music way down under 'Sofa Money. Link in bio.'
+bed = (mus * .55 * mg[:, None] + fx * .7) * duck[:, None]
 mix = bed + st(vox) * .72
 mix = np.tanh(mix * 1.15) / 1.15
 mix = hp(mix.T, 28).T
