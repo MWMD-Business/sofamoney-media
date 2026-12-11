@@ -113,11 +113,11 @@ m.add(T['land'], boom(1.8, 38), .2); m.add(T['land'], lp(noise(1.5), 90) * env(i
 m.add(T['cc1'], glitch(.2), .45)
 m.add(T['reach'], swish(.9), .3)
 m.add(T['touch'], gasp(), .4); m.add(T['touch'] + .05, swish(.35), .3); m.add(T['touch'], boom(1.4, 44), .25)
-# the card alarm: the whole 4.8 s 9c Buzz file (2 cycles, 0.6 s per step), untouched apart from its level. -7 dB vs the old mix (1.3).
+# the card alarm: the whole 4.8 s 9c Buzz file (2 cycles, 0.6 s per step), untouched apart from its level. -10 dB vs the old mix (1.3): sits under the narrator.
 AL = OUT / '307-alarm_9c-buzz_raw.wav'
 if not AL.exists(): subprocess.run([sys.executable, str(KIT / 'scenes/307-alarm/audio.py'), '9c-buzz'], check=True)
 al, sr = sf.read(str(AL)); assert sr == SR and len(al) == int(round(4.8 * SR))
-m.add(T['touch'], al, 1.3 * 10 ** (-7 / 20))
+m.add(T["touch"], al, 1.3 * 10 ** (-10 / 20))
 m.add(T['door2'], glitch(.2), .45); m.add(T['lock'], clunk(), .6); m.add(T['lock'] + .12, clunk() * .6, .35, pan=.3)
 m.add(T['back2'], glitch(.2), .45)
 m.add(T['photo'], shutter(), .7); m.add(T['photo'], glitch(.12), .3)
