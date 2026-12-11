@@ -3,7 +3,7 @@
 <!-- Project 307 (@project307am), 11 Dec. "One card." The backend crew card spins out of the dark (macro), slots into a reader,
      a web of access lines unlocks every business Project 307 owns (Sofa Money, Safe Key, NexTalk = File 001-003).
      Access differs per card level (ADMIN / CREW / IDEAS, taken from the members' real roles); a non-member card trips the
-     9c-buzz alarm (LED sync from 307-alarm): ACCESS DENIED. Then the 5 members as faceless silhouette cards, end card
+     9c-buzz alarm (LED sync from 307-alarm): ACCESS DENIED. Then the 5 members as name cards (no pictures), end card
      "PROJECT 307 · BACKEND CREW. Members only." Voice am_echo (voice307). Card face copied from 307-intruder. Same T in audio.py. -->
 <style>
 @font-face{font-family:Mono;font-weight:800;src:url(/node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-800-normal.woff2)}
@@ -267,7 +267,7 @@ function memberT([fn,ln,roles,tier,no,founder],v){return ctex(MW,MH,(g,w,h)=>{co
  g.fillStyle='#9aa0aa';g.font='800 34px Mono';g.letterSpacing='4px';roles.forEach((s,i)=>g.fillText(s,100,610+i*50));
  g.fillStyle='#050505';g.fillRect(MBAR.u0-8,MBAR.v0-10,MBAR.u1-MBAR.u0+16,MBAR.v1-MBAR.v0+20);g.strokeStyle='#2a2b2e';g.lineWidth=3;g.strokeRect(MBAR.u0-8,MBAR.v0-10,MBAR.u1-MBAR.u0+16,MBAR.v1-MBAR.v0+20);
  g.fillStyle='#E5322D';g.font='800 36px Mono';g.letterSpacing='10px';g.fillText('BACKEND CREW',100,904);
- silhouette(g,1010,96,430,560,v);
+ // no member pictures (Mohammed, 11 Dec)
  g.textAlign='center';g.fillStyle='#f2f2f2';g.font='800 44px Mono';g.letterSpacing='12px';g.fillText(tier,1230,740);
  g.fillStyle='#8a8f99';g.font='800 32px Mono';g.letterSpacing='6px';g.fillText(no,1230,904)})}
 const MEM=MEMBERS.map((m,k)=>{const c=makeCard(memberT(m,k),{bar:MBAR,cw:MW,ch:MH});scene.add(c.g);c.g.visible=false;return c});
