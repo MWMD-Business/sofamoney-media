@@ -1,0 +1,7 @@
+[
+ {"id":"n1","voice":"am_fenrir","text":"Ranking my attic junk.","speed":1.05},
+ {"id":"n2","voice":"am_fenrir","text":"Then I scanned it.","speed":1.05},
+ {"id":"e1","voice":"am_puck","text":"Twelve hundred euro? Spa day!","speed":1.15,"pitch":6},
+ {"id":"n3","voice":"am_fenrir","text":"Never judge junk by its dust.","speed":1.0},
+ {"id":"n4","voice":"am_fenrir","text":"Sofa Money. The link is in my bio.","speed":1.0}
+]

@@ -1,0 +1,28 @@
+PROJECT 307 — "Crew Card" (25 s, 1080x1920) — for @project307am
+Status: made for Mohammed to check and post himself. Not in posting/queue.json (that queue is Sofa Money only).
+
+=== CAPTION ===
+One card. Every business we own. 🔒
+
+Sofa Money. Safe Key. NexTalk.
+Every crew member gets a backend card, and every card opens something different.
+
+Admin: everything. Crew: video + marketing. Ideas: marketing + app ideas.
+No card? Access denied.
+
+Meet the backend crew: Mohammed, Billy, Nathan, Umer and Lee.
+
+Which level would you want?
+
+#project307 #backendcrew #buildinpublic #startup #founder
+
+=== PINNED COMMENT (post it, then pin it) ===
+If you got a card tomorrow, which business would you open first? 👀
+
+=== POSTING NOTES ===
+- Post on @project307am. Upload out/Project307-Crew-Card-FINAL.mp4 as it is.
+- Cover: out/Project307-Crew-Card-cover.jpg (text sits inside the 3:4 grid crop).
+- AI label ON when posting (Advanced settings). No "Made with AI" text anywhere.
+- Optional: tag the crew with "Tag people" (or invite them as Collaborators).
+- Members are shown as faceless silhouette cards with their real roles. No faces.
+- Voice: Project 307 narrator (Kokoro am_echo, tape-slowed). All sound synthesised, including the 9c-buzz card alarm.
