@@ -180,8 +180,8 @@ for t, b, ch, d in cad:
     put(mus, t, chord(ch, d + .05, .8), 1.0); put(mus, t, pad(ch, d + .05, 2000), .5); put(mus, t, sub(b, d), .7)
 for k in range(6): put(mus, ENDIN + .1 + k * .5, softkick(), .6)
 for k in range(3): put(mus, ENDIN + .35 + k * .5, jingle(.8), .9, .2)   # bells stop before 'link in bio'
-for s, m in enumerate([74, 78, 81, 86, 90]): put(mus, 14.55 + s * .06, bell(m, .5, .8), .5)   # after the last word
-put(fx, 14.55, shimmer(.45), .2)
+for s, m in enumerate([74, 78, 81, 86, 90]): put(mus, 14.82 + s * .03, bell(m, .3, .8), .5)   # after the last word
+put(fx, 14.82, shimmer(.18), .2)
 
 # ---------------- SOUND EFFECTS ----------------
 put(fx, 0.0, boom(1.4, 38), .35)
@@ -222,7 +222,7 @@ e = lp(np.abs(vox), 9, 1); e = np.clip(e / (np.max(e) + 1e-9) * 5, 0, 1)
 sh = int(.06 * SR); e = np.concatenate([e[sh:], np.zeros(sh)])
 duck = 1 - .72 * lp(e, 6, 1).clip(0, 1)
 duck[int(12.8 * SR):] = np.minimum(duck[int(12.8 * SR):], 1 - .85 * lp(e, 6, 1).clip(0, 1)[int(12.8 * SR):])   # clear 'link in bio'
-mg = np.ones(N); mg[int(12.6 * SR):int(14.55 * SR)] = .35   # music way down under 'Sofa Money. Link in bio.'
+mg = np.ones(N); mg[int(12.6 * SR):int(14.82 * SR)] = .35   # music way down under 'Sofa Money. Link in bio.'
 bed = (mus * .55 * mg[:, None] + fx * .7) * duck[:, None]
 mix = bed + st(vox) * .72
 mix = np.tanh(mix * 1.15) / 1.15
