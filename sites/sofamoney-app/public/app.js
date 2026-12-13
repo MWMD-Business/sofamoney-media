@@ -265,7 +265,7 @@ function planHtml() {
   const m = S.me;
   return `<div class="card stack"><div class="row between"><h3>${m.gold ? '🥇 Sofa Gold' : 'Free plan'}</h3><span class="chip">${m.scanLimit} scan${m.scanLimit > 1 ? 's' : ''} a day</span></div>
     ${m.gold ? `<p class="mute">Gold until ${new Date(m.goldUntil).toLocaleDateString('en-IE')}. Renews automatically until you cancel.</p>${native ? '' : '<button class="btn" id="portal">Manage or cancel Gold</button>'}`
-      : `<p><b>Sofa Gold</b>: for serious cushion hunters.</p><ul class="mute" style="margin:0;padding-left:20px"><li>30 AI scans a day (free plan: 1)</li><li>Gold themes, nickname colours and fonts</li><li>Reactive badges and the Gold badge on the leaderboard</li><li>Buy once and the looks you unlock stay yours, even if Gold ends</li></ul>
+      : `<p><b>Sofa Gold</b>: for serious cushion hunters.</p><ul class="mute" style="margin:0;padding-left:20px"><li>30 AI scans a day (free plan: ${S.cfg.limits?.free ?? 1})</li><li>Gold themes, nickname colours and fonts</li><li>Reactive badges and the Gold badge on the leaderboard</li><li>Buy once and the looks you unlock stay yours, even if Gold ends</li></ul>
       ${native ? '<p class="dim">Sofa Gold is coming to the app soon.</p>' : S.cfg.gold ? `<p class="mute">${S.cfg.goldPrice ? esc(S.cfg.goldPrice) + ', ' : ''}monthly subscription, cancel any time. Price shown before you pay.</p><button class="btn gold" id="buy">Go Gold</button>` : '<button class="btn" disabled>Sofa Gold: coming soon</button>'}`}</div>`;
 }
 function planWire() {

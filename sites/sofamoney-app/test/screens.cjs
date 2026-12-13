@@ -12,7 +12,7 @@ const OUT = path.join(__dirname, '..', 'screens');
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: 'dark' });
   const errors = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => m.type() === 'error' && errors.push(m.text()));
-  const shot = async (name, full) => { await page.waitForTimeout(500); await page.screenshot({ path: path.join(OUT, name + '.png'), fullPage: !!full }); console.log('shot', name); };
+  const shot = async (name, full) => { await page.waitForTimeout(500); await page.screenshot({ path: path.join(OUT, name + '.jpg'), type: 'jpeg', quality: 80, fullPage: !!full }); console.log('shot', name); };
   const files = [];
   const snap = async (name, full) => { await shot(name, full); files.push(name); };
 
@@ -74,5 +74,5 @@ const OUT = path.join(__dirname, '..', 'screens');
   await page.goto(base + '/privacy.html'); await snap('14-privacy');
   await browser.close(); srv.close();
   if (errors.length) { console.log('PAGE ERRORS:\n' + errors.join('\n')); process.exitCode = 1; }
-  require('fs').writeFileSync(path.join(OUT, 'list.txt'), files.join('\n'));
+
 })();

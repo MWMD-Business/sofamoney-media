@@ -1,0 +1,132 @@
+# Sofa Money app: how to go live
+
+The app is in this folder. Nothing is deployed yet (Netlify build credits run out until about 5 January).
+Everything that costs money is **off** until you add its key, and the app still works without it
+(the button just says "coming soon").
+
+## What's in here
+
+| Part | Where |
+|---|---|
+| The app (phone web app, installable, works offline for the screens) | `public/` (`index.html`, `app.js`, `style.css`, `sw.js`, `manifest.json`, `icons/`) |
+| Privacy and Terms pages | `public/privacy.html`, `public/terms.html` |
+| Sales check page for the team (not linked anywhere, not indexed) | `public/team/` → open `https://<your-site>/team/` |
+| Server code (Netlify Functions) | `netlify/functions/api.mjs` (`/api/app`), `team.mjs` (`/api/team`), `stripe.mjs` (`/api/stripe-webhook`) |
+| Rules: nickname filter, XP, ranks, limits, looks, AI scan, sign-in | `lib/` |
+| Tests and phone screenshots | `test/`, `screens/` |
+
+## Step by step
+
+1. **Install the Netlify tool once** (on a computer with Node 20+): `npm install -g netlify-cli`, then `netlify login`.
+2. **Make the site**: `cd sites/sofamoney-app` then `netlify sites:create --name sofamoney-app`
+   (or `netlify link` to reuse an existing site such as `sofamoney-v1`, which replaces the old app there).
+3. **Team logins** (same names, codes and levels as the Project 307 members page):
+   `node tools/team-env.mjs`. It copies the hashed codes and signing key from
+   `sites/project307/netlify/secrets.mjs` to the site's settings without showing them.
+4. **AI scans**: create an Anthropic API key at console.anthropic.com (Settings → API keys, add billing credit),
+   then add it in Netlify: Site configuration → Environment variables → `ANTHROPIC_API_KEY` (scope: Functions).
+   Do not paste it anywhere else.
+5. **Deploy**: `npm install` then `netlify deploy --prod`. (It uploads from your computer, so it does not use build credits.)
+   Then delete `node_modules/` if you like (it is gitignored).
+6. Open the site on your phone, make an account, scan something. Open `/team/` and sign in with your member code.
+
+### Optional switches (add any time, then deploy again)
+
+| Variable | What it turns on |
+|---|---|
+| `GOOGLE_CLIENT_ID` | "Continue with Google" |
+| `RESEND_API_KEY` and `RESEND_FROM` (for example `Sofa Money <codes@yourdomain.com>`) | Email 6-digit codes |
+| `STRIPE_SECRET_KEY`, `STRIPE_GOLD_PRICE_ID`, `STRIPE_WEBHOOK_SECRET`, `GOLD_PRICE_LABEL` (for example `€4.99 a month`, must match Stripe) | Sofa Gold payments |
+| `FREE_SCANS_PER_DAY` | Free AI scans a day (default 1; `0` = scans for Gold only) |
+| `SESSION_SECRET` | Optional. If not set, the app makes its own random key and keeps it in Blobs |
+
+**Google sign-in (free):** console.cloud.google.com → new project "Sofa Money" → APIs & Services → OAuth consent screen
+(External; app name Sofa Money; your support email; privacy link `https://<your-site>/privacy.html`; publish it) →
+Credentials → Create credentials → OAuth client ID → Web application → Authorised JavaScript origins:
+`https://<your-site>.netlify.app` → copy the Client ID into `GOOGLE_CLIENT_ID`.
+
+**Email codes (Resend):** resend.com → sign up → Domains → add a domain you own and add the DNS records it shows
+(a `netlify.app` address cannot be used; without your own domain Resend only sends to your own inbox) →
+API Keys → create → put it in `RESEND_API_KEY`, and set `RESEND_FROM` to an address on that domain.
+Free plan: 3,000 emails a month, 100 a day.
+
+**Stripe (Sofa Gold):** stripe.com → create account and finish the business checks → Product catalogue → add product
+"Sofa Gold" with a monthly recurring price (choose the price; the old site said "price set at launch") → copy the price id
+(`price_...`) into `STRIPE_GOLD_PRICE_ID` → Developers → API keys → secret key into `STRIPE_SECRET_KEY` →
+Developers → Webhooks → add endpoint `https://<your-site>/api/stripe-webhook` with events `checkout.session.completed`,
+`customer.subscription.updated`, `customer.subscription.deleted` → copy its signing secret into `STRIPE_WEBHOOK_SECRET` →
+Settings → Billing → Customer portal → turn it on (so people can cancel). Test first with Stripe's test keys.
+
+## Store apps (Google Play / App Store)
+
+The app is ready to wrap with Capacitor (manifest, icons, offline shell, mobile layout). Accounts: Google Play $25 once,
+Apple Developer $99 a year. Inside store apps, digital subscriptions must use the stores' own in-app purchase,
+so the app hides the Stripe "Go Gold" button when it runs inside Capacitor. Google sign-in inside the store app
+also needs Google's native sign-in plugin (Google blocks its web button inside apps). Name/password and email codes work as they are.
+
+## How the rules work
+
+- **Sign-in:** name + password (scrypt, 8+ characters, 5 wrong tries lock that name for 15 minutes), email code
+  (6 digits, 10 minutes, 5 tries, stored hashed; the email itself is only kept as a one-way fingerprint), or Google
+  (token checked with Google). One account can have all three. Sessions are signed tokens that last 90 days.
+- **Leaderboard:** every account is on it from the start, at 0 XP, under its nickname only (never an email or real name).
+  Refreshes every 15 seconds. Two boards: this week and all time. Top 3 this week get a crown.
+- **Scan:** the photo is shrunk and stripped of location data on the phone, sent to Claude, which names the item and
+  searches the web for real sold prices. A price is only shown if it is backed by pages the search really returned;
+  otherwise the app says "not sure" and asks for another photo or the brand/model. Photos are not stored.
+- **Sales and XP:** a user sends item, price, where, the day and a screenshot. Screenshots go to a private store that only
+  `/team/` can read, and are deleted once checked. Same screenshot or same item + price + day twice is refused; similar
+  sales from other accounts are flagged for the reviewer. The reviewer types the XP (normal: 1 XP per €1).
+  CREW and IDEAS who type more XP than the sale price are refused, logged and locked out until ADMIN unlocks them
+  in the same page. ADMIN can't be locked out. Every award, refusal and unlock is logged.
+- **Sofa Gold looks** (themes, nickname colours and fonts, reactive badges) are checked on the server. Once someone
+  has had Gold, the looks stay theirs for good; scan limits follow the current plan. Every nickname colour is
+  contrast-checked against every theme in the self-test.
+
+### XP balance
+
+Leaderboard XP = **only** team-checked sales (1 XP per €1). Missions and check-ins give a small bonus that counts toward
+your own rank, never the leaderboard.
+
+| Source | XP | Limit |
+|---|---|---|
+| Approved sale | 1 per €1 sold | reviewer can't give more than the price |
+| Mission: scan a new item (photo not scanned before) | 1 | once a day |
+| Mission: open a listing from your scan | 1 | once a day |
+| Daily check-in, days 1 to 6 | 2 each | once a day; new unverified accounts wait a day |
+| Daily check-in, day 7 (+ "7-day check-in" badge) | 10 | then the 7 days start again; a missed day restarts at day 1 |
+| Logging in, repeat scans, button taps | 0 | |
+
+Most a non-seller can get from everything free: 2 + 22 = **36 XP a week** (about 152 in 30 days), and 0 on the leaderboard.
+A typical seller (3 sales a week, about €50 each) gets about 150 XP a week.
+
+| Rank | XP needed | Typical seller (150 XP a week) | Small seller (3 × €20 a week = 60) | Free actions only (36 a week) |
+|---|---|---|---|---|
+| Couch Potato | 0 | start | start | start |
+| Cushion Hunter | 150 | 1 week | 2.5 weeks | 4 weeks |
+| Sofa Scout | 600 | 4 weeks | 10 weeks | 17 weeks |
+| Sofa Boss | 2,000 | 13 weeks | 33 weeks | over a year |
+| Sofa Millionaire | 6,000 | 40 weeks | about 2 years | about 3 years |
+
+Badges: First Scan, First Sale, €100 / €500 / €1,000 Sold, 3 / 7 / 30-day selling streak (needs a real action that day),
+7-day check-in, Sofa Gold, and a crown for the weekly top 3. No prizes, cash or free months: just bragging rights.
+
+## Costs (rough)
+
+| What | Cost |
+|---|---|
+| AI scan (Claude Sonnet 5.5 with web search) | about €0.10–0.20 per scan (photo + up to 5 web searches at $10 per 1,000 + text). Free scans are paid by you: 100 free scans a day is about €10–20 a day. Lower `FREE_SCANS_PER_DAY` if needed. |
+| Netlify | Functions and Blobs use credits on your plan. |
+| Stripe | about 1.5% + €0.25 per EU card payment. |
+| Resend | free up to 3,000 emails a month (needs your own domain, about €10–15 a year). |
+| Google sign-in | free. |
+| Stores | Google Play $25 once, Apple $99 a year; they take 15–30% of in-app subscriptions. |
+
+## Test it on your computer
+
+```
+node test/selftest.mjs      # 100+ checks: nickname filter, XP and lockout rules, cheater vs honest seller, limits, sign-in, sales, Stripe webhook
+node test/server.mjs        # local copy at http://localhost:8788 with fake AI and memory storage (SEED=1 adds sample players)
+node test/screens.cjs       # phone screenshots into screens/ (needs Playwright)
+```
+Local test team logins (only in the local copy): Boss / BOSS1 (ADMIN), Crewy / CREW1, Ideasy / IDEA1.
