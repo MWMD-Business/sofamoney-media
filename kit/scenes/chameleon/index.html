@@ -266,20 +266,20 @@ const eyes=[];
  for(const lx of[.045,-.045])for(const s of[-1,1]){const A=V3(lx,.04,s*.02),B=V3(lx+(lx>0?.012:-.012),.034,s*.058),C=V3(lx+(lx>0?.022:-.02),.004,s*.06);seg(A,B,.0075);seg(B,C,.006);sp(.008,1.4,.5,1.2,mCh,C.x,C.y,C.z)}}
 function V3(x,y,z){return new THREE.Vector3(x,y,z)}
 // where it hides each round: parent, position, rotation (sofa-local)
-const HIDE=[{par:sofa,p:V3(.43,.528,.13),r:[0,.55,0]},            // 1: right seat cushion
+const HIDE=[{par:sofa,p:V3(.3,.528,.2),r:[0,.35,0]},            // 1: right seat cushion
  {par:bcL,p:V3(.17,-.03,.104),r:[Math.PI/2,.45,0]},              // 2: clinging to the left back cushion
- {par:sofa,p:V3(.9,.697,.16),r:[0,-Math.PI/2+.12,0]}];           // 3: along the right armrest (hardest)
-const CAMO=new THREE.Color(0x1c4a36),CAMOS=new THREE.Color(0x77b896),GRN=new THREE.Color(0x46a02c),GRNS=new THREE.Color(0xe8c640),ORG=new THREE.Color(0xc46a22),ORGS=new THREE.Color(0xffc060);
+ {par:sofa,p:V3(.89,.69,.3),r:[0,-Math.PI/2+.12,0]}];           // 3: along the right armrest (hardest)
+const CAMO=new THREE.Color(0x1c4a36).multiplyScalar(1.55),CAMOS=new THREE.Color(0x77b896),GRN=new THREE.Color(0x46a02c),GRNS=new THREE.Color(0xe8c640),ORG=new THREE.Color(0xc46a22),ORGS=new THREE.Color(0xffc060);
 let hideIdx=-1;
 function placeCham(i){if(i===hideIdx)return;hideIdx=i;const h=HIDE[i];h.par.add(cham);cham.position.copy(h.p);cham.rotation.set(...h.r);renderer.shadowMap.needsUpdate=true}
-function colorCham(k){mCh.color.copy(CAMO).lerp(GRN,k);mCh.sheenColor.copy(CAMOS).lerp(GRNS,k);mCh.emissive.setRGB(.02*k,.06*k,.005*k);
+function colorCham(k){for(const m of[mCh,mCh2])m.normalScale.setScalar(lerp(.2,.7,k));mCh.color.copy(CAMO).lerp(GRN,k);mCh.sheenColor.copy(CAMOS).lerp(GRNS,k);mCh.emissive.setRGB(.02*k,.06*k,.005*k);
  mCh2.color.copy(CAMO).lerp(ORG,k);mCh2.sheenColor.copy(CAMOS).lerp(ORGS,k);mCh2.emissive.setRGB(.07*k,.025*k,0)}
 // ---------------- Euro Eddie (pops out of the gap between the seat cushions) ----------------
 const mGold=std({color:0xe9b956,metalness:1,roughness:.24,envMapIntensity:1.3});
 const EDC=cv(512,512,(g,w)=>{const c=256,r=256;const gr=g.createRadialGradient(c*.78,c*.68,10,c,c,r);gr.addColorStop(0,'#fff0c0');gr.addColorStop(.55,'#f2cf78');gr.addColorStop(1,'#c99a34');g.fillStyle=gr;g.fillRect(0,0,w,w);
  g.strokeStyle='#e8b54a';g.lineWidth=28;g.beginPath();g.arc(c,c,r*.93,0,7);g.stroke();const ink='#5a3a0a';g.fillStyle=ink;g.font='700 70px Grot';g.textAlign='center';g.textBaseline='middle';g.fillText('€',c,c-r*.55);
  for(const s of[-1,1]){g.beginPath();g.arc(c+s*r*.3,c-r*.07,r*.11,0,7);g.fill()}g.beginPath();g.moveTo(c-r*.3,c+r*.2);g.quadraticCurveTo(c,c+r*.78,c+r*.3,c+r*.2);g.closePath();g.fill()});
-const edT=tex(EDC);edT.center.set(.5,.5);edT.rotation=-Math.PI/2;
+const edT=tex(EDC);edT.center.set(.5,.5);edT.rotation=Math.PI/2;
 const edF=std({color:0xd8d0c0,metalness:.25,roughness:.6,map:edT,envMapIntensity:.45});
 const EDR=.105;const eddie=new THREE.Mesh(new THREE.CylinderGeometry(EDR,EDR,.026,64),[mGold,edF,mGold]);eddie.castShadow=true;
 const edG=grp(0,0,.1,sofa);edG.add(eddie);eddie.rotation.x=Math.PI/2;

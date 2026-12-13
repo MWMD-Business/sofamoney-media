@@ -12,7 +12,10 @@ export const LIMITS = { free: 1, gold: 30, freePerIp: 3 };   // AI scans per day
 export const STREAK_BADGES = [3, 7, 30];
 export const SALE_BADGES = [[1, 'First Sale'], [100, '€100 Sold'], [500, '€500 Sold'], [1000, '€1,000 Sold']];
 
-export const today = (d = new Date()) => d.toISOString().slice(0, 10);
+// Days run on Irish time (Europe/Dublin), so "today" flips at local midnight.
+const DUB = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Dublin', year: 'numeric', month: '2-digit', day: '2-digit' });
+export const today = (d = new Date()) => DUB.format(d);
+const dayBefore = ymd => new Date(Date.parse(ymd + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10);
 export function isoWeek(d = new Date()) {
   const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
   const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day);
@@ -23,7 +26,7 @@ export function isoWeek(d = new Date()) {
 export const newUser = (id, nick, now = new Date()) => ({
   id, nick, created: now.toISOString(), gold: null,
   saleXp: 0, missionXp: 0, sold: 0, sales: 0, week: { id: isoWeek(now), xp: 0 },
-  day: { id: today(now), scans: 0, done: [] }, streak: { last: null, count: 0, best: 0 }, scans: [], hashes: [],
+  day: { id: today(now), scans: 0, done: [] }, checkin: { last: null, day: 0, weeks: 0 }, streak: { last: null, count: 0, best: 0 }, scans: [], hashes: [],
 });
 
 export const isGold = (u, now = Date.now()) => !!(u.gold && u.gold.until > now);
@@ -56,7 +59,7 @@ export const refundScan = u => { u.day.scans = Math.max(0, u.day.scans - 1); };
 function touch(u, now) {
   const d = today(now);
   if (u.streak.last === d) return;
-  const y = today(new Date(now.getTime() - 864e5));
+  const y = dayBefore(d);
   u.streak.count = u.streak.last === y ? u.streak.count + 1 : 1;
   u.streak.last = d;
   u.streak.best = Math.max(u.streak.best, u.streak.count);
@@ -81,6 +84,28 @@ export function recordScan(u, scan, now = new Date()) {
   return completeMission(u, 'scan', now);
 }
 
+// Daily check-in: once per Irish calendar day. Days 1-6 give 2 XP, day 7 gives 10 XP and the cycle restarts.
+// Missing a day starts again at day 1. New, unverified accounts must be a day old (stops throwaway farming).
+export const CHECKIN_XP = d => (d === 7 ? 10 : 2);
+export function checkIn(u, verified, now = new Date()) {
+  const d = today(now);
+  if (u.checkin.last === d) return { ok: false, reason: 'Already checked in today.' };
+  if (!verified && today(new Date(Date.parse(u.created))) === d) return { ok: false, reason: 'Check-ins start tomorrow, or link Google or email to start today.' };
+  u.checkin.day = u.checkin.last === dayBefore(d) ? (u.checkin.day % 7) + 1 : 1;
+  u.checkin.last = d;
+  if (u.checkin.day === 7) u.checkin.weeks++;
+  const xp = CHECKIN_XP(u.checkin.day);
+  u.missionXp += xp;
+  return { ok: true, day: u.checkin.day, xp };
+}
+// Where the 7-day track stands right now (a missed day shows as day 0 again).
+export function checkinTrack(u, now = new Date()) {
+  const d = today(now), c = u.checkin;
+  const alive = c.last === d || c.last === dayBefore(d);
+  const done = alive ? (c.last === d ? c.day : c.day % 7) : 0;
+  return { done, claimed: c.last === d };
+}
+
 // The team's XP rule. ADMIN can never be locked out; CREW/IDEAS entering more XP than the sale price get locked.
 export function checkAward({ level, xp, price, locked }) {
   if (!Number.isInteger(xp) || xp < 0 || xp > 100000) return { ok: false, reason: 'XP must be a whole number from 0.' };
@@ -100,7 +125,8 @@ export function badges(u, crown) {
   if (isGold(u)) b.push(['🥇', 'Sofa Gold']);
   if (u.hashes.length) b.push(['📸', 'First Scan']);
   SALE_BADGES.forEach(([at, name]) => { if ((at === 1 ? u.sales : u.sold) >= at) b.push(['💸', name]); });
-  STREAK_BADGES.forEach(n => { if (u.streak.best >= n) b.push(['🔥', `${n}-day streak`]); });
+  STREAK_BADGES.forEach(n => { if (u.streak.best >= n) b.push(['🔥', `${n}-day selling streak`]); });
+  if (u.checkin.weeks) b.push(['📅', `7-day check-in${u.checkin.weeks > 1 ? ' x' + u.checkin.weeks : ''}`]);
   return b;
 }
 
