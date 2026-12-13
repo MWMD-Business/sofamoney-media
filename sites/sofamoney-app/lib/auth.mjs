@@ -38,14 +38,16 @@ export const sha256 = buf => createHash('sha256').update(buf).digest('hex');
 export const validEmail = e => /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i.test(String(e).trim());
 
 // Login lockout: 5 wrong passwords lock that username for 15 minutes.
-export async function pwAttempt(key, ok) {
+export async function pwLocked(key) {
+  const r = await (await store('limits')).get('pw:' + key, { type: 'json' });
+  return r && r.until > Date.now() ? 'Too many tries. Wait 15 minutes and try again.' : null;
+}
+export async function pwResult(key, ok) {
   const st = await store('limits'), k = 'pw:' + key;
+  if (ok) return st.delete(k);
   const r = (await st.get(k, { type: 'json' })) || { n: 0, until: 0 };
-  if (r.until > Date.now()) return 'Too many tries. Wait 15 minutes and try again.';
-  if (ok) { await st.delete(k); return null; }
   r.n++; if (r.n >= 5) { r.n = 0; r.until = Date.now() + 15 * 60e3; }
   await st.setJSON(k, r);
-  return null;
 }
 
 // Simple fixed-window counter in Blobs. shortcut: not atomic, two requests at the same instant can both pass; fine at this size.
