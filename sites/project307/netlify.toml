@@ -4,11 +4,6 @@
 [functions]
   directory = "netlify/functions"
 
-[[redirects]]
-  from = "/backend/*"
-  to = "/backend/index.html"
-  status = 200
-
 [[headers]]
   for = "/backend/*"
   [headers.values]
@@ -20,3 +15,44 @@
   to = "/404"
   status = 404
   force = true
+
+[[redirects]]
+  from = "/node_modules/*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/make_backend.py"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/backend/login.part.html"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/package.json"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/package-lock.json"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/.netlify/*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/backend/*"
+  to = "/backend/index.html"
+  status = 200

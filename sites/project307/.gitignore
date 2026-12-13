@@ -1,2 +1,3 @@
 preview/
 netlify/secrets.mjs
+node_modules/

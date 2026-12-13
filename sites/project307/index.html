@@ -69,7 +69,7 @@ button{font-family:inherit;color:inherit}
 html.alarm .logo i{animation-duration:.3s}
 @keyframes blink{50%{opacity:.15}}
 @media (max-width:1020px){.links{display:none}.clock{margin-left:auto}}
-@media (max-width:420px){.clock{display:none}.nav .btn{margin-left:auto}}
+@media (max-width:420px){.clock{display:none}.nav .btn.red{margin-left:auto}}
 
 /* buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 22px;border:2px solid var(--text);background:transparent;color:var(--text);font:800 14px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color .2s,color .2s,border-color .2s,transform .35s var(--spring),box-shadow .3s}
@@ -340,6 +340,7 @@ footer p{margin:0;max-width:70ch}
   .c-tilt{transform:none}
   html.alarm .denied b{opacity:1;transform:none}
 }
+.mlink{color:inherit;opacity:.45;text-decoration:none}.mlink:hover,.mlink:focus-visible{opacity:1;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -644,7 +645,7 @@ footer p{margin:0;max-width:70ch}
 </main>
 
 <footer class="wrap">
-  <p>Project 307 · Made in Ireland · 2026</p>
+  <p>Project 307 · Made in Ireland · 2026 · <a class="mlink" href="/backend">Members</a></p>
   <p>File 001: Sofa Money's free web test is for adults (18+).</p>
 </footer>
 
@@ -698,7 +699,7 @@ footer p{margin:0;max-width:70ch}
   card.addEventListener('pointerleave', untilt);
   card.addEventListener('pointercancel', untilt);
 
-  // sound: the real 9c-buzz render (two 2.4 s cycles) + a synthesised police wail under it
+  // sound: the real 9c-buzz render (two 2.4 s cycles)
   const DUR = 4.8, P = .6;
   let ctx = null, buf;
   const bytes = fetch('assets/alarm.mp3').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
@@ -706,20 +707,12 @@ footer p{margin:0;max-width:70ch}
     if (buf === undefined) { const b = await bytes; buf = b ? await ctx.decodeAudioData(b).catch(() => null) : null; }
     return buf;
   };
-  const siren = at => {
-    const o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain(), curve = new Float32Array(240);
-    for (let i = 0; i < curve.length; i++) { const t = i / (curve.length - 1) * DUR; curve[i] = 560 + 520 * (.5 - .5 * Math.cos(2 * Math.PI * t / 2.4)); }
-    o.type = 'square'; o.frequency.setValueCurveAtTime(curve, at, DUR);
-    lp.type = 'lowpass'; lp.frequency.value = 1700; lp.Q.value = .4;
-    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.085, at + .35); g.gain.setValueAtTime(.085, at + DUR - .45); g.gain.linearRampToValueAtTime(0, at + DUR);
-    o.connect(lp).connect(g).connect(ctx.destination); o.start(at); o.stop(at + DUR + .05);
-  };
 
   // the incident log (a demo: it only writes to this box)
   const logEl = $('log'), rdState = $('rdState');
   const LINES = [
     [0, '> card tap detected'], [.45, '> reading chip ...... ok'], [1.0, '> checking crew list'],
-    [1.75, '> ACCESS DENIED · UNKNOWN USER', 'r'], [2.6, '> alarm raised · sirens on'], [3.5, '> INCIDENT LOGGED', 'r'],
+    [1.75, '> ACCESS DENIED · UNKNOWN USER', 'r'], [2.6, '> alarm raised'], [3.5, '> INCIDENT LOGGED', 'r'],
   ];
   const esc = s => s.replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   let logStamp = '';
@@ -778,7 +771,6 @@ footer p{margin:0;max-width:70ch}
     const start = useCtx ? ctx.currentTime + .1 : 0, p0 = performance.now() + 100;
     if (useCtx) {
       if (b) { const s = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = .85; s.buffer = b; s.connect(g).connect(ctx.destination); s.start(start); }
-      siren(start);
     }
     // the buzz you can feel (Android phones): beep, beep, beep, then 4 quick buzzes, twice
     try { const c = [90, 510, 90, 510, 90, 510, 70, 80, 70, 80, 70, 80, 70, 80]; navigator.vibrate && navigator.vibrate(c.concat(c)); } catch (e) {}
