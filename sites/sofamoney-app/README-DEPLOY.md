@@ -129,4 +129,13 @@ node test/selftest.mjs      # 100+ checks: nickname filter, XP and lockout rules
 node test/server.mjs        # local copy at http://localhost:8788 with fake AI and memory storage (SEED=1 adds sample players)
 node test/screens.cjs       # phone screenshots into screens/ (needs Playwright)
 ```
+**Live proof the AI scan works** (real Claude, real web search, costs about 10-20 cents a photo):
+```
+cd sites/sofamoney-app && npm install
+ANTHROPIC_API_KEY=... node tools/scan-live-test.mjs            # the 5 test photos in test/live-photos/
+ANTHROPIC_API_KEY=... node tools/scan-live-test.mjs lamp.jpg   # or your own photos
+```
+It runs the same scan code as the app and fails if a photo comes back with no sources, a missing or back-to-front price
+range, or high confidence without sources. With no key it prints "skipped: no key" and fakes nothing.
+
 Local test team logins (only in the local copy): Boss / BOSS1 (ADMIN), Crewy / CREW1, Ideasy / IDEA1.
