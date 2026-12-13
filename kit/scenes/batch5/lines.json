@@ -1,0 +1,7 @@
+[
+ {"id":"cake","voice":"am_fenrir","text":"Not cake. Four hundred euro.","speed":1.1},
+ {"id":"heli","voice":"am_fenrir","text":"It's a model kit. Three hundred and twenty euro.","speed":1.15},
+ {"id":"shark","voice":"am_fenrir","text":"The shark's a toy. The bath? Nine hundred euro.","speed":1.15},
+ {"id":"sofa","voice":"am_fenrir","text":"Your sofa's been saving for you.","speed":1.1},
+ {"id":"pawn","voice":"am_fenrir","text":"He offered twenty. It's worth four hundred.","speed":1.15}
+]

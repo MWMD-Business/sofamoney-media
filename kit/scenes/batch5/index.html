@@ -1,0 +1,148 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Batch 5 (Sofa Money, 13 Dec): five quick 9.5 s reels in one scene, picked with ?v=cake|heli|shark|sofa|pawn.
+     Low-cost build: simple shapes, one shared timeline. Hook 0-3 s, twist at 3 s, Sofa Money scan + Euro Eddie at 4.6 s,
+     narrator line at 5.4 s, end card at 7.9 s. All objects are original. Units: metres. -->
+<style>
+@font-face{font-family:Inter;font-weight:800;src:url(/node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2)}
+@font-face{font-family:Anton;src:url(/node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2)}
+html,body{margin:0;background:#000;width:1080px;height:1920px;overflow:hidden}
+canvas{position:absolute;left:0;top:0}
+#ov{position:absolute;inset:0;font-family:Inter;color:#fff}
+.bar{position:absolute;left:0;right:0;height:130px;background:#000}
+#hook,#twist{position:absolute;left:60px;right:60px;text-align:center;font:400 112px/1.02 Anton;text-shadow:0 6px 30px rgba(0,0,0,.6)}
+#hook{top:230px}#twist{top:1180px;color:#FF5A4E}
+#bub{position:absolute;left:120px;right:120px;top:520px;background:#fff;color:#111;border-radius:40px;padding:28px 36px;font:800 54px/1.2 Inter;text-align:center;opacity:0}
+#price{position:absolute;left:0;right:0;top:300px;text-align:center;font:400 230px Anton;opacity:0;
+ background:linear-gradient(180deg,#FFE9A8,#F2C14E 55%,#C9932A);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 8px 24px rgba(0,0,0,.6))}
+#lab{position:absolute;left:0;right:0;top:560px;text-align:center;font:800 44px Inter;letter-spacing:.15em;opacity:0}
+#eddie{position:absolute;left:430px;top:640px;width:220px;height:220px;opacity:0}
+#end{position:absolute;inset:0;background:#0d1410;display:grid;place-content:center;text-align:center;opacity:0}
+#end b{font:400 150px Anton;color:#F2C14E;display:block}#end i{font:800 52px Inter;font-style:normal;display:block;margin-top:20px}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+</style></head><body>
+<div id="ov"><div id="hook"></div><div id="twist"></div><div id="bub"></div><div id="price"></div><div id="lab">SOFA MONEY SCAN</div>
+<canvas id="eddie" width="220" height="220"></canvas>
+<div id="end"><b>SCAN YOUR STUFF</b><i>Sofa Money · link in bio</i><i style="color:#F2C14E">@sofamoney.official</i></div>
+<div id="flash"></div><div class="bar" style="top:0"></div><div class="bar" style="bottom:0"></div></div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+await Promise.all(['800 40px Inter','40px Anton'].map(f=>document.fonts.load(f)));
+const W=1080,H=1920,V=new URLSearchParams(location.search).get('v')||'cake';
+const T={twist:3.0,scan:4.6,price:5.0,vo:5.4,end:7.9,total:9.5};window.T=T;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=x=>{x=clamp(x);return x*x*(3-2*x)},lerp=(a,b,k)=>a+(b-a)*k,eo=x=>1-Math.pow(1-clamp(x),3);
+const eob=x=>{x=clamp(x);return 1+2.7*Math.pow(x-1,3)+1.7*Math.pow(x-1,2)};
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(W,H);renderer.setPixelRatio(1);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(40,W/H,.01,50);
+const std=o=>new THREE.MeshStandardMaterial(o);
+function mesh(g,m,x=0,y=0,z=0,p=scene){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o}
+const grp=(x=0,y=0,z=0,p=scene)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g};
+function cvT(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+// room: warm wall + floor/table, soft key light
+scene.background=new THREE.Color(0x2a2420);
+scene.add(new THREE.HemisphereLight(0xfff2e0,0x302820,.9));
+const key=new THREE.SpotLight(0xfff0dd,40,0,.7,.8,2);key.position.set(-1.5,3,2);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene.add(key);
+const wood=std({color:0x6b4a32,roughness:.7});
+const table=mesh(new THREE.BoxGeometry(6,.1,4),wood,0,-.05,0);
+mesh(new THREE.PlaneGeometry(12,8),std({color:0x5b4c40,roughness:1}),0,3,-2);
+const gold=std({color:0xf0c050,metalness:1,roughness:.25,emissive:0x302000});
+// scan ring (gold, sweeps up over the target)
+const ring=mesh(new THREE.TorusGeometry(.5,.012,12,96),std({color:0xffd060,emissive:0xffb020,emissiveIntensity:3}));ring.rotation.x=Math.PI/2;ring.visible=false;
+// Euro Eddie face (2D, pops in at the price)
+{const g=document.getElementById('eddie').getContext('2d'),c=110;const gr=g.createRadialGradient(80,70,10,c,c,c);gr.addColorStop(0,'#fff0c0');gr.addColorStop(.6,'#f2cf78');gr.addColorStop(1,'#c99a34');
+ g.fillStyle=gr;g.beginPath();g.arc(c,c,c-4,0,7);g.fill();g.strokeStyle='#b8862a';g.lineWidth=10;g.stroke();g.fillStyle='#5a3a0a';g.font='800 44px Inter';g.textAlign='center';g.fillText('€',c,62);
+ for(const s of[-1,1]){g.beginPath();g.arc(c+s*32,c-6,12,0,7);g.fill()}g.beginPath();g.moveTo(c-34,c+24);g.quadraticCurveTo(c,c+80,c+34,c+24);g.closePath();g.fill()}
+// ---------------- the five stories ----------------
+const S={};let target=new THREE.Vector3(),ringR=.5;
+S.cake=()=>{ // knife slices a sneaker and a vase (both cake), then clangs on an old clock (real)
+ const cakeT=cvT(256,256,(g,w,h)=>{const L=['#fff6e8','#7a3e1c','#fff6e8','#e04a5a','#fff6e8','#7a3e1c','#fff6e8'];L.forEach((c,i)=>{g.fillStyle=c;g.fillRect(0,i*h/7,w,h/7)})});
+ const cut=std({map:cakeT,roughness:.8});
+ const objs=[{x:-.9,m:std({color:0x3b6fe0,roughness:.6}),w:.5,h:.28,d:.22},{x:0,m:std({color:0x2f8f86,roughness:.3}),w:.3,h:.55,d:.3},{x:.9,m:std({color:0x7a5a2a,roughness:.4}),w:.36,h:.42,d:.2}];
+ objs.forEach((o,i)=>{o.L=grp(o.x,0,0);o.R=grp(o.x,0,0);for(const [G,s] of [[o.L,-1],[o.R,1]]){mesh(new RoundedBoxGeometry(o.w/2,o.h,o.d,3,.03),o.m,s*o.w/4,o.h/2,0,G);
+  if(i<2){const p=mesh(new THREE.PlaneGeometry(o.d,o.h),cut,0,o.h/2,0,G);p.rotation.y=-s*Math.PI/2;p.position.x=-s*.001}}
+  if(i===2){const f=mesh(new THREE.CylinderGeometry(.13,.13,.02,48),std({color:0xf4ecd8}),0,o.h*.6,o.d/2+.011);f.rotation.x=Math.PI/2;o.face=f}});
+ const knife=grp(0,1.2,0);mesh(new THREE.BoxGeometry(.012,.5,.3),std({color:0xdde2e8,metalness:1,roughness:.15}),0,.0,0,knife);mesh(new THREE.BoxGeometry(.04,.3,.06),std({color:0x222}),0,.38,-.1,knife);
+ const C=[.5,1.5,2.5];target.set(.9,.25,0);ringR=.35;
+ hook('IS IT CAKE?');twist('NOT CAKE.');
+ return t=>{let kx=objs[0].x,ky=1.2;C.forEach((c,i)=>{const a=t-c+.5;if(a>0&&a<1.1){kx=objs[i].x;ky=i<2?lerp(1.0,.0,ss(a/.5)):(a<.5?lerp(1.0,objs[2].h+.25,ss(a/.5)):objs[2].h+.25+.25*Math.sin(clamp((a-.5)/.3)*Math.PI))}
+   if(i<2&&t>c){const s=eo((t-c)/.4)*.08;objs[i].L.position.x=objs[i].x-s;objs[i].R.position.x=objs[i].x+s;objs[i].L.rotation.z=s*.8;objs[i].R.rotation.z=-s*.8}});
+  if(t>3.1)ky=lerp(ky,2.5,ss(t-3.1));knife.position.set(kx,ky,0);
+  const cx=lerp(-.6,.9,ss((t-.2)/2.4));camera.position.set(cx*.6,1.25,3.0-.8*ss((t-3)/1.5));camera.lookAt(cx,.3,0)}};
+S.heli=()=>{ // a helicopter lands on a house... pull back: model on a table
+ const house=grp(0,0,0);mesh(new THREE.BoxGeometry(.5,.32,.4),std({color:0xd8cbb0}),0,.16,0,house);
+ const roof=mesh(new THREE.CylinderGeometry(.01,.36,.2,4),std({color:0x8a3a2a}),0,.42,0,house);roof.rotation.y=Math.PI/4;roof.scale.z=.8;
+ for(const x of[-.12,.12])mesh(new THREE.BoxGeometry(.08,.08,.01),std({color:0xffe9a0,emissive:0xffc860,emissiveIntensity:.6}),x,.18,.201,house);
+ const heli=grp(0,1,0);const hm=std({color:0x1e2a3a,roughness:.35,metalness:.4});
+ const body=mesh(new THREE.SphereGeometry(.07,24,16),hm,0,0,0,heli);body.scale.set(1.4,1,1);mesh(new THREE.BoxGeometry(.18,.025,.025),hm,-.15,.01,0,heli);
+ const rot=mesh(new THREE.BoxGeometry(.32,.004,.02),std({color:0x111}),0,.08,0,heli);const rot2=mesh(new THREE.BoxGeometry(.02,.004,.32),std({color:0x111}),0,.08,0,heli);
+ for(const z of[-.05,.05])mesh(new THREE.BoxGeometry(.18,.008,.008),hm,0,-.075,z,heli);
+ // shop paint pots + glue around the model (it's a kit)
+ for(let i=0;i<4;i++)mesh(new THREE.CylinderGeometry(.03,.03,.05,20),std({color:[0xc03030,0x3060c0,0xe0b020,0x30a050][i]}),.5+i*.08,.025,.25);
+ target.set(0,.3,0);ringR=.45;hook('A HELICOPTER JUST LANDED ON MY HOUSE');twist("IT'S A MODEL.");
+ return t=>{const l=ss(t/2.6);heli.position.set(lerp(-.5,0,l),lerp(.9,.535,l),lerp(-.2,0,l));heli.rotation.y=lerp(1,0,l);rot.rotation.y=rot2.rotation.y=t*40;
+  heli.position.y+=.004*Math.sin(t*30)*(1-l);
+  const p=ss((t-T.twist)/1.2);camera.position.set(lerp(.18,1.2,p),lerp(.12,1.3,p),lerp(.7,2.6,p));camera.fov=lerp(70,40,p);camera.updateProjectionMatrix();camera.lookAt(0,lerp(.5,.25,p),0)}};
+S.shark=()=>{ // a fin circles in the bath... it tips over: a toy. The clawfoot bath is the money.
+ scene.background=new THREE.Color(0x203038);
+ const bath=grp(0,.12,0);const enm=std({color:0xf4f4f0,roughness:.25});
+ mesh(new RoundedBoxGeometry(1.5,.5,.7,4,.12),enm,0,.25,0,bath);
+ const water=mesh(new THREE.PlaneGeometry(1.36,.56,32,16),std({color:0x3a8fb0,roughness:.08,metalness:.1,transparent:true,opacity:.9}),0,.505,0,bath);water.rotation.x=-Math.PI/2;
+ for(const x of[-.6,.6])for(const z of[-.25,.25])mesh(new THREE.SphereGeometry(.06,16,12),gold,x,-.06,z,bath);
+ const fin=grp(0,.5,0,bath);const fm=mesh(new THREE.ConeGeometry(.15,.34,3),std({color:0x4a5864,roughness:.4}),0,.15,0,fin);fm.scale.z=.25;
+ const belly=mesh(new THREE.SphereGeometry(.07,16,12),std({color:0xf0e040}),0,0,0,fin);belly.scale.set(1.6,.4,.6);
+ target.set(0,.5,0);ringR=.85;hook("THERE'S A SHARK IN MY BATH");twist('IT FLOATS. IT SQUEAKS.');
+ return t=>{const a=t*1.6;fin.position.set(Math.cos(a)*.4,0,Math.sin(a)*.15);fin.rotation.y=-a+Math.PI/2;
+  const tip=ss((t-T.twist+.3)/.5);belly.visible=tip>0;fin.rotation.x=tip*1.6;fin.position.y=.5+.02*Math.sin(t*5);
+  const p=ss((t-T.twist)/1.3);camera.position.set(lerp(.2,2.0,p),lerp(3.0,2.4,p),lerp(2.4,3.8,p));camera.lookAt(0,lerp(.5,.35,p),0)}};
+S.sofa=()=>{ // a grumpy sofa complains, then spits out what fell in it
+ scene.background=new THREE.Color(0x2b2230);
+ const so=grp(0,0,0);const fab=std({color:0x5a6b3a,roughness:.95});
+ mesh(new RoundedBoxGeometry(1.8,.4,.8,4,.08),fab,0,.25,0,so);mesh(new RoundedBoxGeometry(1.8,.6,.25,4,.1),fab,0,.6,-.3,so);
+ for(const x of[-.95,.95])mesh(new RoundedBoxGeometry(.2,.55,.8,4,.08),fab,x,.35,0,so);
+ const cush=[-.45,.45].map(x=>mesh(new RoundedBoxGeometry(.86,.14,.6,4,.06),fab,x,.5,.05,so));
+ const eyes=[-.25,.25].map(x=>{const e=mesh(new THREE.SphereGeometry(.08,20,14),std({color:0xffffff,roughness:.3}),x,.72,-.17,so);mesh(new THREE.SphereGeometry(.035,12,10),std({color:0x111}),0,0,.06,e);return e});
+ const brow=[-.25,.25].map((x,i)=>{const b=mesh(new THREE.BoxGeometry(.18,.03,.02),std({color:0x2a3018}),x,.83,-.16,so);b.rotation.z=i?.35:-.35;return b});
+ const items=[mesh(new THREE.CylinderGeometry(.05,.05,.01,24),gold,-.4,.5,0),mesh(new THREE.BoxGeometry(.05,.02,.2),std({color:0x222}),0,.5,0),
+  mesh(new THREE.TorusGeometry(.04,.01,10,30),gold,.4,.5,0),mesh(new THREE.CylinderGeometry(.04,.04,.01,24),gold,.2,.5,0)];
+ target.set(0,.5,0);ringR=1.0;hook('MY SOFA IS ANGRY');twist('');
+ return t=>{const lines=["Every day. Crumbs.","Coins. Keys. A REMOTE.","TAKE IT BACK."];const k=Math.min(2,Math.floor(t/1.0));const bub=document.getElementById('bub');
+  bub.textContent=lines[k];bub.style.opacity=t<T.scan?clamp(t*4):1-clamp((t-T.scan)*4);bub.style.transform=`scale(${1+.08*Math.exp(-((t%1)*10))})`;
+  const shake=t<T.twist?.01*Math.sin(t*40)*Math.exp(-((t%1)*4)):0;so.position.x=shake;
+  eyes.forEach(e=>e.scale.y=(t%1.7)<.1?.15:1);
+  items.forEach((it,i)=>{const a=t-(T.twist-.3)-i*.1;if(a<0){it.position.y=.45;it.visible=false;return}it.visible=true;it.position.set(-.45+i*.3,.55+1.6*a-2.6*a*a,.2+a*.3);it.rotation.set(a*8,a*5,0);if(it.position.y<.05){it.position.y=.05}});
+  cush.forEach((c,i)=>{const a=t-(T.twist-.3);c.position.y=.5+(a>0&&a<.3?.06*Math.sin(a/.3*Math.PI):0)});
+  camera.position.set(.2*Math.sin(t*.4),1.0,3.6-.3*ss(t/3));camera.lookAt(0,.5,0)}};
+S.pawn=()=>{ // pawnshop offers €20 for an old watch; the scan says €400; the watch slides back
+ scene.background=new THREE.Color(0x1c1a16);
+ const counter=mesh(new THREE.BoxGeometry(2,.08,1),std({color:0x3a2a1e,roughness:.5}),0,.0,0);
+ const mat=mesh(new THREE.BoxGeometry(.5,.01,.35),std({color:0x5a1020,roughness:1}),0,.045,0);
+ const watch=grp(0,.06,0);mesh(new THREE.CylinderGeometry(.08,.08,.025,48),gold,0,.012,0,watch);
+ mesh(new THREE.CylinderGeometry(.068,.068,.004,48),std({color:0xf4ecd8}),0,.026,0,watch);
+ for(const z of[-.13,.13])mesh(new THREE.BoxGeometry(.06,.01,.12),std({color:0x4a2a14}),0,.005,z,watch);
+ const hands=[mesh(new THREE.BoxGeometry(.004,.003,.05),std({color:0x111}),0,.03,-.02,watch),mesh(new THREE.BoxGeometry(.004,.003,.035),std({color:0x111}),.012,.03,0,watch)];
+ const card=grp(0,.06,-.6);mesh(new THREE.BoxGeometry(.24,.005,.14),std({map:cvT(256,150,(g,w,h)=>{g.fillStyle='#f4ecd8';g.fillRect(0,0,w,h);g.fillStyle='#c02020';g.font='800 90px Inter';g.textAlign='center';g.fillText('€20',w/2,110)})}),0,0,0,card);
+ target.set(0,.08,0);ringR=.22;hook('HE OFFERED ME €20');twist('I SCANNED IT FIRST.');
+ return t=>{card.position.z=lerp(-.6,-.25,eo((t-.8)/.6));hands[0].rotation.y=t*.4;hands[1].rotation.y=t*.05;
+  watch.position.z=t>T.end-1.4?lerp(0,.5,ss((t-(T.end-1.4))/1)):0;
+  camera.position.set(.15*Math.sin(t*.3),.55,.75);camera.lookAt(0,.05,-.05)}};
+function hook(s){document.getElementById('hook').textContent=s}
+function twist(s){document.getElementById('twist').textContent=s}
+const PRICE={cake:'€400',heli:'€320',shark:'€900',sofa:'€640',pawn:'€400'};
+const anim=S[V]();key.target.position.copy(target);scene.add(key.target);
+window.renderAt=t=>{anim(t);
+ // scan sweep
+ const s=t-T.scan;ring.visible=s>0&&s<.9;if(ring.visible){ring.position.set(target.x,target.y-.3+.7*ss(s/.9),target.z);ring.scale.setScalar(ringR/.5*(1+.1*Math.sin(s*20)))}
+ const $=id=>document.getElementById(id);
+ $('hook').style.opacity=t<T.scan?1:1-clamp((t-T.scan)*5);$('hook').style.transform=`scale(${1+.05*Math.exp(-t*5)})`;
+ const tw=t-T.twist;$('twist').style.opacity=tw>0&&t<T.scan?1:0;$('twist').style.transform=`scale(${tw>0?1+.3*Math.exp(-tw*12):1})`;
+ const p=t-T.price;$('price').textContent=PRICE[V];$('price').style.opacity=p>0?1:0;$('price').style.transform=`scale(${p>0?eob(p/.35):0})`;$('lab').style.opacity=p>0?1:0;
+ $('eddie').style.opacity=p>.15?1:0;$('eddie').style.transform=`scale(${eob((p-.15)/.35)}) rotate(${10*Math.sin(t*6)}deg)`;
+ $('flash').style.opacity=(tw>=0&&tw<.1?.5*(1-tw/.1):0)+(s>=0&&s<.1?.35*(1-s/.1):0);
+ $('end').style.opacity=clamp((t-T.end)/.25);
+ renderer.render(scene,camera)};
+window.ready=true;
+</script></body></html>
