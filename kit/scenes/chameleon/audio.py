@@ -30,7 +30,7 @@ def snare():
 def pluck(f, d=.3):
     t = t_(d); return (np.sin(2 * np.pi * f * t) + .3 * np.sin(4 * np.pi * f * t)) * np.exp(-t * 10)
 def clocktick(hi=True):   # wooden clock tick: click + short resonant knock
-    t = t_(.09); return tick() * 1.4 + np.sin(2 * np.pi * (2400 if hi else 1800) * t) * np.exp(-t * 90) * .5
+    t = t_(.09); x = np.sin(2 * np.pi * (2400 if hi else 1800) * t) * np.exp(-t * 90) * .5; c = tick() * 1.4; x[:len(c)] += c; return x
 def buzzer(d=.5):   # game-show TIME! buzzer
     t = t_(d); x = sum(np.sign(np.sin(2 * np.pi * f * t)) for f in (147, 151.5, 220)) / 3
     return lp(x, 2500) * env(len(t), .005, .06, 1)
