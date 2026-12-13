@@ -233,7 +233,7 @@ A_.board = async ({ user }) => {
   const meIdx = user ? all.findIndex(r => r.id === user.id) : -1;
   return json({
     total: all.length, all: all.slice(0, 100).map((r, i) => row(r, i + 1)), week: wk.slice(0, 20).map((r, i) => row(r, i + 1)),
-    me: meIdx >= 0 ? row(all[meIdx], meIdx + 1) : null,
+    mine: meIdx >= 0 ? row(all[meIdx], meIdx + 1) : null,
   });
 };
 

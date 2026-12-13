@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Sofa Money · Team</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+.sale img{width:100%;border-radius:12px;border:1px solid var(--line);background:#000;max-height:520px;object-fit:contain;margin:8px 0}
+.flag{background:var(--red-bg);color:var(--red);border-radius:10px;padding:8px 10px;font-size:14px;margin:6px 0}
+.log{font:13px/1.4 var(--f-m);color:var(--mute);border-top:1px solid var(--line);padding:6px 0}
+</style>
+</head>
+<body style="padding-bottom:20px">
+<main class="doc" id="t"></main>
+<script>
+'use strict';
+const $ = s => document.querySelector(s), t = $('#t');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let token = sessionStorage.getItem('sm_team');
+async function call(action, data = {}, raw) {
+  const r = await fetch('/api/team', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action, token, ...data }) });
+  if (raw && r.ok) return r.blob();
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401 && action !== 'login') { sessionStorage.removeItem('sm_team'); token = null; login(); throw new Error('Session expired'); }
+  if (!r.ok) throw new Error(d.error || 'Error');
+  return d;
+}
+function login() {
+  t.innerHTML = `<h1>Sales check</h1><p class="mute">Team only. Sign in with your member name and code.</p>
+  <form class="card stack" id="lf"><div><label for="tname">Name</label><input class="field" id="tname" autocomplete="username"></div>
+  <div><label for="tcode">Code</label><input class="field" id="tcode" type="password" autocomplete="current-password"></div>
+  <button class="btn gold" id="tgo">Sign in</button><p class="err" id="lerr"></p></form>`;
+  $('#lf').onsubmit = async e => {
+    e.preventDefault();
+    try { const d = await call('login', { name: $('#tname').value, code: $('#tcode').value }); token = d.token; sessionStorage.setItem('sm_team', token); load(); }
+    catch (x) { $('#lerr').textContent = x.message; }
+  };
+}
+async function load() {
+  let d; try { d = await call('queue'); } catch { return; }
+  t.innerHTML = `<div class="row between"><h1>Sales check</h1><button class="btn small" id="out">Sign out</button></div>
+  <p class="mute">${esc(d.name)} · ${esc(d.level)}. Rule: 1 XP for every €1 sold, never more than the sale price. CREW and IDEAS who enter more are locked out until ADMIN unlocks them.</p>
+  ${d.locked ? '<div class="flag">You are locked out of giving XP. Ask Mohammed to unlock you.</div>' : ''}
+  <h2>${d.queue.length} waiting</h2>
+  ${d.queue.map(s => `<div class="card sale" data-id="${s.id}">
+    <div class="row between wrap"><h3>${esc(s.item)}</h3><span class="chip gold">€${s.price}</span></div>
+    <p class="dim">${esc(s.nick)} · sold on ${esc(s.where)} · ${esc(s.date)} · sent ${new Date(s.at).toLocaleString('en-IE')}</p>
+    ${s.flags.map(f => `<div class="flag">⚠ Possible duplicate: ${esc(f)}</div>`).join('')}
+    <img alt="Sale screenshot" data-proof="${s.id}">
+    <label>XP to give (normal: ${s.suggest})</label>
+    <div class="row"><input class="field mono" type="number" min="0" step="1" value="${s.suggest}" data-xp><button class="btn gold small" data-ok>Approve</button></div>
+    <div class="row" style="margin-top:8px"><input class="field" placeholder="Reason if refused" data-note><button class="btn small" data-no>Refuse</button></div>
+    <p class="err" data-err></p></div>`).join('') || '<p class="dim">Nothing to check. Nice.</p>'}
+  ${d.level === 'ADMIN' ? `<h2>Locked reviewers</h2>${(d.locks || []).map(l => `<div class="card row between"><span>${esc(l.name)} (${esc(l.level)}) tried ${l.xp} XP on a €${l.price} sale</span><button class="btn small" data-unlock="${esc(l.name)}">Unlock</button></div>`).join('') || '<p class="dim">Nobody is locked.</p>'}
+    <h2>Log</h2><div class="card">${(d.log || []).map(l => `<div class="log">${esc(l.at.slice(0, 16).replace('T', ' '))} · ${esc(l.type)} · ${esc(l.by || l.name || '')} ${l.xp != null ? '· ' + l.xp + ' XP' : ''} ${l.price != null ? '· €' + l.price : ''} ${l.nick ? '· ' + esc(l.nick) : ''}</div>`).join('') || '<p class="dim">Empty.</p>'}</div>` : ''}`;
+  $('#out').onclick = () => { sessionStorage.removeItem('sm_team'); token = null; login(); };
+  document.querySelectorAll('[data-proof]').forEach(async img => { try { img.src = URL.createObjectURL(await call('proof', { id: img.dataset.proof }, true)); } catch {} });
+  document.querySelectorAll('.sale').forEach(c => {
+    const id = c.dataset.id, err = c.querySelector('[data-err]');
+    c.querySelector('[data-ok]').onclick = async () => { try { await call('award', { id, xp: Number(c.querySelector('[data-xp]').value) }); load(); } catch (x) { err.textContent = x.message; } };
+    c.querySelector('[data-no]').onclick = async () => { try { await call('refuse', { id, note: c.querySelector('[data-note]').value }); load(); } catch (x) { err.textContent = x.message; } };
+  });
+  document.querySelectorAll('[data-unlock]').forEach(b => b.onclick = async () => { await call('unlock', { name: b.dataset.unlock }); load(); });
+}
+token ? load() : login();
+</script>
+</body>
+</html>
