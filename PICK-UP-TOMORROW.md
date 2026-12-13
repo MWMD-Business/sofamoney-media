@@ -5,7 +5,7 @@ Everything is on GitHub, branch `claude/kind-edison-3nz8u7`. Open a new Claude C
 
 ## In progress
 1. **Chameleon reel** (Nathan's idea): `kit/scenes/chameleon/` (scene, sound, narrator lines).
-   Silent video rendered tonight; still to do: finish.py (join sound), voice check, frames check, cover,
+   Draft with sound saved: kit/scenes/chameleon/Chameleon-DRAFT.mp4 (22.4 s, -13.6 LUFS). Still to do: voice check, frames check, cover,
    caption `kit/captions/Caption-Chameleon.txt`, add to the posting queue. The video file is not on GitHub
    (out/ is not saved); if it's missing, re-render: `node tools/render.js scenes/chameleon video 0 22.4 out/chameleon_video.mp4`
    (check the total length constant `T` at the top of the scene first) and `.venv/bin/python scenes/chameleon/audio.py`.
