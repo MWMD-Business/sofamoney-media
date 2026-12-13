@@ -9,6 +9,11 @@
 09-board-week
 10-board-all
 11-scan-unsure
+15-settings
+16-board-gold-styles
+17-home-light
+18-board-light
+19-missions-velvet
 12-team-login
 13-team-queue
 14-privacy

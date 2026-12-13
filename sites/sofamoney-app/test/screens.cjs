@@ -48,12 +48,24 @@ const OUT = path.join(__dirname, '..', 'screens');
   // unsure scan
   globalThis.__mockKind = 'unsure';
   await page.goto(base + '/#home'); await page.waitForSelector('.scanbtn');
-  const u2 = await api.getUser(uid); u2.gold = { until: Date.now() + 864e5 }; await api.saveUser(u2);   // Gold, so a 2nd scan is allowed
+  const u2 = await api.getUser(uid); u2.gold = { until: Date.now() + 864e5 }; u2.everGold = true; await api.saveUser(u2);   // Gold, so a 2nd scan is allowed
   await page.reload(); await page.waitForSelector('.scanbtn');
   const [fc2] = await Promise.all([page.waitForEvent('filechooser'), page.click('#scan')]);
   await fc2.setFiles(path.join(__dirname, 'sample-item.jpg'));
   await page.waitForSelector('#again'); await snap('11-scan-unsure');
   globalThis.__mockKind = 'ok';
+  await page.goto(base + '/#settings'); await page.waitForSelector('.opts');
+  await page.click('[data-k=color][data-v=goldfx]'); await page.waitForSelector('.opt.on[data-v=goldfx]');
+  await page.click('[data-k=font][data-v=orbitron]'); await page.waitForSelector('.opt.on[data-v=orbitron]');
+  await page.check('#fx'); await page.waitForTimeout(800);
+  await snap('15-settings', true);
+  await page.goto(base + '/#board'); await page.waitForSelector('.lb'); await page.click('[data-t=all]'); await page.waitForTimeout(1200); await snap('16-board-gold-styles');
+  await page.goto(base + '/#settings'); await page.waitForSelector('.opts'); await page.click('[data-k=theme][data-v=light]'); await page.waitForTimeout(500);
+  await page.goto(base + '/#home'); await page.waitForSelector('.scanbtn'); await snap('17-home-light');
+  await page.goto(base + '/#board'); await page.waitForSelector('.lb'); await page.waitForTimeout(1000); await snap('18-board-light');
+  await page.goto(base + '/#settings'); await page.waitForSelector('.opts'); await page.click('[data-k=theme][data-v=velvet]'); await page.waitForTimeout(500);
+  await page.goto(base + '/#missions'); await page.waitForSelector('.ladder'); await snap('19-missions-velvet');
+  await page.goto(base + '/#settings'); await page.waitForSelector('.opts'); await page.click('[data-k=theme][data-v=auto]');
   // team review
   await page.goto(base + '/team/'); await page.waitForSelector('#tname');
   await snap('12-team-login');

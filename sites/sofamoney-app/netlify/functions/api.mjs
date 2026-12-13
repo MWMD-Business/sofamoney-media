@@ -5,6 +5,7 @@ import { checkNickname, nickKey, randomNickname } from '../../lib/names.mjs';
 import * as G from '../../lib/game.mjs';
 import * as A from '../../lib/auth.mjs';
 import { runScan } from '../../lib/scan.mjs';
+import * as ST from '../../lib/style.mjs';
 
 const env = k => process.env[k] || '';
 export const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -55,7 +56,7 @@ async function profile(u) {
   const track = G.checkinTrack(u);
   const d = u.day.id === G.today() ? u.day : { scans: 0, done: [] };
   return {
-    nick: u.nick, gold: G.isGold(u), goldUntil: u.gold?.until || null, saleXp: u.saleXp, missionXp: u.missionXp, xp: G.totalXp(u),
+    nick: u.nick, gold: G.isGold(u), everGold: !!u.everGold, style: { ...ST.DEFAULT_STYLE, ...(u.style || {}) }, goldUntil: u.gold?.until || null, saleXp: u.saleXp, missionXp: u.missionXp, xp: G.totalXp(u),
     rank: G.rankOf(G.totalXp(u)), ranks: G.RANKS, sold: u.sold, sales: u.sales, weekXp: u.week.id === wk ? u.week.xp : 0,
     streak: u.streak, checkin: { ...track, xp: [1, 2, 3, 4, 5, 6, 7].map(G.CHECKIN_XP), canStart: verified(u) || G.today(new Date(u.created)) !== G.today() },
     missions: G.MISSIONS.map(m => ({ ...m, done: d.done.includes(m.id) })),
@@ -71,6 +72,7 @@ const weekTop = b => Object.entries(b).map(([id, r]) => ({ id, ...r, wxp: r.wk =
 const A_ = {};
 
 A_.config = async () => json({
+  styles: { themes: ST.THEMES, colors: ST.COLORS, fonts: ST.FONTS },
   google: env('GOOGLE_CLIENT_ID') || null, email: !!env('RESEND_API_KEY'),
   gold: !!(env('STRIPE_SECRET_KEY') && env('STRIPE_GOLD_PRICE_ID')), goldPrice: env('GOLD_PRICE_LABEL') || null, limits: G.LIMITS,
 });
@@ -158,6 +160,13 @@ A_['set-password'] = needUser(async ({ body, user }) => {
   return json({ me: await profile(user) });
 });
 
+A_.style = needUser(async ({ body, user }) => {
+  const r = ST.checkStyle(body.style, !!user.everGold);
+  if (r.error) return bad(r.error, 403);
+  user.style = r.style; await saveUser(user);
+  return json({ me: await profile(user) });
+});
+
 A_.checkin = needUser(async ({ user }) => {
   const r = G.checkIn(user, verified(user));
   if (!r.ok) return json({ ...r, me: await profile(user) });
@@ -229,7 +238,7 @@ A_.sales = needUser(async ({ user }) => {
 A_.board = async ({ user }) => {
   const b = await board(), wk = weekTop(b), wkPos = new Map(wk.map((r, i) => [r.id, i + 1]));
   const all = Object.entries(b).map(([id, r]) => ({ id, ...r })).sort((a, c) => c.xp - a.xp || a.nick.localeCompare(c.nick));
-  const row = (r, pos) => ({ pos, nick: r.nick, xp: r.xp, wxp: r.wk === G.isoWeek() ? r.wxp : 0, gold: r.gu > Date.now(), crown: (wkPos.get(r.id) || 9) <= 3 ? wkPos.get(r.id) : 0, me: !!user && r.id === user.id });
+  const row = (r, pos) => ({ pos, nick: r.nick, xp: r.xp, wxp: r.wk === G.isoWeek() ? r.wxp : 0, gold: r.gu > Date.now(), s: r.s || null, crown: (wkPos.get(r.id) || 9) <= 3 ? wkPos.get(r.id) : 0, me: !!user && r.id === user.id });
   const meIdx = user ? all.findIndex(r => r.id === user.id) : -1;
   return json({
     total: all.length, all: all.slice(0, 100).map((r, i) => row(r, i + 1)), week: wk.slice(0, 20).map((r, i) => row(r, i + 1)),

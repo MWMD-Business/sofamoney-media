@@ -8,7 +8,8 @@ export const MISSIONS = [
   { id: 'list', xp: 1, title: 'Write a listing', how: 'Open the listing for one of your scans.' },
   { id: 'sell', xp: 0, title: 'Sell something', how: 'Send in a sale with a screenshot. XP = euro sold, after the team checks it.' },
 ];
-export const LIMITS = { free: 1, gold: 30, freePerIp: 3 };   // AI scans per day
+// AI scans per day. Free scans cost the owner money (about 10-20 cents each), so FREE_SCANS_PER_DAY can lower it (0 = Gold only).
+export const LIMITS = { free: Number(process.env.FREE_SCANS_PER_DAY ?? 1), gold: 30, freePerIp: 3 };
 export const STREAK_BADGES = [3, 7, 30];
 export const SALE_BADGES = [[1, 'First Sale'], [100, '€100 Sold'], [500, '€500 Sold'], [1000, '€1,000 Sold']];
 
@@ -48,7 +49,7 @@ function roll(u, now) {
 export function takeScan(u, ipCount, now = new Date()) {
   roll(u, now);
   const gold = isGold(u, now.getTime());
-  if (u.day.scans >= (gold ? LIMITS.gold : LIMITS.free)) return gold ? 'You have used all your Gold scans for today. Back tomorrow.' : 'Free plan: 1 AI scan a day. Come back tomorrow or go Gold for 30 a day.';
+  if (u.day.scans >= (gold ? LIMITS.gold : LIMITS.free)) return gold ? 'You have used all your Gold scans for today. Back tomorrow.' : `Free plan: ${LIMITS.free} AI scan${LIMITS.free === 1 ? '' : 's'} a day. Come back tomorrow or go Gold for 30 a day.`;
   if (!gold && ipCount >= LIMITS.freePerIp) return 'Too many free scans from this network today. Try again tomorrow.';
   u.day.scans++;
   return null;
@@ -131,4 +132,5 @@ export function badges(u, crown) {
 }
 
 // Public leaderboard row: nickname and numbers only, never ids, names or emails.
-export const boardRow = u => ({ nick: u.nick, xp: u.saleXp, wk: u.week.id, wxp: u.week.xp, gu: u.gold ? u.gold.until : 0 });
+export const boardRow = u => ({ nick: u.nick, xp: u.saleXp, wk: u.week.id, wxp: u.week.xp, gu: u.gold ? u.gold.until : 0,
+  ...(u.everGold && u.style ? { s: { c: u.style.color, f: u.style.font, fx: u.style.fx } } : {}) });

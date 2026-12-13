@@ -7,7 +7,8 @@ export async function seed() {
     const u = newUser('seed' + nick.replace(/\W/g, ''), nick, new Date(Date.now() - 20 * 864e5));
     u.auth = { pw: null, ek: null, google: null };
     sales.forEach(s => applySale(u, s, s));
-    if (nick === 'Sofa Slayer') u.gold = { until: Date.now() + 30 * 864e5 };
+    if (nick === 'Sofa Slayer') { u.gold = { until: Date.now() + 30 * 864e5 }; u.everGold = true; u.style = { theme: 'auto', color: 'goldfx', font: 'bungee', fx: true }; }
+    if (nick === 'Captain Couch') { u.everGold = true; u.style = { theme: 'auto', color: 'mint', font: 'pacifico', fx: false }; }   // Gold ended, looks kept
     await saveUser(u);
   }
 }

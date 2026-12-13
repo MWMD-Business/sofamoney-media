@@ -16,9 +16,9 @@ async function api(action, data = {}) {
   if (d.me) S.me = d.me;
   return d;
 }
-function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600); }
+function toast(t, later) { if (later) return setTimeout(() => toast(t), 350); const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600); }
 function busy(btn, on, label) { if (!btn) return; if (on) { btn.dataset.l = btn.innerHTML; btn.innerHTML = '<span class="spin"></span>' + (label || ''); btn.disabled = true; } else { btn.innerHTML = btn.dataset.l; btn.disabled = false; } }
-function signedIn(d) { S.token = d.token; S.me = d.me; store.set('sm_token', d.token); if (d.created) toast(`Welcome, ${d.me.nick}!`); go('home'); }
+function signedIn(d) { S.token = d.token; S.me = d.me; store.set('sm_token', d.token); go('home'); if (d.created) toast(`Welcome, ${d.me.nick}!`, true); }
 function signOut() { S.token = null; S.me = null; store.set('sm_token', null); go('welcome'); }
 
 // ---------- image helpers: shrink and strip location data (canvas drops EXIF) ----------
@@ -43,7 +43,11 @@ function pickImage(capture) {
 // ---------- screens ----------
 const V = {};
 const topBar = () => `<div class="top"><div class="brand"><img src="/icons/icon-192.png" alt="">Sofa Money</div>
-  <div class="row">${S.me.gold ? '<span class="chip gold">🥇 Gold</span>' : ''}<span class="chip">🔥 ${S.me.streak.count}</span><span class="chip gold">${esc(S.me.rank.name)}</span></div></div>`;
+  <div class="row"><span class="chip">🔥 ${S.me.streak.count}</span><span class="chip gold ${rankUp() ? 'pulse' : ''}">${esc(S.me.rank.name)}</span></div></div>`;
+function rankUp() {   // pulse the rank chip once after a rank-up (Gold reactive badges)
+  const was = +(store.get('sm_rank') ?? S.me.rank.index); store.set('sm_rank', S.me.rank.index);
+  return S.me.everGold && S.me.style.fx && S.me.rank.index > was;
+}
 
 V.welcome = () => {
   app.innerHTML = `<div class="hero"><img src="/icons/icon-512.png" alt="Sofa Money"><h1>There’s money in your sofa.</h1>
@@ -112,7 +116,7 @@ V.home = () => {
   const m = S.me, c = m.checkin;
   app.innerHTML = `${topBar()}
   <div class="scanwrap"><button class="scanbtn" id="scan" aria-label="Scan an item"><span>📸</span>Scan<small>an item</small></button>
-    <p class="left mute">${m.scansLeft} of ${m.scanLimit} AI scan${m.scanLimit > 1 ? 's' : ''} left today${m.gold ? '' : ' · <a href="#me">Go Gold for 30</a>'}</p>
+    <p class="left mute">${m.scansLeft} of ${m.scanLimit} AI scan${m.scanLimit > 1 ? 's' : ''} left today${m.gold ? '' : ' · <a href="#me">Go Gold for 30 a day</a>'}</p>
     <button class="btn ghost small" id="upload">or pick a photo</button></div>
   <div class="card"><div class="row between"><h3>Daily check-in</h3><span class="dim">Day ${Math.min(7, c.done + (c.claimed ? 0 : 1))} of 7</span></div>
     ${trackHtml()}
@@ -121,13 +125,14 @@ V.home = () => {
   ${m.scans.length ? `<div class="card"><h3>Your scans</h3>${m.scans.slice(0, 5).map(s => `<div class="mission" data-scan="${s.id}" role="button" tabindex="0"><div class="ic">🏷️</div><div><b>${esc(itemName(s.item))}</b><span class="dim">${eur(s.price.low)}–${eur(s.price.high)}</span></div><span class="gold mono">${eur(s.price.typical)}</span></div>`).join('')}</div>` : ''}`;
   $('#scan').onclick = () => startScan(true);
   $('#upload').onclick = () => startScan(false);
-  if ($('#ci')) $('#ci').onclick = async () => { try { const r = await api('checkin'); toast(r.ok ? `Day ${r.day}: +${r.xp} XP` : r.reason); V.home(); } catch (x) { toast(x.message); } };
+  if ($('#ci')) $('#ci').onclick = async () => { try { const r = await api('checkin'); toast(r.ok ? `Day ${r.day}: +${r.xp} XP` : r.reason); V.home(); if (r.day === 7 && S.me.everGold && S.me.style.fx) $('.dot.big')?.classList.add('sparkle'); } catch (x) { toast(x.message); } };
   app.querySelectorAll('[data-scan]').forEach(el => el.onclick = () => openListing(el.dataset.scan));
 };
 const itemName = it => [it.maker, it.model].filter(Boolean).join(' ') || it.type || 'Item';
 
 async function startScan(capture) {
   const f = await pickImage(capture); if (!f) return;
+  $('#toast').classList.remove('on');
   let img; try { img = await shrink(f, 1280); } catch (x) { return toast(x.message); }
   app.innerHTML = `${topBar()}<div class="photo corners"><img src="${img.url}" alt="Your photo"><div class="sweep"></div></div>
     <div class="card" style="margin-top:14px"><h2>Looking it up…</h2><p class="mute">Spotting the item, then checking what the same thing really sold for online. This can take up to a minute.</p></div>`;
@@ -203,7 +208,7 @@ function saleSheet(pre = {}) {
     try {
       const img = await shrink(f, 1600);
       await api('sale', { item: $('#si', sh).value, price: $('#sp', sh).value, date: $('#sd', sh).value, where: $('#sw', sh).value, proof: img.data, proofType: img.type });
-      close(); toast('Sent! The team will check it soon.'); go('me');
+      close(); go('me'); toast('Sent! The team will check it soon.', true);
     } catch (x) { $('#serr', sh).textContent = x.message; busy(btn, false); }
   };
 }
@@ -232,74 +237,153 @@ V.board = async () => {
     ${d.mine ? `<div class="card" style="padding:8px 12px"><p class="dim" style="margin:6px 4px">You, out of ${d.total}</p><ol class="lb">${row(d.mine)}</ol></div>` : ''}`;
     app.querySelectorAll('.tabs2 button').forEach(b => b.onclick = () => { S.boardTab = b.dataset.t; draw(d); });
   };
-  const row = r => `<li class="${r.me ? 'me' : ''} ${r.pos <= 3 ? 'top' : ''}"><span class="pos">${r.pos}</span><span class="nick">${r.crown ? ['', '👑', '🥈', '🥉'][r.crown] + ' ' : ''}${esc(r.nick)}${r.gold ? ' <span class="chip gold" style="padding:2px 6px">Gold</span>' : ''}</span><span class="xp">${S.boardTab === 'week' ? r.wxp : r.xp} XP</span></li>`;
+  const row = r => `<li class="${r.me ? 'me' : ''} ${r.pos <= 3 ? 'top' : ''}"><span class="pos">${r.pos}</span><span class="nick">${r.crown ? `<span class="${r.s?.fx ? 'wobble' : ''}">${['', '👑', '🥈', '🥉'][r.crown]}</span> ` : ''}${nickHtml(r.nick, r.s)}${r.gold ? ' <span class="chip gold" style="padding:2px 6px">Gold</span>' : ''}</span><span class="xp">${S.boardTab === 'week' ? r.wxp : r.xp} XP</span></li>`;
   const load = async () => { try { if (location.hash === '#board') draw(await api('board')); } catch {} };
   await load();
   clearInterval(S.timer); S.timer = setInterval(load, 15000);   // live: refresh every 15 s while this tab is open
 };
 
 V.me = async () => {
-  const m = S.me, l = m.login;
+  const m = S.me;
   app.innerHTML = `${topBar()}
-  <div class="card stack"><h3>Your nickname</h3><p class="dim">This is the only thing other people see.</p>
-    <div class="row"><input class="field" id="nk" value="${esc(m.nick)}" maxlength="20" aria-label="Nickname"><button class="btn small" id="nkgo">Save</button></div><p class="err" id="nkerr"></p></div>
+  <div class="card"><div class="row between"><div><p class="dim" style="margin:0">Signed in as</p><h2 style="margin:2px 0 0">${nickHtml(m.nick, m.everGold ? m.style : null)}</h2></div>
+    <a class="btn small" href="#settings" aria-label="Settings">⚙️ Settings</a></div>
+    ${m.badges.length ? `<div class="badges" style="margin-top:12px">${badgeHtml(m.badges, m.everGold && m.style.fx)}</div>` : ''}</div>
   <div class="card"><h3>Your sales</h3><div id="sales"><p class="dim">Loading…</p></div><button class="btn gold" id="newsale" style="margin-top:10px">Send in a sale</button></div>
-  <div class="card stack"><div class="row between"><h3>${m.gold ? '🥇 Sofa Gold' : 'Free plan'}</h3><span class="chip">${m.scanLimit} scan${m.scanLimit > 1 ? 's' : ''} a day</span></div>
+  ${planHtml()}
+  <p class="foot"><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · @sofamoney.official</p>`;
+  $('#newsale').onclick = () => saleSheet();
+  planWire(); fxWire();
+  try {
+    const { sales } = await api('sales');
+    const st = { pending: ['gold', 'Being checked'], approved: ['mint', 'Approved'], refused: ['red', 'Not approved'] };
+    $('#sales').innerHTML = sales.length ? sales.map(s => `<div class="mission"><div class="ic">💸</div><div><b>${esc(s.item)}</b><span class="dim">${eur(s.price)} · ${esc(s.where)} · ${esc(s.date)}${s.note ? ' · ' + esc(s.note) : ''}</span><span class="chip ${st[s.status][0]}" style="margin-top:6px">${s.status === 'approved' ? '+' + s.xp + ' XP' : st[s.status][1]}</span></div></div>`).join('') : '<p class="dim">No sales yet. Sold something? Send it in for XP.</p>';
+  } catch {}
+};
+
+function planHtml() {
+  const m = S.me;
+  return `<div class="card stack"><div class="row between"><h3>${m.gold ? '🥇 Sofa Gold' : 'Free plan'}</h3><span class="chip">${m.scanLimit} scan${m.scanLimit > 1 ? 's' : ''} a day</span></div>
     ${m.gold ? `<p class="mute">Gold until ${new Date(m.goldUntil).toLocaleDateString('en-IE')}. Renews automatically until you cancel.</p>${native ? '' : '<button class="btn" id="portal">Manage or cancel Gold</button>'}`
-      : `<p><b>Sofa Gold</b>: for serious cushion hunters.</p><ul class="mute" style="margin:0;padding-left:20px"><li>30 AI scans a day (free plan: 1)</li><li>The Gold badge on the leaderboard</li></ul>
-      ${native ? '<p class="dim">Sofa Gold is coming to the app soon.</p>' : S.cfg.gold ? `<p class="mute">${S.cfg.goldPrice ? esc(S.cfg.goldPrice) + ', ' : ''}monthly subscription, cancel any time. Price shown before you pay.</p><button class="btn gold" id="buy">Go Gold</button>` : '<button class="btn" disabled>Sofa Gold: coming soon</button>'}`}</div>
-  <div class="card stack"><h3>Ways to sign in</h3><p class="dim">Add more than one so you never get locked out.</p>
+      : `<p><b>Sofa Gold</b>: for serious cushion hunters.</p><ul class="mute" style="margin:0;padding-left:20px"><li>30 AI scans a day (free plan: 1)</li><li>Gold themes, nickname colours and fonts</li><li>Reactive badges and the Gold badge on the leaderboard</li><li>Buy once and the looks you unlock stay yours, even if Gold ends</li></ul>
+      ${native ? '<p class="dim">Sofa Gold is coming to the app soon.</p>' : S.cfg.gold ? `<p class="mute">${S.cfg.goldPrice ? esc(S.cfg.goldPrice) + ', ' : ''}monthly subscription, cancel any time. Price shown before you pay.</p><button class="btn gold" id="buy">Go Gold</button>` : '<button class="btn" disabled>Sofa Gold: coming soon</button>'}`}</div>`;
+}
+function planWire() {
+  if ($('#buy')) $('#buy').onclick = async e => { busy(e.target, true); try { location.href = (await api('checkout')).url; } catch (x) { toast(x.message); busy(e.target, false); } };
+  if ($('#portal')) $('#portal').onclick = async () => { try { location.href = (await api('portal')).url; } catch (x) { toast(x.message); } };
+}
+
+V.settings = () => {
+  const m = S.me, l = m.login, st = S.cfg.styles || { themes: {}, colors: {}, fonts: {} }, g = m.everGold;
+  const opts = (list, cur, key) => Object.entries(list).map(([id, o]) => `<button class="opt ${cur === id ? 'on' : ''}" data-k="${key}" data-v="${id}" ${!o.free && !g ? 'disabled' : ''}>${key === 'color' ? `<i class="sw nc-${id}"></i>` : ''}${key === 'font' ? `<span class="nf-${id}">Aa</span> ` : ''}${esc(o.name)}${!o.free && !g ? ' 🔒' : ''}</button>`).join('');
+  app.innerHTML = `${topBar()}<div class="row between"><h2>Settings</h2><a class="btn small" href="#me">Done</a></div>
+  <div class="card stack"><h3>Account</h3>
+    <label for="nk">Nickname (the only thing other people see)</label>
+    <div class="row"><input class="field" id="nk" value="${esc(m.nick)}" maxlength="20"><button class="btn small" id="nkgo">Save</button></div><p class="err" id="nkerr"></p>
+    <p class="dim" style="margin:0">Ways to sign in. Add more than one so you never get locked out.</p>
     <div class="row between"><span>Name + password</span>${l.password ? '<span class="chip mint">On</span>' : '<button class="btn small" id="addpw">Add</button>'}</div>
     ${S.cfg.email ? `<div class="row between"><span>Email code</span>${l.email ? '<span class="chip mint">On</span>' : '<button class="btn small" id="addem">Add</button>'}</div>` : ''}
     ${S.cfg.google ? `<div class="row between"><span>Google</span>${l.google ? '<span class="chip mint">On</span>' : '<div id="gl"></div>'}</div>` : ''}
-    <div id="linkbox"></div></div>
-  <div class="card stack"><h3>Your data</h3>
-    <button class="btn" id="exp">Download my data</button><button class="btn" id="out">Sign out</button><button class="btn ghost red" id="del">Delete my account and data</button></div>
-  <p class="foot"><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · @sofamoney.official</p>`;
+    <div id="linkbox"></div><button class="btn" id="out">Sign out</button></div>
+  <div class="card stack"><h3>Look</h3><p class="dim" style="margin:0">Light and dark are free. The rest come with Sofa Gold.</p>
+    <div class="opts">${opts(st.themes, m.style.theme, 'theme')}</div></div>
+  <div class="card stack"><div class="row between"><h3>Your style</h3>${g ? '<span class="chip gold">Unlocked for good</span>' : '<span class="chip gold">Sofa Gold</span>'}</div>
+    <p class="dim" style="margin:0">Shows next to your nickname on the leaderboard.</p>
+    <div class="preview">${nickHtml(m.nick, g ? m.style : null)}</div>
+    <label>Nickname colour</label><div class="opts">${opts(st.colors, m.style.color, 'color')}</div>
+    <label>Nickname font</label><div class="opts">${opts(st.fonts, m.style.font, 'font')}</div>
+    <label class="check"><input type="checkbox" id="fx" ${m.style.fx ? 'checked' : ''} ${g ? '' : 'disabled'}><span>Reactive badges: shine when tapped, pulse on rank-up, sparkle on a 7-day check-in, wobbling crown in the weekly top 3${g ? '' : ' 🔒'}</span></label>
+    <p class="err" id="sterr"></p></div>
+  <div class="card stack"><h3>Notifications</h3><p class="dim" style="margin:0">Coming soon. You will be able to choose these:</p>
+    ${['Daily check-in reminder', 'Your sale was checked', 'Weekly leaderboard results'].map(t => `<label class="check"><input type="checkbox" disabled><span>${t}</span></label>`).join('')}</div>
+  ${planHtml()}
+  <div class="card stack"><h3>Privacy</h3><p class="dim" style="margin:0">See what we keep, or remove it all.</p>
+    <button class="btn" id="exp">Download my data</button><button class="btn ghost red" id="del">Delete my account and data</button></div>
+  <div class="card stack"><h3>Help</h3>
+    <p class="mute" style="margin:0">Questions, problems or a data request? Message us on Instagram.</p>
+    <a class="btn" href="https://www.instagram.com/sofamoney.official/" target="_blank" rel="noopener">@sofamoney.official</a>
+    <p class="dim" style="margin:0"><b>Prices?</b> A guide from real sold listings, never a promise. <b>XP?</b> Only checked sales count on the leaderboard: 1 XP for every €1.</p></div>
+  <p class="foot"><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a><br>Sofa Money ${VERSION}</p>`;
+  loadFonts(Object.keys(st.fonts));
   $('#nkgo').onclick = async () => { $('#nkerr').textContent = ''; try { await api('nick', { nick: $('#nk').value }); toast('Nickname saved'); } catch (x) { $('#nkerr').textContent = x.message; } };
-  $('#newsale').onclick = () => saleSheet();
-  if ($('#buy')) $('#buy').onclick = async e => { busy(e.target, true); try { location.href = (await api('checkout')).url; } catch (x) { toast(x.message); busy(e.target, false); } };
-  if ($('#portal')) $('#portal').onclick = async () => { try { location.href = (await api('portal')).url; } catch (x) { toast(x.message); } };
+  const save = async patch => { $('#sterr').textContent = ''; try { await api('style', { style: { ...S.me.style, ...patch } }); applyTheme(); V.settings(); } catch (x) { $('#sterr').textContent = x.message; } };
+  app.querySelectorAll('.opt').forEach(b => b.onclick = () => save({ [b.dataset.k]: b.dataset.v }));
+  $('#fx').onchange = e => save({ fx: e.target.checked });
   const box = $('#linkbox');
   if ($('#addpw')) $('#addpw').onclick = () => {
     box.innerHTML = `<label for="np">New password (8+). You sign in with your nickname and this.</label><input class="field" id="np" type="password" autocomplete="new-password"><button class="btn gold" id="npgo" style="margin-top:8px">Save password</button><p class="err" id="lerr"></p>`;
-    $('#npgo').onclick = async () => { try { await api('set-password', { password: $('#np').value }); toast('Password saved'); V.me(); } catch (x) { $('#lerr').textContent = x.message; } };
+    $('#npgo').onclick = async () => { try { await api('set-password', { password: $('#np').value }); toast('Password saved'); V.settings(); } catch (x) { $('#lerr').textContent = x.message; } };
   };
   if ($('#addem')) $('#addem').onclick = () => {
     box.innerHTML = `<label for="le">Email</label><input class="field" id="le" type="email" autocomplete="email"><button class="btn" id="lego" style="margin-top:8px">Email me a code</button><p class="err" id="lerr"></p>`;
     $('#lego').onclick = async () => {
       const email = $('#le').value;
       try { await api('email-start', { email }); box.innerHTML = `<label for="lc">Code from the email</label><input class="field mono" id="lc" inputmode="numeric" maxlength="6"><button class="btn gold" id="lcgo" style="margin-top:8px">Link email</button><p class="err" id="lerr"></p>`;
-        $('#lcgo').onclick = async () => { try { await api('email-verify', { email, code: $('#lc').value }); toast('Email linked'); V.me(); } catch (x) { $('#lerr').textContent = x.message; } };
+        $('#lcgo').onclick = async () => { try { await api('email-verify', { email, code: $('#lc').value }); toast('Email linked'); V.settings(); } catch (x) { $('#lerr').textContent = x.message; } };
       } catch (x) { $('#lerr').textContent = x.message; }
     };
   };
-  if ($('#gl')) googleButton($('#gl'), async cred => { try { await api('google', { credential: cred }); toast('Google linked'); V.me(); } catch (x) { toast(x.message); } });
-  $('#exp').onclick = async () => { try { const d = await api('export'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' })); a.download = 'sofa-money-my-data.json'; a.click(); } catch (x) { toast(x.message); } };
+  if ($('#gl')) googleButton($('#gl'), async cred => { try { await api('google', { credential: cred }); toast('Google linked'); V.settings(); } catch (x) { toast(x.message); } });
   $('#out').onclick = signOut;
+  $('#exp').onclick = async () => { try { const d = await api('export'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' })); a.download = 'sofa-money-my-data.json'; a.click(); } catch (x) { toast(x.message); } };
   $('#del').onclick = async () => {
     const t = prompt('This deletes your account, XP, scans and sales for good. Type DELETE to confirm.');
     if (t !== 'DELETE') return;
-    try { await api('delete', { confirm: 'DELETE' }); toast('Deleted. Bye for now.'); signOut(); } catch (x) { toast(x.message); }
+    try { await api('delete', { confirm: 'DELETE' }); signOut(); toast('Deleted. Bye for now.', true); } catch (x) { toast(x.message); }
   };
-  try {
-    const { sales } = await api('sales');
-    const st = { pending: ['gold', 'Being checked'], approved: ['mint', 'Approved'], refused: ['red', 'Not approved'] };
-    $('#sales').innerHTML = sales.length ? sales.map(s => `<div class="mission"><div class="ic">💸</div><div><b>${esc(s.item)}</b><span class="dim">${eur(s.price)} · ${esc(s.where)} · ${esc(s.date)}${s.note ? ' · ' + esc(s.note) : ''}</span></div><span class="chip ${st[s.status][0]}">${s.status === 'approved' ? '+' + s.xp + ' XP' : st[s.status][1]}</span></div>`).join('') : '<p class="dim">No sales yet. Sold something? Send it in for XP.</p>';
-  } catch {}
+  planWire();
 };
+
+// ---------- looks: themes, nickname styles, reactive badges ----------
+const VERSION = '1.0.0';
+function applyTheme() {
+  const t = S.me?.style?.theme || store.get('sm_theme') || 'auto';
+  store.set('sm_theme', t);
+  document.documentElement.dataset.theme = t === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : t;
+  const meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.content = getComputedStyle(document.body).backgroundColor;
+}
+matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', applyTheme);
+function styleSheet() {
+  const c = S.cfg.styles?.colors || {}, f = S.cfg.styles?.fonts || {};
+  let css = '';
+  for (const [id, o] of Object.entries(c)) {
+    if (o.d.length > 1) css += `.nc-${id}{background:linear-gradient(90deg,${o.d.join(',')},${o.d[0]});background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 3s linear infinite}[data-theme=light] .nc-${id}{background-image:linear-gradient(90deg,${o.l.join(',')},${o.l[0]})}i.sw.nc-${id}{color:transparent}`;
+    else css += `.nc-${id}{color:${o.d[0]}}[data-theme=light] .nc-${id}{color:${o.l[0]}}i.sw.nc-${id}{background:${o.d[0]}}[data-theme=light] i.sw.nc-${id}{background:${o.l[0]}}`;
+  }
+  for (const [id, o] of Object.entries(f)) if (o.css) css += `.nf-${id}{font-family:"${o.css.split(':')[0]}",var(--f-d)}`;
+  const el = document.createElement('style'); el.textContent = css; document.head.appendChild(el);
+}
+const fontsLoaded = new Set();
+function loadFonts(ids) {
+  const f = S.cfg.styles?.fonts || {}, need = ids.filter(id => f[id]?.css && !fontsLoaded.has(id));
+  if (!need.length) return;
+  need.forEach(id => fontsLoaded.add(id));
+  const l = document.createElement('link'); l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?' + need.map(id => 'family=' + encodeURIComponent(f[id].css).replace(/%20/g, '+').replace(/%3A/g, ':').replace(/%40/g, '@')).join('&') + '&display=swap';
+  document.head.appendChild(l);
+}
+function nickHtml(nick, st) {
+  if (!st) return `<span class="nick-t">${esc(nick)}</span>`;
+  const color = st.color || st.c || 'default', font = st.font || st.f || 'default';   // profile uses color/font, leaderboard rows c/f
+  if (font !== 'default') loadFonts([font]);
+  return `<span class="nick-t nc-${esc(color)} nf-${esc(font)}">${esc(nick)}</span>`;
+}
+const badgeHtml = (list, fx) => list.map(([i, t]) => `<span class="chip gold ${fx ? 'fxb' : ''} ${fx && i === '👑' ? 'wobble' : ''}">${i} ${esc(t)}</span>`).join('');
+function fxWire() {
+  app.querySelectorAll('.fxb').forEach(b => b.onclick = () => { b.classList.remove('shine'); void b.offsetWidth; b.classList.add('shine'); });
+}
 
 // ---------- router ----------
 function go(v) { if (location.hash !== '#' + v) location.hash = v; else route(); }
 async function route() {
-  clearInterval(S.timer);
+  clearInterval(S.timer); $('#toast').classList.remove('on');
   let v = location.hash.slice(1) || 'home';
   if (!S.token) v = 'welcome';
-  else if (!S.me) { try { await api('me'); } catch { return; } }
+  else if (!S.me) { try { await api('me'); applyTheme(); } catch { return; } }
   if (v === 'welcome' && S.token) v = 'home';
   if (!V[v]) v = 'home';
   $('#tabs').hidden = v === 'welcome';
-  document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === v));
+  document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === (v === 'settings' ? 'me' : v)));
   window.scrollTo(0, 0);
   V[v]();
 }
@@ -307,7 +391,9 @@ window.addEventListener('hashchange', route);
 
 (async () => {
   S.token = store.get('sm_token');
+  applyTheme();
   try { S.cfg = await api('config'); } catch {}
+  styleSheet();
   const q = new URLSearchParams(location.search).get('gold');
   if (q) { history.replaceState(null, '', '/' + location.hash); if (q === 'thanks') setTimeout(() => toast('Welcome to Sofa Gold!'), 600); }
   route();

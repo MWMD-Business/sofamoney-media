@@ -21,7 +21,7 @@ export default async req => {
   if (ev.type === 'checkout.session.completed' && o.client_reference_id && o.subscription) {
     const u = await getUser(o.client_reference_id);
     if (u) {
-      u.gold = { until: Date.now() + 35 * 864e5, sub: o.subscription, customer: o.customer };
+      u.gold = { until: Date.now() + 35 * 864e5, sub: o.subscription, customer: o.customer }; u.everGold = true;   // cosmetics stay unlocked for good
       await idx.set('s/' + o.subscription, u.id); await saveUser(u);
     }
   }
@@ -30,7 +30,7 @@ export default async req => {
     if (u) {
       const end = (o.current_period_end || o.items?.data?.[0]?.current_period_end || 0) * 1000;
       const live = ev.type !== 'customer.subscription.deleted' && ['active', 'trialing', 'past_due'].includes(o.status);
-      u.gold = { until: live ? end + 864e5 : Date.now(), sub: o.id, customer: o.customer };
+      u.gold = { until: live ? end + 864e5 : Date.now(), sub: o.id, customer: o.customer }; if (live) u.everGold = true;
       await idx.set('s/' + o.id, u.id); await saveUser(u);
     }
   }
