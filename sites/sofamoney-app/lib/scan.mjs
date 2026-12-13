@@ -22,22 +22,36 @@ Steps:
 Reply with ONLY one JSON object, no other text:
 {"status":"ok"|"unsure","question":"what you need if unsure, else empty","item":{"type":"","maker":"","model":"","era":"","condition":""},"price":{"low":0,"typical":0,"high":0},"confidence":"low"|"medium"|"high","why":"one or two sentences on how you got the range","sources":[{"title":"","url":""}],"listing":{"title":"","description":"","price":0}}`;
 
+// the reply is one JSON object, maybe after a few words; try each '{' until one parses
 function parseJson(text) {
-  const a = text.indexOf('{'), b = text.lastIndexOf('}');
-  if (a < 0 || b < a) return null;
-  try { return JSON.parse(text.slice(a, b + 1)); } catch { return null; }
+  const b = text.lastIndexOf('}');
+  for (let a = text.indexOf('{'); a >= 0 && a < b; a = text.indexOf('{', a + 1)) {
+    try { return JSON.parse(text.slice(a, b + 1)); } catch {}
+  }
+  return null;
+}
+// every URL a server tool really returned (search results, fetched pages, filtered results printed by code).
+// shortcut: URLs printed by the search's own filtering code are trusted too; tighten if fake links ever show up.
+function collectUrls(node, found) {
+  if (!node || typeof node !== 'object') return;
+  if (Array.isArray(node)) return node.forEach(n => collectUrls(n, found));
+  if (typeof node.url === 'string' && /^https?:\/\//.test(node.url)) found.set(node.url, node.title || node.url);
+  for (const v of Object.values(node)) {
+    if (typeof v === 'string') (v.match(/https?:\/\/[^\s"'<>)\]]+/g) || []).forEach(u => found.has(u) || found.set(u, u));
+    else collectUrls(v, found);
+  }
 }
 const unsure = q => ({ status: 'unsure', question: q });
 const num = v => (Number.isFinite(+v) && +v > 0 ? Math.round(+v) : 0);
 const str = (v, n) => String(v ?? '').slice(0, n);
 
-export async function runScan({ image, mediaType, note }) {
+export async function runScan({ image, mediaType, note }, debug) {
   const messages = [{ role: 'user', content: [
     { type: 'image', source: { type: 'base64', media_type: mediaType, data: image } },
     { type: 'text', text: 'What is this and what could it sell for second-hand?' + (note ? `\nOwner's note: ${str(note, 300)}` : '') },
   ] }];
   const params = {
-    model: MODEL, max_tokens: 8000, system: SYSTEM, messages,
+    model: MODEL, max_tokens: 16000, system: SYSTEM, messages,
     output_config: { effort: 'medium' },
     tools: [{ type: 'web_search_20260318', name: 'web_search', max_uses: 5 }],
     betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',   // if the model declines, the API retries on a fallback model
@@ -47,13 +61,14 @@ export async function runScan({ image, mediaType, note }) {
     res = await claude(container ? { ...params, container } : params);
     if (res.container?.id) container = res.container.id;
     for (const b of res.content || []) {
-      if (b.type === 'web_search_tool_result' && Array.isArray(b.content)) b.content.forEach(r => r.url && found.set(r.url, r.title || r.url));
       if (b.type === 'text') { text += b.text; (b.citations || []).forEach(c => c.url && found.set(c.url, c.title || c.url)); }
+      else if (b.type.endsWith('_tool_result')) collectUrls(b.content, found);
     }
     if (res.stop_reason !== 'pause_turn') break;
     messages.push({ role: 'assistant', content: res.content });
     text = '';
   }
+  if (debug) debug({ stop: res.stop_reason, model: res.model, usage: res.usage, found: [...found.keys()], text });
   if (res.stop_reason === 'refusal') return unsure('We could not value this photo. Try a clear photo of just the item.');
   const out = parseJson(text);
   if (!out) return unsure('We could not read that one. Try again with one item, in good light.');
