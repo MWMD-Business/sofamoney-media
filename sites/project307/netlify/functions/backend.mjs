@@ -81,7 +81,7 @@ async function dashboard(lv) {
   add(['ADMIN', 'CREW'], { title: 'Brand basics', kind: 'list', items: BRAND });
   add(['ADMIN', 'IDEAS'], { title: 'Ideas board', kind: 'links', note: 'Post marketing and app ideas here. The best ones get built and released by the crew.', items: [['Open the Sofa Money ideas board', 'https://sofamoneyideas.netlify.app']] });
   add(all, { title: 'Crew and card levels', kind: 'list', items: MEMBERS.map(([n, l]) => `${n}: ${l}`) });
-  add(all, { title: 'Open jobs', kind: 'list', items: ['Sofa Money waitlist form saves nothing yet (fix ready, waiting for Mohammed).'] });
+  add(all, { title: 'Open jobs', kind: 'list', items: ['Pick where the Sofa Money app code lives, then make Google Play and App Store accounts.'] });
   add(['ADMIN'], { title: 'Incidents: failed logins (newest first)', kind: 'incidents', items: await incidents() });
   add(['ADMIN'], { title: 'Admin links', kind: 'links', items: [['Netlify projects', 'https://app.netlify.com/'], ['GitHub media repo', 'https://github.com/MWMD-Business/sofamoney-media']] });
   return s;

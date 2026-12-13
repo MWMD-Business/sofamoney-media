@@ -18,8 +18,7 @@ The owner is **Mohammed** (founder, based in Navan, Ireland). He is not a progra
 - **Every video is for both Instagram and TikTok** (9 Dec). The handle is **@sofamoney.official on both** (never @sofamoney.app).
   Each caption file has an Instagram part and a TikTok part, plus the AI label note for each app.
 
-**Open job (4 Dec):** the waitlist form on sofamoney.netlify.app (the bio link) says "You're on the list!" but saves
-nothing. The fix is written up in `../sites/sofamoney/WAITLIST-FIX.md`; do it when Mohammed says go.
+**Waitlist (fixed 8 Dec):** the form on sofamoney.netlify.app saves sign-ups (see `../sites/sofamoney/WAITLIST-FIX.md`).
 
 ---
 
