@@ -1,7 +1,7 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
-<!-- Pause gold (Sofa Money, 14 Dec), 8.0 s loop, no voice. "ONLY 1% CAN PAUSE IT": Euro Eddie flips word cards at 30 a second,
-     a new card every video frame. Exactly one frame (FRAME_GOLD) shows the word GOLD. No reveal, it just loops. Units: metres. -->
+<!-- Pause gold (Sofa Money, 14 Dec), 8.0 s loop, no voice. "ONLY 1% CAN PAUSE IT": Euro Eddie flips WAIT cards at 30 a second (all black),
+     a new card every video frame. Exactly one frame (T.gold) shows GOLD in gold. No reveal, it just loops. Units: metres. -->
 <style>
 @font-face{font-family:Inter;font-weight:800;src:url(/node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2)}
 @font-face{font-family:Grot;font-weight:700;src:url(/node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2)}
@@ -37,10 +37,8 @@ const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));const lerp=(a,b,k)=>a+(b-a)*k
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const R=rng(11);const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 // ---------------- the cards: one word per frame, GOLD only on frame T.gold ----------------
-const DECOY=['GOAL','GOLF','COLD','BOLD','FOLD','HOLD','MOLD','GLAD','GOOD','LOAD','CLOD','GLOW','SOLD','TOLD','LORD','DOLL','GLUE','GULP','BOWL','COIN','CASH','EURO','RICH','SOFA','LAMP','RING','MINT','DEAL','SELL','GOLE','GILD','GELD','OLDG','DOGL','LOGO','GOWN','WOLD','ODDS','GODL','COLA'];
-const INK=['#1b1b1b','#1b1b1b','#c8201a','#1f6a3a','#2a4ab8','#b8860b'];
 const NF=Math.round(T.total*FPS);const CARDS=[];
-for(let f=0;f<NF;f++){let w;do{w=DECOY[Math.floor(R()*DECOY.length)]}while(f&&w===CARDS[f-1].w);CARDS.push({w,ink:INK[Math.floor(R()*INK.length)],tilt:(R()-.5)*.08,flip:.9+R()*.5})}
+for(let f=0;f<NF;f++)CARDS.push({w:'WAIT',ink:'#1b1b1b',tilt:(R()-.5)*.08,flip:.9+R()*.5});   // 14 Dec: every card the same word and colour, only GOLD stands out
 CARDS[T.gold]={w:'GOLD',ink:'#b8860b',tilt:.02,flip:1.1};
 if(CARDS.filter(c=>c.w==='GOLD').length!==1)throw new Error('GOLD must be on exactly one frame');
 // ---------------- renderer ----------------
