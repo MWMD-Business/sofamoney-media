@@ -16,7 +16,9 @@ canvas{position:absolute;left:0;top:0}
 .big{font:400 150px/0.98 Anton;letter-spacing:.02em;text-align:center;text-shadow:0 8px 40px rgba(0,0,0,.6),0 2px 8px rgba(0,0,0,.6)}
 .g{background:linear-gradient(180deg,#FFF1B8 0%,#F2C14E 55%,#C08A22 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 8px 26px rgba(0,0,0,.6))}
 #hook{position:absolute;left:0;right:0;top:250px}
-#hook .big{font-size:210px}
+#hook{text-align:center}
+.pill{display:inline-block;margin-top:28px;padding:12px 36px;border-radius:60px;background:rgba(8,10,9,.78);border:2px solid rgba(242,193,78,.6);font:800 50px Inter;color:#fff}
+#beat{position:absolute;left:0;right:0;top:250px;font-size:170px}
 #rank{position:absolute;left:0;right:0;top:1250px;text-align:center;font:400 190px/1 Anton;color:rgba(255,255,255,.95);text-shadow:0 6px 30px rgba(0,0,0,.6)}
 #rank small{display:block;font:800 34px Inter;letter-spacing:.35em;color:rgba(255,236,170,.85);margin-bottom:10px}
 #you{position:absolute;left:0;right:0;top:225px}
@@ -25,12 +27,13 @@ canvas{position:absolute;left:0;top:0}
 #end img{width:120px;height:120px;border-radius:28px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 #end .big{font-size:150px;margin-top:18px}
 #end .g2{font:400 104px/1 Anton;letter-spacing:.04em;margin-top:6px}
-#handle{position:absolute;left:50%;top:1440px;width:740px;margin-left:-370px;padding:18px 0;border-radius:70px;background:rgba(10,12,10,.72);border:2px solid rgba(242,193,78,.55);text-align:center;font:800 52px Inter;color:#fff}
+#handle{position:absolute;left:50%;top:1370px;width:740px;margin-left:-370px;padding:18px 0;border-radius:70px;background:rgba(10,12,10,.72);border:2px solid rgba(242,193,78,.55);text-align:center;font:800 52px Inter;color:#fff}
 #handle b{color:#F2C14E}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:15}
 </style></head><body>
 <div id="ov">
- <div id="hook"><div class="big">WHO'S <span class="g">#1?</span></div></div>
+ <div id="hook"><div class="big" id="hk"></div><div class="pill" id="pl"></div></div>
+ <div id="beat" class="big"></div>
  <div id="rank"><small>RANK</small><span id="rn">#40</span></div>
  <div id="you"><div class="big">YOU COULD</div><div class="big">BE AT</div><div class="big g">THE TOP!</div></div>
  <div id="end"><img src="icon.png"><div class="big">COMING SOON</div><div class="g2 g">ON THE WEB</div></div>
@@ -50,7 +53,10 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 await Promise.all(['700 40px Inter','800 40px Inter','700 40px Grot','40px Anton'].map(f=>document.fonts.load(f)));
 const W=1080,H=1920;
 // ---------------- timeline (s); audio.py checks it matches ----------------
-const T={stop:4.2,slide:5.0,you:5.55,cut:7.0,n1:7.35,n2:9.65,total:12.0};
+const T={peek:1.9,stop:4.2,slide:5.0,you:5.55,cut:7.0,n1:7.35,n2:9.75,drop:11.3,loop:11.75,total:12.0};
+const HV=new URLSearchParams(location.search).get('hook')||'a';
+const HOOKS={a:["WHO'S <span class=g>#1?</span>",'wait for #1 👀',185],b:['WAIT FOR <span class=g>#1</span>👀',"Eddie won't give it up 👑",150],c:['ONLY 1 PERSON<br>GETS <span class=g>THE CROWN</span>','wait for #1 👀',128]};
+{const h=HOOKS[HV];document.getElementById('hk').innerHTML=h[0];document.getElementById('hk').style.fontSize=h[2]+'px';document.getElementById('pl').textContent=h[1]}
 window.T=T;
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));const ss=x=>{x=clamp(x);return x*x*(3-2*x)};const lerp=(a,b,k)=>a+(b-a)*k;
 const eo=x=>1-Math.pow(1-clamp(x),3);const eio=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
@@ -113,6 +119,7 @@ const plinthY=TOPY+RH/2;mesh(new RoundedBoxGeometry(RW+.3,.12,RD+.3,3,.04),std({
 const BEAMS=[];for(let i=0;i<4;i++){const b=mesh(new THREE.ConeGeometry(.45,14,24,1,true),new THREE.MeshBasicMaterial({color:new THREE.Color(1.2,.9,.4),transparent:true,opacity:.03,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}),0,TOPY+7,-.6);b.rotation.z=(i-1.5)*.28;b.rotation.x=Math.PI;b.visible=false;BEAMS.push(b)}
 // speed streaks: thin gold lines at fixed places, stretched by the camera speed
 const STK=[];for(let i=0;i<90;i++){const a=R()*Math.PI*2,r=2.2+R()*3.5;const m=mesh(new THREE.PlaneGeometry(.012,1),new THREE.MeshBasicMaterial({color:new THREE.Color(2.2,1.7,.9),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}),Math.cos(a)*r,R()*(TOPY+2),Math.abs(Math.sin(a))*r*.8+.6);STK.push(m)}
+const SPARK=[];for(let i=0;i<46;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowT,color:new THREE.Color(3,2.2,.9),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));const sd=i%2?1:-1;s.userData={sd,vx:sd*(1+R()*2.2),vy:R()*2.5-.3,vz:R()*1.5,s:.03+R()*.04};s.visible=false;scene.add(s);SPARK.push(s)}
 // gold dust drifting
 const DUST=[];for(let i=0;i<70;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowT,color:new THREE.Color(2.4,1.8,.8),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));s.userData={x:(R()-.5)*5,y:TOPY-2+R()*5,z:R()*2.5-.2,p:R()*7,s:.02+R()*.04};scene.add(s);DUST.push(s)}
 // ---------------- Euro Eddie (gold coin mascot, brand/eddie.md) ----------------
@@ -149,11 +156,14 @@ const EDUST=[];for(let i=0;i<50;i++){const s=new THREE.Sprite(new THREE.SpriteMa
 // ---------------- camera path ----------------
 const Y0=rowY(40)+.15,Y1=TOPY+.55;
 function climbF(t){const k=clamp(t/T.stop);return Math.pow(k,2.7)}
-function camY(t){if(t<T.stop)return lerp(Y0,Y1,climbF(t));const a=t-T.stop;return Y1+.32*Math.exp(-a*7)*Math.sin(a*15)}
-const speed=t=>t<T.stop?Math.abs(camY(t+.005)-camY(t-.005))/.01:0;
+const PV=.6*3/.35;const punch=t=>-.6*(1-eo(t/.35));
+const MS=[30,20,10].map(r=>T.stop*Math.pow((40-r)/39,1/2.7));
+function camY(t){if(t>=T.loop)return Y0-.6-PV*(T.total-t);if(t<T.stop)return lerp(Y0,Y1,climbF(t))+punch(t);const a=t-T.stop;return Y1+.32*Math.exp(-a*7)*Math.sin(a*15)}
+const speed=t=>t>=T.loop?PV:t<T.stop?Math.abs(camY(t+.005)-camY(Math.max(0,t-.005)))/(t<.005?.005+t:.01):0;
 const el=id=>document.getElementById(id);
 window.renderAt=function(t){
- const v=speed(t),vn=clamp(v/16);
+ const inLoop=t>=T.loop,inPeek=t>=T.peek&&t<T.peek+.45;
+ const v=speed(t),vn=inPeek?0:clamp(v/16);
  // rows: #1 label flips once Eddie moves off
  const r1=ROWS[0];const want=t>=T.slide+.35?'YOUR NAME HERE':'???';if(r1.lab!==want){r1.lab=want;drawRow(r1.c.getContext('2d'),1024,190,1,want);r1.t.needsUpdate=true}
  r1.f.material.emissiveIntensity=t>=T.slide+.35?.8+.5*(.5+.5*Math.sin((t-T.slide)*9)):.75;
@@ -162,37 +172,43 @@ window.renderAt=function(t){
  eddie.position.y=plinthY+.12+(t<T.slide?.02*Math.abs(Math.sin(t*3)):.08*Math.sin(Math.PI*clamp((t-T.slide)/.5)));
  const pt=eob((t-T.slide-.45)/.35);arm.rotation.z=lerp(.2,-Math.PI/2-.15,pt)+.06*Math.sin(t*8)*pt;arm.visible=t>T.slide+.3;
  eddie.rotation.y=lerp(0,-.35,ss((t-T.slide-.4)/.4));
+ eBody.rotation.x=inPeek?.45*Math.sin(Math.PI*clamp((t-T.peek)/.45)):0;
  const blink=(t%2.7)>2.58;drawFace(t<T.slide?'petty':'happy',blink);
  // crown
  const onE=V(eddie.position.x,eddie.position.y+ER*2+.0,eddie.position.z);const fl=V(0,plinthY+.75+.05*Math.sin(t*2.4),.05);
  const ck=eo((t-T.slide-.05)/.5);crown.position.copy(onE).lerp(fl,ck);crown.position.y+=.25*Math.sin(Math.PI*ck);crown.rotation.y=t*(ck>0?1.6:.4);crown.scale.setScalar(lerp(1,1.35,ck));
  crownGlow.position.copy(crown.position).add(V(0,.1,-.05));crownGlow.scale.setScalar(lerp(.15,.5,ck)*(1+.1*Math.sin(t*6)));crownGlow.material.opacity=lerp(.2,.6,ck);
  BEAMS.forEach((b,i)=>{b.material.opacity=(t>T.stop?.03+.025*ss((t-T.stop)/.4):.015)*(1+.3*Math.sin(t*2+i));b.rotation.z=(i-1.5)*.28+.08*Math.sin(t*.7+i)});
+ SPARK.forEach(s=>{const a=t-MS[2],u=s.userData;s.visible=a>=0&&a<.9;if(!s.visible)return;s.position.set(u.sd*RW/2+u.vx*a,rowY(10)+u.vy*a-2.5*a*a,RD/2+u.vz*a);s.scale.setScalar(u.s*(1-a/.9)+.005)});
  STK.forEach((m,i)=>{m.material.opacity=vn*vn*.55;m.scale.y=.2+vn*3.2});
  DUST.forEach(s=>{const u=s.userData;s.position.set(u.x+.2*Math.sin(t*.5+u.p),u.y+.15*Math.sin(t*.7+u.p)+t*.05,u.z);s.scale.setScalar(u.s*(1+.4*Math.sin(t*3+u.p)));s.material.opacity=.7});
  EDUST.forEach(s=>{const u=s.userData;s.position.set(EC.x+u.x+.15*Math.sin(t*.6+u.p),EC.y+u.y+.1*Math.sin(t*.8+u.p)+(t-T.cut)*.12,EC.z+u.z);s.scale.setScalar(u.s*(1+.4*Math.sin(t*3+u.p)))});
  // camera
  let fov=44,shake=0;
- if(t<T.cut){const y=camY(t);
-  if(t<T.stop){const k=climbF(t);camera.position.set(lerp(2.4,1.3,k)+.15*Math.sin(t*1.3),y,lerp(6.2,5.6,k));camera.lookAt(0,y+.35+1.2*vn,0);camera.rotateZ(-.05*Math.sin(t*1.1)-.03*vn);fov=44+16*vn}
+ if(t<T.cut||inLoop){const tc=inLoop?0:t;const y=camY(t);
+  if(inPeek){const a=t-T.peek;camera.position.set(.3,TOPY+.28,1.9-.3*a);camera.lookAt(0,plinthY+.34,0);fov=40}
+  else if(tc<T.stop){const k=climbF(tc);camera.position.set(lerp(2.4,1.3,k)+.15*Math.sin(tc*1.3),y,lerp(6.2,5.6,k));camera.lookAt(0,y+.35+1.2*vn+.9*(1-k),0);camera.rotateZ(-.05*Math.sin(tc*1.1)-.03*vn);fov=44+16*vn;
+   for(const m of MS){const a=t-m;if(a>=0&&a<.3)fov*=1-.07*(1-eo(a/.3))}}
   else{const a=t-T.stop,pk=ss(a/2.8);camera.position.set(lerp(1.0,.55,pk),y-.05*pk,lerp(5.2,5.9,pk));camera.lookAt(lerp(0,.12,pk),TOPY+.62+(y-Y1)*.5,0);
    shake=Math.exp(-a*9)*.04;fov=lerp(44,40,pk)}
   const yk=t-T.you;if(yk>=0&&yk<.4){fov*=1-.08*(1-eo(yk/.4));shake+=.02*(1-yk/.4)}
   camera.position.x+=shake*Math.sin(t*97);camera.position.y+=shake*Math.cos(t*83)}
  else{const a=t-T.cut,k=eo(a/1.2);camera.position.set(EC.x+lerp(.6,0,k),EC.y+.16+lerp(-.3,0,k),EC.z+lerp(5.0,5.8,eo(a/5)));camera.lookAt(EC.x,EC.y+.16,EC.z);fov=38;
-  phone.rotation.set(lerp(-.25,.04,k)+.02*Math.sin(a*1.2),lerp(.6,-.12,k)+.05*Math.sin(a*.9),lerp(.12,0,k));phone.position.y=EC.y+.03*Math.sin(a*1.4)}
+  phone.rotation.set(lerp(-.25,.04,k)+.02*Math.sin(a*1.2),lerp(.6,-.12,k)+.05*Math.sin(a*.9),lerp(.12,0,k));const dk=clamp((t-T.drop)/.45);phone.position.y=EC.y+.03*Math.sin(a*1.4)-6*dk*dk;phone.rotation.x+=1.2*dk*dk;
+  for(const b of[8.6,10.9]){const q=t-b;if(q>=0&&q<.3)fov*=1-.06*(1-eo(q/.3))}}
  camera.fov=fov;camera.updateProjectionMatrix();scene.updateMatrixWorld(true);
  // overlays
- const hk=el('hook');hk.style.opacity=1-clamp((t-1.35)/.25);hk.style.transform=`scale(${1+.08*Math.exp(-t*7)+.015*Math.sin(t*6)})`;
+ const hk=el('hook');hk.style.opacity=inLoop?1:1-clamp((t-1.35)/.25);hk.style.transform=`scale(${inLoop?1.08+.1*clamp((T.total-t)/(T.total-T.loop)):1+.08*Math.exp(-t*7)+.015*Math.sin(t*6)})`;
+ const bt=el('beat');const B=[[1.4,1.9,'<span class=g>40</span> FLOORS'],[3.3,4.05,'ALMOST...']].find(b=>t>=b[0]&&t<b[1]);bt.innerHTML=B?B[2]:'';if(B){const k=t-B[0];bt.style.transform=`scale(${1+.5*Math.exp(-k*14)})`}
  const rnk=Math.max(1,Math.min(40,Math.round(40-(camY(Math.min(t,T.stop))-Y0)/GAP)));el('rn').textContent='#'+rnk;
- const ro=el('rank');ro.style.opacity=clamp((t-.9)/.3)*(1-clamp((t-T.stop-.45)/.25));const hit=t>=T.stop&&t<T.stop+.6;
- ro.style.color=rnk===1?'#FFE08A':'rgba(255,255,255,.95)';ro.style.transform=`scale(${1+.25*(hit?Math.exp(-(t-T.stop)*8):0)+.05*vn})`;
+ const ro=el('rank');ro.style.opacity=inPeek||inLoop?0:clamp((t-.9)/.3)*(1-clamp((t-T.stop-.45)/.25));const mp=MS.reduce((m,c)=>{const a=t-c;return a>=0&&a<.4?Math.max(m,Math.exp(-a*9)):m},0);const hit=t>=T.stop&&t<T.stop+.6;
+ ro.style.color=rnk===1?'#FFE08A':'rgba(255,255,255,.95)';ro.style.transform=`scale(${1+.25*(hit?Math.exp(-(t-T.stop)*8):0)+.05*vn+.45*mp})`;if(mp>.2)ro.style.color='#FFE08A';
  const yo=el('you'),yk=t-T.you;yo.style.opacity=yk<0?0:(1-clamp((t-T.cut+.12)/.12));
  [...yo.children].forEach((c,i)=>{const k=yk-i*.12;c.style.opacity=k<0?0:1;c.style.transform=`scale(${k<0?1:1+1.4*Math.exp(-k*14)})`});
- const en=el('end'),ea=t-T.cut;en.style.opacity=ea<0?0:1;[...en.children].forEach((c,i)=>{const k=ea-.1-i*.14;c.style.opacity=clamp(k/.15);c.style.transform=`translateY(${(1-eo(k/.35))*40}px) scale(${k<0?1:1+.6*Math.exp(-k*12)})`});
- const hd=el('handle'),hk2=ea-.75;hd.style.opacity=clamp(hk2/.2);hd.style.transform=`translateY(${(1-eo(hk2/.35))*30}px) scale(${1+.03*Math.sin(t*4)*clamp(hk2)})`;
- let fl2=0;for(const [c,d,s] of[[T.stop,.15,.55],[T.you,.1,.25],[T.cut,.22,.9]]){const a=t-c;if(a>=0&&a<d)fl2=Math.max(fl2,s*(1-a/d))}el('flash').style.opacity=fl2;
- grade.uniforms.time.value=t;grade.uniforms.blur.value=t<T.cut?vn*vn*.018:0;composer.render()};
+ const en=el('end'),ea=t-T.cut,dr=clamp((t-T.drop)/.3);en.style.opacity=ea<0||inLoop?0:1-dr;[...en.children].forEach((c,i)=>{const k=ea-.1-i*.14;c.style.opacity=clamp(k/.15);c.style.transform=`translateY(${(1-eo(k/.35))*40}px) scale(${k<0?1:1+.6*Math.exp(-k*12)})`});
+ const hd=el('handle'),hk2=t-T.n2+.25;hd.style.opacity=inLoop?0:clamp(hk2/.2)*(1-dr);hd.style.transform=`translateY(${(1-eo(hk2/.35))*30}px) scale(${1+.03*Math.sin(t*4)*clamp(hk2)})`;
+ let fl2=0;for(const [c,d,s] of[[T.peek,.1,.35],[T.peek+.45,.1,.35],...MS.map(m=>[m,.1,.4]),[T.stop,.15,.55],[T.you,.1,.25],[T.cut,.22,.9],[8.6,.1,.18],[10.9,.1,.2],[T.loop,.1,.5]]){const a=t-c;if(a>=0&&a<d)fl2=Math.max(fl2,s*(1-a/d))}el('flash').style.opacity=fl2;
+ grade.uniforms.time.value=t;grade.uniforms.blur.value=(t<T.cut||inLoop)?vn*vn*.018:0;composer.render()};
 // ---------------- post ----------------
 const rt=new THREE.WebGLRenderTarget(W,H,{type:THREE.HalfFloatType,samples:4});
 const composer=new EffectComposer(renderer,rt);composer.setPixelRatio(1);composer.setSize(W,H);
