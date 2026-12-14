@@ -26,7 +26,7 @@ Everything that costs money is **off** until you add its key, and the app still 
 4. **AI scans**: create an Anthropic API key at console.anthropic.com (Settings → API keys, add billing credit),
    then add it in Netlify: Site configuration → Environment variables → `ANTHROPIC_API_KEY` (scope: Functions).
    Do not paste it anywhere else.
-5. **Deploy**: `npm install` then `netlify deploy --prod`. (It uploads from your computer, so it does not use build credits.)
+5. **Deploy**: `npm install` then `netlify deploy --prod`. (Each production deploy uses Netlify credits, so it only works when the account has credits left.)
    Then delete `node_modules/` if you like (it is gitignored).
 6. Open the site on your phone, make an account, scan something. Open `/team/` and sign in with your member code.
 
