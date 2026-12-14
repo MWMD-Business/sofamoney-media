@@ -55,6 +55,7 @@ const W=1080,H=1920;
 // ---------------- timeline (s); audio.py checks it matches ----------------
 const T={peek:1.9,stop:4.2,slide:5.0,you:5.55,cut:7.0,n1:7.35,n2:9.75,drop:11.3,loop:11.75,total:12.0};
 const HV=new URLSearchParams(location.search).get('hook')||'a';
+if(new URLSearchParams(location.search).get('clean'))document.getElementById('ov').style.display='none';
 const HOOKS={a:["WHO'S <span class=g>#1?</span>",'wait for #1 👀',185],b:['WAIT FOR <span class=g>#1</span>👀',"Eddie won't give it up 👑",150],c:['ONLY 1 PERSON<br>GETS <span class=g>THE CROWN</span>','wait for #1 👀',128]};
 {const h=HOOKS[HV];document.getElementById('hk').innerHTML=h[0];document.getElementById('hk').style.fontSize=h[2]+'px';document.getElementById('pl').textContent=h[1]}
 window.T=T;
