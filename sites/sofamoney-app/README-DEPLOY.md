@@ -15,6 +15,12 @@ Everything that costs money is **off** until you add its key, and the app still 
 | Rules: nickname filter, XP, ranks, limits, looks, AI scan, sign-in | `lib/` |
 | Tests and phone screenshots | `test/`, `screens/` |
 
+## Before launch (owner jobs)
+
+- An adult (18+) owns the accounts: Netlify, Anthropic (AI key + billing), later Stripe, Google Play and Apple.
+- Make a Sofa Money contact email and add it to `public/privacy.html` ("Who we are" and the footer).
+- Sofa Gold stays "coming soon" until a price is picked and Stripe is set up.
+
 ## Step by step
 
 1. **Install the Netlify tool once** (on a computer with Node 20+): `npm install -g netlify-cli`, then `netlify login`.
