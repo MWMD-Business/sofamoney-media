@@ -15,19 +15,31 @@ canvas{position:absolute;left:0;top:0}
 .bar{position:absolute;left:0;right:0;height:130px;background:#000;z-index:20}
 .big{position:absolute;left:0;right:0;top:215px;text-align:center;font:400 170px/1 Anton;letter-spacing:.02em;opacity:0;text-shadow:0 8px 40px rgba(0,0,0,.7),0 2px 8px rgba(0,0,0,.6)}
 .g{background:linear-gradient(180deg,#FFF1B8 0%,#F2C14E 55%,#C08A22 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 8px 26px rgba(0,0,0,.7))}
-#dim{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(10,14,12,.55),rgba(0,0,0,.92));opacity:0}
+#dim{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(10,14,12,.8),rgba(0,0,0,.96));opacity:0}
 #end{position:absolute;left:0;right:0;top:560px;text-align:center;opacity:0}
 #end img{width:260px;height:260px;border-radius:60px;box-shadow:0 0 0 3px rgba(242,193,78,.6),0 24px 60px rgba(0,0,0,.6),0 0 90px rgba(242,193,78,.3)}
 #end .w{font:700 150px/1 Grot;letter-spacing:-.02em;margin-top:50px}
 #end .h{display:inline-block;margin-top:46px;padding:16px 40px;border-radius:70px;background:rgba(10,12,10,.72);border:2px solid rgba(242,193,78,.55);font:800 52px Inter}
 #end .h b{color:#F2C14E}
+#app{position:absolute;inset:0;background:#0b0d0c;overflow:hidden;opacity:0}
+#pg{position:absolute;left:0;top:0;width:780px;transform-origin:0 0}
+#pim{display:block;width:780px}
+#fix{position:absolute;left:8px;top:1410px;width:764px;height:138px;background:#141614;display:none}
+#fix i{position:absolute;left:24px;right:24px;top:10px;height:94px;border-radius:20px;background:linear-gradient(180deg,#F6CF6A,#E5AE3A);color:#1a1408;font:800 32px/94px Inter;font-style:normal;text-align:center}
+#hl{position:absolute;border:5px solid #F2C14E;border-radius:22px;box-shadow:0 0 0 4px rgba(242,193,78,.25),0 0 40px rgba(242,193,78,.55);opacity:0}
+#tapr,#dot{position:absolute;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;opacity:0}
+#tapr{border:7px solid #fff;box-sizing:border-box}
+#dot{background:rgba(255,255,255,.55);box-shadow:0 6px 20px rgba(0,0,0,.5)}
+#toast{position:absolute;left:50%;top:1330px;transform:translateX(-50%);padding:22px 54px;border-radius:60px;background:#F2C14E;color:#1a1408;font:800 48px Inter;opacity:0}
+#step{position:absolute;left:0;right:0;top:0;height:470px;padding-top:160px;box-sizing:border-box;text-align:center;background:linear-gradient(180deg,rgba(0,0,0,.95) 55%,rgba(0,0,0,0));opacity:0}
+#step small{display:block;font:800 40px Inter;letter-spacing:.2em;color:#F2C14E}
+#step b{display:block;margin-top:8px;font:400 124px/1 Anton;letter-spacing:.02em;color:#fff}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:15}
 </style></head><body>
 <div id="ov">
- <div class="big g" id="t1">€140</div>
- <div class="big" id="t2">IT WROTE<br>THE AD</div>
- <div class="big" id="t3">SOLD.</div>
- <div class="big" id="t4">NOW <span class="g">CLIMB.</span></div>
+ <div id="app"><div id="pg"><img id="pim"><div id="fix"><i>Send in a sale</i></div><div id="hl"></div><div id="dot"></div><div id="tapr"></div></div>
+  <div id="toast">Copied!</div>
+  <div id="step"><small id="sn">STEP 1</small><b id="sl">SCAN IT</b></div></div>
  <div id="dim"></div>
  <div id="end"><img src="icon.png"><div class="w g">Sofa Money</div><div class="h">Follow <b>@sofamoney.official</b></div></div>
  <div id="flash"></div>
@@ -47,7 +59,7 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 await Promise.all(['800 40px Inter','700 40px Grot','40px Anton'].map(f=>document.fonts.load(f)));
 const W=1080,H=1920;
 // ---------------- timeline (s); audio.py checks it matches ----------------
-const T={a1:.45,a2:1.25,a3:2.05,a4:2.85,shut:3.35,res:3.65,turn:3.8,hero:4.6,tap1:5.75,fl1:6.0,tap2:7.35,fl2:7.6,tap3:8.85,fl3:9.1,rev:10.5,loop:11.75,total:12.0};
+const T={a1:.45,a2:1.25,a3:2.05,a4:2.85,shut:3.35,res:3.65,turn:3.75,app:4.75,tap0:6.75,s2:7.0,tapc:8.6,tap1:9.85,s3:10.1,tap2:12.2,s4:12.45,s5:13.9,rev:15.7,loop:17.2,total:17.5};
 window.T=T;
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));const ss=x=>{x=clamp(x);return x*x*(3-2*x)};const lerp=(a,b,k)=>a+(b-a)*k;
 const eo=x=>1-Math.pow(1-clamp(x),3);const eio=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
@@ -125,8 +137,33 @@ const pCam=new THREE.PerspectiveCamera(62,390/844,.01,20);pCam.position.set(-PW/
 const liveRT=new THREE.WebGLRenderTarget(390,844,{type:THREE.HalfFloatType,samples:2});
 // ---------------- real app screens ----------------
 const SCR={};const tl=new THREE.TextureLoader();
-await Promise.all(['04-scan-result','05-listing','06-sale-form','10-board-all'].map(n=>new Promise(r=>tl.load(n+'.jpg',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;SCR[n]={t,h:t.image.height};r()}))));
+await Promise.all(['04-scan-result'].map(n=>new Promise(r=>tl.load(n+'.jpg',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;SCR[n]={t,h:t.image.height};r()}))));
 function showScreen(n,scrollPx){const s=SCR[n],rep=1688/s.h;s.t.repeat.set(1,rep);s.t.offset.set(0,1-rep-scrollPx/s.h);scrM.map=s.t;scrM.needsUpdate=true}
+// ---------------- full-screen app walkthrough (HTML, image px of the 780-wide screenshots) ----------------
+const K=1080/780;   // screenshot px -> video px
+const IMG={};await Promise.all(['04-nonav','05-listing','06-sale-form','07-me','10-board-all'].map(async n=>{const i=new Image();i.src=n+'.jpg';await i.decode();IMG[n]=i.src}));
+// scroll: [time from step start, scroll px]; hl: [from,to,[x0,y0,x1,y1]]; taps: [time, x, y]
+const ST=[
+ {n:'04-nonav',at:T.app,lab:'SCAN IT',scroll:[[0,150],[1.15,150],[1.7,887]],hl:[[.25,1.15,[40,1030,740,1130]]],taps:[[T.tap0-T.app,390,1810]]},
+ {n:'05-listing',at:T.s2,lab:'IT WRITES THE AD',scroll:[[0,250],[.9,250],[1.4,650]],hl:[[.2,.9,[30,360,750,905]],[2.0,2.6,[30,1340,750,1580]]],taps:[[T.tapc-T.s2,390,1212],[T.tap1-T.s2,390,1695]],toast:[T.tapc-T.s2+.1,T.tapc-T.s2+.9]},
+ {n:'06-sale-form',at:T.s3,fix:1,lab:'SEND IN THE SALE',scroll:[[0,150],[1.5,150],[1.9,301]],hl:[[.2,.55,[30,590,750,695]],[.55,.9,[30,762,750,866]],[.9,1.25,[30,930,750,1044]],[1.25,1.6,[30,1106,750,1210]]],taps:[[T.tap2-T.s3,390,1460]]},
+ {n:'07-me',at:T.s4,lab:'WE CHECK IT',scroll:[[0,120]],hl:[[.25,1.4,[30,500,750,680]]],taps:[]},
+ {n:'10-board-all',at:T.s5,lab:'CLIMB THE BOARD',scroll:[[0,0],[.1,0],[.7,301]],hl:[[.8,1.8,[30,1250,750,1330]]],taps:[]}];
+const $=id=>document.getElementById(id);
+function kfv(kf,a){let v=kf[0][1];for(let i=1;i<kf.length;i++){const [t0,v0]=kf[i-1],[t1,v1]=kf[i];if(a>=t0)v=a>=t1?v1:lerp(v0,v1,eio((a-t0)/(t1-t0)))}return v}
+function drawApp(tt){const app=$('app');if(tt<T.app-.15||tt>=T.loop){app.style.opacity=0;return}
+ app.style.opacity=clamp((tt-T.app+.15)/.15);
+ let i=ST.length-1;while(i>0&&tt<ST[i].at)i--;const st=ST[i],a=tt-st.at;
+ if($('pim').dataset.n!==st.n){$('pim').src=IMG[st.n];$('pim').dataset.n=st.n}
+ const sx=i&&a<.25?1080*(1-eo(a/.25)):0;   // each new screen slides in from the right
+ $('pg').style.transform=`translate(${sx}px,${-kfv(st.scroll,a)*K}px) scale(${K})`;
+ $('fix').style.display=st.fix?'block':'none';   // covers a leftover toast in the screenshot so the real submit button shows
+ const h=$('hl');h.style.opacity=0;for(const [f,to,[x0,y0,x1,y1]] of st.hl)if(a>=f&&a<to){const k=eob((a-f)/.2),pad=14*(1-k);Object.assign(h.style,{left:x0-pad+'px',top:y0-pad+'px',width:x1-x0+2*pad+'px',height:y1-y0+2*pad+'px',opacity:Math.min(1,(a-f)/.08,(to-a)/.08)})}
+ const d=$('dot'),r=$('tapr');d.style.opacity=r.style.opacity=0;
+ for(const [ta,x,y] of st.taps){const b=a-ta;if(b>=-.25&&b<.35){Object.assign(d.style,{left:x+'px',top:y+'px',opacity:b<0?clamp((b+.25)/.1):clamp(1-b/.15),transform:`scale(${b<0?1:.8})`});
+  if(b>=0){Object.assign(r.style,{left:x+'px',top:y+'px',opacity:1-b/.35,transform:`scale(${.6+1.4*eo(b/.35)})`})}}}
+ const ts=st.toast;$('toast').style.opacity=ts&&a>=ts[0]&&a<ts[1]?Math.min(1,(a-ts[0])/.08,(ts[1]-a)/.1):0;
+ $('sn').textContent='STEP '+(i+1);$('sl').textContent=st.lab;const sa=tt-ST[0].at+.15;$('step').style.opacity=clamp(sa/.2);$('step').style.transform=`scale(${a<0?1:1+.25*Math.exp(-a*14)})`}
 // ---------------- the scan HUD (drawn on the phone screen over the live view) ----------------
 function drawHud(t){const g=hudC.getContext('2d'),w=390,h=844;g.clearRect(0,0,w,h);
  if(t>=T.res)return void(hudT.needsUpdate=true);
@@ -159,32 +196,22 @@ window.renderAt=function(t){
  const sp=scanPose(Math.min(tt,T.turn));placeScanPhone(sp.p);const qScan=phone.quaternion.clone(),pScan=phone.position.clone();
  const shoulder=pScan.clone().add(pScan.clone().sub(ITEM).setY(0).normalize().multiplyScalar(.42)).add(V(0,.11,0));
  if(tt<T.turn){camP=shoulder;camL=ITEM.clone().lerp(pScan,.55);fov=34}
- else{const k=eio((tt-T.turn)/(T.hero-T.turn));phone.position.copy(pScan).lerp(HERO,k);phone.position.y+=.05*Math.sin(Math.PI*k);
-  const qH=new THREE.Quaternion().setFromEuler(new THREE.Euler(-.05,0,0));phone.quaternion.copy(qScan).slerp(qH,k);
-  camP=shoulder.clone().lerp(HCAM,k);camL=ITEM.clone().lerp(pScan,.55).lerp(V(0,.235,.34),k);fov=lerp(34,32,k)}
- // hero float, flips and reveal
+ else{const k=eio((tt-T.turn)/(T.app-T.turn));   // dive: phone turns to us, camera flies in until the screen fills the video
+  phone.position.copy(pScan).lerp(HERO,k);phone.quaternion.copy(qScan).slerp(new THREE.Quaternion(),k);
+  camP=shoulder.clone().lerp(HERO.clone().add(V(0,0,.205)),k);camL=ITEM.clone().lerp(pScan,.55).lerp(HERO,ss(k*1.4));fov=lerp(34,32,k)}
  pBody.rotation.set(0,0,0);
- if(tt>=T.hero){const h=tt-T.hero;phone.position.y+=.004*Math.sin(h*2.2);phone.rotation.y=.09*Math.sin(h*1.1);phone.rotation.x=-.05+.03*Math.sin(h*1.7);
-  for(const f of[T.fl1,T.fl2,T.fl3]){const a=(tt-f+.2)/.45;if(a>0&&a<1)pBody.rotation.y=Math.PI*2*eio(a)}
-  camP=HCAM.clone().add(V(.02*Math.sin(h*.7),.006*Math.sin(h*1.3),-.03*ss(h/6)));camL=V(0,.235,.34)}
- if(tt>=T.rev){const k=eio((tt-T.rev)/.6);phone.position.add(V(0,-.1*k,-.15*k));phone.rotation.y+=k*.6}
  camera.position.copy(camP);camera.lookAt(camL);camera.fov=fov;camera.updateProjectionMatrix();
  scene.updateMatrixWorld(true);
  // ---- screen content ----
  drawHud(tt);hud.visible=tt<T.res;tap.visible=false;
  if(tt<T.res){scr.visible=false;renderer.setRenderTarget(liveRT);renderer.render(scene,pCam);renderer.setRenderTarget(null);scr.visible=true;scrM.map=liveRT.texture;scrM.needsUpdate=true}
- else{const swap=[T.fl1,T.fl2,T.fl3];let i=swap.filter(f=>tt>=f).length;const n=['04-scan-result','05-listing','06-sale-form','10-board-all'][i];
-  const st=i?swap[i-1]:T.res;const maxS=SCR[n].h-1688;const sc=maxS*ss((tt-st-.5)/1.0);showScreen(n,sc);
-  // slide-in of the first result screen
-  if(i===0){const k=eo((tt-T.res)/.3);scrM.color.setScalar(lerp(1.8,1,k))}else scrM.color.setScalar(1);
-  const taps=[[T.tap1,.725],[T.tap2,.725],[T.tap3,.84]];for(const [ta,v] of taps){const a=tt-ta;if(a>=0&&a<.3){tap.visible=true;tap.position.set(0,(.5-v)*SH,.0059);const s=.6+.8*eo(a/.3);tap.scale.setScalar(s);tap.material.opacity=1-a/.3}}}
+ else{showScreen('04-scan-result',0);scrM.color.setScalar(lerp(1.8,1,eo((tt-T.res)/.3)))}
  // ---- overlay text ----
- const big=(id,a,b)=>{const el=document.getElementById(id),k=tt-a;el.style.opacity=k<0||tt>=b?0:Math.min(1,k/.08)*(1-clamp((tt-b+.15)/.15));el.style.transform=`scale(${k<0?1:1+.5*Math.exp(-k*12)})`};
- big('t1',T.res+.35,T.tap1);big('t2',T.fl1+.2,T.tap2);big('t3',T.fl2+.2,T.tap3);big('t4',T.fl3+.25,T.rev);
- const r=clamp((tt-T.rev-.25)/.35);document.getElementById('dim').style.opacity=r;const en=document.getElementById('end');en.style.opacity=r;en.style.transform=`scale(${1+.3*(1-eob(r))})`;
+ drawApp(tt);
+ const r=clamp((tt-T.rev-.25)/.35);$('app').style.filter=r>0?`blur(${12*r}px)`:'none';document.getElementById('dim').style.opacity=r;const en=document.getElementById('end');en.style.opacity=r;en.style.transform=`scale(${1+.3*(1-eob(r))})`;
  let fl=0;if(tt>=T.shut&&tt<T.shut+.08)fl=.25;if(loopT)fl=.6*(1-(t-T.loop)/.25);document.getElementById('flash').style.opacity=fl;
  bokeh.uniforms.focus.value=camera.position.distanceTo(phone.position);bokeh.uniforms.aperture.value=tt<T.turn?.0025:.004;
- grade.uniforms.time.value=t;composer.render()};
+ grade.uniforms.time.value=t;if(tt<T.app||loopT)composer.render()};   // the app covers the 3D view from T.app on
 // ---------------- post ----------------
 const rt=new THREE.WebGLRenderTarget(W,H,{type:THREE.HalfFloatType,samples:4});
 const composer=new EffectComposer(renderer,rt);composer.setPixelRatio(1);composer.setSize(W,H);
