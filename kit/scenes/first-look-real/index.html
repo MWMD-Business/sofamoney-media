@@ -1,0 +1,201 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- First Look, real screens (Sofa Money, 14 Dec), 12.0 s loop, no voice, no hook.
+     Frame 0 is mid-scan: a modern phone in a matte case circles a games console on a TV stand, its screen shows the live
+     camera view (rendered from the phone's own camera) with scan corners, capturing 4 angles. Shutter, then the phone turns to us
+     and runs through the REAL app screens (scan result, listing, sale, leaderboard) with taps and flips, big text on each step.
+     Ends on the logo, then loops. Original phone design (no logos). Units: metres. -->
+<style>
+@font-face{font-family:Inter;font-weight:800;src:url(/node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2)}
+@font-face{font-family:Grot;font-weight:700;src:url(/node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2)}
+@font-face{font-family:Anton;src:url(/node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2)}
+html,body{margin:0;background:#000;width:1080px;height:1920px;overflow:hidden}
+canvas{position:absolute;left:0;top:0}
+#ov{position:absolute;inset:0;pointer-events:none;font-family:Inter;color:#fff}
+.bar{position:absolute;left:0;right:0;height:130px;background:#000;z-index:20}
+.big{position:absolute;left:0;right:0;top:215px;text-align:center;font:400 170px/1 Anton;letter-spacing:.02em;opacity:0;text-shadow:0 8px 40px rgba(0,0,0,.7),0 2px 8px rgba(0,0,0,.6)}
+.g{background:linear-gradient(180deg,#FFF1B8 0%,#F2C14E 55%,#C08A22 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 8px 26px rgba(0,0,0,.7))}
+#dim{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(10,14,12,.55),rgba(0,0,0,.92));opacity:0}
+#end{position:absolute;left:0;right:0;top:560px;text-align:center;opacity:0}
+#end img{width:260px;height:260px;border-radius:60px;box-shadow:0 0 0 3px rgba(242,193,78,.6),0 24px 60px rgba(0,0,0,.6),0 0 90px rgba(242,193,78,.3)}
+#end .w{font:700 150px/1 Grot;letter-spacing:-.02em;margin-top:50px}
+#end .h{display:inline-block;margin-top:46px;padding:16px 40px;border-radius:70px;background:rgba(10,12,10,.72);border:2px solid rgba(242,193,78,.55);font:800 52px Inter}
+#end .h b{color:#F2C14E}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:15}
+</style></head><body>
+<div id="ov">
+ <div class="big g" id="t1">€140</div>
+ <div class="big" id="t2">IT WROTE<br>THE AD</div>
+ <div class="big" id="t3">SOLD.</div>
+ <div class="big" id="t4">NOW <span class="g">CLIMB.</span></div>
+ <div id="dim"></div>
+ <div id="end"><img src="icon.png"><div class="w g">Sofa Money</div><div class="h">Follow <b>@sofamoney.official</b></div></div>
+ <div id="flash"></div>
+ <div class="bar" style="top:0"></div><div class="bar" style="bottom:0"></div>
+</div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {BokehPass} from 'three/addons/postprocessing/BokehPass.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+await Promise.all(['800 40px Inter','700 40px Grot','40px Anton'].map(f=>document.fonts.load(f)));
+const W=1080,H=1920;
+// ---------------- timeline (s); audio.py checks it matches ----------------
+const T={a1:.45,a2:1.25,a3:2.05,a4:2.85,shut:3.35,res:3.65,turn:3.8,hero:4.6,tap1:5.75,fl1:6.0,tap2:7.35,fl2:7.6,tap3:8.85,fl3:9.1,rev:10.5,loop:11.75,total:12.0};
+window.T=T;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));const ss=x=>{x=clamp(x);return x*x*(3-2*x)};const lerp=(a,b,k)=>a+(b-a)*k;
+const eo=x=>1-Math.pow(1-clamp(x),3);const eio=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const eob=x=>{x=clamp(x);const c1=1.7,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(21);const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+// ---------------- renderer ----------------
+const renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(W,H);renderer.setPixelRatio(1);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x15110d);
+const camera=new THREE.PerspectiveCamera(32,W/H,.01,30);
+function cv(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw&&draw(c.getContext('2d'),w,h,c);return c}
+function tex(c,srgb=true){const t=new THREE.CanvasTexture(c);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+function mesh(geo,mat,x=0,y=0,z=0,p=scene,cast=true){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;p.add(m);return m}
+const grp=(x=0,y=0,z=0,p=scene)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g};
+const std=o=>new THREE.MeshStandardMaterial(o),phys=o=>new THREE.MeshPhysicalMaterial(o);
+function rrShape(w,h,r){const s=new THREE.Shape(),x=w/2,y=h/2;s.moveTo(-x+r,-y);s.lineTo(x-r,-y);s.quadraticCurveTo(x,-y,x,-y+r);s.lineTo(x,y-r);s.quadraticCurveTo(x,y,x-r,y);s.lineTo(-x+r,y);s.quadraticCurveTo(-x,y,-x,y-r);s.lineTo(-x,-y+r);s.quadraticCurveTo(-x,-y,-x+r,-y);return s}
+function rrPlane(w,h,r){const g=new THREE.ShapeGeometry(rrShape(w,h,r),12);const p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)/w+.5,p.getY(i)/h+.5);return g}
+const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.45;
+// ---------------- living room corner: plaster wall, walnut TV stand, rug floor ----------------
+const wood=cv(1024,512,(g,w,h)=>{g.fillStyle='#4a2e18';g.fillRect(0,0,w,h);const r=rng(5);for(let i=0;i<260;i++){g.strokeStyle=`rgba(${r()<.5?25:140},${r()<.5?12:80},${r()<.5?5:35},${.05+r()*.12})`;g.lineWidth=1+r()*3;const y=r()*h;g.beginPath();g.moveTo(0,y);for(let x=0;x<=w;x+=32)g.lineTo(x,y+Math.sin(x/90+i)*4);g.stroke()}});
+const wT=tex(wood);wT.wrapS=wT.wrapT=THREE.RepeatWrapping;wT.repeat.set(1.5,.6);
+const mWood=phys({map:wT,roughness:.42,clearcoat:.35,clearcoatRoughness:.3});
+mesh(new RoundedBoxGeometry(1.4,.04,.45,3,.008),mWood,0,-.02,0);
+mesh(new RoundedBoxGeometry(1.36,.42,.42,3,.01),std({color:0x2a1a0e,roughness:.6}),0,-.25,-.005);
+for(const x of[-.34,.34])mesh(new THREE.BoxGeometry(.6,.3,.002),phys({map:wT,roughness:.5}),x,-.25,.207,scene,false);
+{const pl=cv(512,512,(g,w,h)=>{g.fillStyle='#b8a890';g.fillRect(0,0,w,h);for(let i=0;i<30000;i++){const v=R()*30-15;g.fillStyle=`rgba(${120+v},${110+v},${95+v},.15)`;g.fillRect(R()*w,R()*h,2,2)}});const t=tex(pl);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(4,3);
+ mesh(new THREE.PlaneGeometry(8,5),std({map:t,roughness:.95}),0,1.5,-.45,scene,false)}
+{const rug=cv(512,512,(g,w,h)=>{g.fillStyle='#3a3530';g.fillRect(0,0,w,h);for(let i=0;i<60000;i++){const v=R()*40;g.fillStyle=`rgba(${70+v},${62+v},${55+v},.25)`;g.fillRect(R()*w,R()*h,1.5,1.5)}});const t=tex(rug);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(6,6);
+ const f=mesh(new THREE.PlaneGeometry(8,8),std({map:t,roughness:1}),0,-.46,0,scene,false);f.rotation.x=-Math.PI/2}
+// a plant pot and a lamp glow for depth (original shapes)
+mesh(new THREE.CylinderGeometry(.07,.055,.14,32),std({color:0xd8d2c4,roughness:.7}),.55,.07,-.08);
+for(let i=0;i<9;i++){const l=mesh(new THREE.SphereGeometry(.05,12,8),std({color:0x2f5a2a,roughness:.8}),.55+(R()-.5)*.1,.17+R()*.12,-.08+(R()-.5)*.1);l.scale.set(.6,1.4,.3);l.rotation.set(R(),R()*3,R())}
+// ---------------- the item: a black games console + controller (plain, no logos) ----------------
+const item=grp(0,0,.02);
+{const gloss=phys({color:0x0c0c0e,roughness:.3,clearcoat:.6,clearcoatRoughness:.35}),matte=std({color:0x121214,roughness:.65});
+ const a=mesh(new RoundedBoxGeometry(.29,.022,.25,3,.004),matte,0,.011,0,item),b=mesh(new RoundedBoxGeometry(.29,.02,.25,3,.004),gloss,0,.034,0,item);
+ mesh(new THREE.BoxGeometry(.292,.002,.252),std({color:0x050506,roughness:.9}),0,.0225,0,item);
+ mesh(new THREE.BoxGeometry(.006,.002,.003),new THREE.MeshBasicMaterial({color:new THREE.Color(.4,.7,3)}),.08,.0225,.1255,item,false);
+ for(const x of[-.12,.12])for(const z of[-.1,.1])mesh(new THREE.CylinderGeometry(.008,.008,.003,16),matte,x,-.0005,z,item);
+ const c=grp(-.02,.0,.21,item);c.rotation.y=.25;const k=std({color:0x16161a,roughness:.45});
+ const body=mesh(new RoundedBoxGeometry(.1,.025,.05,3,.012),k,0,.016,0,c);
+ for(const s of[-1,1]){const g2=mesh(new THREE.CapsuleGeometry(.016,.03,8,16),k,s*.04,.014,.02,c);g2.rotation.x=Math.PI/2+.4;g2.rotation.z=s*.35}
+ for(const s of[-1,1]){mesh(new THREE.CylinderGeometry(.008,.009,.008,20),std({color:0x222226,roughness:.8}),s*.018,.031,.012,c);}
+ mesh(new THREE.BoxGeometry(.03,.002,.016),std({color:0x1c1c20,roughness:.3}),0,.029,-.006,c)}
+// ---------------- lights ----------------
+scene.add(new THREE.HemisphereLight(0xfff0dd,0x2a2018,.3));
+const key=new THREE.SpotLight(0xffe2c0,30,0,.6,.8,2);key.position.set(-1.2,1.6,1.2);key.target.position.set(0,0,0);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.bias=-.0003;key.shadow.radius=5;scene.add(key,key.target);
+const win=new THREE.DirectionalLight(0xbcd2ff,.9);win.position.set(2,1.2,.8);scene.add(win);
+const lampL=new THREE.PointLight(0xffb060,1.2,3,2);lampL.position.set(.7,.5,-.2);scene.add(lampL);
+// ---------------- the phone: flat-edge modern phone in a matte green case (original design, no logo) ----------------
+const PW=.0716,PH=.1475,phone=grp();const pBody=grp(0,0,0,phone);
+const mCase=phys({color:0x1f3a2c,roughness:.78,sheen:.4,sheenColor:new THREE.Color(0x4a7a5e),clearcoat:.05});
+mesh(new RoundedBoxGeometry(PW+.005,PH+.005,.0082,6,.012),mCase,0,0,-.0025,pBody);   // back shell
+{const sh=rrShape(PW+.005,PH+.005,.012);sh.holes.push(rrShape(PW-.001,PH-.001,.009));
+ const g=new THREE.ExtrudeGeometry(sh,{depth:.0058,bevelEnabled:true,bevelThickness:.0008,bevelSize:.0008,bevelSegments:3,curveSegments:16});mesh(g,mCase,0,0,.0010,pBody)}   // raised lip round the screen
+mesh(new THREE.BoxGeometry(PW,PH-.004,.006),std({color:0x8a8e94,metalness:1,roughness:.3}),0,0,.0022,pBody);   // metal frame peeking at the lip
+const glass=mesh(rrPlane(PW-.001,PH-.001,.009),phys({color:0x020203,roughness:.05,metalness:.2,clearcoat:1}),0,0,.0056,pBody,false);
+const SW=PW-.0046,SH=PH-.0046;const scrM=new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false});
+const scr=mesh(rrPlane(SW,SH,.0075),scrM,0,0,.00572,pBody,false);
+const hudC=cv(390,844),hudT=tex(hudC);const hud=mesh(rrPlane(SW,SH,.0075),new THREE.MeshBasicMaterial({map:hudT,transparent:true,toneMapped:false}),0,0,.00578,pBody,false);
+mesh(new THREE.CapsuleGeometry(.0035,.012,6,16),new THREE.MeshBasicMaterial({color:0x000000}),0,SH/2-.0055,.00585,pBody,false).rotation.z=Math.PI/2;   // the pill-shaped camera cutout
+// side buttons under the case
+for(const [x,y,h] of[[PW/2+.0029,.025,.018],[-PW/2-.0029,.032,.009],[-PW/2-.0029,.016,.014],[-PW/2-.0029,-.002,.014]])mesh(new RoundedBoxGeometry(.0016,h,.004,2,.0007),mCase,x,y,-.0005,pBody);
+// back: square camera bump with 3 lenses + flash (case cutout ring)
+{const bump=grp(-PW/2+.021,PH/2-.021,-.0068,pBody);
+ mesh(new RoundedBoxGeometry(.034,.034,.003,4,.0075),phys({color:0x2a2c2e,roughness:.2,metalness:.5,clearcoat:1}),0,0,0,bump);
+ const ring=std({color:0x9aa0a6,metalness:1,roughness:.25}),lens=phys({color:0x050608,roughness:.02,metalness:.3,clearcoat:1,iridescence:.6,iridescenceIOR:1.6});
+ for(const [x,y] of[[-.0075,.0075],[-.0075,-.0075],[.0085,0]]){const r=mesh(new THREE.CylinderGeometry(.0058,.0062,.0028,32),ring,x,y,-.0018,bump);r.rotation.x=Math.PI/2;const l=mesh(new THREE.CylinderGeometry(.0044,.0044,.003,32),lens,x,y,-.0021,bump);l.rotation.x=Math.PI/2}
+ const fl=mesh(new THREE.CylinderGeometry(.0024,.0024,.001,20),std({color:0xfff6dc,emissive:0x998860,emissiveIntensity:.4,roughness:.3}),.0085,.011,-.0015,bump);fl.rotation.x=Math.PI/2}
+// the phone's own camera (looks out of the back, -z) renders the live view onto the screen during the scan
+const pCam=new THREE.PerspectiveCamera(62,390/844,.01,20);pCam.position.set(-PW/2+.014,PH/2-.014,-.008);phone.add(pCam);   // cameras look down -z, the same way as the phone's back
+const liveRT=new THREE.WebGLRenderTarget(390,844,{type:THREE.HalfFloatType,samples:2});
+// ---------------- real app screens ----------------
+const SCR={};const tl=new THREE.TextureLoader();
+await Promise.all(['04-scan-result','05-listing','06-sale-form','10-board-all'].map(n=>new Promise(r=>tl.load(n+'.jpg',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;SCR[n]={t,h:t.image.height};r()}))));
+function showScreen(n,scrollPx){const s=SCR[n],rep=1688/s.h;s.t.repeat.set(1,rep);s.t.offset.set(0,1-rep-scrollPx/s.h);scrM.map=s.t;scrM.needsUpdate=true}
+// ---------------- the scan HUD (drawn on the phone screen over the live view) ----------------
+function drawHud(t){const g=hudC.getContext('2d'),w=390,h=844;g.clearRect(0,0,w,h);
+ if(t>=T.res)return void(hudT.needsUpdate=true);
+ const n=[T.a1,T.a2,T.a3,T.a4].filter(a=>t>=a).length;
+ g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,0,w,92);g.fillStyle='#fff';g.font='700 22px Grot';g.textAlign='center';g.fillText('Sofa Money',w/2,72);
+ const pu=1+.03*Math.sin(t*9);g.save();g.translate(w/2,h*.45);g.scale(pu,pu);g.strokeStyle='#F2C14E';g.lineWidth=5;g.lineCap='round';const bw=150,bh=130,L=36;
+ for(const [sx,sy] of[[-1,-1],[1,-1],[-1,1],[1,1]]){g.beginPath();g.moveTo(sx*bw,sy*(bh-L));g.lineTo(sx*bw,sy*bh);g.lineTo(sx*(bw-L),sy*bh);g.stroke()}g.restore();
+ // scan line
+ const sy=h*.45+Math.sin(t*3.2)*120;const gr=g.createLinearGradient(0,sy-30,0,sy+2);gr.addColorStop(0,'rgba(242,193,78,0)');gr.addColorStop(1,'rgba(242,193,78,.55)');g.fillStyle=gr;g.fillRect(w/2-150,sy-30,300,32);
+ // angle dots
+ g.font='800 19px Inter';g.fillStyle='#fff';g.fillText(n<4?`Getting every angle  ${n}/4`:'Got it',w/2,h-200);
+ for(let i=0;i<4;i++){const x=w/2+(i-1.5)*34;g.beginPath();g.arc(x,h-168,9,0,7);g.fillStyle=i<n?'#F2C14E':'rgba(255,255,255,.3)';g.fill()}
+ // shutter
+ g.beginPath();g.arc(w/2,h-90,34,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=5;g.strokeStyle='rgba(255,255,255,.6)';g.beginPath();g.arc(w/2,h-90,42,0,7);g.stroke();
+ if(t>=T.shut){const k=clamp((t-T.shut)/.3);g.fillStyle=`rgba(255,255,255,${(1-k)*.95})`;g.fillRect(0,0,w,h)}
+ hudT.needsUpdate=true}
+// tap ring sprite on the screen (in screen uv)
+const tapC=cv(256,256,(g,w,h)=>{g.strokeStyle='#fff';g.lineWidth=14;g.beginPath();g.arc(128,128,100,0,7);g.stroke();g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.arc(128,128,70,0,7);g.fill()});
+const tap=mesh(new THREE.PlaneGeometry(.022,.022),new THREE.MeshBasicMaterial({map:tex(tapC),transparent:true,depthWrite:false,toneMapped:false}),0,0,.0059,pBody,false);
+// ---------------- poses ----------------
+const ITEM=V(0,.03,.04);
+function scanPose(t){const k=clamp(t/T.res);const a=lerp(-1.05,1.25,k)+.15*Math.sin(t*1.6);const r=.42-.05*Math.sin(k*Math.PI);const y=.17+.09*Math.sin(k*Math.PI*1.3)+.015*Math.sin(t*5.3);
+ const p=V(ITEM.x+Math.sin(a)*r,y,ITEM.z+Math.cos(a)*r);return{p,a}}
+const HERO=V(0,.2,.34),HCAM=V(0,.215,.79);
+function placeScanPhone(p){phone.position.copy(p);const away=p.clone().multiplyScalar(2).sub(ITEM);phone.lookAt(away);phone.rotateZ(.04*Math.sin(p.x*20))}
+window.renderAt=function(t){
+ const loopT=t>=T.loop;const tt=loopT?0:t;
+ // ---- phone + camera ----
+ let camP,camL,fov=32;
+ const sp=scanPose(Math.min(tt,T.turn));placeScanPhone(sp.p);const qScan=phone.quaternion.clone(),pScan=phone.position.clone();
+ const shoulder=pScan.clone().add(pScan.clone().sub(ITEM).setY(0).normalize().multiplyScalar(.42)).add(V(0,.11,0));
+ if(tt<T.turn){camP=shoulder;camL=ITEM.clone().lerp(pScan,.55);fov=34}
+ else{const k=eio((tt-T.turn)/(T.hero-T.turn));phone.position.copy(pScan).lerp(HERO,k);phone.position.y+=.05*Math.sin(Math.PI*k);
+  const qH=new THREE.Quaternion().setFromEuler(new THREE.Euler(-.05,0,0));phone.quaternion.copy(qScan).slerp(qH,k);
+  camP=shoulder.clone().lerp(HCAM,k);camL=ITEM.clone().lerp(pScan,.55).lerp(V(0,.235,.34),k);fov=lerp(34,32,k)}
+ // hero float, flips and reveal
+ pBody.rotation.set(0,0,0);
+ if(tt>=T.hero){const h=tt-T.hero;phone.position.y+=.004*Math.sin(h*2.2);phone.rotation.y=.09*Math.sin(h*1.1);phone.rotation.x=-.05+.03*Math.sin(h*1.7);
+  for(const f of[T.fl1,T.fl2,T.fl3]){const a=(tt-f+.2)/.45;if(a>0&&a<1)pBody.rotation.y=Math.PI*2*eio(a)}
+  camP=HCAM.clone().add(V(.02*Math.sin(h*.7),.006*Math.sin(h*1.3),-.03*ss(h/6)));camL=V(0,.235,.34)}
+ if(tt>=T.rev){const k=eio((tt-T.rev)/.6);phone.position.add(V(0,-.1*k,-.15*k));phone.rotation.y+=k*.6}
+ camera.position.copy(camP);camera.lookAt(camL);camera.fov=fov;camera.updateProjectionMatrix();
+ scene.updateMatrixWorld(true);
+ // ---- screen content ----
+ drawHud(tt);hud.visible=tt<T.res;tap.visible=false;
+ if(tt<T.res){scr.visible=false;renderer.setRenderTarget(liveRT);renderer.render(scene,pCam);renderer.setRenderTarget(null);scr.visible=true;scrM.map=liveRT.texture;scrM.needsUpdate=true}
+ else{const swap=[T.fl1,T.fl2,T.fl3];let i=swap.filter(f=>tt>=f).length;const n=['04-scan-result','05-listing','06-sale-form','10-board-all'][i];
+  const st=i?swap[i-1]:T.res;const maxS=SCR[n].h-1688;const sc=maxS*ss((tt-st-.5)/1.0);showScreen(n,sc);
+  // slide-in of the first result screen
+  if(i===0){const k=eo((tt-T.res)/.3);scrM.color.setScalar(lerp(1.8,1,k))}else scrM.color.setScalar(1);
+  const taps=[[T.tap1,.725],[T.tap2,.725],[T.tap3,.84]];for(const [ta,v] of taps){const a=tt-ta;if(a>=0&&a<.3){tap.visible=true;tap.position.set(0,(.5-v)*SH,.0059);const s=.6+.8*eo(a/.3);tap.scale.setScalar(s);tap.material.opacity=1-a/.3}}}
+ // ---- overlay text ----
+ const big=(id,a,b)=>{const el=document.getElementById(id),k=tt-a;el.style.opacity=k<0||tt>=b?0:Math.min(1,k/.08)*(1-clamp((tt-b+.15)/.15));el.style.transform=`scale(${k<0?1:1+.5*Math.exp(-k*12)})`};
+ big('t1',T.res+.35,T.tap1);big('t2',T.fl1+.2,T.tap2);big('t3',T.fl2+.2,T.tap3);big('t4',T.fl3+.25,T.rev);
+ const r=clamp((tt-T.rev-.25)/.35);document.getElementById('dim').style.opacity=r;const en=document.getElementById('end');en.style.opacity=r;en.style.transform=`scale(${1+.3*(1-eob(r))})`;
+ let fl=0;if(tt>=T.shut&&tt<T.shut+.08)fl=.25;if(loopT)fl=.6*(1-(t-T.loop)/.25);document.getElementById('flash').style.opacity=fl;
+ bokeh.uniforms.focus.value=camera.position.distanceTo(phone.position);bokeh.uniforms.aperture.value=tt<T.turn?.0025:.004;
+ grade.uniforms.time.value=t;composer.render()};
+// ---------------- post ----------------
+const rt=new THREE.WebGLRenderTarget(W,H,{type:THREE.HalfFloatType,samples:4});
+const composer=new EffectComposer(renderer,rt);composer.setPixelRatio(1);composer.setSize(W,H);
+composer.addPass(new RenderPass(scene,camera));
+const bokeh=new BokehPass(scene,camera,{focus:.4,aperture:.003,maxblur:.008});composer.addPass(bokeh);
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W/2,H/2),.25,.4,.95));
+composer.addPass(new OutputPass());
+const grade=new ShaderPass({uniforms:{tDiffuse:{value:null},time:{value:0}},
+ vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform sampler2D tDiffuse;uniform float time;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;vec2 d=vUv-.5;d.x*=.56;c*=1.-smoothstep(.35,1.,length(d)*1.3)*.5;c+=(h(vUv*vec2(1080.,1920.)+fract(time*7.3)*91.)-.5)*.03;gl_FragColor=vec4(c,1.);}`});
+composer.addPass(grade);
+window.ready=true;
+</script></body></html>
