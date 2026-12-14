@@ -53,7 +53,7 @@ for i in range(3):
 m.add(T['you'] + .24, stab(1.4), .3); m.add(T['you'] + .24, crash(1.2), .2); m.add(T['you'] + .3, shimmer(1.5), .2)
 m.add(T['cut'] - .55, fade(riser(.55), .02), .3)
 # ---- flash cut to the end card ----
-c = T['cut']; m.add(c - .25, load(SND + 'whoosh.wav'), .4); m.add(c, boom(2.5, 44), .7); m.add(c, chime(2.0, 880), .18); m.add(c, crash(1.8), .2)
+c = T['cut']; m.add(c - .25, load(SND + 'whoosh.wav'), .4); m.add(c, boom(1.1, 44), .6); m.add(c, fade(chime(1.0, 880), .2), .1); m.add(c, crash(.9), .15)
 m.add(c + .2, fade(strings(D - c - .2, (110, 164.8, 220, 277.2)), .8), .16)
 for k in range(5): m.add(c + .9 + k * 1.0, taiko(.45, 55), .22)
 # ---- narrator ----

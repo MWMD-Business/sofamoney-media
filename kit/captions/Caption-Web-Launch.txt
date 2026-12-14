@@ -21,6 +21,6 @@ What nickname are you putting at #1? 👀
 
 POSTING NOTES
 -------------
-- Video: out/Web-Launch-FINAL.mp4 (12 s, narrator at the end)   Cover: out/Web-Launch-cover.jpg
+- Video: scenes/web-launch/Web-Launch-FINAL.mp4 (12 s, narrator at the end)   Cover: scenes/web-launch/Web-Launch-cover.jpg
 - Instagram: posted automatically by Claude. Add the AI label after: ... -> Edit -> AI label.
 - TikTok (you post): More options -> turn ON "AI-generated content". Keep the original sound. Post 7-9 pm.
