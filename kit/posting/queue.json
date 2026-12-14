@@ -152,5 +152,16 @@
   "posted": null,
   "media_id": null,
   "permalink": null
+ },
+ {
+  "name": "Web Launch",
+  "slug": "web-launch",
+  "caption_file": "captions/Caption-Web-Launch.txt",
+  "video_url": "https://raw.githubusercontent.com/MWMD-Business/sofamoney-media/refs/heads/claude/kind-edison-3nz8u7/kit/posting/videos/web-launch.mp4",
+  "cover_url": "https://raw.githubusercontent.com/MWMD-Business/sofamoney-media/refs/heads/claude/kind-edison-3nz8u7/kit/posting/videos/web-launch.jpg",
+  "caption": "Who's #1? 👑\nWait for it.\nThe Sofa Money leaderboard is coming to the web. Sell your old stuff, climb 40 floors, take Eddie's crown.\nWhat would you sell first to get to the top?\nFollow @sofamoney.official so you don't miss the launch 🚀\n#sofamoney #leaderboard #sidehustle #moneytok #comingsoon",
+  "posted": null,
+  "media_id": null,
+  "permalink": null
  }
 ]
