@@ -198,7 +198,7 @@ window.renderAt=function(t){
   for(const b of[8.6,10.9]){const q=t-b;if(q>=0&&q<.3)fov*=1-.06*(1-eo(q/.3))}}
  camera.fov=fov;camera.updateProjectionMatrix();scene.updateMatrixWorld(true);
  // overlays
- const hk=el('hook');hk.style.opacity=inLoop?1:1-clamp((t-1.35)/.25);hk.style.transform=`scale(${inLoop?1.08+.1*clamp((T.total-t)/(T.total-T.loop)):1+.08*Math.exp(-t*7)+.015*Math.sin(t*6)})`;
+ const hk=el('hook');hk.style.opacity=inLoop?1:1-clamp((t-1.35)/.25);hk.style.transform=`scale(${inLoop?1.08:1+.08*Math.exp(-t*7)+.015*Math.sin(t*6)})`;
  const bt=el('beat');const B=[[1.4,1.9,'<span class=g>40</span> FLOORS'],[3.3,4.05,'ALMOST...']].find(b=>t>=b[0]&&t<b[1]);bt.innerHTML=B?B[2]:'';if(B){const k=t-B[0];bt.style.transform=`scale(${1+.5*Math.exp(-k*14)})`}
  const rnk=Math.max(1,Math.min(40,Math.round(40-(camY(Math.min(t,T.stop))-Y0)/GAP)));el('rn').textContent='#'+rnk;
  const ro=el('rank');ro.style.opacity=inPeek||inLoop?0:clamp((t-.9)/.3)*(1-clamp((t-T.stop-.45)/.25));const mp=MS.reduce((m,c)=>{const a=t-c;return a>=0&&a<.4?Math.max(m,Math.exp(-a*9)):m},0);const hit=t>=T.stop&&t<T.stop+.6;
