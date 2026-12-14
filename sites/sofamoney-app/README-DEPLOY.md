@@ -22,7 +22,7 @@ Checked 14 Dec 2026 on each company's own pages where marked.
 
 | Account / job | Needed for | Adult? | When |
 |---|---|---|---|
-| Netlify (hosting) | web launch | 18+ (Netlify's rules say 18 or age of majority; add her as **Owner** of the existing team, with her card if you ever pay) | now |
+| Netlify (hosting) | web launch | treat as 18+ (not checked; add her as **Owner** of the existing team, with her card if you ever pay) | now |
 | Anthropic Console (AI key + billing) | AI scan | 18+ (checked: Anthropic terms) | now |
 | Bank account / card for the bills and payouts | paying Netlify/Anthropic, getting Stripe money | 18+ | now |
 | Contact email for the privacy page | web launch | (any age, but she should be able to read it) | now |
