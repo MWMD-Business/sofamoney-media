@@ -15,11 +15,27 @@ Everything that costs money is **off** until you add its key, and the app still 
 | Rules: nickname filter, XP, ranks, limits, looks, AI scan, sign-in | `lib/` |
 | Tests and phone screenshots | `test/`, `screens/` |
 
-## Before launch (owner jobs)
+## Before launch (owner jobs, all in Mohammed's mom's name)
 
-- An adult (18+) owns the accounts: Netlify, Anthropic (AI key + billing), later Stripe, Google Play and Apple.
-- Make a Sofa Money contact email and add it to `public/privacy.html` ("Who we are" and the footer).
-- Sofa Gold stays "coming soon" until a price is picked and Stripe is set up.
+Everything that is a contract, takes money or pays out money needs an adult (18+) as the owner.
+Checked 14 Dec 2026 on each company's own pages where marked.
+
+| Account / job | Needed for | Adult? | When |
+|---|---|---|---|
+| Netlify (hosting) | web launch | 18+ (Netlify's rules say 18 or age of majority; add her as **Owner** of the existing team, with her card if you ever pay) | now |
+| Anthropic Console (AI key + billing) | AI scan | 18+ (checked: Anthropic terms) | now |
+| Bank account / card for the bills and payouts | paying Netlify/Anthropic, getting Stripe money | 18+ | now |
+| Contact email for the privacy page | web launch | (any age, but she should be able to read it) | now |
+| Stripe (Sofa Gold) | Gold payments | 18+ owner (checked: Stripe says under-18s need a guardian as owner) | when Gold goes on |
+| Domain name (e.g. sofamoney.app, ~€10-15 a year) | email codes, nicer web address | 18+ (registrars' terms) | later |
+| Resend (email codes) | email sign-in | treat as 18+ (business account, not checked) | later |
+| Google Cloud (Google sign-in) | "Continue with Google" | treat as 18+ (not checked) | later |
+| Google Play Console ($25 once) | Samsung/Android app | 18+ (checked: Google Play help) | after web launch |
+| Apple Developer ($99 a year) | iPhone app | age of majority, 18 here (checked: Apple enrol page) | after web launch |
+| Business name registration and tax on the money | once money comes in | her name, ask an accountant | when Gold earns money |
+
+Also: Sofa Gold stays "coming soon" until a price is picked and Stripe is set up. Add the contact email to
+`public/privacy.html` ("Who we are" and the footer) before launch.
 
 ## Step by step
 
