@@ -17,7 +17,8 @@ Everything that costs money is **off** until you add its key, and the app still 
 
 ## Before launch (owner jobs, all in Mohammed's mom's name)
 
-Everything that is a contract, takes money or pays out money needs an adult (18+) as the owner.
+Mohammed is treated as under 18 for all of this: every account below is owned by his mom (she can use the shared
+business email). Everything that is a contract, takes money or pays out money needs an adult (18+) as the owner.
 Checked 14 Dec 2026 on each company's own pages where marked.
 
 | Account / job | Needed for | Adult? | When |
@@ -25,7 +26,7 @@ Checked 14 Dec 2026 on each company's own pages where marked.
 | Netlify (hosting) | web launch | treat as 18+ (not checked; add her as **Owner** of the existing team, with her card if you ever pay) | now |
 | Anthropic Console (AI key + billing) | AI scan | 18+ (checked: Anthropic terms) | now |
 | Bank account / card for the bills and payouts | paying Netlify/Anthropic, getting Stripe money | 18+ | now |
-| Contact email for the privacy page | web launch | (any age, but she should be able to read it) | now |
+| Contact email for the privacy page | web launch | done: the shared business email (on `public/privacy.html`) | done |
 | Stripe (Sofa Gold) | Gold payments | 18+ owner (checked: Stripe says under-18s need a guardian as owner) | when Gold goes on |
 | Domain name (e.g. sofamoney.app, ~€10-15 a year) | email codes, nicer web address | 18+ (registrars' terms) | later |
 | Resend (email codes) | email sign-in | treat as 18+ (business account, not checked) | later |
@@ -34,9 +35,7 @@ Checked 14 Dec 2026 on each company's own pages where marked.
 | Apple Developer ($99 a year) | iPhone app | age of majority, 18 here (checked: Apple enrol page) | after web launch |
 | Business name registration and tax on the money | once money comes in | her name, ask an accountant | when Gold earns money |
 
-Also: Sofa Gold stays "coming soon" until a price is picked and Stripe is set up. Add the contact email to
-`public/privacy.html` ("Who we are" and the footer) before launch.
-
+Also: Sofa Gold stays "coming soon" until a price is picked and Stripe is set up. 
 ## Step by step
 
 1. **Install the Netlify tool once** (on a computer with Node 20+): `npm install -g netlify-cli`, then `netlify login`.
