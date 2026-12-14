@@ -198,7 +198,7 @@ window.renderAt=function(t){
  if(tt<T.turn){camP=shoulder;camL=ITEM.clone().lerp(pScan,.55);fov=34}
  else{const k=eio((tt-T.turn)/(T.app-T.turn));   // dive: phone turns to us, camera flies in until the screen fills the video
   phone.position.copy(pScan).lerp(HERO,k);phone.quaternion.copy(qScan).slerp(new THREE.Quaternion(),k);
-  camP=shoulder.clone().lerp(HERO.clone().add(V(0,0,.205)),k);camL=ITEM.clone().lerp(pScan,.55).lerp(HERO,ss(k*1.4));fov=lerp(34,32,k)}
+  camP=shoulder.clone().lerp(HERO.clone().add(V(0,0,.205)),k);camL=ITEM.clone().lerp(pScan,.55).lerp(phone.position,ss(k*4));fov=lerp(34,32,k)}
  pBody.rotation.set(0,0,0);
  camera.position.copy(camP);camera.lookAt(camL);camera.fov=fov;camera.updateProjectionMatrix();
  scene.updateMatrixWorld(true);
