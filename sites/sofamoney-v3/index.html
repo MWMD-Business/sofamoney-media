@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sofa Money | You're losing money every year</title>
+<meta name="description" content="Most of us lose money every year on things we forgot: unused subscriptions and stuff we never sell. Sofa Money finds it. Scan, sell, climb the leaderboard.">
+<meta property="og:title" content="You're losing money every year | Sofa Money">
+<meta property="og:description" content="Scan your stuff, kill forgotten subscriptions, sell what you don't use. Join the waitlist.">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='54' fill='%23F2C14E'/%3E%3Ccircle cx='60' cy='60' r='40' fill='none' stroke='%23B8892A' stroke-width='6'/%3E%3Ctext x='60' y='78' text-anchor='middle' font-family='Arial' font-weight='700' font-size='52' fill='%230D1A14'%3E€%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{--ink:#10241A;--mute:#3F5548;--dim:#5C7165;--green:#1E8A57;--green-d:#14683F;--mint:#E3F6EB;--gold:#F2C14E;--gold-d:#A8700A;--line:#E3EEE7;--red:#D6392F;--ease:cubic-bezier(.22,1,.36,1);--f-d:"Space Grotesk",system-ui,sans-serif;--f-b:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:17px/1.55 var(--f-b);-webkit-font-smoothing:antialiased;background:radial-gradient(700px 420px at 100% -80px,#FFF1C9,transparent 70%),radial-gradient(700px 420px at -10% 0,#D9F4E4,transparent 70%),#fff;background-attachment:fixed}
+a{color:var(--green-d)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:var(--f-d);margin:0;line-height:1.05;letter-spacing:-.02em}
+.sr{position:absolute;left:-9999px}
+/* nav */
+.nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font:700 20px var(--f-d);color:var(--green-d);text-decoration:none}
+.logo svg{width:34px;height:34px}
+.pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:99px;border:0;background:linear-gradient(180deg,#FFD978,#E3AE3B);color:#2A1C04;font:700 16px var(--f-b);text-decoration:none;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 8px 22px rgba(224,169,58,.35);transition:transform .2s var(--ease)}
+.pill:hover{transform:translateY(-2px)} .pill:active{transform:scale(.97)}
+.pill:after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-90px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);transform:skewX(-20deg);animation:shine 3.4s ease-in-out infinite}
+@keyframes shine{0%,55%{left:-90px}100%{left:130%}}
+/* hero */
+.hero{padding-top:46px;padding-bottom:34px;display:grid;grid-template-columns:1.05fr .95fr;grid-template-areas:'txt viz' 'join viz';column-gap:36px;row-gap:0;align-items:start}
+.txt{grid-area:txt}.viz{grid-area:viz;align-self:center}.join{grid-area:join}
+.eyebrow{display:inline-block;padding:6px 14px;border-radius:99px;background:#FDE7E4;color:var(--red);font:700 13px var(--f-b);letter-spacing:.06em;text-transform:uppercase;margin-bottom:18px}
+h1{font-size:clamp(44px,8.4vw,86px)}
+h1 em{font-style:normal;color:var(--red);position:relative;display:inline-block;animation:wob 3.5s ease-in-out infinite}
+h1 em:after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:8px;border-radius:9px;background:var(--gold);transform-origin:left;animation:ul 1.1s var(--ease) .6s both;z-index:-1}
+@keyframes ul{from{transform:scaleX(0)}}
+@keyframes wob{0%,86%,100%{transform:none}90%{transform:rotate(-2deg)}94%{transform:rotate(2deg)}}
+.lede{font-size:20px;color:var(--mute);margin:20px 0 0;max-width:30rem}
+.lede b{color:var(--ink)}
+/* the leak: coins flying out of the sofa + a live counter */
+.leak{position:relative;height:430px;border-radius:32px;background:linear-gradient(170deg,#fff,#EEF9F2 55%,#FFF6DD);box-shadow:inset 0 0 0 1px var(--line),0 24px 60px rgba(18,60,38,.1);overflow:hidden}
+.leak svg.sofa{position:absolute;left:50%;bottom:26px;width:82%;transform:translateX(-50%)}
+.coin{position:absolute;left:var(--x);bottom:150px;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE9A8,#F2C14E 55%,#B8892A);box-shadow:0 6px 14px rgba(168,112,10,.35);display:flex;align-items:center;justify-content:center;font:700 20px var(--f-d);color:#7A5200;opacity:0;animation:fly var(--t) cubic-bezier(.3,.6,.5,1) var(--d) infinite}
+@keyframes fly{0%{transform:translate(0,40px) scale(.5) rotate(0);opacity:0}12%{opacity:1}45%{transform:translate(calc(var(--dx)*.6),-150px) scale(1) rotate(160deg)}100%{transform:translate(var(--dx),230px) scale(.9) rotate(520deg);opacity:0}}
+.meter{position:absolute;left:16px;right:16px;top:16px;padding:14px 18px;border-radius:20px;background:rgba(255,255,255,.92);box-shadow:0 8px 28px rgba(18,60,38,.1);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.meter small{display:block;color:var(--dim);font:600 12px var(--f-b);letter-spacing:.06em;text-transform:uppercase}
+.meter b{font:700 40px/1 var(--f-d);color:var(--red);font-variant-numeric:tabular-nums}
+.meter .ar{font-size:30px;animation:dn 1.2s ease-in infinite}
+@keyframes dn{0%{transform:translateY(-8px);opacity:0}50%{opacity:1}100%{transform:translateY(8px);opacity:0}}
+.src{margin:12px 4px 0;font-size:12.5px;color:var(--dim)} .src a{color:inherit}
+/* waitlist form, right in the first screen */
+.join{margin-top:26px;padding:20px;border-radius:24px;background:#fff;box-shadow:0 14px 40px rgba(18,60,38,.1),0 0 0 1px var(--line);max-width:34rem}
+.join h2{font-size:22px;margin-bottom:12px}
+.wform{display:grid;gap:10px}
+.wform .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wform input,.wform select{width:100%;min-height:52px;padding:0 16px;border-radius:14px;border:1.5px solid #CBE0D2;background:#F8FCF9;font:500 16px var(--f-b);color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.wform input:focus,.wform select:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 4px rgba(52,199,123,.18)}
+.wform .check{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--mute)} .wform .check input{width:20px;min-height:20px;height:20px;margin-top:2px;accent-color:var(--green)}
+.hp{position:absolute;left:-9999px}
+.status{padding:12px 14px;border-radius:12px;background:var(--mint);color:var(--green-d);font-weight:600}
+/* steps */
+.sec{padding:56px 0}
+.sec h2{font-size:clamp(30px,5vw,46px);margin-bottom:10px} .sec .sub{color:var(--mute);margin:0 0 28px;max-width:34rem}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.step{padding:22px 18px;border-radius:24px;background:#fff;box-shadow:0 10px 30px rgba(18,60,38,.07),0 0 0 1px var(--line);transition:transform .3s var(--ease),box-shadow .3s}
+.step:hover{transform:translateY(-6px) rotate(-.6deg);box-shadow:0 18px 40px rgba(18,60,38,.13),0 0 0 1px #CBE0D2}
+.step .ic{width:56px;height:56px;border-radius:18px;background:var(--mint);display:flex;align-items:center;justify-content:center;font-size:30px;margin-bottom:14px;animation:bob 3.2s ease-in-out infinite}
+.step:nth-child(2) .ic{background:#FFF4D6;animation-delay:.4s}.step:nth-child(3) .ic{animation-delay:.8s}.step:nth-child(4) .ic{background:#FFF4D6;animation-delay:1.2s}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-4deg)}}
+.step h3{font-size:21px;margin-bottom:6px} .step p{margin:0;color:var(--mute);font-size:15.5px}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px}
+.plan{padding:22px;border-radius:24px;background:#fff;box-shadow:0 0 0 1px var(--line)} .plan.g{background:linear-gradient(160deg,#FFF6DD,#fff);box-shadow:0 0 0 2px #F0D58A}
+.plan h3{font-size:22px} .plan ul{margin:10px 0 0;padding-left:20px;color:var(--mute)}
+details{border-radius:18px;background:#fff;box-shadow:0 0 0 1px var(--line);margin:0 0 10px;padding:0 18px}
+summary{cursor:pointer;padding:16px 0;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:10px} summary::after{content:"+";font:700 22px var(--f-d);color:var(--green)} details[open] summary::after{content:"–"}
+details p{margin:0 0 16px;color:var(--mute)}
+.foot{padding:34px 0 50px;border-top:1px solid var(--line);color:var(--dim);font-size:14px}
+.foot .wrap>*{margin:0 0 6px}
+/* reveal on scroll */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .7s var(--ease),transform .7s var(--ease)} .rv.in{opacity:1;transform:none}
+@media (max-width:860px){.hero{grid-template-columns:1fr;grid-template-areas:'txt' 'viz' 'join';padding-top:28px;row-gap:8px}.leak{height:340px}.steps{grid-template-columns:1fr 1fr}.plans{grid-template-columns:1fr}.wform .row{grid-template-columns:1fr}}
+@media (max-width:480px){.steps{grid-template-columns:1fr}.meter b{font-size:32px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.coin{opacity:.9}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="eddie" viewBox="0 0 200 200">
+      <ellipse cx="100" cy="192" rx="54" ry="7" fill="#000" opacity=".25"/>
+      <circle cx="100" cy="96" r="84" fill="#B8892A"/>
+      <circle cx="100" cy="92" r="80" fill="#F2C14E"/>
+      <circle cx="100" cy="92" r="64" fill="none" stroke="#D9A53A" stroke-width="6"/>
+      <path d="M44 56a72 72 0 0 1 40-30" stroke="#FFE7A6" stroke-width="9" stroke-linecap="round" fill="none"/>
+      <path d="M58 52l26 6M142 52l-26 6" stroke="#5A3E0C" stroke-width="7" stroke-linecap="round"/>
+      <g class="eyes"><circle cx="76" cy="80" r="15" fill="#fff"/><circle cx="124" cy="80" r="15" fill="#fff"/>
+        <g class="pupils"><circle cx="78" cy="82" r="7" fill="#0D1A14"/><circle cx="126" cy="82" r="7" fill="#0D1A14"/><circle cx="80" cy="79" r="2.4" fill="#fff"/><circle cx="128" cy="79" r="2.4" fill="#fff"/></g>
+        <rect class="lid" x="60" y="64" width="32" height="32" rx="16" fill="#F2C14E"/><rect class="lid" x="108" y="64" width="32" height="32" rx="16" fill="#F2C14E"/></g>
+      <path d="M62 112q38 40 76 0z" fill="#5A1E14"/>
+      <path d="M68 113h64v8q-32 10-64 0z" fill="#fff"/>
+      <path d="M84 132q16 10 32 0" stroke="#FF7B72" stroke-width="7" stroke-linecap="round" fill="none"/>
+      <text x="100" y="168" text-anchor="middle" font-family="Space Grotesk,Arial" font-weight="700" font-size="24" fill="#7A5410">€</text>
+    </symbol>
+</defs></svg>
+
+<nav class="nav" aria-label="Main"><div class="wrap">
+  <a class="logo" href="#top"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#eddie"/></svg>Sofa Money</a>
+  <a class="pill" href="#join">Join the waitlist</a>
+</div></nav>
+
+<main id="top">
+<div class="wrap hero">
+  <div class="txt">
+    <span class="eyebrow">Real talk</span>
+    <h1>You’re losing money. <em>Every year.</em></h1>
+    <p class="lede">Forgotten subscriptions. Stuff gathering dust that someone would pay for. <b>Sofa Money finds it</b>, writes the ad, and helps you sell it.</p>
+  </div>
+
+    <div class="join" id="join">
+      <h2>Be first off the sofa 🛋️</h2>
+      <form class="wform" id="wform" method="POST" name="waitlist" data-netlify="true" netlify-honeypot="bot-field">
+        <input type="hidden" name="form-name" value="waitlist">
+        <p class="hp"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+        <div class="row">
+          <input name="name" autocomplete="given-name" placeholder="First name" aria-label="First name" required>
+          <input name="email" type="email" autocomplete="email" placeholder="Email" aria-label="Email" required>
+        </div>
+        <select name="phone" aria-label="Your phone"><option>iPhone</option><option>Android</option></select>
+        <label class="check"><input type="checkbox" name="age18" value="yes" required><span>I’m 18 or over and happy to get an email when Sofa Money launches. Nothing else, promise.</span></label>
+        <button class="pill" type="submit" style="min-height:54px;justify-content:center">Join the waitlist →</button>
+        <div class="status" id="wStatus" role="status" hidden></div>
+      </form>
+    </div>
+
+  <div class="viz">
+    <div class="leak" aria-hidden="true">
+      <div class="meter"><div><small>Lost so far this year, on average</small><b id="lost">€0.00</b></div><span class="ar">⬇</span></div>
+      <svg class="sofa" viewBox="0 0 400 200"><ellipse cx="200" cy="188" rx="170" ry="9" fill="#10241A" opacity=".12"/><rect x="30" y="70" width="340" height="100" rx="34" fill="#1E8A57"/><rect x="10" y="90" width="64" height="86" rx="26" fill="#14683F"/><rect x="326" y="90" width="64" height="86" rx="26" fill="#14683F"/><rect x="62" y="48" width="276" height="64" rx="26" fill="#27A06A"/><rect x="74" y="112" width="120" height="48" rx="18" fill="#34C77B"/><rect x="206" y="112" width="120" height="48" rx="18" fill="#34C77B"/><rect x="48" y="168" width="14" height="18" rx="5" fill="#7A5200"/><rect x="338" y="168" width="14" height="18" rx="5" fill="#7A5200"/></svg>
+      <span class="coin" style="--x:22%;--dx:-70px;--t:3.6s;--d:0s">€</span><span class="coin" style="--x:38%;--dx:60px;--t:4.2s;--d:.7s">€</span><span class="coin" style="--x:50%;--dx:-30px;--t:3.9s;--d:1.5s">€</span><span class="coin" style="--x:62%;--dx:90px;--t:4.4s;--d:.3s">€</span><span class="coin" style="--x:30%;--dx:20px;--t:3.7s;--d:2.2s">€</span><span class="coin" style="--x:70%;--dx:-60px;--t:4.1s;--d:1.1s">€</span><span class="coin" style="--x:45%;--dx:110px;--t:4.6s;--d:2.8s">€</span>
+    </div>
+    <p class="src">*€70.68 a year lost on average to subscriptions people don’t use (Irish consumers). <a href="https://www.echolive.ie/nationalnews/arid-41746251.html" target="_blank" rel="noopener">Revolut survey via The Echo, Nov 2025</a>. The counter is that yearly average, counted up to today.</p>
+  </div>
+</div>
+
+<section class="sec" id="how"><div class="wrap">
+  <h2 class="rv">Find it. Sell it. Keep it.</h2><p class="sub rv">Four taps from “what’s this worth?” to money in your pocket.</p>
+  <div class="steps">
+    <div class="step rv"><div class="ic">📸</div><h3>Scan it</h3><p>Point at a thing. See what it could sell for, based on what similar ones sell for.</p></div>
+    <div class="step rv"><div class="ic">✍️</div><h3>It writes the ad</h3><p>Title, description and price, ready to copy to eBay, Vinted or Marketplace.</p></div>
+    <div class="step rv"><div class="ic">🔔</div><h3>Slay subscriptions</h3><p>Add the ones you pay for. We remind you before each one renews.</p></div>
+    <div class="step rv"><div class="ic">🏆</div><h3>Climb the board</h3><p>Every checked sale earns XP. Rise from Couch Potato to Sofa Millionaire.</p></div>
+  </div>
+</div></section>
+
+<section class="sec" style="padding-top:10px"><div class="wrap">
+  <div class="plans">
+    <div class="plan rv"><h3>Free</h3><ul><li>AI scans to try it</li><li>A listing written for you</li><li>Subscription reminders</li><li>Streaks, XP and badges</li></ul></div>
+    <div class="plan g rv"><h3>Sofa Gold <small style="font:600 14px var(--f-b);color:var(--gold-d)">· soon</small></h3><ul><li>30 AI scans a day</li><li>More listings and unlimited subscriptions</li><li>Double XP, Gold badge, extra looks</li></ul></div>
+  </div>
+  <p class="src" style="margin-top:14px">The app is not out yet and this page takes no payments. Gold’s price is set at launch.</p>
+</div></section>
+
+<section class="sec" id="faq" style="padding-top:20px"><div class="wrap" style="max-width:760px">
+  <h2 class="rv">Quick answers</h2><p class="sub rv"></p>
+  <details class="rv"><summary>When can I get it?</summary><p>Sofa Money is built and getting ready for the App Store and Google Play. Join the waitlist and you’ll hear first.</p></details>
+  <details class="rv"><summary>How does it know what my stuff is worth?</summary><p>It recognises the item in your photo and gives a price range based on what similar items sell for. It’s a guide, never a promise.</p></details>
+  <details class="rv"><summary>Does it connect to my bank?</summary><p>No. You add subscriptions yourself, and Sofa Money reminds you before each one renews.</p></details>
+  <details class="rv"><summary>Who’s Euro Eddie?</summary><p>Your hype man. A gold coin who cheers every find, every sale and every subscription you slay.</p></details>
+  <details class="rv"><summary>Is it financial advice?</summary><p>No. Sofa Money shows your own stuff and spending so you can decide. You must be 18 or over.</p></details>
+</div></section>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <p><b style="color:var(--ink)">Sofa Money</b> · Lift the cushion.</p>
+  <p>© 2026 Sofa Money · Navan, Co. Meath, Ireland · <a href="https://www.instagram.com/sofamoney.official/">Instagram</a> · <a href="https://www.tiktok.com/@sofamoney.official">TikTok</a> · <a href="https://project307am.netlify.app/backend/sofamoney">Members</a> · Questions: <a href="mailto:mwmdbusiness@gmail.com">mwmdbusiness@gmail.com</a></p>
+  <p>All amounts on this page are examples. Sources: <a href="https://www.echolive.ie/nationalnews/arid-41746251.html">Revolut survey via The Echo, Nov 2025</a> · <a href="https://www.citizensadvice.org.uk/about-us/media-centre/press-releases/consumers-spend-688-million-on-unused-subscriptions-in-the-last-year/">Citizens Advice, Mar 2024</a></p>
+</div></footer>
+
+<script>
+(function(){
+  // live counter: the yearly average (€70.68) counted up to this moment of the year
+  var YEAR=70.68, el=document.getElementById('lost');
+  function tick(){var n=new Date(),s=new Date(n.getFullYear(),0,1),e=new Date(n.getFullYear()+1,0,1);el.textContent='€'+(YEAR*(n-s)/(e-s)).toFixed(2)}
+  tick();setInterval(tick,1000);
+  // fade-in on scroll
+  var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{threshold:.15}):null;
+  document.querySelectorAll('.rv').forEach(function(n,i){n.style.transitionDelay=(i%4)*70+'ms';io?io.observe(n):n.classList.add('in')});
+  // waitlist form (Netlify Forms)
+  var wf=document.getElementById('wform'),ws=document.getElementById('wStatus');
+  wf.addEventListener('submit',function(e){if(!wf.checkValidity())return;e.preventDefault();
+    fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(wf)).toString()})
+    .then(function(r){if(!r.ok)throw 0;ws.textContent='You’re on the list! Euro Eddie will email you at launch. 🪙';ws.hidden=false;wf.reset()})
+    .catch(function(){ws.textContent='Sorry, that didn’t send. Please try again in a minute.';ws.hidden=false})});
+})();
+</script>
+</body>
+</html>
