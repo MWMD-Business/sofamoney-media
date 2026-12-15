@@ -334,7 +334,7 @@ V.home = () => {
         <div class="hero-num" data-count="found" data-to="${found}">${eur(found)}</div>
         <p class="hero-sub">${found ? 'What your stuff is worth, what you’ve sold, and what you save a year on subscriptions.' : 'Nothing yet. Scan a room or add a subscription to start.'}</p>
         <div class="hero-rows">
-          <div><span>${ic('package')}In your stuff</span><b>${eur(s.stuff.typical)}</b></div>
+          <div><span>${ic('package')}Your stuff</span><b>${eur(s.stuff.typical)}</b></div>
           <div><span>${ic('tag')}Sold</span><b>${eur(s.stuff.sold)}</b></div>
           <div><span>${ic('scissors')}Saved a year</span><b>${eur(s.subs.saved)}</b></div>
         </div>

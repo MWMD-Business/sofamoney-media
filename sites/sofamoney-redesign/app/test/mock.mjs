@@ -9,10 +9,23 @@ const ROOM_ITEMS = [
   { name: 'Ceramic vase', cat: 'Home & decor', low: 0, typical: 3, high: 2, confidence: 'low', x: 0.3, y: 0.2 },   // sorted to 0-2-3: kept, but not worth much
   { name: 'x', cat: 'Other', low: 5, typical: 6, high: 7, x: 0.5, y: 0.5 },   // name too short: dropped
 ];
+// MOCK_KIND=demo on the test server: answers that match public/sample-room.jpg, for screen recordings
+const DEMO_ITEMS = [
+  { name: 'Electric guitar', cat: 'Music', low: 220, typical: 320, high: 420, confidence: 'medium', x: 0.687, y: 0.555 },
+  { name: 'Camera drone', cat: 'Electronics', low: 170, typical: 240, high: 300, confidence: 'low', x: 0.634, y: 0.185 },
+  { name: 'Vinyl record collection', cat: 'Books & media', low: 140, typical: 210, high: 300, confidence: 'low', x: 0.324, y: 0.765 },
+  { name: 'Games console with controller', cat: 'Gaming', low: 130, typical: 180, high: 220, confidence: 'medium', x: 0.489, y: 0.659 },
+  { name: 'Film camera', cat: 'Electronics', low: 90, typical: 160, high: 220, confidence: 'low', x: 0.576, y: 0.165 },
+  { name: 'Over-ear headphones', cat: 'Electronics', low: 80, typical: 130, high: 170, confidence: 'medium', x: 0.573, y: 0.492 },
+];
 const text = o => ({ stop_reason: 'end_turn', content: [{ type: 'thinking', thinking: '' }, { type: 'text', text: JSON.stringify(o) }] });
 export const fakeReply = (kind = 'ok', params = {}) => {
-  if (params.system?.startsWith('You spot')) return kind === 'empty' ? text({ items: [] }) : kind === 'refusal' ? { stop_reason: 'refusal', content: [] } : text({ items: ROOM_ITEMS });
-  if (params.system?.startsWith('You write')) return text({ title: 'Games console with controller, works well', description: 'Fully working games console with one controller. Light marks on the top. Cables included.' });
+  if (params.system?.startsWith('You spot')) return kind === 'empty' ? text({ items: [] }) : kind === 'refusal' ? { stop_reason: 'refusal', content: [] } : text({ items: kind === 'demo' ? DEMO_ITEMS : ROOM_ITEMS });
+  if (params.system?.startsWith('You write')) {
+    const item = /Item: (.*)/.exec(params.messages?.[0]?.content?.[0]?.text || '')?.[1];
+    if (kind === 'demo' && item) return text({ title: `${item}, good condition`, description: `${item} in good working order, with light signs of use. Comes from a smoke-free home. Collection or post.` });
+    return text({ title: 'Games console with controller, works well', description: 'Fully working games console with one controller. Light marks on the top. Cables included.' });
+  }
   return scanReply(kind);
 };
 const scanReply = kind => ({

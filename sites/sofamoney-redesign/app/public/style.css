@@ -274,7 +274,7 @@ button.li:hover, a.li:hover { background: color-mix(in srgb, var(--surface-2) 70
 .hero-rows b { display: block; font-size: 17px; font-weight: 650; margin-top: 2px; letter-spacing: -.01em; }
 .hero-act { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
 .hero-act .btn { flex: 1; min-width: 150px; }
-@media (max-width: 420px) { .hero-num { font-size: 46px; } .hero-rows b { font-size: 15px; } .hero-card { padding: 20px; } }
+@media (max-width: 420px) { .hero-num { font-size: 46px; } .hero-rows b { font-size: 15px; } .hero-card { padding: 20px; } .hero-rows > div { padding: 10px; } .hero-rows span .ic { display: none; } .hero-act .btn { flex: 1 1 100%; } }
 
 /* meters, rings, bars */
 .meter { height: 8px; border-radius: 99px; background: var(--track); overflow: hidden; }

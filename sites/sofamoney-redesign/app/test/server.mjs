@@ -10,7 +10,7 @@ import { setClaude } from '../lib/scan.mjs';
 import { fakeReply } from './mock.mjs';
 
 useMemory(); globalThis.__sofaTest = true;
-setClaude(async p => { await new Promise(r => setTimeout(r, Number(process.env.FAKE_DELAY ?? 1800))); return fakeReply(globalThis.__mockKind || 'ok', p); });
+setClaude(async p => { await new Promise(r => setTimeout(r, Number(process.env.FAKE_DELAY ?? 1800))); return fakeReply(globalThis.__mockKind || process.env.MOCK_KIND || 'ok', p); });
 const hash = (code, salt) => ({ salt, hash: scryptSync(code.toUpperCase().replace(/[^A-Z0-9]/g, ''), salt, 32).toString('hex') });
 // test-only team members (not the real ones)
 process.env.BACKEND_SECRET ||= 'local-test-secret';
