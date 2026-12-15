@@ -1,0 +1,130 @@
+// AI scan: Claude looks at the photo, names the item, then searches the web for real sold / resale prices.
+// We only show a price if it is backed by web pages the search actually returned. Otherwise we say we are not sure.
+// Room scan: one photo of a room, up to 8 sellable things with rough ranges from the photo alone (no web search), clearly labelled as rough.
+import { ITEM_CATS, range } from './money.mjs';
+export const MODEL = 'claude-sonnet-5-5';   // the one place the model is set
+
+let call = null;   // tests swap in a fake with setClaude()
+export const setClaude = fn => { call = fn; };
+async function claude(params) {
+  if (call) return call(params);
+  const { default: Anthropic } = await import('@anthropic-ai/sdk');
+  // key comes from ANTHROPIC_API_KEY; keep under Netlify's 60 s function limit
+  const client = new Anthropic({ timeout: 50_000, maxRetries: 0 });
+  return client.beta.messages.create(params);
+}
+
+const SYSTEM = `You value second-hand items for Sofa Money, an app that helps people sell stuff from their home.
+Steps:
+1. Look at the photo (and the user's note). Identify the item: type, maker/brand, model, era or age, and visible condition (scratches, wear, missing parts).
+2. If you cannot tell what it is well enough to price it (blurry, several items, too generic), stop and ask for one more photo or detail.
+3. Otherwise use web search to find what this item (or the closest match) has really SOLD or is listed for second-hand right now. Prefer sold listings and second-hand marketplaces in Ireland, the UK and the EU (eBay sold listings, DoneDeal, Adverts, Vinted, Facebook Marketplace pages, CeX, Back Market). Convert to euro.
+4. Never invent a price. Every price must come from pages you found. If the search finds nothing useful, say so.
+5. Write a short, honest selling listing (title max 70 characters, description 2-4 short sentences, plain English, no emojis, mention condition honestly). Suggested price = the typical price.
+Reply with ONLY one JSON object, no other text:
+{"status":"ok"|"unsure","question":"what you need if unsure, else empty","item":{"type":"","maker":"","model":"","era":"","condition":"","cat":"one of: ${ITEM_CATS.join(', ')}"},"price":{"low":0,"typical":0,"high":0},"confidence":"low"|"medium"|"high","why":"one or two sentences on how you got the range","sources":[{"title":"","url":""}],"listing":{"title":"","description":"","price":0}}`;
+
+// the reply is one JSON object, maybe after a few words; try each '{' until one parses
+function parseJson(text) {
+  const b = text.lastIndexOf('}');
+  for (let a = text.indexOf('{'); a >= 0 && a < b; a = text.indexOf('{', a + 1)) {
+    try { return JSON.parse(text.slice(a, b + 1)); } catch {}
+  }
+  return null;
+}
+// every URL a server tool really returned (search results, fetched pages, filtered results printed by code).
+// shortcut: URLs printed by the search's own filtering code are trusted too; tighten if fake links ever show up.
+function collectUrls(node, found) {
+  if (!node || typeof node !== 'object') return;
+  if (Array.isArray(node)) return node.forEach(n => collectUrls(n, found));
+  if (typeof node.url === 'string' && /^https?:\/\//.test(node.url)) found.set(node.url, node.title || node.url);
+  for (const v of Object.values(node)) {
+    if (typeof v === 'string') (v.match(/https?:\/\/[^\s"'<>)\]]+/g) || []).forEach(u => found.has(u) || found.set(u, u));
+    else collectUrls(v, found);
+  }
+}
+const unsure = q => ({ status: 'unsure', question: q });
+const num = v => (Number.isFinite(+v) && +v > 0 ? Math.round(+v) : 0);
+const str = (v, n) => String(v ?? '').slice(0, n);
+
+export async function runScan({ image, mediaType, note }, debug) {
+  const messages = [{ role: 'user', content: [
+    { type: 'image', source: { type: 'base64', media_type: mediaType, data: image } },
+    { type: 'text', text: 'What is this and what could it sell for second-hand?' + (note ? `\nOwner's note: ${str(note, 300)}` : '') },
+  ] }];
+  const params = {
+    model: MODEL, max_tokens: 16000, system: SYSTEM, messages,
+    output_config: { effort: 'medium' },
+    tools: [{ type: 'web_search_20260318', name: 'web_search', max_uses: 5 }],
+    betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',   // if the model declines, the API retries on a fallback model
+  };
+  let res, container, found = new Map(), text = '';
+  for (let i = 0; i < 4; i++) {
+    res = await claude(container ? { ...params, container } : params);
+    if (res.container?.id) container = res.container.id;
+    for (const b of res.content || []) {
+      if (b.type === 'text') { text += b.text; (b.citations || []).forEach(c => c.url && found.set(c.url, c.title || c.url)); }
+      else if (b.type.endsWith('_tool_result')) collectUrls(b.content, found);
+    }
+    if (res.stop_reason !== 'pause_turn') break;
+    messages.push({ role: 'assistant', content: res.content });
+    text = '';
+  }
+  if (debug) debug({ stop: res.stop_reason, model: res.model, usage: res.usage, found: [...found.keys()], text });
+  if (res.stop_reason === 'refusal') return unsure('We could not value this photo. Try a clear photo of just the item.');
+  const out = parseJson(text);
+  if (!out) return unsure('We could not read that one. Try again with one item, in good light.');
+  if (out.status !== 'ok') return unsure(str(out.question, 300) || 'Can you add another photo, or the brand and model?');
+
+  const p = { low: num(out.price?.low), typical: num(out.price?.typical), high: num(out.price?.high) };
+  // keep only sources the web search really returned; no real source, no price
+  const sources = (Array.isArray(out.sources) ? out.sources : []).filter(s => found.has(s?.url)).slice(0, 6).map(s => ({ title: str(s.title || found.get(s.url), 120), url: s.url }));
+  if (!p.low || !p.typical || !p.high || !(p.low <= p.typical && p.typical <= p.high) || !sources.length)
+    return unsure('We could not find enough real sold prices for this. Add the brand and model, or a photo of the label.');
+  const it = out.item || {};
+  return {
+    status: 'ok',
+    item: { type: str(it.type, 80), maker: str(it.maker, 80), model: str(it.model, 80), era: str(it.era, 60), condition: str(it.condition, 200), cat: ITEM_CATS.includes(it.cat) ? it.cat : 'Other' },
+    price: p, confidence: conf(out.confidence), why: str(out.why, 400), sources,
+    listing: { title: str(out.listing?.title, 80), description: str(out.listing?.description, 800), price: p.typical },
+  };
+}
+const conf = c => (['low', 'medium', 'high'].includes(c) ? c : 'low');
+// one call, no tools: a refusal or an unreadable reply comes back as null
+async function ask(system, content, effort) {
+  const res = await claude({ model: MODEL, max_tokens: 16000, system, messages: [{ role: 'user', content }], output_config: { effort },
+    betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' });
+  if (res.stop_reason === 'refusal') return null;
+  return parseJson((res.content || []).filter(b => b.type === 'text').map(b => b.text).join(''));
+}
+
+const ROOM = `You spot things worth selling in a photo of a room, for Sofa Money, an app that helps people sell stuff from their home.
+List up to 8 separate things in the photo that someone could realistically sell second-hand: electronics, furniture, decor, instruments, collectibles and so on.
+Skip things that are part of the building (walls, radiators, fitted kitchens), rubbish, people, pets, and anything worth under about 5 euro.
+For each thing: a short specific name (add the brand or model only if you can clearly see it), a category, a rough second-hand value in euro (low, typical, high) based on what similar used items usually sell for in Ireland, the UK and the EU, your confidence, and where its centre is in the photo as x (0 = left edge, 1 = right edge) and y (0 = top, 1 = bottom).
+These are rough estimates from the photo only. Be honest and a little cautious with values.
+Categories: ${ITEM_CATS.join(', ')}.
+Reply with ONLY one JSON object, no other text:
+{"items":[{"name":"","cat":"","low":0,"typical":0,"high":0,"confidence":"low"|"medium"|"high","x":0.5,"y":0.5}]}`;
+
+export async function runRoomScan({ image, mediaType }) {
+  const out = await ask(ROOM, [
+    { type: 'image', source: { type: 'base64', media_type: mediaType, data: image } },
+    { type: 'text', text: 'What in this room could I sell, and roughly for how much?' },
+  ], 'medium');
+  if (!out || !Array.isArray(out.items)) return null;
+  const at = v => Math.min(1, Math.max(0, Number(v) || 0.5));
+  return out.items.map(i => ({ i, r: range(i) })).filter(({ i, r }) => r && r.typical >= 1 && str(i.name, 60).length >= 2).slice(0, 8)
+    .map(({ i, r }) => ({ name: str(i.name, 60), cat: ITEM_CATS.includes(i.cat) ? i.cat : 'Other', ...r, conf: conf(i.confidence), x: at(i.x), y: at(i.y) }));
+}
+
+const LISTING = `You write short, honest second-hand listings for Sofa Money sellers in Ireland, the UK and the EU.
+Use only the facts given. Never invent a brand, model, size or feature that was not given. Mention condition honestly.
+Title: max 70 characters. Description: 2-4 short sentences, plain English, no emojis, no hype words.
+Reply with ONLY one JSON object, no other text: {"title":"","description":""}`;
+
+export async function runListing({ name, cat, note, price }) {
+  const out = await ask(LISTING, [{ type: 'text', text: `Item: ${str(name, 80)}\nCategory: ${str(cat, 40)}\nOwner's notes: ${str(note, 300) || 'none'}\nAsking price: €${price}` }], 'low');
+  if (!out || str(out.title, 80).length < 2) return null;
+  return { title: str(out.title, 80), description: str(out.description, 800), price };
+}
