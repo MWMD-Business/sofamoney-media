@@ -568,6 +568,13 @@ i.sw { width: 16px; height: 16px; border-radius: 50%; display: inline-block; fle
 .burst i { position: absolute; width: 8px; height: 8px; border-radius: 2px; animation: fall 1.4s cubic-bezier(.2, .6, .4, 1) forwards; }
 @keyframes fall { from { transform: translate(0, 0) rotate(0); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) rotate(540deg); opacity: 0; } }
 
+/* ---------- older names still used by the team review page (/team/) ---------- */
+:root { --line: var(--border); --red: var(--neg); --red-bg: var(--neg-soft); --mute: var(--text-2); --dim: var(--text-3); --f-m: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.mute { color: var(--text-2); } .dim { color: var(--text-3); font-size: 13px; } .mono { font-family: var(--f-m); }
+.btn.gold { background: var(--gold); color: #17231D; } .btn.gold:hover:not(:disabled) { background: #DEC07B; }
+.btn.small { min-height: 36px; padding: 0 12px; font-size: 14px; border-radius: 10px; }
+.chip.gold { background: var(--gold-soft); color: var(--gold-ink); border-color: transparent; }
+
 /* ---------- legal pages ---------- */
 .doc { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
 .doc h1 { font-size: 32px; margin: 12px 0 6px; }
