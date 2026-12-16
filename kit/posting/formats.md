@@ -16,6 +16,7 @@
 |---|---|---|---|
 | zero100 | 10 Dec | 1,252 | hit, repost 17 Dec |
 | coin-flood | 11 Dec | 1,440 | hit, repost 18 Dec |
-| are-you-broke | 14 Dec | 21 | judge on 16 Dec |
+| are-you-broke | 14 Dec | 21 | flop, one more try 21 Dec (new hook + cover) |
+| pause-gold | 16 Dec | - | judge on 18 Dec |
 | first-look-real | 15 Dec | - | judge on 17 Dec |
 | Glass sofa, floorboard, glass house, coins fill a house, "They all add up" (posted by hand 8-13 Dec, not in the queue) | 8-13 Dec | 126-171 | flops; no video file in posting/videos, so no repost unless re-rendered |
