@@ -1,6 +1,7 @@
 // Tiny storage wrapper: Netlify Blobs in production, an in-memory map in tests / local runs.
 let mem = null;
-export const useMemory = () => { mem = new Map(); };
+export const useMemory = (init = []) => { mem = new Map(init); };
+export const memEntries = () => [...(mem || [])];   // for the in-browser practice copy, which saves this to the phone
 
 function memStore(name) {
   const k = key => name + '/' + key;
