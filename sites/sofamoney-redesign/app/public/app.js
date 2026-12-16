@@ -55,7 +55,7 @@ function busy(btn, on, label) {
   if (on) { btn.dataset.l = btn.innerHTML; btn.innerHTML = '<span class="spin"></span>' + (label ? esc(label) : ''); btn.disabled = true; }
   else if (btn.dataset.l != null) { btn.innerHTML = btn.dataset.l; btn.disabled = false; }
 }
-function signedIn(d) { S.token = d.token; S.me = d.me; store.set('sm_token', d.token); applyTheme(); unlocks(); go('home'); if (!d.created) toast(`Welcome back, ${d.me.nick}`); }
+function signedIn(d) { S.token = d.token; S.me = d.me; store.set('sm_token', d.token); store.set('sm_had', '1'); applyTheme(); unlocks(); go('home'); if (!d.created) toast(`Welcome back, ${d.me.nick}`); }
 function signOut() { S.token = null; S.me = null; store.set('sm_token', null); go('welcome'); }
 
 // ---------- small helpers ----------
@@ -259,14 +259,14 @@ function unlocks() {
   store.set(key, JSON.stringify(done));
   if (seen == null) return;   // first time on this device: no fireworks for old wins
   let old = []; try { old = JSON.parse(seen); } catch {}
-  m.achievements.filter(a => a.done && !old.includes(a.id)).forEach((a, i) => setTimeout(() => unlockCard(a), 500 + i * 2900));
+  m.achievements.filter(a => a.done && !old.includes(a.id)).forEach((a, i) => setTimeout(() => unlockCard(a), 500 + i * 2300));
 }
 function unlockCard(a) {
   const el = document.createElement('div'); el.className = 'unlock'; el.setAttribute('role', 'status');
   el.innerHTML = `<div class="medal">${ic(ACH_IC[a.icon] || 'award')}</div><div class="grow"><p class="eyebrow gold-ink">Achievement unlocked</p><h2 class="mt4">${esc(a.title)}</h2><p class="muted tiny mt4">${esc(a.how)}</p></div>`;
   document.body.appendChild(el); celebrate(true);
   const close = () => { el.classList.add('out'); setTimeout(() => el.remove(), 260); };
-  el.onclick = close; setTimeout(close, 2700);
+  el.onclick = close; setTimeout(close, 2000);
 }
 
 // ---------- hover / focus tooltips for chart marks ----------
@@ -345,6 +345,7 @@ V.welcome = () => {
       };
     } catch (x) { err(x.message); busy(btn, false); }
   };
+  if (store.get('sm_had')) $('[data-m=old]', app).click();
   if (S.cfg.google) googleButton($('#gbtn'), async cred => { err(); try { signedIn(await api('google', { credential: cred, adult: adult() })); } catch (x) { err(x.message); } });
 };
 function googleButton(el, cb) {
@@ -472,7 +473,11 @@ async function checkIn(btn) {
 }
 // buttons that appear on several screens
 function wireCommon() {
-  $$('[data-newsub]', app).forEach(b => b.onclick = () => subSheet(null));
+  $$('[data-newsub]', app).forEach(b => b.onclick = () => {
+    const cap = S.cfg.caps?.subsFree ?? 5;
+    if (!S.me.gold && liveSubs().length >= cap) { toast(`The free plan tracks up to ${cap} subscriptions. Sofa Gold tracks unlimited.`, 'info'); return planSheet(); }
+    subSheet(null);
+  });
   $$('[data-sub]', app).forEach(b => b.onclick = () => subSheet(S.me.subs.find(s => s.id === b.dataset.sub)));
   $$('[data-dep]', app).forEach(b => b.onclick = () => depositSheet(S.me.goals.find(g => g.id === b.dataset.dep), false));
   $$('[data-wd]', app).forEach(b => b.onclick = () => depositSheet(S.me.goals.find(g => g.id === b.dataset.wd), true));
@@ -629,7 +634,9 @@ function itemResult(r, url, xp, doneId, askedId) {
     app.innerHTML = `${back('#scan', 'Scan')}<div class="scan-layout"><div class="photo"><img src="${url}" alt="Your photo"></div><div class="card stack">
       <span class="pill warn" style="align-self:flex-start">${ic('info')}Not sure yet</span><h2>We won’t guess a price.</h2><p>${esc(r.question)}</p>
       <div><label for="note">Add a detail (brand, model, size)</label><input class="field" id="note" maxlength="200" placeholder="e.g. Sony, PS4 Slim, 500 GB"></div>
-      <button class="btn btn-primary" id="again">${ic('camera')}Take another photo</button><p class="small muted">This one counted as a scan. Your next try uses your next scan.</p></div></div>`;
+      ${S.me.scansLeft ? `<button class="btn btn-primary" id="again">${ic('camera')}Take another photo</button><p class="small muted">This one counted as a scan. Your next try uses your next scan.</p>`
+        : `<p class="note">${ic('clock')}<span>That used your scan. Your next free scan is ${weekday(S.me.nextFreeScan || ymdLocal())}.</span></p><button class="btn btn-secondary" data-additem>${ic('plus')}Add it by hand</button>`}</div></div>`;
+    if (!S.me.scansLeft) return wireCommon();
     $('#again').onclick = () => { S.note = $('#note').value; itemScan(true, askedId); };
     return;
   }
@@ -768,7 +775,7 @@ function soldMoment(name, price) {
     try {
       const d = await api('goal-add', { id: g.id, amount: put });
       setRing($('.ring', el), then); FX.play('success'); FX.buzz(14);
-      b.innerHTML = `${ic('check')}Added. Done`; b.disabled = false; b.onclick = () => el.close();
+      b.innerHTML = `${ic('check')}Added. Done`; b.disabled = false; b.onclick = () => el.close(); $('.moment .btn-ghost[data-close]', el).hidden = true;
       $('#mg', el).innerHTML = d.reached ? '<b>Goal reached!</b> Nice work.' : `You’re <b>${Math.floor(then * 100)}%</b> of the way there.`;
       if (d.reached) celebrate(true); rerender();
     } catch (x) { toast(x.message, 'err'); busy(b, false); }
@@ -792,6 +799,7 @@ function editSheet(it) {
     e.preventDefault(); const b = e.submitter; busy(b, true); $('#eerr', el).textContent = '';
     const v = k => $(k, el).value, t = +v('#et');
     const item = { name: v('#en'), cat: v('#ec'), typical: t, low: v('#elo') === '' ? t : +v('#elo'), high: v('#ehi') === '' ? t : +v('#ehi'), note: v('#eno') };
+    if (item.low > t || item.high < t) { $('#eerr', el).textContent = 'Lowest should be at or below “Worth about”, and highest at or above it.'; return busy(b, false); }
     try {
       if (isNew) {
         const f = $('#eph', el).files[0], d = await api('item-add', { item });
@@ -852,7 +860,8 @@ function catBars(live) {
 }
 function subSheet(s) {
   if (s === undefined) return;
-  const isNew = !s, x = s || { name: '', cat: 'Streaming', amount: '', cycle: 'month', due: ymdLocal(), next: ymdLocal(), remind: 3, status: 'active' }, cats = S.cfg.cats?.subs || Object.keys(SUB_IC);
+  const cats = S.cfg.cats?.subs || Object.keys(SUB_IC), nm = new Date(); nm.setMonth(nm.getMonth() + 1);
+  const isNew = !s, x = s || { name: '', cat: cats.includes('Other') ? 'Other' : cats[cats.length - 1], amount: '', cycle: 'month', due: ymdLocal(nm), next: ymdLocal(nm), remind: 3, status: 'active' };
   const off = x.status === 'cancelled';
   const el = sheet(`${sheetHead(isNew ? 'Add a subscription' : esc(x.name), isNew ? 'Anything you pay for again and again.' : `${eurc(x.amount)} ${CYCLE[x.cycle]} · ${eur(yearlyOf(x))} a year`)}
   ${!isNew && !off ? `<div class="banner info" style="margin-bottom:16px">${ic('calendar')}<div class="grow small">Next renewal <b>${dayName(x.due)}</b>, ${inDays(daysTo(x.due))}.</div></div>` : ''}
@@ -1108,7 +1117,9 @@ function lookSheet() {
     <p class="err" id="sterr"></p>
     <button class="btn btn-ghost sm" id="tour" style="align-self:flex-start">${ic('sparkles', 'sm')}Show me the welcome again</button></div>`, { wide: true });
   loadFonts(Object.keys(st.fonts));
-  const save = async patch => { $('#sterr', el).textContent = ''; try { await api('style', { style: { ...S.me.style, ...patch } }); applyTheme(); el.close(true); lookSheet(); rerender(); } catch (x) { $('#sterr', el).textContent = x.message; } };
+  const save = async patch => { $('#sterr', el).textContent = ''; try { await api('style', { style: { ...S.me.style, ...patch } }); applyTheme(); rerender();
+      $$('.opt', el).forEach(o => { const on = S.me.style[o.dataset.k] === o.dataset.v; o.classList.toggle('on', on); o.setAttribute('aria-pressed', on); });
+      $('.preview-nick', el).innerHTML = nickHtml(S.me.nick, S.me.everGold ? S.me.style : null); } catch (x) { $('#sterr', el).textContent = x.message; } };
   $$('.opt', el).forEach(b => b.onclick = () => save({ [b.dataset.k]: b.dataset.v }));
   $('#fx', el).onchange = e => save({ fx: e.target.checked });
   $('#tour', el).onclick = () => { el.close(true); onboarding(); };
@@ -1196,7 +1207,7 @@ function nickHtml(nick, st) {
 }
 
 // ---------- router ----------
-const TAB = { goals: 'home', level: 'me', board: 'me' };   // which bottom tab lights up for pages that are not tabs
+const TAB = { goals: 'me', level: 'me', board: 'me' };   // which bottom tab lights up for pages that are not tabs
 function sideFoot() {
   const m = S.me; if (!m) return;
   $('#sidefoot').innerHTML = m.gold ? `<div class="card tight"><span class="gold-badge">Sofa Gold</span><p class="small muted mt8">${m.scansLeft} of ${m.scanLimit} AI scans left today</p></div>`
