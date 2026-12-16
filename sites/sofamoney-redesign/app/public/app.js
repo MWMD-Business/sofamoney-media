@@ -92,7 +92,13 @@ function countUp(el, to, key, fmt, dur = 900) {
   const step = t => { if (el._cu !== run) return; const k = Math.min(1, (t - t0) / dur), e = 1 - (1 - k) ** 3; el.textContent = fmt(from + (to - from) * e); if (k < 1 && el.isConnected) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
+// segmented controls get one pill that slides to the chosen option
+function segs(root = document) {
+  $$('.seg', root).forEach(g => { const b = $$(':scope > button', g), i = b.findIndex(x => x.getAttribute('aria-selected') === 'true'); g.style.setProperty('--n', b.length); g.style.setProperty('--i', Math.max(0, i)); if (i >= 0) g.classList.add('slide'); });
+}
+document.addEventListener('click', e => { if (e.target.closest('.seg')) requestAnimationFrame(() => segs()); });
 function after() {
+  segs(app);
   $$('[data-count]', app).forEach(el => countUp(el, +el.dataset.to, el.dataset.count, el.dataset.fmt === 'n' ? num : el.dataset.fmt === 'c' ? eurc : eur));
   void app.offsetWidth;
   $$('.meter > i[data-w]').forEach(i => { i.style.width = Math.max(0, Math.min(100, +i.dataset.w)) + '%'; });
@@ -116,7 +122,9 @@ function sheet(html, { wide, onClose } = {}) {
   document.addEventListener('keydown', key);
   bg.addEventListener('click', e => { if (e.target === bg) el.close(); });
   $$('[data-close]', el).forEach(b => { b.onclick = () => el.close(); });
-  setTimeout(() => ($('input:not([type=hidden]):not([type=checkbox]),select,textarea', el) || el).focus({ preventScroll: true }), 60);
+  // on phones, don't pop the keyboard open by itself
+  setTimeout(() => (matchMedia('(pointer: coarse)').matches ? el : $('input:not([type=hidden]):not([type=checkbox]),select,textarea', el) || el).focus({ preventScroll: true }), 60);
+  segs(el);
   return el;
 }
 const sheetHead = (title, sub = '') => `<div class="sh-head"><div><h2>${title}</h2>${sub ? `<p class="muted">${sub}</p>` : ''}</div><button class="icon-btn" data-close aria-label="Close">${ic('x')}</button></div>`;
@@ -226,7 +234,7 @@ const FX = (() => {
   };
 })();
 // a quiet click and a tiny buzz on every button press
-document.addEventListener('pointerdown', e => { if (e.target.closest('.btn, .chip, .seg button, button.li, a.li, .act, .tabs a, .opt, .choice, .item-card, .icon-btn, .pin, .side nav a')?.matches(':not(:disabled)')) { FX.play('tap'); FX.buzz(6); } }, { passive: true });
+document.addEventListener('pointerdown', e => { if (e.target.closest('.btn, .chip, .seg button, button.li, a.li, .act, .tabs a, .opt, .choice, .item-card, .icon-btn, .pin, .side nav a, .switch input')?.matches(':not(:disabled)')) { FX.play('tap'); FX.buzz(6); } }, { passive: true });
 
 const swRow = (k, t, sub, on) => `<label class="li sw-row"><div class="grow"><div class="t">${t}</div><div class="s">${sub}</div></div><span class="switch"><input type="checkbox" data-o="${k}" ${on ? 'checked' : ''}><i></i></span></label>`;
 const FEEL = [['sound', 'Sound effects', 'Soft clicks, a chime when you find money'], ['haptics', 'Vibration', 'A tiny buzz when you tap (phones only)']];
@@ -658,7 +666,7 @@ V.stuff = () => {
   if (!showCats || !cats.includes(S.stuff.cat)) S.stuff.cat = 'All';
   app.innerHTML = `${head('My Stuff', m.items.length ? `${s.count} thing${s.count === 1 ? '' : 's'} you could sell` : 'Everything you could sell, in one place.', `<button class="btn btn-primary sm" data-additem>${ic('plus')}Add</button>`)}
   ${m.items.length ? `<div class="grid g3f" style="margin-bottom:16px">
-      ${stat('coins', 'Worth about', `<span data-count="stuff" data-to="${s.typical}">${eur(s.typical)}</span>`, s.count ? `${eur(s.low)}–${eur(s.high)}` : 'Nothing unsold')}
+      ${stat('coins', 'Worth about', `<span data-count="stuff" data-to="${s.typical}">${eur(s.typical)}</span>`, s.count ? (s.low === s.high ? `${s.count} thing${s.count === 1 ? '' : 's'}` : `${eur(s.low)}–${eur(s.high)}`) : 'Nothing unsold')}
       ${stat('tag', 'Selling', s.selling, s.selling ? 'marked as for sale' : 'Mark things you list')}
       ${stat('banknote', 'Sold', eurc(s.sold), `${s.soldCount} thing${s.soldCount === 1 ? '' : 's'}`, s.sold ? 'pos' : '')}</div>
     <div class="toolbar"><div class="input-ic">${ic('search')}<input class="field" id="q" type="search" placeholder="Search your stuff" value="${esc(S.stuff.q)}" aria-label="Search your stuff"></div>
