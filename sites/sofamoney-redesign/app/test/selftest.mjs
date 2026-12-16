@@ -263,8 +263,8 @@ await t('goals: create, add money (mission XP), reach it, remove', async () => {
   assert.equal((await A({ action: 'goal-remove', token: tok3, id })).status, 200);
 });
 await t('settings: only known choices are saved', async () => {
-  const r = await A({ action: 'prefs', token: tok3, prefs: { renewals: false, focus: 'subs', onboarded: true, evil: 'x' } });
-  assert.deepEqual(r.body.me.prefs, { renewals: false, missions: true, onboarded: true, focus: 'subs' });
+  const r = await A({ action: 'prefs', token: tok3, prefs: { renewals: false, sound: false, focus: 'subs', onboarded: true, evil: 'x' } });
+  assert.deepEqual(r.body.me.prefs, { renewals: false, missions: true, sound: false, haptics: true, onboarded: true, focus: 'subs' });
 });
 await t('export has My Stuff and subscriptions; other accounts cannot touch them', async () => {
   const exp = (await A({ action: 'export', token: tok3 })).body.account;

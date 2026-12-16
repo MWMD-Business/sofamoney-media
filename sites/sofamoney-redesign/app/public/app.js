@@ -25,10 +25,12 @@ const MIS_IC = { scan: 'scan', list: 'sparkles', sell: 'tag', subs: 'credit-card
 const CYCLE = { week: 'a week', month: 'a month', year: 'a year' };
 const PER = { week: 52, month: 12, year: 1 };
 const MARKETS = [['eBay', 'https://www.ebay.com/sl/sell'], ['Vinted', 'https://www.vinted.com/items/new'], ['Facebook Marketplace', 'https://www.facebook.com/marketplace/create/item']];
-const SERVICES = [['Netflix', 'Streaming'], ['Disney+', 'Streaming'], ['YouTube Premium', 'Streaming'], ['Amazon Prime', 'Shopping'], ['Spotify', 'Music'], ['Apple Music', 'Music'],
-  ['iCloud+', 'Software & apps'], ['Google One', 'Software & apps'], ['Microsoft 365', 'Software & apps'], ['Xbox Game Pass', 'Gaming'], ['PlayStation Plus', 'Gaming'],
-  ['Nintendo Switch Online', 'Gaming'], ['Gym membership', 'Fitness'], ['Phone plan', 'Phone & internet'], ['Broadband', 'Phone & internet'], ['Food delivery pass', 'Food & delivery'],
-  ['Newspaper', 'News & magazines'], ['Car insurance', 'Insurance']];
+// [name, category, typical price, cycle]: a starting guess the person can change, never shown as their real price
+const SERVICES = [['Netflix', 'Streaming', 13.99, 'month'], ['Disney+', 'Streaming', 10.99, 'month'], ['YouTube Premium', 'Streaming', 13.99, 'month'], ['Amazon Prime', 'Shopping', 8.99, 'month'],
+  ['Spotify', 'Music', 11.99, 'month'], ['Apple Music', 'Music', 10.99, 'month'], ['iCloud+', 'Software & apps', 2.99, 'month'], ['Google One', 'Software & apps', 1.99, 'month'],
+  ['Microsoft 365', 'Software & apps', 99, 'year'], ['Xbox Game Pass', 'Gaming', 14.99, 'month'], ['PlayStation Plus', 'Gaming', 8.99, 'month'], ['Nintendo Switch Online', 'Gaming', 19.99, 'year'],
+  ['Gym membership', 'Fitness', 40, 'month'], ['Phone plan', 'Phone & internet', 20, 'month'], ['Broadband', 'Phone & internet', 50, 'month'], ['Food delivery pass', 'Food & delivery', 6.99, 'month'],
+  ['Newspaper', 'News & magazines', 10, 'month'], ['Car insurance', 'Insurance', 600, 'year']];
 const yearlyOf = s => Math.round(s.amount * PER[s.cycle] * 100) / 100;
 
 // ---------- server ----------
@@ -45,7 +47,7 @@ async function api(action, data = {}) {
 function toast(text, kind = 'ok') {
   const el = document.createElement('div'); el.className = 'toast ' + kind;
   el.innerHTML = ic(kind === 'err' ? 'circle-alert' : kind === 'info' ? 'info' : 'circle-check') + `<span>${esc(text)}</span>`;
-  $('#toasts').appendChild(el);
+  $('#toasts').appendChild(el); if (kind === 'err') { FX.play('error'); FX.buzz([20, 60, 20]); }
   setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 220); }, kind === 'err' ? 4500 : 2800);
 }
 function busy(btn, on, label) {
@@ -82,11 +84,12 @@ const dueSoon = () => (S.me.prefs.renewals ? liveSubs().filter(s => s.remind && 
 function download(text, name, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 
 // number count-ups, meters and rings animate in after each render (only when the value changed)
-function countUp(el, to, key, fmt) {
+function countUp(el, to, key, fmt, dur = 900) {
   const from = S.shown[key] ?? 0; S.shown[key] = to;
+  const run = el._cu = {};   // a newer count on the same number stops this one
   if (reduced() || from === to) { el.textContent = fmt(to); return; }
   const t0 = performance.now();
-  const step = t => { const k = Math.min(1, (t - t0) / 900), e = 1 - (1 - k) ** 3; el.textContent = fmt(from + (to - from) * e); if (k < 1 && el.isConnected) requestAnimationFrame(step); };
+  const step = t => { if (el._cu !== run) return; const k = Math.min(1, (t - t0) / dur), e = 1 - (1 - k) ** 3; el.textContent = fmt(from + (to - from) * e); if (k < 1 && el.isConnected) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
 function after() {
@@ -143,6 +146,33 @@ function shrink(file, max) {
 function pickImage(capture) {
   return new Promise(ok => { const p = $('#pick'); p.value = ''; capture ? p.setAttribute('capture', 'environment') : p.removeAttribute('capture'); p.onchange = () => ok(p.files[0] || null); p.click(); });
 }
+// full-screen camera inside the app; falls back to the phone's own camera if it's blocked or missing
+function camera(room) {
+  if (!navigator.mediaDevices?.getUserMedia) return pickImage(true);
+  return new Promise(async done => {
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false }); }
+    catch { toast('Camera not available. Pick a photo instead.', 'info'); return done(await pickImage(true)); }
+    const el = document.createElement('div'); el.className = 'cam'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Camera');
+    el.innerHTML = `<video playsinline muted autoplay></video><div class="cam-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="cam-flash"></div>
+      <div class="cam-top"><button class="cam-x" data-x aria-label="Close camera">${ic('x')}</button><span class="cam-tip">${ic(room ? 'scan' : 'camera', 'sm')}${room ? 'Fit the whole room in' : 'Fill the frame with the item'}</span><span style="width:44px"></span></div>
+      <div class="cam-bot"><button class="cam-side" data-lib aria-label="Choose a photo instead">${ic('image')}</button><button class="shutter" data-snap aria-label="Take the photo"><i></i></button><span class="cam-side ghost"></span></div>`;
+    document.body.appendChild(el); document.body.classList.add('locked');
+    const v = $('video', el); v.srcObject = stream;
+    const end = f => { stream.getTracks().forEach(t => t.stop()); el.classList.add('out'); setTimeout(() => { el.remove(); if (!$('.sheet-bg')) document.body.classList.remove('locked'); }, 220); document.removeEventListener('keydown', key); done(f); };
+    const key = e => { if (e.key === 'Escape') end(null); };
+    document.addEventListener('keydown', key);
+    $('[data-x]', el).onclick = () => end(null);
+    $('[data-lib]', el).onclick = async () => { const f = await pickImage(false); if (f) end(f); };
+    $('[data-snap]', el).onclick = () => {
+      if (!v.videoWidth) return;
+      const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
+      FX.play('shutter'); FX.buzz(18); el.classList.add('snap');
+      c.toBlob(b => setTimeout(() => end(b), 260), 'image/jpeg', 0.9);
+    };
+    setTimeout(() => $('[data-snap]', el)?.focus(), 80);
+  });
+}
 // a square thumbnail around (x, y), both 0-1. Thumbnails only ever live on this device.
 function crop(url, x, y, frac = 0.34, size = 160) {
   return new Promise(ok => {
@@ -159,8 +189,52 @@ function crop(url, x, y, frac = 0.34, size = 160) {
 const thumbs = { get: id => store.get('sm_t_' + id), set: (id, v) => v && store.set('sm_t_' + id, v), del: id => store.set('sm_t_' + id, null) };
 const thumbHtml = (it, cls = '') => { const t = thumbs.get(it.id); return `<span class="tile-ic ${cls}">${t ? `<img src="${t}" alt="">` : ic(CAT_IC[it.cat] || 'package')}</span>`; };
 
+// ---------- sound and vibration (made in the browser, no sound files). Soft and quiet on purpose. ----------
+const pref = k => (S.me?.prefs ? S.me.prefs[k] !== false : store.get('sm_' + k) !== '0');
+const FX = (() => {
+  let ctx;
+  const tone = (f, at, dur, { type = 'sine', vol = 0.05, to } = {}) => {
+    const t = ctx.currentTime + at, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + dur + 0.02);
+  };
+  const noise = (at, dur, vol, f1, f2) => {
+    const t = ctx.currentTime + at, b = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * dur), ctx.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const s = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = b; bp.type = 'bandpass'; bp.Q.value = 0.8; bp.frequency.setValueAtTime(f1, t); bp.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * 0.4); g.gain.linearRampToValueAtTime(0, t + dur);
+    s.connect(bp).connect(g).connect(ctx.destination); s.start(t);
+  };
+  const SOUNDS = {
+    tap: () => tone(1900, 0, 0.035, { vol: 0.018 }),
+    tick: () => tone(1320, 0, 0.09, { type: 'triangle', vol: 0.035 }),
+    pop: i => tone(660 * 2 ** ((i % 6) / 12 * 2), 0, 0.14, { type: 'triangle', vol: 0.05, to: 990 * 2 ** ((i % 6) / 12 * 2) }),
+    success: () => { tone(1047, 0, 0.35, { type: 'triangle', vol: 0.05 }); tone(1319, 0.09, 0.45, { type: 'triangle', vol: 0.045 }); tone(1568, 0.18, 0.6, { vol: 0.035 }); },
+    cash: () => { [0, 0.07].forEach(a => { tone(2637, a, 0.25, { vol: 0.035 }); tone(3951, a + 0.01, 0.2, { vol: 0.02 }); }); tone(1319, 0.16, 0.5, { type: 'triangle', vol: 0.04 }); },
+    whoosh: () => noise(0, 0.35, 0.05, 500, 3000),
+    shutter: () => { noise(0, 0.06, 0.12, 3000, 1500); noise(0.07, 0.05, 0.08, 2000, 1200); },
+    error: () => { tone(330, 0, 0.18, { type: 'triangle', vol: 0.04 }); tone(262, 0.12, 0.25, { type: 'triangle', vol: 0.04 }); },
+  };
+  return {
+    play(name, arg) {
+      if (!pref('sound') || document.hidden) return;
+      try { ctx ||= new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); SOUNDS[name](arg); } catch {}
+    },
+    buzz(p = 8) { if (pref('haptics') && navigator.vibrate) try { navigator.vibrate(p); } catch {} },
+  };
+})();
+// a quiet click and a tiny buzz on every button press
+document.addEventListener('pointerdown', e => { if (e.target.closest('.btn, .chip, .seg button, button.li, a.li, .act, .tabs a, .opt, .choice, .item-card, .icon-btn, .pin, .side nav a')?.matches(':not(:disabled)')) { FX.play('tap'); FX.buzz(6); } }, { passive: true });
+
+const swRow = (k, t, sub, on) => `<label class="li sw-row"><div class="grow"><div class="t">${t}</div><div class="s">${sub}</div></div><span class="switch"><input type="checkbox" data-o="${k}" ${on ? 'checked' : ''}><i></i></span></label>`;
+const FEEL = [['sound', 'Sound effects', 'Soft clicks, a chime when you find money'], ['haptics', 'Vibration', 'A tiny buzz when you tap (phones only)']];
+function setFeel(k, on) { S.me.prefs[k] = on; store.set('sm_' + k, on ? null : '0'); if (on) { FX.play(k === 'sound' ? 'success' : 'tick'); FX.buzz([10, 40, 16]); } }
+
 // ---------- celebrations ----------
-function celebrate(big) {
+function celebrate(big, sound = 'success') {
+  if (sound) FX.play(sound); FX.buzz(big ? [12, 50, 24] : 14);
   if (reduced()) return;
   const b = document.createElement('div'); b.className = 'burst'; b.setAttribute('aria-hidden', 'true');
   const cols = ['#D6B66C', '#123D2D', '#F4E8C9', '#1F6B4F', '#E9D49B'];
@@ -274,7 +348,7 @@ function googleButton(el, cb) {
 // ---------- onboarding (new accounts, once) ----------
 function onboarding() {
   S.onb = true;
-  const m = S.me, ans = { theme: m.style.theme, focus: m.prefs.focus || 'both', goal: '', target: '' };
+  const m = S.me, ans = { theme: m.style.theme, focus: m.prefs.focus || 'both', goal: '', target: '', sound: m.prefs.sound !== false, haptics: m.prefs.haptics !== false, missions: m.prefs.missions !== false };
   let step = 0;
   const el = document.createElement('div'); el.className = 'onb'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Welcome to Sofa Money');
   document.body.appendChild(el); document.body.classList.add('locked');
@@ -284,9 +358,12 @@ function onboarding() {
         <div class="row">${ic('scan')}<span>Scan a room. We spot what’s worth selling.</span></div>
         <div class="row">${ic('credit-card')}<span>Track subscriptions and cut the ones you don’t use.</span></div>
         <div class="row">${ic('piggy-bank')}<span>Save towards goals and level up as you go.</span></div></div>
-      <p class="muted">Three quick questions and you’re in.</p>`,
+      <p class="muted">Four quick questions and you’re in.</p>`,
     () => `<div><h1>Light or dark?</h1><p class="muted mt8">You can change this any time in Profile.</p></div>
       <div class="stack">${choice('theme', 'light', 'sun', 'Light', 'Clean and bright')}${choice('theme', 'dark', 'moon', 'Dark', 'Easy on the eyes at night')}${choice('theme', 'auto', 'smartphone', 'Follow my phone', 'Switches when your phone does')}</div>`,
+    () => `<div><h1>Sounds and feel</h1><p class="muted mt8">Sofa Money makes soft sounds and tiny buzzes when you tap and when you find money. Keep them on?</p></div>
+      <div class="card list" style="padding:4px 18px">${FEEL.map(([k, t, d]) => swRow(k, t, d, ans[k])).join('')}${swRow('missions', 'Daily missions', 'Small tasks on Home that earn XP', ans.missions)}</div>
+      <p class="small muted">You can change these any time in Profile, under Look and feel.</p>`,
     () => `<div><h1>What do you want to do first?</h1><p class="muted mt8">We’ll put it front and centre.</p></div>
       <div class="stack">${choice('focus', 'stuff', 'scan', 'Find money in my stuff', 'Scan a room and see what it could sell for')}${choice('focus', 'subs', 'scissors', 'Cut my subscriptions', 'See what you pay every year, and what to drop')}${choice('focus', 'both', 'sparkles', 'Both', 'Show me everything')}</div>`,
     () => `<div><h1>Saving for something?</h1><p class="muted mt8">Name it and set a target. You can skip this.</p></div>
@@ -299,7 +376,7 @@ function onboarding() {
     try {
       if (finish && ans.theme !== S.me.style.theme) await api('style', { style: { ...S.me.style, theme: ans.theme } });
       if (finish && ans.goal.trim().length >= 2 && +ans.target >= 1) await api('goal-save', { goal: { name: ans.goal, target: +ans.target } });
-      await api('prefs', { prefs: { onboarded: true, focus: ans.focus } });
+      await api('prefs', { prefs: { onboarded: true, focus: ans.focus, sound: ans.sound, haptics: ans.haptics, missions: ans.missions } });
     } catch (x) { toast(x.message, 'err'); }
     close(); applyTheme();
     if (finish) { toast(`You’re all set, ${S.me.nick}`); go(ans.focus === 'subs' ? 'subs' : ans.focus === 'stuff' ? 'scan' : 'home'); } else rerender();
@@ -309,6 +386,7 @@ function onboarding() {
       <div class="onb-body">${steps[step]()}</div>
       <div class="onb-foot">${step ? `<button class="btn btn-secondary" data-back>${ic('chevron-left')}Back</button>` : ''}<button class="btn btn-primary" data-next>${step === steps.length - 1 ? 'Start finding money' : 'Continue'}</button></div>`;
     $$('[data-k]', el).forEach(b => b.onclick = () => { ans[b.dataset.k] = b.dataset.v; if (b.dataset.k === 'theme') applyTheme(b.dataset.v, false); draw(); });
+    $$('[data-o]', el).forEach(i => i.onchange = () => { ans[i.dataset.o] = i.checked; if (i.dataset.o !== 'missions') setFeel(i.dataset.o, i.checked); });
     $$('[data-g]', el).forEach(b => b.onclick = () => { $('#og', el).value = b.dataset.g; ans.goal = b.dataset.g; $('#ot', el).focus(); });
     const keep = () => { if ($('#og', el)) { ans.goal = $('#og', el).value; ans.target = $('#ot', el).value; } };
     $('[data-skip]', el).onclick = e => { busy(e.currentTarget, true); applyTheme(S.me.style.theme, false); save(false); };
@@ -321,7 +399,7 @@ function onboarding() {
 
 // ---------- Home ----------
 V.home = () => {
-  const m = S.me, s = m.money, g = m.goals.find(x => !x.done), soon = dueSoon(), up = liveSubs().slice(0, 3), acts = m.activity.slice(0, 6), room = m.rooms[0];
+  const m = S.me, s = m.money, g = m.goals.find(x => !x.done), soon = dueSoon(), up = liveSubs().slice(0, 2), acts = m.activity.slice(0, 5), room = m.rooms[0];
   const found = s.found, pct = g ? g.saved / g.target : 0;
   app.innerHTML = `
   <header class="ph home-head"><div><p class="muted small">${greeting()}</p><h1>${esc(m.nick)}</h1></div>
@@ -340,12 +418,7 @@ V.home = () => {
         </div>
         <div class="hero-act"><a class="btn btn-gold" href="#scan">${ic('scan')}Scan a room</a><button class="btn btn-glass" data-newsub>${ic('plus')}Add a subscription</button></div>
       </section>
-      <div class="grid g2f">
-        ${stat('package', 'Your stuff', eur(s.stuff.typical), s.stuff.count ? `${s.stuff.count} thing${s.stuff.count === 1 ? '' : 's'} · ${eur(s.stuff.low)}–${eur(s.stuff.high)}` : 'Nothing saved yet')}
-        ${stat('credit-card', 'Subscriptions', `${eurc(s.subs.monthly)}<span class="small muted"> /mo</span>`, s.subs.count ? `${eur(s.subs.yearly)} a year` : 'None added yet')}
-        ${stat('trending-up', 'Could save', eur(s.subs.potential), s.subs.potential ? 'a year, from subs you’re reviewing' : 'Mark subs you might cancel')}
-        ${stat('piggy-bank', 'Saved for goals', eurc(s.goals.saved), s.goals.count ? `${s.goals.done} of ${s.goals.count} goal${s.goals.count === 1 ? '' : 's'} reached` : 'No goals yet')}
-      </div>
+      ${starterCard()}
       ${g ? `<section class="card"><div class="card-h"><h3>Current goal</h3><a href="#goals">All goals${ic('chevron-right', 'sm')}</a></div>
         <div class="row">${ring(pct, false)}<div class="grow"><b>${esc(g.name)}</b><p class="small muted mt4"><b class="tnum" style="color:var(--text)">${eurc(g.saved)}</b> of ${eurc(g.target)} · ${eurc(g.target - g.saved)} to go</p></div>
         <button class="btn btn-primary sm" data-dep="${g.id}">${ic('plus')}Add</button></div></section>`
@@ -359,16 +432,25 @@ V.home = () => {
       <section class="card"><div class="card-h"><h3>Recent activity</h3></div>
         ${acts.length ? `<div class="list">${acts.map(a => `<div class="li"><span class="tile-ic sm">${ic(ACT_IC[a.type] || 'sparkles')}</span><div class="grow" style="min-width:0"><div class="t ellipsis" style="font-weight:550">${esc(a.text)}</div><div class="s">${ago(a.at)}</div></div>${a.amount != null ? `<div class="v ${GAIN.includes(a.type) ? 'pos' : ''}">${a.type === 'withdraw' ? '−' + eurc(-a.amount) : eurc(a.amount)}${a.type === 'sub' || a.type === 'cancel' ? '<small>a year</small>' : ''}</div>` : ''}</div>`).join('')}</div>`
           : '<p class="muted small">Your scans, saves and sales will show up here.</p>'}</section>
-      ${m.gold ? '' : goldCard()}
     </div>
   </div>`;
   wireCommon();
 };
+// the "get set up" list: creating the account already counts, so it never starts at zero
+function starterCard() {
+  const m = S.me, steps = [['Create your account', true, 'circle-user-round', ''], ['Scan a room', m.rooms.length > 0, 'scan', 'href="#scan"'], ['Save something to My Stuff', m.items.length > 0, 'package', 'data-additem'],
+    ['Add a subscription', m.subs.length > 0, 'credit-card', 'data-newsub'], ['Set a savings goal', m.goals.length > 0, 'piggy-bank', 'data-newgoal']];
+  const done = steps.filter(x => x[1]).length, next = steps.findIndex(x => !x[1]);
+  if (next < 0) return '';
+  return `<section class="card starter"><div class="card-h"><h3>Get set up</h3><span class="pill brand">${done} of ${steps.length} done</span></div>
+    <div class="meter" role="progressbar" aria-label="Setup progress" aria-valuenow="${done}" aria-valuemin="0" aria-valuemax="${steps.length}"><i data-w="${done / steps.length * 100}"></i></div>
+    <div class="list mt8">${steps.map(([t, ok, icon, act], i) => ok ? `<div class="li st-done"><span class="st-dot">${ic('check', 'sm')}</span><div class="grow t">${t}</div></div>`
+      : `<${act.startsWith('href') ? 'a' : 'button'} class="li ${i === next ? 'st-next' : ''}" ${act}><span class="st-dot">${ic(icon, 'sm')}</span><div class="grow t">${t}</div>${ic('chevron-right', 'chev')}</${act.startsWith('href') ? 'a' : 'button'}>`).join('')}</div></section>`;
+}
 const ring = (pct, done) => { const r = 27, c = 2 * Math.PI * r; return `<div class="ring ${done ? 'done' : ''}" role="img" aria-label="${Math.floor(Math.min(1, pct) * 100)}% saved"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="tr" cx="32" cy="32" r="${r}"/><circle class="fl" cx="32" cy="32" r="${r}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${c.toFixed(1)}" data-off="${(c * (1 - Math.min(1, pct))).toFixed(1)}"/></svg><span class="pc">${done ? ic('check') : Math.floor(Math.min(1, pct) * 100) + '%'}</span></div>`; };
-const goldCard = () => `<section class="card" style="border-color:color-mix(in srgb,var(--gold) 45%,var(--border))"><div class="row" style="align-items:flex-start"><span class="tile-ic gold">${ic('crown')}</span><div class="grow"><b>Sofa Gold</b><p class="small muted mt4">30 AI scans a day, unlimited subscriptions, double bonus XP and exclusive themes.</p></div></div><button class="btn btn-secondary sm mt12" data-plan>See what’s in Gold</button></section>`;
 function missionsHtml(limit) {
   const list = limit ? [...S.me.missions].sort((a, b) => a.done - b.done).slice(0, limit) : S.me.missions;
-  return `<div>${list.map(x => `<div class="mission ${x.done ? 'done' : ''}"><span class="tile-ic">${ic(x.done ? 'check' : MIS_IC[x.id] || 'sparkles')}</span><div class="grow"><div class="t">${esc(x.title)}</div><div class="small muted">${esc(x.how)}</div></div><span class="pill ${x.done ? 'green' : 'gold'}">${x.xp ? '+' + x.xp + ' XP' : '1 XP / €1'}</span></div>`).join('')}</div>`;
+  return `<div>${list.map(x => `<div class="mission ${x.done ? 'done' : ''}"><span class="tile-ic">${ic(x.done ? 'check' : MIS_IC[x.id] || 'sparkles')}</span><div class="grow"><div class="t">${esc(x.title)}</div><div class="small muted">${esc(x.how)}</div></div><span class="pill ${x.done ? 'green' : ''}">${x.xp ? '+' + x.xp + ' XP' : '1 XP / €1'}</span></div>`).join('')}</div>`;
 }
 function checkinRow() {
   const c = S.me.checkin, day = Math.min(7, c.done + (c.claimed ? 0 : 1)), xp = c.xp[day - 1] * (S.me.gold ? 2 : 1);
@@ -435,15 +517,24 @@ const SAMPLE = { id: 'sample', url: '/sample-room.jpg', items: [
 function scanningView(url, room) {
   app.innerHTML = `${head(room ? 'Scanning your room' : 'Checking prices', room ? 'This usually takes 10 to 30 seconds.' : 'Looking up what the same thing really sold for. Up to a minute.')}
   <div class="scan-layout scanning"><div class="photo"><img src="${url}" alt="Your photo"></div>
-    <div class="card scan-status"><ul>${(room ? ['Looking around the room', 'Spotting things worth selling', 'Estimating second-hand values'] : ['Recognising the item', 'Searching real sold listings', 'Working out a fair price']).map((t, i) => `<li data-s="${i}"><span class="dot"></span>${t}</li>`).join('')}</ul>
+    <div class="card scan-status"><ul>${(room ? ['Looking around the room', 'Spotting things worth selling', 'Estimating second-hand values', 'Adding it all up'] : ['Recognising the item', 'Searching real sold listings', 'Working out a fair price']).map((t, i) => `<li data-s="${i}"><span class="dot"></span>${t}</li>`).join('')}</ul>
       <p class="note mt8">${ic('lock')}<span>Your photo is only used for this scan. We don’t keep it.</span></p></div></div>`;
-  let i = 0;
+  FX.play('whoosh');
+  const gap = reduced() ? 300 : 1300, lis = $$('.scan-status li', app), n = lis.length;
+  let i = 0, ready = false, waiting = false, finish;
+  const next = () => { i++; tick(); };
   const tick = () => {
-    const lis = $$('.scan-status li', app); if (!lis.length) return;
-    lis.forEach((li, j) => { li.className = j < i ? 'done' : j === i ? 'on' : ''; if (j < i) $('.dot', li).innerHTML = ic('check', 'sm'); });
-    if (i < lis.length - 1) { i++; S.scanTick = setTimeout(tick, room ? 4500 : 9000); }
+    if (!lis[0].isConnected) return;
+    lis.forEach((li, j) => { li.className = j < i ? 'done' : j === i ? 'on' : ''; if (j < i && !$('.dot .ic', li)) $('.dot', li).innerHTML = ic('check', 'sm'); });
+    if (i) { FX.play('tick'); FX.buzz(5); }
+    if (i === n) return finish();
+    if (i < n - 1) S.scanTick = setTimeout(next, gap);
+    else if (ready) S.scanTick = setTimeout(next, 450);
+    else waiting = true;
   };
   tick();
+  // called when the server answers: the last step ticks off, then the result shows
+  return () => new Promise(ok => { finish = ok; ready = true; if (waiting) S.scanTick = setTimeout(next, 450); });
 }
 function scanFail(msg, status) {
   clearTimeout(S.scanTick);
@@ -452,10 +543,10 @@ function scanFail(msg, status) {
   wireCommon();
 }
 async function roomScan(capture) {
-  const f = await pickImage(capture); if (!f) return;
+  const f = capture ? await camera(true) : await pickImage(false); if (!f) return;
   let img; try { img = await shrink(f, 1600); } catch (x) { return toast(x.message, 'err'); }
-  scanningView(img.url, true);
-  try { const r = await api('room-scan', { image: img.data, mediaType: img.type }); clearTimeout(S.scanTick); showRoom({ ...r.room, url: img.url }, r.xp); }
+  const done = scanningView(img.url, true);
+  try { const r = await api('room-scan', { image: img.data, mediaType: img.type }); await done(); showRoom({ ...r.room, url: img.url }, r.xp); }
   catch (x) { scanFail(x.message, x.status); }
 }
 function showRoom(r, xp, sample) {
@@ -465,18 +556,23 @@ function showRoom(r, xp, sample) {
       <div class="card stack"><p>Try a wider photo of the room in good light, or scan one thing at a time.</p><a class="btn btn-primary" href="#scan">Try again</a><button class="btn btn-secondary" data-additem>${ic('plus')}Add something by hand</button></div></div>`;
     return wireCommon();
   }
+  const at = i => (reduced() ? 0 : 900 + i * 380);   // pins and rows appear one by one after the sweep
   const label = () => `${ic('package')}Save ${pick.size} thing${pick.size === 1 ? '' : 's'} to My Stuff`;
   app.innerHTML = `${back('#scan', 'Scan')}${head(`We found ${items.length} thing${items.length === 1 ? '' : 's'}`, sample ? 'A sample scan of a demo room, so you can see how it works.' : 'Tap a number to see what it is. Untick anything you want to keep.', xp ? `<span class="pill gold">${ic('sparkles')}+${xp} XP</span>` : sample ? '<span class="pill gold">Sample</span>' : '')}
   <div class="scan-layout">
-    <div class="photo"><img src="${r.url}" alt="${sample ? 'Demo room' : 'Your room'}"><div class="pins">${items.map((it, i) => `<button class="pin" style="left:${it.x * 100}%;top:${it.y * 100}%;animation-delay:${200 + i * 140}ms" data-pin="${i}" aria-label="${i + 1}: ${esc(it.name)}, about ${eur(it.typical)}">${i + 1}</button>`).join('')}</div></div>
+    <div class="photo reveal"><img src="${r.url}" alt="${sample ? 'Demo room' : 'Your room'}"><div class="pins">${items.map((it, i) => `<button class="pin" style="left:${it.x * 100}%;top:${it.y * 100}%;animation-delay:${at(i)}ms" data-pin="${i}" aria-label="${i + 1}: ${esc(it.name)}, about ${eur(it.typical)}">${i + 1}</button>`).join('')}</div></div>
     <div class="stack s16">
-      <div class="card"><div class="card-h"><div><p class="muted small">Could sell for about</p><div class="big-num tnum" id="rt">${eur(total())}</div></div><span class="pill brand">${ic('scan')}${items.length} found</span></div>
-        <div class="list found-list">${items.map((it, i) => `<div class="li on-pick" data-row="${i}" role="checkbox" aria-checked="true" tabindex="0"><span class="boxcheck">${ic('check')}</span><span class="num">${i + 1}</span>
+      <div class="card"><div class="card-h"><div><p class="muted small">Could sell for about</p><div class="big-num tnum money" id="rt">${eur(0)}</div></div><span class="pill brand">${ic('scan')}${items.length} found</span></div>
+        <div class="list found-list">${items.map((it, i) => `<div class="li on-pick row-in" style="animation-delay:${at(i)}ms" data-row="${i}" role="checkbox" aria-checked="true" tabindex="0"><span class="boxcheck">${ic('check')}</span><span class="num">${i + 1}</span>
           <div class="grow" style="min-width:0"><div class="t">${esc(it.name)}</div><div class="s">${esc(it.cat)} · ${confWord(it.conf)}</div></div><div class="v">${eur(it.typical)}<small>${eur(it.low)}–${eur(it.high)}</small></div></div>`).join('')}</div></div>
       <p class="note">${ic('info')}<span>Rough guesses from the photo, not checked against real sales yet. In My Stuff, tap <b>Get exact price</b> on anything to check real sold listings.</span></p>
     </div>
   </div>
   <div class="sticky-cta">${sample ? `<a class="btn btn-primary block" href="#scan">${ic('chevron-left')}Back to Scan</a>` : `<button class="btn btn-primary block" id="save">${label()}</button>`}</div>`;
+  // the signature moment: gold sweep, pins pop one at a time, the total counts up, then a soft cash sound
+  S.shown.rt = 0; countUp($('#rt'), total(), 'rt', eur, at(items.length - 1) + 300);
+  items.forEach((_, i) => setTimeout(() => { if ($('.pins', app)) { FX.play('pop', i); FX.buzz(6); } }, at(i)));
+  setTimeout(() => { if ($('#rt')?.isConnected) { $('#rt').classList.add('glow'); FX.play('cash'); FX.buzz([10, 40, 18]); } }, at(items.length - 1) + 360);
   let lbl;
   const showLabel = i => {
     lbl?.remove(); $$('.pin', app).forEach(p => p.classList.toggle('hl', +p.dataset.pin === i)); $$('[data-row]', app).forEach(x => x.classList.toggle('hl', +x.dataset.row === i));
@@ -489,7 +585,7 @@ function showRoom(r, xp, sample) {
     pick.has(i) ? pick.delete(i) : pick.add(i);
     const row = $(`[data-row="${i}"]`, app), on = pick.has(i);
     row.classList.toggle('on-pick', on); row.classList.toggle('off', !on); row.setAttribute('aria-checked', on);
-    $(`[data-pin="${i}"]`, app).classList.toggle('off', !on); $('#rt').textContent = eur(total());
+    $(`[data-pin="${i}"]`, app).classList.toggle('off', !on); countUp($('#rt'), total(), 'rt', eur, 350);
     if ($('#save')) { $('#save').innerHTML = label(); $('#save').disabled = !pick.size; }
   };
   $$('.pin', app).forEach(p => p.onclick = () => showLabel(+p.dataset.pin));
@@ -510,12 +606,12 @@ function showRoom(r, xp, sample) {
   };
 }
 async function itemScan(capture, itemId) {
-  const f = await pickImage(capture); if (!f) return;
+  const f = capture ? await camera(false) : await pickImage(false); if (!f) return;
   let img; try { img = await shrink(f, 1280); } catch (x) { return toast(x.message, 'err'); }
-  scanningView(img.url, false);
+  const done = scanningView(img.url, false);
   try {
     const r = await api('scan', { image: img.data, mediaType: img.type, note: S.note || '', itemId });
-    clearTimeout(S.scanTick); S.note = '';
+    await done(); S.note = '';
     if (r.itemId && !thumbs.get(r.itemId)) thumbs.set(r.itemId, await crop(img.url, 0.5, 0.5, 0.9));
     itemResult(r.result, img.url, r.xp, r.itemId, itemId);
   } catch (x) { scanFail(x.message, x.status); }
@@ -552,13 +648,14 @@ function itemResult(r, url, xp, doneId, askedId) {
   };
   $('#lst').onclick = async () => { try { const d = await api('listing', { scanId: r.id }); listingSheet({ ...d.listing }, d.xp); } catch (x) { toast(x.message, 'err'); } };
   $('#sold').onclick = () => saleSheet({ item: name, price: r.price.typical });
-  after();
+  after(); setTimeout(() => { if ($('.price-big', app)) { $('.price-big', app).classList.add('glow'); FX.play('cash'); FX.buzz([10, 40, 18]); } }, 950);
 }
 
 // ---------- My Stuff ----------
 V.stuff = () => {
   const m = S.me, s = m.money.stuff, cats = ['All', ...new Set(m.items.map(i => i.cat))];
-  if (!cats.includes(S.stuff.cat)) S.stuff.cat = 'All';
+  const showCats = m.items.length >= 8;   // fewer choices until there's enough to filter
+  if (!showCats || !cats.includes(S.stuff.cat)) S.stuff.cat = 'All';
   app.innerHTML = `${head('My Stuff', m.items.length ? `${s.count} thing${s.count === 1 ? '' : 's'} you could sell` : 'Everything you could sell, in one place.', `<button class="btn btn-primary sm" data-additem>${ic('plus')}Add</button>`)}
   ${m.items.length ? `<div class="grid g3f" style="margin-bottom:16px">
       ${stat('coins', 'Worth about', `<span data-count="stuff" data-to="${s.typical}">${eur(s.typical)}</span>`, s.count ? `${eur(s.low)}–${eur(s.high)}` : 'Nothing unsold')}
@@ -566,7 +663,7 @@ V.stuff = () => {
       ${stat('banknote', 'Sold', eurc(s.sold), `${s.soldCount} thing${s.soldCount === 1 ? '' : 's'}`, s.sold ? 'pos' : '')}</div>
     <div class="toolbar"><div class="input-ic">${ic('search')}<input class="field" id="q" type="search" placeholder="Search your stuff" value="${esc(S.stuff.q)}" aria-label="Search your stuff"></div>
       <div class="seg" role="tablist" aria-label="Status">${[['all', 'All'], ['keep', 'Keeping'], ['selling', 'Selling'], ['sold', 'Sold']].map(([v, t]) => `<button role="tab" aria-selected="${S.stuff.status === v}" data-st="${v}">${t}</button>`).join('')}</div></div>
-    <div class="chips" style="margin-bottom:16px" aria-label="Category">${cats.map(c => `<button class="chip ${S.stuff.cat === c ? 'on' : ''}" data-cat="${esc(c)}" aria-pressed="${S.stuff.cat === c}">${c === 'All' ? '' : ic(CAT_IC[c] || 'package')}${esc(c)}</button>`).join('')}</div>
+    ${showCats ? `<div class="chips" style="margin-bottom:20px" aria-label="Category">${cats.map(c => `<button class="chip ${S.stuff.cat === c ? 'on' : ''}" data-cat="${esc(c)}" aria-pressed="${S.stuff.cat === c}">${c === 'All' ? '' : ic(CAT_IC[c] || 'package')}${esc(c)}</button>`).join('')}</div>` : ''}
     <div class="items" id="list"></div>`
   : `<section class="card empty"><span class="tile-ic brand">${ic('package')}</span><h2>Nothing here yet</h2><p>Scan a room and save what’s worth selling, or add things by hand.</p>
       <div class="row"><a class="btn btn-primary" href="#scan">${ic('scan')}Scan a room</a><button class="btn btn-secondary" data-additem>${ic('plus')}Add by hand</button></div></section>`}`;
@@ -642,9 +739,31 @@ function soldSheet(it) {
     e.preventDefault(); const b = e.submitter, price = +$('#sp', el).value; busy(b, true);
     try {
       await api('item-update', { id: it.id, item: { status: 'sold', soldFor: price } });
-      el.close(true); celebrate(); rerender();
-      if (await confirmBox('Want XP for that sale?', 'Send a screenshot of the sale. The team checks it, then you get 1 XP for every euro on the leaderboard.', 'Send it in')) saleSheet({ item: it.name, price });
+      el.close(true); rerender(); soldMoment(it.name, price);
     } catch (x) { $('#serr', el).textContent = x.message; busy(b, false); }
+  };
+}
+const setRing = (r, pct) => { const c = $('.fl', r), len = 2 * Math.PI * 27, p = Math.min(1, pct); c.style.strokeDashoffset = (len * (1 - p)).toFixed(1); $('.pc', r).textContent = Math.floor(p * 100) + '%'; };
+// after a sale: the money counts up, then shows how much closer the current goal could get
+function soldMoment(name, price) {
+  const g = S.me.goals.find(x => !x.done), put = g ? Math.round(Math.min(price, g.target - g.saved) * 100) / 100 : 0, then = g ? (g.saved + put) / g.target : 0;
+  const el = sheet(`<div class="moment"><span class="moment-ic">${ic('banknote')}</span><p class="muted">You sold ${esc(name)}</p><div class="moment-num money" id="mn">${eurc(0)}</div>
+    ${g && put > 0 ? `<div class="moment-goal"><div class="row">${ring(g.saved / g.target, false)}<div class="grow"><b>${esc(g.name)}</b><p class="small muted mt4" id="mg">Put it towards this goal and you’re <b>${Math.floor(then * 100)}%</b> there.</p></div></div>
+      <button class="btn btn-primary block mt16" data-put>${ic('piggy-bank')}Add ${eurc(put)} to ${esc(g.name)}</button></div>` : ''}
+    <div class="stack s8 mt12"><button class="btn btn-secondary block" data-proof>${ic('receipt')}Send proof for XP</button><button class="btn btn-ghost block" data-close>Done</button></div></div>`);
+  if ($('.ring', el)) requestAnimationFrame(() => setRing($('.ring', el), g.saved / g.target));
+  S.shown.mn = 0; countUp($('#mn', el), price, 'mn', eurc, 1100);
+  setTimeout(() => { if (el.isConnected) { $('#mn', el).classList.add('glow'); celebrate(false, 'cash'); } }, 1150);
+  $('[data-proof]', el).onclick = () => { el.close(true); saleSheet({ item: name, price }); };
+  if ($('[data-put]', el)) $('[data-put]', el).onclick = async e => {
+    const b = e.currentTarget; busy(b, true);
+    try {
+      const d = await api('goal-add', { id: g.id, amount: put });
+      setRing($('.ring', el), then); FX.play('success'); FX.buzz(14);
+      b.innerHTML = `${ic('check')}Added. Done`; b.disabled = false; b.onclick = () => el.close();
+      $('#mg', el).innerHTML = d.reached ? '<b>Goal reached!</b> Nice work.' : `You’re <b>${Math.floor(then * 100)}%</b> of the way there.`;
+      if (d.reached) celebrate(true); rerender();
+    } catch (x) { toast(x.message, 'err'); busy(b, false); }
   };
 }
 function editSheet(it) {
@@ -731,7 +850,8 @@ function subSheet(s) {
   ${!isNew && !off ? `<div class="banner info" style="margin-bottom:16px">${ic('calendar')}<div class="grow small">Next renewal <b>${dayName(x.due)}</b>, ${inDays(daysTo(x.due))}.</div></div>` : ''}
   ${off ? `<div class="banner info" style="margin-bottom:16px">${ic('party-popper')}<div class="grow small">Cancelled. You’re saving <b>${eur(yearlyOf(x))} a year</b>.</div></div>` : ''}
   <form class="stack" id="bf">
-    <div><label for="bn">Name</label><input class="field" id="bn" list="svc" maxlength="60" value="${esc(x.name)}" placeholder="e.g. Netflix, gym, phone plan" required autocomplete="off"><datalist id="svc">${SERVICES.map(([n]) => `<option value="${esc(n)}">`).join('')}</datalist></div>
+    <div><label for="bn">Name</label><input class="field" id="bn" list="svc" maxlength="60" value="${esc(x.name)}" placeholder="e.g. Netflix, gym, phone plan" required autocomplete="off"><datalist id="svc">${SERVICES.map(([n]) => `<option value="${esc(n)}">`).join('')}</datalist>
+      <p class="hint" id="bhint" hidden>${ic('sparkles', 'sm')} Usual price and next renewal filled in. Change them to match yours.</p></div>
     <div class="form-row"><div><label for="ba">Price</label><div class="prefix"><input class="field" id="ba" type="number" min="0.01" max="10000" step="0.01" inputmode="decimal" value="${x.amount}" required></div></div>
       <div><label for="bcy">Every</label><select class="field" id="bcy">${[['week', 'Week'], ['month', 'Month'], ['year', 'Year']].map(([v, t]) => `<option value="${v}" ${x.cycle === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>
     <div class="form-row"><div><label for="bd">Next renewal</label><input class="field" id="bd" type="date" value="${x.due}" required></div>
@@ -743,7 +863,16 @@ function subSheet(s) {
   </form>
   ${isNew ? '' : `<div class="actions mt16">${off ? `<button class="act" data-a="restart">${ic('rotate-ccw')}I pay again</button>` : `<button class="act" data-a="cancel">${ic('scissors')}I cancelled it</button>`}
     <button class="act" data-a="cal" ${off ? 'disabled' : ''}>${ic('calendar-plus')}Add to calendar</button><button class="act danger" data-a="del">${ic('trash-2')}Delete</button></div>`}`);
-  $('#bn', el).onchange = e => { const hit = SERVICES.find(([n]) => n.toLowerCase() === e.target.value.trim().toLowerCase()); if (hit) $('#bc', el).value = hit[1]; };
+  // typing a known service fills in its usual price, cycle and the next renewal (new subscriptions only, and only empty prices)
+  $('#bn', el).oninput = e => {
+    const hit = SERVICES.find(([n]) => n.toLowerCase() === e.target.value.trim().toLowerCase()); if (!hit) return;
+    $('#bc', el).value = hit[1];
+    if (!isNew || $('#ba', el).value) return;
+    const d = new Date(); hit[3] === 'year' ? d.setFullYear(d.getFullYear() + 1) : d.setMonth(d.getMonth() + 1);
+    $('#ba', el).value = hit[2]; $('#bcy', el).value = hit[3]; $('#bd', el).value = ymdLocal(d);
+    ['#ba', '#bcy', '#bd'].forEach(k => { const f = $(k, el); f.classList.remove('filled'); void f.offsetWidth; f.classList.add('filled'); });
+    $('#bhint', el).hidden = false; FX.play('tick'); FX.buzz(6);
+  };
   const save = async (sub, msg) => { const d = await api('sub-save', { id: s?.id, sub }); if (d.xp) toast(`Mission done: +${d.xp} XP`); else if (msg) toast(msg); el.close(true); rerender(); return d; };
   $('#bf', el).onsubmit = async e => {
     e.preventDefault(); const b = e.submitter; busy(b, true); $('#berr', el).textContent = '';
@@ -753,7 +882,7 @@ function subSheet(s) {
     try { await save(sub, isNew ? 'Subscription added' : 'Saved'); } catch (x2) { $('#berr', el).textContent = x2.message; busy(b, false); }
   };
   const A = {
-    cancel: async () => { try { await save({ status: 'cancelled' }); celebrate(true); toast(`Nice. That’s ${eur(yearlyOf(x))} a year back in your pocket.`); } catch (x2) { toast(x2.message, 'err'); } },
+    cancel: async () => { try { await save({ status: 'cancelled' }); celebrate(true, 'cash'); toast(`Nice. That’s ${eur(yearlyOf(x))} a year back in your pocket.`); } catch (x2) { toast(x2.message, 'err'); } },
     restart: async () => { try { await save({ status: 'active' }, 'Moved back to active'); } catch (x2) { toast(x2.message, 'err'); } },
     cal: () => { ics(x); toast('Calendar file downloaded. Open it to add the reminder.'); },
     del: async () => {
@@ -819,7 +948,7 @@ function depositSheet(g, out) {
     try {
       const d = await api('goal-add', { id: g.id, amount: +$('#da', el).value * (out ? -1 : 1) });
       el.close(true); rerender();
-      if (d.reached) { celebrate(true); toast(`Goal reached: ${g.name}!`); } else if (d.xp) toast(`Added. Mission done: +${d.xp} XP`); else toast(out ? 'Taken out' : 'Added');
+      if (d.reached) { celebrate(true); toast(`Goal reached: ${g.name}!`); } else { FX.play(out ? 'tick' : 'success'); FX.buzz(10); toast(d.xp ? `Added. Mission done: +${d.xp} XP` : out ? 'Taken out' : 'Added'); }
     } catch (x) { $('#derr', el).textContent = x.message; busy(b, false); }
   };
 }
@@ -842,12 +971,14 @@ V.level = () => {
       <div class="track">${c.xp.map((x, i) => { const n = i + 1, cls = n <= c.done ? 'done' : !c.claimed && n === c.done + 1 ? 'next' : ''; return `<div class="d ${cls} ${n === 7 ? 'big' : ''}"><i>${n <= c.done ? ic('check', 'sm') : n === 7 ? ic('gift', 'sm') : n}</i>+${x * (m.gold ? 2 : 1)}</div>`; }).join('')}</div>
       ${c.claimed ? `<p class="small muted">${ic('circle-check', 'sm')} Checked in today. See you tomorrow.</p>` : c.canStart ? `<button class="btn btn-primary block" data-checkin>Check in</button>` : '<p class="small muted">Check-ins start tomorrow, or link Google or email in Profile to start today.</p>'}
       <p class="small muted mt12">Day 7 gives 10 XP, then it starts again. Miss a day and you go back to day 1. Your best streak: ${m.streak.best} days.</p></section>
-    <a class="card li" href="#board" style="border:1px solid var(--border);padding:16px 18px"><span class="tile-ic gold">${ic('users')}</span><div class="grow"><div class="t">Leaderboard</div><div class="s">This week: ${num(m.weekXp)} XP${m.crown ? ` · #${m.crown} this week` : ''}</div></div>${ic('chevron-right', 'chev')}</a>
+    <div class="card menu"><a class="li" href="#board"><span class="tile-ic sm brand">${ic('users')}</span><div class="grow"><div class="t">Leaderboard</div><div class="s">This week: ${num(m.weekXp)} XP${m.crown ? ` · #${m.crown} this week` : ''}</div></div>${ic('chevron-right', 'chev')}</a>
+      <button class="li" data-sales><span class="tile-ic sm brand">${ic('receipt')}</span><div class="grow"><div class="t">Your sales</div><div class="s">Send in a sale for XP</div></div>${ic('chevron-right', 'chev')}</button></div>
   </div>
   <section class="card full"><div class="card-h"><h3>Achievements</h3><span class="pill gold">${got} of ${m.achievements.length}</span></div>
     <div class="ach">${m.achievements.map(a => `<div class="ach-c ${a.done ? 'done' : ''}"><span class="tile-ic">${ic(a.done ? ACH_IC[a.icon] || 'award' : 'lock')}</span><div><div class="t">${esc(a.title)}</div><div class="s">${esc(a.how)}</div></div>
       ${a.done ? `<span class="pill green" style="align-self:flex-start">${ic('check')}Unlocked</span>` : `<div class="meter" role="progressbar" aria-label="${esc(a.title)} progress" aria-valuenow="${a.have}" aria-valuemin="0" aria-valuemax="${a.need}"><i data-w="${a.have / a.need * 100}"></i></div><span class="tiny muted">${num(a.have)} / ${num(a.need)}</span>`}</div>`).join('')}</div></section>
   </div>`;
+  $('[data-sales]', app).onclick = salesSheet;
   wireCommon();
 };
 
@@ -879,12 +1010,12 @@ V.me = () => {
     <div class="row gap8 mt8 wrap">${m.gold ? '<span class="gold-badge">Sofa Gold</span>' : '<span class="pill">Free plan</span>'}<span class="pill brand">${ic('trophy')}${esc(m.rank.name)}</span></div></div></div>
     <div class="grid g3f mt16">${stat('sparkles', 'XP', num(m.xp))}${stat('banknote', 'Checked sales', eurc(m.sold))}${stat('flame', 'Best streak', `${m.streak.best} day${m.streak.best === 1 ? '' : 's'}`)}</div></section>
   <div class="grid g2 mt8"><div><h3 class="menu-title">Your progress</h3>
-    <div class="card menu">${menuRow('#level', 'trophy', 'Level Up', 'Missions, streaks and achievements')}${menuRow('#goals', 'piggy-bank', 'Savings goals', m.goals.length ? `${m.goals.length} goal${m.goals.length === 1 ? '' : 's'}` : 'Set your first goal')}${menuRow('#board', 'users', 'Leaderboard', 'Ranked by checked sales')}${menuBtn('sales', 'receipt', 'Your sales', 'Send in a sale for XP')}</div></div>
+    <div class="card menu">${menuRow('#level', 'trophy', 'Level Up', 'Missions, streaks and achievements')}${menuRow('#goals', 'piggy-bank', 'Savings goals', m.goals.length ? `${m.goals.length} goal${m.goals.length === 1 ? '' : 's'}` : 'Set your first goal')}${menuRow('#board', 'users', 'Leaderboard', 'Ranked by checked sales')}</div></div>
   <div><h3 class="menu-title">Settings</h3>
-    <div class="card menu">${menuBtn('account', 'circle-user-round', 'Account', 'Nickname and ways to sign in')}${menuBtn('notify', 'bell', 'Notifications', 'Renewal reminders')}${menuBtn('look', 'palette', 'Appearance', 'Light, dark and Gold themes')}${menuBtn('plan', 'crown', 'Membership', m.gold ? 'Sofa Gold' : 'Free plan · see Gold')}${menuBtn('privacy', 'shield-check', 'Privacy and data', 'Download or delete your data')}${menuBtn('help', 'circle-help', 'Help', 'Questions and contact')}</div></div></div>
+    <div class="card menu">${menuBtn('account', 'circle-user-round', 'Account', 'Nickname and ways to sign in')}${menuBtn('look', 'palette', 'Look and feel', 'Theme, sounds and vibration')}${menuBtn('notify', 'bell', 'Reminders', 'Renewals and daily missions')}${menuBtn('plan', 'crown', 'Membership', m.gold ? 'Sofa Gold' : 'Free plan · see Gold')}${menuBtn('privacy', 'shield-check', 'Privacy and data', 'Download or delete your data')}${menuBtn('help', 'circle-help', 'Help', 'Questions and contact')}</div></div></div>
   <div class="row mt24" style="justify-content:center"><button class="btn btn-ghost" id="out">${ic('log-out')}Sign out</button></div>
   <p class="foot"><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · Sofa Money ${VERSION}<br>Part of Project 307 · Navan, Ireland</p>`;
-  const M = { sales: salesSheet, account: accountSheet, notify: notifySheet, look: lookSheet, plan: planSheet, privacy: privacySheet, help: helpSheet };
+  const M = { account: accountSheet, notify: notifySheet, look: lookSheet, plan: planSheet, privacy: privacySheet, help: helpSheet };
   $$('[data-menu]', app).forEach(b => b.onclick = () => M[b.dataset.menu]());
   $('#out').onclick = async () => { if (await confirmBox('Sign out?', 'You can sign back in any time with your nickname and password, Google or email.', 'Sign out')) signOut(); };
 };
@@ -949,7 +1080,7 @@ function accountSheet() {
 }
 function notifySheet() {
   const p = S.me.prefs, sw = (k, t, s) => `<label class="li" style="cursor:pointer"><div class="grow"><div class="t">${t}</div><div class="s">${s}</div></div><span class="switch"><input type="checkbox" data-p="${k}" ${p[k] ? 'checked' : ''}><i></i></span></label>`;
-  const el = sheet(`${sheetHead('Notifications')}
+  const el = sheet(`${sheetHead('Reminders')}
   <div class="list">${sw('renewals', 'Renewal reminders', 'Show a reminder in the app before a subscription renews')}${sw('missions', 'Daily missions', 'Show today’s missions on Home')}</div>
   <div class="banner info mt16">${ic('calendar-plus')}<div class="grow small"><b>Want a reminder on your phone?</b> Open any subscription and tap <b>Add to calendar</b>. Your calendar app will remind you before it renews.</div></div>
   <p class="note mt12">${ic('info')}<span>Push notifications and email reminders are coming later.</span></p>`);
@@ -958,8 +1089,9 @@ function notifySheet() {
 function lookSheet() {
   const m = S.me, st = S.cfg.styles || { themes: {}, colors: {}, fonts: {} }, g = m.everGold;
   const opts = (list, cur, key) => Object.entries(list).map(([id, o]) => `<button class="opt ${cur === id ? 'on' : ''}" data-k="${key}" data-v="${id}" ${!o.free && !g ? 'disabled' : ''} aria-pressed="${cur === id}">${key === 'theme' ? `<span class="swatch" style="background:${THEME_SW[id] || '#fff'}"></span>` : ''}${key === 'color' ? `<i class="sw nc-${id}"></i>` : ''}${key === 'font' ? `<span class="nf-${id}">Aa</span>` : ''}<span class="grow">${esc(o.name)}</span>${!o.free && !g ? ic('lock', 'sm') : ''}</button>`).join('');
-  const el = sheet(`${sheetHead('Appearance', g ? 'Your Gold looks are yours for good.' : 'Light and dark are free. The rest come with Sofa Gold.')}
-  <div class="stack s16"><div><div class="label">Theme</div><div class="opts">${opts(st.themes, m.style.theme, 'theme')}</div></div>
+  const el = sheet(`${sheetHead('Look and feel', g ? 'Your Gold looks are yours for good.' : 'Light and dark are free. The rest come with Sofa Gold.')}
+  <div class="stack s20"><div><div class="label">Sound and touch</div><div class="list">${FEEL.map(([k, t, d]) => swRow(k, t, d, S.me.prefs[k] !== false)).join('')}</div></div>
+    <div><div class="label">Theme</div><div class="opts">${opts(st.themes, m.style.theme, 'theme')}</div></div>
     <div><div class="row between"><div class="label" style="margin:0">Your nickname style</div>${g ? '<span class="pill gold">Unlocked</span>' : '<span class="gold-badge">Gold</span>'}</div><p class="small muted mt4">Shows next to your nickname on the leaderboard.</p>
       <div class="preview-nick mt8">${nickHtml(m.nick, g ? m.style : null)}</div></div>
     <div><div class="label">Colour</div><div class="opts">${opts(st.colors, m.style.color, 'color')}</div></div>
@@ -972,6 +1104,7 @@ function lookSheet() {
   $$('.opt', el).forEach(b => b.onclick = () => save({ [b.dataset.k]: b.dataset.v }));
   $('#fx', el).onchange = e => save({ fx: e.target.checked });
   $('#tour', el).onclick = () => { el.close(true); onboarding(); };
+  $$('[data-o]', el).forEach(i => i.onchange = async () => { const k = i.dataset.o; setFeel(k, i.checked); try { await api('prefs', { prefs: { [k]: i.checked } }); } catch (x) { i.checked = !i.checked; setFeel(k, i.checked); toast(x.message, 'err'); } });
 }
 const THEME_SW = { auto: 'linear-gradient(135deg,#fff 50%,#111C17 50%)', light: '#FFFFFF', dark: '#111C17', gold: 'linear-gradient(135deg,#FAF7F0,#E9D49B)', midnight: '#111827', velvet: 'linear-gradient(135deg,#0C2018,#D6B66C)', neon: '#17181B' };
 function planSheet() {

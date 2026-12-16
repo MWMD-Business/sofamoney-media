@@ -64,7 +64,7 @@ async function profile(u) {
     missions: G.MISSIONS.map(m => ({ ...m, xp: gold ? m.xp * 2 : m.xp, done: d.done.includes(m.id) })),
     scansLeft: gold ? Math.max(0, G.LIMITS.gold - d.scans) : next === day ? 1 : 0, scanLimit: gold ? G.LIMITS.gold : 1, nextFreeScan: gold ? null : next, scanEvery: G.LIMITS.freeEvery,
     listsLeft: Math.max(0, (gold ? G.LIMITS.listGold : G.LIMITS.listFree) - (d.lists || 0)),
-    achievements: G.achievements(u, money), money, prefs: { renewals: true, missions: true, focus: 'both', onboarded: false, ...(u.prefs || {}) },
+    achievements: G.achievements(u, money), money, prefs: { renewals: true, missions: true, sound: true, haptics: true, focus: 'both', onboarded: false, ...(u.prefs || {}) },
     login: { password: !!u.auth.pw, email: !!u.auth.ek, google: !!u.auth.google },
     scans: u.scans.map(s => ({ id: s.id, at: s.at, item: s.item, price: s.price, confidence: s.confidence })),
     items: u.items, subs: u.subs.map(s => ({ ...s, due: M.nextRenewal(s, day) })), goals: u.goals.map(g => ({ ...g, deposits: g.deposits.slice(0, 10) })), activity: u.activity,
@@ -347,9 +347,9 @@ A_['goal-remove'] = needUser(async ({ body, user }) => {
 });
 
 A_.prefs = needUser(async ({ body, user }) => {
-  const p = body.prefs || {}, cur = { renewals: true, missions: true, focus: 'both', onboarded: false, ...(user.prefs || {}) };
+  const p = body.prefs || {}, cur = { renewals: true, missions: true, sound: true, haptics: true, focus: 'both', onboarded: false, ...(user.prefs || {}) };
   const bool = k => (typeof p[k] === 'boolean' ? p[k] : cur[k]);
-  user.prefs = { renewals: bool('renewals'), missions: bool('missions'), onboarded: bool('onboarded'), focus: ['stuff', 'subs', 'both'].includes(p.focus) ? p.focus : cur.focus };
+  user.prefs = { renewals: bool('renewals'), missions: bool('missions'), sound: bool('sound'), haptics: bool('haptics'), onboarded: bool('onboarded'), focus: ['stuff', 'subs', 'both'].includes(p.focus) ? p.focus : cur.focus };
   await saveUser(user);
   return json({ me: await profile(user) });
 });

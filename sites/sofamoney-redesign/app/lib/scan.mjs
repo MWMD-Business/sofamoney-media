@@ -101,7 +101,7 @@ async function ask(system, content, effort) {
 const ROOM = `You spot things worth selling in a photo of a room, for Sofa Money, an app that helps people sell stuff from their home.
 List up to 8 separate things in the photo that someone could realistically sell second-hand: electronics, furniture, decor, instruments, collectibles and so on.
 Skip things that are part of the building (walls, radiators, fitted kitchens), rubbish, people, pets, and anything worth under about 5 euro.
-For each thing: a short specific name (add the brand or model only if you can clearly see it), a category, a rough second-hand value in euro (low, typical, high) based on what similar used items usually sell for in Ireland, the UK and the EU, your confidence, and where its centre is in the photo as x (0 = left edge, 1 = right edge) and y (0 = top, 1 = bottom).
+For each thing: a short specific name: the exact brand and model when you can clearly see or recognise it (e.g. "Fender Stratocaster", "PS5 Slim"), otherwise a plain description, a category, a rough second-hand value in euro (low, typical, high) based on what similar used items usually sell for in Ireland, the UK and the EU, your confidence, and where its centre is in the photo as x (0 = left edge, 1 = right edge) and y (0 = top, 1 = bottom).
 These are rough estimates from the photo only. Be honest and a little cautious with values.
 Categories: ${ITEM_CATS.join(', ')}.
 Reply with ONLY one JSON object, no other text:
