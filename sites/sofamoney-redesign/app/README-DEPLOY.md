@@ -28,7 +28,7 @@ Checked 14 Dec 2026 on each company's own pages where marked.
 | Bank account / card for the bills and payouts | paying Netlify/Anthropic, getting Stripe money | 18+ | now |
 | Contact email for the privacy page | web launch | done: the shared business email (on `public/privacy.html`) | done |
 | Stripe (Sofa Gold + 50c sale fees) | Gold payments, sale fees | 18+ owner (checked: Stripe says under-18s need a guardian as owner) | when Gold or fees go on |
-| eBay developer account + eBay seller account | posting listings to eBay for users | 18+ (eBay accounts are for adults) | before 5 Jan for eBay posting |
+| eBay developer account + eBay seller account | posting listings to eBay for users | 18+ (eBay accounts are for adults) | before launch, for eBay posting |
 | Domain name (e.g. sofamoney.app, ~€10-15 a year) | email codes, nicer web address | 18+ (registrars' terms) | later |
 | Resend (email codes) | email sign-in | treat as 18+ (business account, not checked) | later |
 | Google Cloud (Google sign-in) | "Continue with Google" | treat as 18+ (not checked) | later |
