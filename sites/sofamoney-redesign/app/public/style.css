@@ -875,3 +875,6 @@ button.chip.on:hover { color: var(--on-brand); border-color: var(--brand); }
 /* face and back reach up above the coin so the crown is never clipped while he turns */
 .eddie .face, .eddie .back { inset: -16% 0 0 0; border-radius: 0; }
 .eddie .face::after { inset: 19.8% 7% 6% 7%; }
+.eddie-sky .eddie-btn { touch-action: none; transition: translate .7s cubic-bezier(.3, 1.4, .5, 1); }
+.eddie-sky .eddie-btn.held { transition: none; cursor: grabbing; }
+.eddie-sky .eddie-btn.held .eddie { scale: 1.08; }

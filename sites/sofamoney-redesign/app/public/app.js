@@ -238,8 +238,8 @@ const FX = (() => {
 document.addEventListener('pointerdown', e => { if (e.target.closest('.btn, .chip, .seg button, button.li, a.li, .act, .tabs a, .opt, .choice, .item-card, .icon-btn, .pin, .side nav a, .switch input')?.matches(':not(:disabled)')) { FX.play('tap'); FX.buzz(6); } }, { passive: true });
 
 const swRow = (k, t, sub, on) => `<label class="li sw-row"><div class="grow"><div class="t">${t}</div><div class="s">${sub}</div></div><span class="switch"><input type="checkbox" data-o="${k}" ${on ? 'checked' : ''}><i></i></span></label>`;
-const FEEL = [['sound', 'Sound effects', 'Soft clicks, a chime when you find money'], ['haptics', 'Vibration', 'A tiny buzz when you tap (phones only)']];
-function setFeel(k, on) { S.me.prefs[k] = on; store.set('sm_' + k, on ? null : '0'); if (on) { FX.play(k === 'sound' ? 'success' : 'tick'); FX.buzz([10, 40, 16]); } }
+const FEEL = [['sound', 'Sound effects', 'Soft clicks, a chime when you find money. Turn off silent mode on your phone to hear them.'], ['haptics', 'Vibration', 'A tiny buzz when you tap (phones only)']];
+function setFeel(k, on) { S.me.prefs[k] = on; store.set('sm_' + k, on ? null : '0'); if (on) { FX.play(k === 'sound' ? 'success' : 'tick'); FX.buzz([10, 40, 16]); if (k === 'sound') toast('Can’t hear anything? Turn off silent mode on your phone.', 'info'); } }
 
 // ---------- celebrations ----------
 function celebrate(big, sound = 'success') {
@@ -341,8 +341,16 @@ function say(bub, html, ed) {
   });
 }
 const bubble = (cls = '') => `<div class="bubble ${cls}"><p aria-hidden="true"></p><span class="sr" aria-live="polite"></span></div>`;
-const EDDIE_TAPS = ['Careful! I’m solid gold.', 'Ow. Gently, I’m royalty.', 'I’ve lived in sofas. Trust me, there’s money down there.', 'Spin me again. I dare you.', 'Wheee! Okay, that was fun.', 'A king never gets dizzy. Mostly.'];
-const tapLine = ed => EDDIE_TAPS[(ed._taps = (ed._taps || 0) + 1) % EDDIE_TAPS.length];
+// drag Eddie anywhere in his sky; a tap (or Enter) makes him spin and hop to a new spot
+function movable(btn, ed) {
+  let x = 0, y = 0, sx = null, sy, ox, oy, moved = false;
+  const sky = () => btn.closest('.eddie-sky').getBoundingClientRect();
+  const put = () => { const r = sky(); x = Math.max(-r.width / 2, Math.min(r.width / 2, x)); y = Math.max(-r.height / 2, Math.min(r.height / 2, y)); btn.style.translate = `${x}px ${y}px`; };
+  btn.onpointerdown = e => { sx = e.clientX; sy = e.clientY; ox = x; oy = y; moved = false; btn.setPointerCapture?.(e.pointerId); btn.classList.add('held'); };
+  btn.onpointermove = e => { if (sx == null) return; const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.abs(dx) + Math.abs(dy) > 6) moved = true; if (moved) { x = ox + dx; y = oy + dy; put(); } };
+  btn.onpointerup = btn.onpointercancel = () => { sx = null; btn.classList.remove('held'); };
+  btn.onclick = () => { if (moved) { moved = false; return; } const r = sky(); x = (Math.random() - 0.5) * r.width * 0.7; y = (Math.random() - 0.5) * r.height * 0.5; put(); whirl(ed); };
+}
 // a quick King Eddie cameo for big wins (goal reached, Gold, achievements)
 function eddiePop(line) {
   if (reduced() || $('.eddie-pop')) return;
@@ -361,7 +369,7 @@ V.welcome = () => {
   <section class="auth-brand">
     <div class="logo"><span class="logo-mark">${ic('sofa')}</span>Sofa Money</div>
     <h1 class="sr">Sofa Money</h1>
-    <div class="eddie-sky"><div class="eddie-fly"><button class="eddie-btn" id="ed" aria-label="Tap King Eddie">${eddie()}</button></div><i class="eddie-shadow"></i><i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i></div>
+    <div class="eddie-sky"><div class="eddie-fly"><button class="eddie-btn" id="ed" aria-label="Move King Eddie">${eddie()}</button></div><i class="eddie-shadow"></i><i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i></div>
     ${bubble()}
     <ul class="auth-points">
       <li>${ic('scan')}<span>Scan a room and see what’s worth selling</span></li>
@@ -372,14 +380,15 @@ V.welcome = () => {
   <section class="auth-form">
     <div><h2 id="ah">Create your account</h2><p class="muted mt4" id="asub">Free to start. No bank details, ever.</p></div>
     <div class="seg" role="tablist"><button role="tab" aria-selected="true" data-m="new">New here</button><button role="tab" aria-selected="false" data-m="old">I have an account</button></div>
-    <label class="check" id="adultrow"><input type="checkbox" id="adult"><span>I’m 18 or over and I agree to the <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy policy</a>.</span></label>
     ${S.cfg.google ? '<div id="gbtn" class="center"></div>' : ''}
     ${S.cfg.email ? `<div id="em" class="stack s8"><label for="email" style="margin:0">Email</label><input class="field" id="email" type="email" autocomplete="email" placeholder="you@example.com"><button class="btn btn-secondary" id="emgo">${ic('mail')}Email me a code</button></div>` : ''}
     ${S.cfg.google || S.cfg.email ? '<div class="or">or use a nickname</div>' : ''}
     <form id="pw" class="stack" autocomplete="on">
       <div><label for="nick">Nickname</label><input class="field" id="nick" autocomplete="username" maxlength="20" placeholder="Captain Couch" required><p class="hint" id="nhint">Shown on the leaderboard instead of your real name.</p></div>
       <div><label for="pass">Password</label><input class="field" id="pass" type="password" autocomplete="new-password" minlength="8" placeholder="8 or more characters" required></div>
+      <div id="pass2row"><label for="pass2">Type your password again</label><input class="field" id="pass2" type="password" autocomplete="new-password" minlength="8" placeholder="The same password" required></div>
       <p class="err" id="werr" role="alert"></p>
+    <label class="check" id="adultrow"><input type="checkbox" id="adult"><span>I’m 18 or over and I agree to the <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy policy</a>.</span></label>
       <button class="btn btn-primary block" id="pwgo">Create account</button>
     </form>
     <p class="foot">@sofamoney.official · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></p>
@@ -387,17 +396,18 @@ V.welcome = () => {
   const ed = $('#ed .eddie'), bub = $('.auth-brand .bubble'), talk = h => say(bub, h, ed);
   const err = t => { $('#werr').textContent = t || ''; if (t) mood(ed, 'petty', 2200); };
   const adult = () => $('#adult').checked;
-  $('#ed').onclick = () => { whirl(ed); talk(tapLine(ed)); };
+  movable($('#ed'), ed);
   bub.onclick = () => bub._say?.skip?.();
   $$('.seg button', app).forEach(b => b.onclick = () => {
     mode = b.dataset.m; $$('.seg button', app).forEach(x => x.setAttribute('aria-selected', x === b)); err();
     const n = mode === 'new';
     $('#ah').textContent = n ? 'Create your account' : 'Welcome back'; $('#asub').textContent = n ? 'Free to start. No bank details, ever.' : 'Sign in to pick up where you left off.';
     $('#pwgo').textContent = n ? 'Create account' : 'Sign in'; $('#pass').autocomplete = n ? 'new-password' : 'current-password';
-    $('#adultrow').hidden = !n; $('#nhint').hidden = !n; talk(hi[mode]);
+    $('#adultrow').hidden = !n; $('#nhint').hidden = !n; $('#pass2row').hidden = !n; $('#pass2').required = n; talk(hi[mode]);
   });
   $('#pw').onsubmit = async e => {
     e.preventDefault(); err();
+    if (mode === 'new' && $('#pass').value !== $('#pass2').value) return err('The two passwords don’t match. Type them again.');
     if (mode === 'new' && !adult()) return err('Tick the box to say you are 18 or over.');
     const btn = $('#pwgo'); busy(btn, true);
     try { signedIn(await api(mode === 'new' ? 'signup' : 'login', { nick: $('#nick').value, password: $('#pass').value, adult: adult() })); }
@@ -433,10 +443,10 @@ function onboarding() {
   const el = document.createElement('div'); el.className = 'onb'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Welcome to Sofa Money');
   document.body.appendChild(el); document.body.classList.add('locked');
   el.innerHTML = `<div class="onb-top"><div class="onb-prog" role="progressbar" aria-label="Questions" aria-valuemin="1"><i></i></div><button class="btn skip-big" data-skip>Skip ${ic('chevron-right')}</button></div>
-    <div class="onb-eddie"><div class="eddie-sky"><div class="eddie-fly"><button class="eddie-btn" aria-label="Tap King Eddie">${eddie()}</button></div><i class="eddie-shadow"></i><i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i></div>${bubble()}</div>
+    <div class="onb-eddie"><div class="eddie-sky"><div class="eddie-fly"><button class="eddie-btn" aria-label="Move King Eddie">${eddie()}</button></div><i class="eddie-shadow"></i><i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i></div>${bubble()}</div>
     <div class="onb-body"></div><div class="onb-foot"></div>`;
   const ed = $('.eddie', el), bub = $('.bubble', el), talk = h => say(bub, h, ed);
-  $('.eddie-btn', el).onclick = () => { whirl(ed); talk(tapLine(ed)); };
+  movable($('.eddie-btn', el), ed);
   bub.onclick = () => bub._say?.skip?.();
   const choice = (key, v, icon, t, d) => `<button class="choice ${ans[key] === v ? 'on' : ''}" data-k="${key}" data-v="${v}" aria-pressed="${ans[key] === v}"><span class="tile-ic brand">${ic(icon)}</span><span><b>${t}</b>${d ? `<span>${d}</span>` : ''}</span></button>`;
   const chips = (key, list) => `<div class="row wrap gap8 chips">${list.map(t => `<button class="chip ${ans[key].includes(t) ? 'on' : ''}" data-mk="${key}" data-v="${esc(t)}" aria-pressed="${ans[key].includes(t)}">${esc(t)}</button>`).join('')}</div>`;
@@ -468,7 +478,7 @@ function onboarding() {
       react: () => ({ stuff: 'Scanning first. I’ll take you to the camera at the end.', subs: 'Subscriptions first. Let’s cut the waste.', both: 'Everything? A coin after my own heart.' })[ans.focus] },
     { q: () => 'Light or dark? Pick my throne room.', body: () => `<div class="stack s8">${choice('theme', 'light', 'sun', 'Light', 'Clean and bright')}${choice('theme', 'dark', 'moon', 'Dark', 'Easy on the eyes at night')}${choice('theme', 'auto', 'smartphone', 'Follow my phone', 'Switches when your phone does')}</div>`,
       react: () => ({ light: 'Bright! Makes my gold shine.', dark: 'Ooh, moody. I look great in the dark.', auto: 'Fancy. I’ll follow your phone.' })[ans.theme] },
-    { q: () => 'Sounds and buzzes? I make soft clicks, and a chime when you find money.', body: () => `<div class="card list" style="padding:4px 18px">${FEEL.map(([k, t, d]) => swRow(k, t, d, ans[k])).join('')}${swRow('missions', 'Daily missions', 'Small tasks on Home that earn XP', ans.missions)}</div>
+    { q: () => 'Sounds and buzzes? I make soft clicks, and a chime when you find money. Turn off silent mode on your phone to hear me!', body: () => `<div class="card list" style="padding:4px 18px">${FEEL.map(([k, t, d]) => swRow(k, t, d, ans[k])).join('')}${swRow('missions', 'Daily missions', 'Small tasks on Home that earn XP', ans.missions)}</div>
         <p class="small muted">You can change these any time in Profile, under Look and feel.</p>`,
       react: () => ans.sound ? 'Hear that? That’s the sound of money.' : 'Silent mode. Very sneaky.' },
     { q: () => `You’re all set, ${esc(m.nick)}! Here’s your plan. Let’s go find some money.`, mood: 'wow',
@@ -602,7 +612,7 @@ function wireCommon() {
     subSheet(null);
   });
   $$('[data-sub]', app).forEach(b => b.onclick = () => subSheet(S.me.subs.find(s => s.id === b.dataset.sub)));
-  if ($('#hed', app)) $('#hed', app).onclick = e => { const d = $('.eddie', e.currentTarget); whirl(d); toast(tapLine(d), 'info'); };
+  if ($('#hed', app)) $('#hed', app).onclick = e => { const d = $('.eddie', e.currentTarget); whirl(d); };
   $$('[data-dep]', app).forEach(b => b.onclick = () => depositSheet(S.me.goals.find(g => g.id === b.dataset.dep), false));
   $$('[data-wd]', app).forEach(b => b.onclick = () => depositSheet(S.me.goals.find(g => g.id === b.dataset.wd), true));
   $$('[data-newgoal]', app).forEach(b => b.onclick = () => goalSheet(null));
