@@ -118,13 +118,34 @@ export async function runRoomScan({ image, mediaType }) {
     .map(({ i, r }) => ({ name: str(i.name, 60), cat: ITEM_CATS.includes(i.cat) ? i.cat : 'Other', ...r, conf: conf(i.confidence), x: at(i.x), y: at(i.y) }));
 }
 
-const LISTING = `You write short, honest second-hand listings for Sofa Money sellers in Ireland, the UK and the EU.
-Use only the facts given. Never invent a brand, model, size or feature that was not given. Mention condition honestly.
-Title: max 70 characters. Description: 2-4 short sentences, plain English, no emojis, no hype words.
-Reply with ONLY one JSON object, no other text: {"title":"","description":""}`;
+const SHOTS = `You coach people on the photos to take for a second-hand listing, for Sofa Money, an app that helps people sell stuff from their home.
+Given one item, list 3 to 6 photos to take, in the order buyers want to see them. The first is the main photo.
+Each photo: a short title (max 40 characters) and one practical tip (max 120 characters) about angle, light, background, or which detail to show (brand label, model or serial number, wear and marks, what is included, the item switched on or working).
+Reply with ONLY one JSON object, no other text: {"shots":[{"title":"","tip":""}]}`;
 
-export async function runListing({ name, cat, note, price }) {
-  const out = await ask(LISTING, [{ type: 'text', text: `Item: ${str(name, 80)}\nCategory: ${str(cat, 40)}\nOwner's notes: ${str(note, 300) || 'none'}\nAsking price: €${price}` }], 'low');
+export async function runShots({ name, cat, note }) {
+  const out = await ask(SHOTS, [{ type: 'text', text: `Item: ${str(name, 80)}\nCategory: ${str(cat, 40)}\nOwner's notes: ${str(note, 300) || 'none'}` }], 'low');
+  const shots = (Array.isArray(out?.shots) ? out.shots : []).map(s => ({ title: str(s?.title, 40), tip: str(s?.tip, 140) })).filter(s => s.title.length > 1).slice(0, 6);
+  return shots.length ? shots : null;
+}
+
+export const CONDITIONS = ['new', 'like new', 'good', 'fair', 'for parts'];
+const SELL = `You turn a seller's photos and notes into a second-hand listing, for Sofa Money sellers in Ireland, the UK and the EU.
+Look at the photos honestly. Use only what you can see or were told. Never invent a brand, model, size or feature; leave out what you cannot tell.
+title: max 80 characters, the words buyers search for (brand, model, key spec, condition).
+description: 3 to 6 short sentences in plain English, no emojis, no hype: what it is, its condition including any flaws you can see, what is included. Do not mention price, postage or payment.
+condition: one of ${CONDITIONS.map(c => `"${c}"`).join(', ')}.
+details: up to 8 item specifics buyers filter by, e.g. {"Brand":"Sony","Model":"PS5 Slim","Colour":"White"}, only ones you are sure of.
+prices: euro asking prices for this item in this condition: quick (sells within days), fair (what it usually goes for), top (for a patient seller). Start from the value range given and adjust for the condition you see.
+Reply with ONLY one JSON object, no other text: {"title":"","description":"","condition":"","details":{},"prices":{"quick":0,"fair":0,"top":0}}`;
+
+// photos: [{data: base64 jpeg}]
+export async function runSellListing({ name, cat, note, low, typical, high, photos }) {
+  const out = await ask(SELL, [...photos.slice(0, 4).map(p => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: p.data } })),
+    { type: 'text', text: `Item: ${str(name, 80)}\nCategory: ${str(cat, 40)}\nOwner's notes: ${str(note, 300) || 'none'}\nValue range: €${low} to €${high}, typically €${typical}` }], 'medium');
   if (!out || str(out.title, 80).length < 2) return null;
-  return { title: str(out.title, 80), description: str(out.description, 800), price };
+  const p = range({ low: out.prices?.quick, typical: out.prices?.fair, high: out.prices?.top }) || { low, typical, high };
+  const details = Object.fromEntries(Object.entries(out.details && typeof out.details === 'object' ? out.details : {}).slice(0, 8).map(([k, v]) => [str(k, 40), str(v, 60)]).filter(([k, v]) => k && v));
+  return { title: str(out.title, 80), description: str(out.description, 1500), condition: CONDITIONS.includes(out.condition) ? out.condition : 'good', details,
+    prices: { quick: Math.max(1, p.low), fair: Math.max(1, p.typical), top: Math.max(1, p.high) } };
 }

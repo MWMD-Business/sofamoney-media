@@ -46,15 +46,15 @@ await t('free: 1 AI scan every 2 days (single item or room)', () => {
   assert.equal(G.nextFreeScan(u, plus(1)), '2026-12-16'); assert.equal(G.takeScan(u, 0, plus(2)), null);
 });
 await t('free: per-network cap stops throwaway accounts', () => assert.ok(G.takeScan(G.newUser('b', 'B', day), G.LIMITS.freePerIp, day)));
-await t('Gold: 30 a day, no network cap', () => {
+await t('Gold: fair-use cap a day, no network cap', () => {
   const u = G.newUser('c', 'C', day); u.gold = { until: day.getTime() + 864e5 };
-  for (let i = 0; i < 30; i++) assert.equal(G.takeScan(u, 99, day), null);
+  for (let i = 0; i < G.LIMITS.gold; i++) assert.equal(G.takeScan(u, 99, day), null);
   assert.ok(G.takeScan(u, 0, day));
 });
 await t('failed scan is refunded, free scan comes back', () => { const u = G.newUser('d', 'D', day); G.takeScan(u, 0, day); G.refundScan(u, day); assert.equal(G.takeScan(u, 0, day), null); });
-await t('AI listings: free 1 a day, Gold 30', () => {
-  const u = G.newUser('e', 'E', day); assert.equal(G.takeListing(u, day), null); assert.ok(G.takeListing(u, day)); assert.equal(G.takeListing(u, plus(1)), null);
-  u.gold = { until: plus(9).getTime() }; for (let i = 1; i < 30; i++) assert.equal(G.takeListing(u, plus(1)), null); assert.ok(G.takeListing(u, plus(1)));
+await t('AI listings: free a few a day, Gold many more', () => {
+  const u = G.newUser('e', 'E', day); for (let i = 0; i < G.LIMITS.listFree; i++) assert.equal(G.takeListing(u, day), null); assert.ok(G.takeListing(u, day)); assert.equal(G.takeListing(u, plus(1)), null);
+  u.gold = { until: plus(9).getTime() }; for (let i = 1; i < G.LIMITS.listGold; i++) assert.equal(G.takeListing(u, plus(1)), null); assert.ok(G.takeListing(u, plus(1)));
 });
 
 console.log('My Stuff, subscriptions, goals');
@@ -194,10 +194,6 @@ await t('scan: rejects non-images and needs sign-in', async () => {
   assert.equal((await A({ action: 'scan', token: tok, image: Buffer.from('hello').toString('base64'), mediaType: 'image/jpeg' })).status, 400);
   assert.equal((await A({ action: 'scan', image: jpg(), mediaType: 'image/jpeg' })).status, 401);
 });
-await t('listing: mission XP once', async () => {
-  assert.equal((await A({ action: 'listing', token: tok, scanId })).body.xp, 1);
-  assert.equal((await A({ action: 'listing', token: tok, scanId })).body.xp, 0);
-});
 let tok3, roomId;
 const soon = G.addDays(G.today(), 5);
 await t('room scan: up to 8 things with rough ranges, bad ones dropped, 1 photo = 1 scan', async () => {
@@ -228,12 +224,27 @@ await t('add, edit, mark sold, remove by hand; ids and source cannot be changed'
   assert.equal((await A({ action: 'item-remove', token: tok3, id })).status, 200);
   assert.equal((await A({ action: 'item-remove', token: tok3, id })).status, 404);
 });
-await t('AI listing: free plan gets 1 a day; a saved listing is free; mission XP once', async () => {
+await t('selling: 1 AI listing covers the photo plan and 3 writes; empty AI shots dropped', async () => {
+  const [a] = (await A({ action: 'me', token: tok3 })).body.me.items;
+  const s1 = await A({ action: 'sell-start', token: tok3, id: a.id });
+  assert.equal(s1.status, 200, JSON.stringify(s1.body)); assert.equal(s1.body.sell.shots.length, 3); assert.equal(s1.body.me.listsLeft, G.LIMITS.listFree - 1);
+  assert.equal((await A({ action: 'sell-start', token: tok3, id: a.id })).body.me.listsLeft, G.LIMITS.listFree - 1);
+  assert.equal((await A({ action: 'sell-write', token: tok3, id: a.id, photos: ['nope'] })).status, 400);
+  let w; for (let i = 0; i < 3; i++) { w = await A({ action: 'sell-write', token: tok3, id: a.id, photos: [jpg(40)] }); assert.equal(w.status, 200, JSON.stringify(w.body)); }
+  assert.deepEqual(w.body.listing.prices, { quick: 90, fair: 120, top: 140 }); assert.deepEqual(w.body.listing.details, { Brand: 'Sony', Colour: 'Black' }); assert.equal(w.body.listing.condition, 'good');
+  assert.equal((await A({ action: 'sell-write', token: tok3, id: a.id, photos: [jpg(40)] })).status, 429);
+});
+await t('selling: Vinted / Facebook mark it for sale, mission XP once; free plan AI listing limit', async () => {
   const [a, b] = (await A({ action: 'me', token: tok3 })).body.me.items;
-  const r = await A({ action: 'item-listing', token: tok3, id: a.id });
-  assert.equal(r.status, 200, JSON.stringify(r.body)); assert.ok(r.body.listing.title); assert.equal(r.body.listing.price, a.typical); assert.equal(r.body.xp, 1);
-  assert.equal((await A({ action: 'item-listing', token: tok3, id: a.id })).body.xp, 0);
-  assert.equal((await A({ action: 'item-listing', token: tok3, id: b.id })).status, 429);
+  const m = await A({ action: 'sell-mark', token: tok3, id: a.id, where: 'vinted', price: 120 });
+  assert.equal(m.status, 200); assert.equal(m.body.xp, 1);
+  const m2 = await A({ action: 'sell-mark', token: tok3, id: a.id, where: 'facebook', price: 115 }), it = m2.body.me.items.find(x => x.id === a.id);
+  assert.equal(m2.body.xp, 0); assert.deepEqual([it.status, it.ask, it.sellVia], ['selling', 115, ['vinted', 'facebook']]);
+  assert.equal((await A({ action: 'sell-mark', token: tok3, id: a.id, where: 'ebay', price: 1 })).status, 400);
+  const ids = [b.id]; for (const n of ['Desk lamp', 'Kettle']) ids.push((await A({ action: 'item-add', token: tok3, item: { name: n, low: 5, typical: 10, high: 15 } })).body.added[0]);
+  assert.equal((await A({ action: 'sell-start', token: tok3, id: ids[0] })).status, 200);
+  assert.equal((await A({ action: 'sell-start', token: tok3, id: ids[1] })).status, 200);
+  assert.equal((await A({ action: 'sell-start', token: tok3, id: ids[2] })).status, 429);
 });
 await t('"Get exact price" swaps the rough value for the checked one', async () => {
   const t5 = (await A({ action: 'signup', nick: 'Cushion Hunter', password: 'longenough', adult: true })).body.token;
@@ -332,7 +343,7 @@ await t('Gold looks: refused before Gold, kept after Gold ends', async () => {
   const send = async ev => { const raw = JSON.stringify(ev), ts = Math.floor(Date.now() / 1000); const sig = createHmac('sha256', 'whsec_test').update(`${ts}.${raw}`).digest('hex');
     const r = await stripeFn(new Request('http://x/api/stripe-webhook', { method: 'POST', body: raw, headers: { 'stripe-signature': `t=${ts},v1=${sig}` } })); return r.status; };
   assert.equal(await send({ type: 'checkout.session.completed', data: { object: { client_reference_id: id, subscription: 'sub_1', customer: 'cus_1' } } }), 200);
-  assert.equal((await A({ action: 'me', token: tok })).body.me.scanLimit, 30);
+  assert.equal((await A({ action: 'me', token: tok })).body.me.scanLimit, G.LIMITS.gold);
   assert.equal(await send({ type: 'customer.subscription.deleted', data: { object: { id: 'sub_1', customer: 'cus_1', status: 'canceled' } } }), 200);
   const after = (await A({ action: 'me', token: tok })).body.me;
   assert.equal(after.gold, false); assert.equal(after.scanLimit, 1); assert.equal(after.everGold, true);
@@ -365,6 +376,83 @@ await t('Google sign-in: token must be for our client id', async () => {
     const r = await A({ action: 'google', credential: 'good', adult: true }); assert.equal(r.status, 200);
     assert.equal((await A({ action: 'google', credential: 'good' })).body.token ? 1 : 0, 1);   // same Google account signs back in
   } finally { globalThis.fetch = realFetch; delete process.env.GOOGLE_CLIENT_ID; }
+});
+await t('sale fees: 50c once per item listed through Sofa Money, Gold free, 5 owed blocks listing until paid, then the saved card pays', async () => {
+  process.env.STRIPE_SECRET_KEY = 'sk_test'; const realFetch = globalThis.fetch, sent = [];
+  globalThis.fetch = async (url, o = {}) => {
+    const u = String(url); if (!u.startsWith('https://api.stripe.com/')) return realFetch(url, o); sent.push([u, String(o.body || '')]);
+    if (u.endsWith('checkout/sessions')) return Response.json({ url: 'https://checkout.stripe.test/x' });
+    if (u.endsWith('payment_intents/pi_1')) return Response.json({ payment_method: 'pm_1' });
+    if (u.endsWith('payment_intents')) return Response.json({ status: 'succeeded' });
+    return Response.json({ error: { message: 'nope' } }, { status: 400 });
+  };
+  try {
+    const tk = (await A({ action: 'signup', nick: 'Fee Payer', password: 'longenough', adult: true })).body.token, uid = await (await import('../lib/auth.mjs')).readSession(tk);
+    const add = async n => (await A({ action: 'item-add', token: tk, item: { name: 'Thing ' + n, low: 5, typical: 10, high: 15 } })).body.added[0];
+    const sell = async id => { await A({ action: 'sell-mark', token: tk, id, where: 'vinted', price: 10 }); return A({ action: 'item-update', token: tk, id, item: { status: 'sold', soldFor: 10 } }); };
+    const first = await add(1); assert.equal((await sell(first)).body.me.fees.owed, 0.5);
+    await A({ action: 'item-update', token: tk, id: first, item: { status: 'selling' } });
+    assert.equal((await A({ action: 'item-update', token: tk, id: first, item: { status: 'sold', soldFor: 10 } })).body.me.fees.owed, 0.5);
+    assert.equal((await A({ action: 'item-update', token: tk, id: await add(2), item: { status: 'sold', soldFor: 10 } })).body.me.fees.owed, 0.5);   // not listed through us
+    for (let n = 3; n < 7; n++) await sell(await add(n));
+    const me = (await A({ action: 'me', token: tk })).body.me; assert.deepEqual([me.fees.owed, me.fees.due, me.fees.card], [2.5, true, false]);
+    const next = await add(7);
+    assert.equal((await A({ action: 'sell-mark', token: tk, id: next, where: 'vinted', price: 10 })).status, 402);
+    assert.equal((await A({ action: 'sell-start', token: tk, id: next })).status, 402);
+    const pay = await A({ action: 'fee-pay', token: tk }); assert.equal(pay.body.url, 'https://checkout.stripe.test/x');
+    assert.match(sent.at(-1)[1], /unit_amount%5D=250/); assert.match(sent.at(-1)[1], /setup_future_usage%5D=off_session/);
+    const raw = JSON.stringify({ type: 'checkout.session.completed', data: { object: { id: 'cs_1', metadata: { kind: 'fees', uid }, payment_status: 'paid', amount_total: 250, customer: 'cus_9', payment_intent: 'pi_1' } } });
+    const send = async () => { const ts = Math.floor(Date.now() / 1000), sig = createHmac('sha256', 'whsec_test').update(`${ts}.${raw}`).digest('hex');
+      return (await stripeFn(new Request('http://x/api/stripe-webhook', { method: 'POST', body: raw, headers: { 'stripe-signature': `t=${ts},v1=${sig}` } }))).status; };
+    assert.equal(await send(), 200); assert.equal(await send(), 200);
+    const { getUser, saveUser } = await import('../netlify/functions/api.mjs');
+    let u = await getUser(uid); assert.deepEqual([u.fees.owed, u.fees.paid, u.fees.pm, u.fees.customer], [0, 250, 'pm_1', 'cus_9']);
+    for (let n = 8; n < 13; n++) await sell(await add(n));
+    u = await getUser(uid); assert.deepEqual([u.fees.owed, u.fees.paid], [0, 500]);
+    assert.match(sent.at(-1)[0], /payment_intents$/); assert.match(sent.at(-1)[1], /off_session=true/);
+    u.gold = { until: Date.now() + 864e5 }; await saveUser(u);
+    assert.equal((await sell(await add(13))).body.me.fees.owed, 0);
+  } finally { globalThis.fetch = realFetch; delete process.env.STRIPE_SECRET_KEY; }
+});
+await t('eBay: connect with a one-use state, post through the API (photos, policies, required details), refresh token never exported', async () => {
+  assert.equal((await A({ action: 'ebay-connect', token: tok3 })).status, 503);
+  Object.assign(process.env, { EBAY_CLIENT_ID: 'cid', EBAY_CLIENT_SECRET: 'sec', EBAY_RUNAME: 'Run-Name' });
+  const E = await import('../lib/ebay.mjs'); let inv, offer;
+  E.setFetch(async (url, o = {}) => {
+    const u = String(url);
+    if (u.includes('/oauth2/token')) return Response.json({ access_token: 'at', refresh_token: 'rt_secret', refresh_token_expires_in: 100 });
+    if (u.includes('/program/opt_in')) return Response.json({ errors: [{ message: 'already' }] }, { status: 409 });
+    if (u.includes('_policy?')) { const k = /(\w+)_policy\?/.exec(u)[1]; return Response.json({ [k + 'Policies']: [{ [k + 'PolicyId']: k + '1' }] }); }
+    if (u.includes('/location/')) return new Response(null, { status: 204 });
+    if (u.includes('get_default_category_tree_id')) return Response.json({ categoryTreeId: '205' });
+    if (u.includes('get_category_suggestions')) return Response.json({ categorySuggestions: [{ category: { categoryId: '139971' } }] });
+    if (u.includes('get_item_aspects')) return Response.json({ aspects: [{ localizedAspectName: 'Brand', aspectConstraint: { aspectRequired: true } }, { localizedAspectName: 'Platform', aspectConstraint: { aspectRequired: true } }] });
+    if (u.includes('create_image_from_file')) return new Response(null, { status: 201, headers: { location: 'https://apim.ebay.com/commerce/media/v1_beta/image/img1' } });
+    if (u.endsWith('/image/img1')) return Response.json({ imageUrl: 'https://i.ebayimg.com/1.jpg' });
+    if (u.includes('/inventory_item/')) { inv = JSON.parse(o.body); return new Response(null, { status: 204 }); }
+    if (u.endsWith('/offer')) { offer = JSON.parse(o.body); return Response.json({ offerId: 'of1' }); }
+    if (u.endsWith('/of1/publish')) return Response.json({ listingId: '1234' });
+    return Response.json({}, { status: 404 });
+  });
+  try {
+    const c = await A({ action: 'ebay-connect', token: tok3 }), state = new URL(c.body.url).searchParams.get('state');
+    assert.ok(c.body.url.startsWith('https://auth.ebay.com/oauth2/authorize?')); assert.equal(new URL(c.body.url).searchParams.get('redirect_uri'), 'Run-Name');
+    const cb = (await import('../netlify/functions/ebay.mjs')).default, back = async q => (await cb(new Request('http://x/api/ebay-callback?' + q))).headers.get('location');
+    assert.equal(await back('code=c&state=wrong'), '/?ebay=failed');
+    assert.equal(await back('code=c&state=' + state), '/?ebay=connected');
+    assert.equal(await back('code=c&state=' + state), '/?ebay=failed');
+    const me3 = (await A({ action: 'me', token: tok3 })).body.me, a = me3.items.find(x => x.sell?.listing); assert.equal(me3.ebay.connected, true);
+    const post = x => A({ action: 'ebay-post', token: tok3, id: a.id, title: 'Sony headphones, good condition', description: 'Work well, light marks.', condition: 'good', price: 125, postcode: 'C15 AB12', photos: [jpg(50), jpg(51)], ...x });
+    assert.equal((await post({ postcode: '<x>' })).status, 400);
+    assert.equal((await post({ photos: [] })).status, 400);
+    const r = await post(); assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(r.body.url, 'https://www.ebay.ie/itm/1234');
+    assert.deepEqual(inv.product.aspects, { Brand: ['Sony'], Colour: ['Black'], Platform: ['Does not apply'] }); assert.equal(inv.product.imageUrls.length, 2); assert.equal(inv.condition, 'USED_EXCELLENT');
+    assert.deepEqual(offer.pricingSummary.price, { value: '125.00', currency: 'EUR' }); assert.equal(offer.listingPolicies.returnPolicyId, 'return1'); assert.equal(offer.marketplaceId, 'EBAY_IE');
+    const it = r.body.me.items.find(x => x.id === a.id); assert.ok(it.sellVia.includes('ebay')); assert.equal(r.body.me.ebay.postcode, 'C15 AB12');
+    assert.ok(!JSON.stringify((await A({ action: 'export', token: tok3 })).body).includes('rt_secret'));
+    assert.ok(!JSON.stringify(r.body.me).includes('rt_secret'));
+    assert.equal((await A({ action: 'ebay-disconnect', token: tok3 })).body.me.ebay.connected, false);
+  } finally { E.setFetch((...x) => fetch(...x)); for (const k of ['EBAY_CLIENT_ID', 'EBAY_CLIENT_SECRET', 'EBAY_RUNAME']) delete process.env[k]; }
 });
 await t('delete account removes it from the leaderboard and frees the name', async () => {
   assert.equal((await A({ action: 'delete', token: tok2, confirm: 'nope' })).status, 400);

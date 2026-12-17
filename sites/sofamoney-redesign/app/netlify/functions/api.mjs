@@ -4,7 +4,8 @@ import { store } from '../../lib/store.mjs';
 import { checkNickname, nickKey, randomNickname } from '../../lib/names.mjs';
 import * as G from '../../lib/game.mjs';
 import * as A from '../../lib/auth.mjs';
-import { runScan, runRoomScan, runListing } from '../../lib/scan.mjs';
+import { runScan, runRoomScan, runShots, runSellListing, CONDITIONS } from '../../lib/scan.mjs';
+import * as E from '../../lib/ebay.mjs';
 import * as ST from '../../lib/style.mjs';
 import * as M from '../../lib/money.mjs';
 
@@ -66,6 +67,8 @@ async function profile(u) {
     listsLeft: Math.max(0, (gold ? G.LIMITS.listGold : G.LIMITS.listFree) - (d.lists || 0)),
     achievements: G.achievements(u, money), money, prefs: { renewals: true, missions: true, sound: true, haptics: true, focus: 'both', onboarded: false, ...(u.prefs || {}) },
     login: { password: !!u.auth.pw, email: !!u.auth.ek, google: !!u.auth.google },
+    fees: { on: feesOn(), owed: (u.fees?.owed || 0) / 100, due: feesOn() && M.feeDue(u), card: !!u.fees?.pm, each: M.FEE / 100 },
+    ebay: { on: E.ebayOn(), connected: !!u.ebay?.refresh, postcode: u.ebay?.postcode || '' },
     scans: u.scans.map(s => ({ id: s.id, at: s.at, item: s.item, price: s.price, confidence: s.confidence })),
     items: u.items, subs: u.subs.map(s => ({ ...s, due: M.nextRenewal(s, day) })), goals: u.goals.map(g => ({ ...g, deposits: g.deposits.slice(0, 10) })), activity: u.activity,
     rooms: u.rooms.slice(0, 3).map(r => ({ id: r.id, at: r.at, count: r.items.length, typical: r.items.reduce((t, i) => t + i.typical, 0) })),
@@ -264,7 +267,10 @@ A_['item-update'] = needUser(async ({ body, user }) => {
   const i = findItem(user, body.id); if (i < 0) return bad('That is not in My Stuff any more.', 404);
   const old = user.items[i], r = M.checkItem(body.item, old); if (r.error) return bad(r.error);
   user.items[i] = r.item;
-  if (r.item.status === 'sold' && old.status !== 'sold') M.log(user, 'sold', `Sold ${r.item.name}`, r.item.soldFor);
+  if (r.item.status === 'sold' && old.status !== 'sold') {
+    M.log(user, 'sold', `Sold ${r.item.name}`, r.item.soldFor);
+    if (feesOn() && M.saleFee(user, r.item, G.isGold(user))) await chargeFees(user);
+  }
   await saveUser(user);
   return json({ item: r.item, me: await profile(user) });
 });
@@ -275,22 +281,119 @@ A_['item-remove'] = needUser(async ({ body, user }) => {
   return json({ me: await profile(user) });
 });
 
-// a selling listing for something in My Stuff: the scan's listing if it has one, else written by AI (daily limit)
-A_['item-listing'] = needUser(async ({ body, user }) => {
-  let it = user.items[findItem(user, body.id)]; if (!it) return bad('That is not in My Stuff any more.', 404);
-  let listing = body.fresh ? null : it.listing || user.scans.find(s => s.id === it.scanId)?.listing, u = user;
-  if (!listing) {
-    if (aiOff()) return bad('AI listings are not switched on yet.', 503);
-    const why = G.takeListing(user); if (why) return bad(why, 429);
-    await saveUser(user);
-    try { listing = await runListing({ name: it.name, cat: it.cat, note: it.note, price: it.typical }); } catch (e) { console.error('listing failed', e?.status || '', e?.message); }
-    u = await getUser(user.id); it = u.items[findItem(u, body.id)];
-    if (!listing || !it) { u.day.lists = Math.max(0, (u.day.lists || 0) - 1); await saveUser(u); return bad('We could not write that listing. It was not counted. Try again.', 502); }
-    it.listing = listing;
+
+// ---- selling: AI photo coach -> AI listing from the photos -> price -> eBay (automatic) or Vinted / Facebook (prepared, 1 tap) ----
+const gone = 'That is not in My Stuff any more.';
+const feesOn = () => !!env('STRIPE_SECRET_KEY');
+const feeStop = u => feesOn() && M.feeDue(u) ? bad(`You owe ${(u.fees.owed / 100).toFixed(2)} euro in sale fees. Pay them to keep listing.`, 402) : null;
+const WHERE = { ebay: 'eBay', vinted: 'Vinted', facebook: 'Facebook Marketplace' };
+function listed(u, it, where, price) {
+  it.status = 'selling'; it.ask = price; it.sellVia = [...new Set([...(it.sellVia || []), where])];
+  const xp = it.listed ? 0 : G.completeMission(u, 'list'); it.listed = true;
+  M.log(u, 'list', `Listed ${it.name} on ${WHERE[where]}`, price);
+  return xp;
+}
+// 1 AI listing from the daily allowance covers the photo plan and up to 3 writes for this item
+A_['sell-start'] = needUser(async ({ body, user }) => {
+  let it = user.items[findItem(user, body.id)]; if (!it) return bad(gone, 404);
+  if (it.status === 'sold') return bad('That one is already sold.');
+  const stop = feeStop(user); if (stop) return stop;
+  if (it.sell?.shots) return json({ sell: it.sell, me: await profile(user) });
+  if (aiOff()) return bad('AI selling is not switched on yet.', 503);
+  const why = G.takeListing(user); if (why) return bad(why, 429);
+  await saveUser(user);
+  let shots; try { shots = await runShots(it); } catch (e) { console.error('shots failed', e?.status || '', e?.message); }
+  const u = await getUser(user.id); it = u.items[findItem(u, body.id)];
+  if (!shots || !it) { u.day.lists = Math.max(0, (u.day.lists || 0) - 1); await saveUser(u); return bad('We could not plan the photos. It was not counted. Try again.', 502); }
+  it.sell = { shots, writes: 0 }; await saveUser(u);
+  return json({ sell: it.sell, me: await profile(u) });
+});
+A_['sell-write'] = needUser(async ({ body, user }) => {
+  let it = user.items[findItem(user, body.id)]; if (!it) return bad(gone, 404);
+  if (!it.sell) return bad('Start selling this item again.', 409);
+  if (it.sell.writes >= 3) return bad('That’s 3 AI writes for this item. Edit the text yourself.', 429);
+  const photos = (Array.isArray(body.photos) ? body.photos : []).slice(0, 4).filter(p => decodeImage(p, 'image/jpeg', 1_500_000)).map(data => ({ data }));
+  if (!photos.length) return bad('Add at least one photo.');
+  it.sell.writes++; await saveUser(user);
+  let out; try { out = await runSellListing({ ...it, photos }); } catch (e) { console.error('sell listing failed', e?.status || '', e?.message); }
+  const u = await getUser(user.id); it = u.items[findItem(u, body.id)];
+  if (!out || !it?.sell) { if (it?.sell) { it.sell.writes = Math.max(0, it.sell.writes - 1); await saveUser(u); } return bad('We could not write that listing. It was not counted. Try again.', 502); }
+  it.sell.listing = out; await saveUser(u);
+  return json({ listing: out, me: await profile(u) });
+});
+// Vinted and Facebook have no listing API: the app copies the text, hands over the photos and opens their sell page
+A_['sell-mark'] = needUser(async ({ body, user }) => {
+  const it = user.items[findItem(user, body.id)]; if (!it) return bad(gone, 404);
+  if (!['vinted', 'facebook'].includes(body.where)) return bad('Pick where you are selling it.');
+  const price = M.euro(body.price); if (!price) return bad('Enter a price in euro.');
+  const stop = feeStop(user); if (stop) return stop;
+  const xp = listed(user, it, body.where, price); await saveUser(user);
+  return json({ xp, me: await profile(user) });
+});
+
+A_['ebay-connect'] = needUser(async ({ user }) => {
+  if (!E.ebayOn()) return bad('eBay posting is coming soon.', 503);
+  const state = newId(); await setIndex('es', state, JSON.stringify({ uid: user.id, at: Date.now() }));
+  return json({ url: E.authUrl(state) });
+});
+A_['ebay-disconnect'] = needUser(async ({ user }) => { delete user.ebay; await saveUser(user); return json({ me: await profile(user) }); });
+export async function ebayCallback(code, state) {
+  const s = state && await index('es', state); if (!s) return false;
+  await dropIndex('es', state);
+  const { uid, at } = JSON.parse(s); if (Date.now() - at > 15 * 60e3 || !code) return false;
+  const t = await E.exchangeCode(code), u = await getUser(uid); if (!u || !t.refresh) return false;
+  u.ebay = { ...u.ebay, refresh: t.refresh, until: t.until }; M.log(u, 'ebay', 'Connected eBay'); await saveUser(u);
+  return true;
+}
+A_['ebay-post'] = needUser(async ({ body, user }) => {
+  if (!E.ebayOn()) return bad('eBay posting is coming soon.', 503);
+  if (!user.ebay?.refresh) return bad('Connect your eBay account first.', 409);
+  const it = user.items[findItem(user, body.id)]; if (!it) return bad(gone, 404);
+  const stop = feeStop(user); if (stop) return stop;
+  const title = String(body.title ?? '').trim().slice(0, 80), description = String(body.description ?? '').trim().slice(0, 4000), price = M.euro(body.price);
+  const postcode = String(body.postcode ?? '').trim().toUpperCase();
+  const photos = (Array.isArray(body.photos) ? body.photos : []).slice(0, 8).map(p => decodeImage(p, 'image/jpeg', 1_500_000)).filter(Boolean);
+  if (title.length < 5) return bad('Give it a title.');
+  if (description.length < 10) return bad('Add a description.');
+  if (!price || price < 1) return bad('Enter a price in euro.');
+  if (!/^[A-Z0-9 ]{3,10}$/.test(postcode)) return bad('Enter your Eircode or postcode.');
+  if (!photos.length) return bad('Add at least one photo.');
+  let r;
+  try {
+    r = await E.postListing(user.ebay.refresh, { sku: ('SM' + it.id).replace(/[^A-Za-z0-9]/g, '').slice(0, 50), title, description, price, photos, postcode,
+      condition: CONDITIONS.includes(body.condition) ? body.condition : 'good', details: it.sell?.listing?.details || {} });
+  } catch (e) {
+    console.error('ebay post failed', e?.message);
+    return bad(e?.user || 'eBay didn’t take the listing. Check it and try again.', 502);
   }
-  const xp = it.listed ? 0 : G.completeMission(u, 'list');
-  it.listed = true; await saveUser(u);
-  return json({ listing: { ...listing, price: it.typical }, xp, me: await profile(u) });
+  const u = await getUser(user.id), i = u.items[findItem(u, body.id)]; if (!i) return bad(gone, 404);
+  u.ebay.postcode = postcode; i.ebay = { id: r.listingId, url: r.url };
+  const xp = listed(u, i, 'ebay', price); await saveUser(u);
+  return json({ url: r.url, xp, me: await profile(u) });
+});
+
+// sale fees: paid by card through Stripe Checkout; the card is saved so later fees are taken by themselves
+async function chargeFees(u) {
+  if (!M.feeDue(u) || !u.fees.pm) return;
+  const amount = u.fees.owed;
+  try {
+    const pi = await stripe('payment_intents', { amount: String(amount), currency: 'eur', customer: u.fees.customer, payment_method: u.fees.pm, off_session: 'true', confirm: 'true',
+      description: 'Sofa Money sale fees', 'metadata[uid]': u.id, 'metadata[kind]': 'fees' }, { 'idempotency-key': `fees-${u.id}-${u.fees.paid}-${amount}` });
+    if (pi.status === 'succeeded') M.feePaid(u, amount); else u.fees.failed = true;
+  } catch (e) { console.error('fee charge failed', e?.message); u.fees.failed = true; }
+}
+A_['fee-pay'] = needUser(async ({ user, origin }) => {
+  const owed = user.fees?.owed || 0;
+  if (!feesOn() || owed < M.FEE) return bad('Nothing to pay right now.');
+  const who = user.fees.customer || user.gold?.customer;
+  const s = await stripe('checkout/sessions', {
+    mode: 'payment', 'line_items[0][quantity]': '1', 'line_items[0][price_data][currency]': 'eur', 'line_items[0][price_data][unit_amount]': String(owed),
+    'line_items[0][price_data][product_data][name]': `Sofa Money sale fees (${owed / M.FEE} sale${owed > M.FEE ? 's' : ''})`,
+    'payment_intent_data[setup_future_usage]': 'off_session', ...(who ? { customer: who } : { customer_creation: 'always' }),
+    client_reference_id: user.id, 'metadata[kind]': 'fees', 'metadata[uid]': user.id,
+    success_url: origin + '/?fees=paid', cancel_url: origin + '/?fees=cancel',
+  });
+  return json({ url: s.url });
 });
 
 // ---- subscriptions (entered by hand: no bank connection, nothing is cancelled for you) ----
@@ -354,14 +457,6 @@ A_.prefs = needUser(async ({ body, user }) => {
   return json({ me: await profile(user) });
 });
 
-A_.listing = needUser(async ({ body, user }) => {
-  const s = user.scans.find(x => x.id === body.scanId);
-  if (!s) return bad('That scan is no longer saved. Scan the item again.', 404);
-  const xp = s.listed ? 0 : G.completeMission(user, 'list');
-  s.listed = true; await saveUser(user);
-  return json({ listing: s.listing, scan: s, xp, me: await profile(user) });
-});
-
 A_.sale = needUser(async ({ body, user }) => {
   const item = String(body.item || '').trim().slice(0, 80), where = String(body.where || '').trim().slice(0, 60);
   const price = Math.round(Number(body.price) * 100) / 100, date = String(body.date || '');
@@ -410,8 +505,8 @@ A_.board = async ({ user }) => {
 A_.export = needUser(async ({ user }) => {
   const st = await store('sales');
   const sales = (await Promise.all((user.saleIds || []).map(id => st.get('p/' + id, { type: 'json' })))).filter(Boolean);
-  const { auth, ...rest } = user;
-  return json({ account: { ...rest, signIn: { password: !!auth.pw, email: !!auth.ek, google: !!auth.google } }, sales: sales.map(({ uid, hash, ikey, ...s }) => s) });
+  const { auth, ebay, ...rest } = user;
+  return json({ account: { ...rest, ebay: ebay ? { connected: !!ebay.refresh, postcode: ebay.postcode } : null, signIn: { password: !!auth.pw, email: !!auth.ek, google: !!auth.google } }, sales: sales.map(({ uid, hash, ikey, ...s }) => s) });
 });
 
 A_.delete = needUser(async ({ body, user }) => {
@@ -431,10 +526,10 @@ A_.delete = needUser(async ({ body, user }) => {
 });
 
 // ---- Sofa Gold via Stripe (off until STRIPE_SECRET_KEY and STRIPE_GOLD_PRICE_ID are set) ----
-async function stripe(path, form) {
+export async function stripe(path, form, headers = {}) {
   const r = await fetch('https://api.stripe.com/v1/' + path, {
-    method: 'POST', headers: { authorization: 'Bearer ' + env('STRIPE_SECRET_KEY'), 'content-type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams(form),
+    method: form ? 'POST' : 'GET', headers: { authorization: 'Bearer ' + env('STRIPE_SECRET_KEY'), 'content-type': 'application/x-www-form-urlencoded', ...headers },
+    body: form ? new URLSearchParams(form) : undefined,
   });
   const d = await r.json();
   if (!r.ok) throw new Error(d?.error?.message || 'stripe ' + r.status);

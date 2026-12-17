@@ -9,7 +9,7 @@ export const CAPS = { items: 300, subsFree: 5, subsGold: 200, goals: 20, deposit
 
 const str = (v, n) => String(v ?? '').trim().replace(/\s+/g, ' ').slice(0, n);
 const r2 = n => Math.round(n * 100) / 100;
-const euro = (v, max = 100000) => { const n = r2(Number(v)); return v !== '' && v !== null && Number.isFinite(n) && n >= 0 && n <= max ? n : null; };
+export const euro = (v, max = 100000) => { const n = r2(Number(v)); return v !== '' && v !== null && Number.isFinite(n) && n >= 0 && n <= max ? n : null; };
 const ymd = /^\d{4}-\d{2}-\d{2}$/;
 const sum = (list, f) => r2(list.reduce((t, x) => t + f(x), 0));
 
@@ -111,4 +111,16 @@ export function summary(u, today) {
     potential: sum(subs.filter(s => s.status === 'review'), yearly), cancelled: subs.length - live.length };
   const goals = u.goals || [];
   return { stuff, subs: sb, found: r2(stuff.typical + stuff.sold + sb.saved), goals: { count: goals.length, done: goals.filter(g => g.done).length, saved: sum(goals, g => g.saved) }, today };
+}
+
+// ---- sale fees: a sale of something listed through Sofa Money costs Free users 50c, once per item. Gold pays none. Amounts in cents. ----
+export const FEE = 50, FEE_BATCH = 250;   // charged together once 5 sales are owed, so card fees don't eat the 50c
+export function saleFee(u, it, gold, now = new Date()) {
+  if (gold || !it.sellVia?.length || it.feeAt) return 0;
+  it.feeAt = now.toISOString(); u.fees = { owed: 0, paid: 0, ...u.fees }; u.fees.owed += FEE;
+  return FEE;
+}
+export const feeDue = u => (u.fees?.owed || 0) >= FEE_BATCH;
+export function feePaid(u, cents) {
+  u.fees = { owed: 0, paid: 0, ...u.fees }; u.fees.owed = Math.max(0, u.fees.owed - cents); u.fees.paid += cents; u.fees.failed = false;
 }

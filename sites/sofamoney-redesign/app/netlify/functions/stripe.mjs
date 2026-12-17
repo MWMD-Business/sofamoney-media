@@ -1,7 +1,8 @@
 // Stripe webhook: turns Sofa Gold on or off. Needs STRIPE_WEBHOOK_SECRET; does nothing until Stripe is connected.
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { store } from '../../lib/store.mjs';
-import { getUser, saveUser, json } from './api.mjs';
+import { getUser, saveUser, json, stripe } from './api.mjs';
+import { feePaid } from '../../lib/money.mjs';
 
 export function verifyStripe(raw, header, secret, now = Date.now()) {
   const parts = Object.fromEntries(String(header || '').split(',').map(p => p.split('=')).filter(p => p.length === 2 && p[0] !== 'v1'));
@@ -23,6 +24,16 @@ export default async req => {
     if (u) {
       u.gold = { until: Date.now() + 35 * 864e5, sub: o.subscription, customer: o.customer }; u.everGold = true;   // cosmetics stay unlocked for good
       await idx.set('s/' + o.subscription, u.id); await saveUser(u);
+    }
+  }
+  // sale fees paid: count them off and keep the card for the next fees (once per session, Stripe can send an event twice)
+  if (ev.type === 'checkout.session.completed' && o.metadata?.kind === 'fees' && o.payment_status === 'paid') {
+    const u = await getUser(o.metadata.uid);
+    if (u && !(u.fees?.sessions || []).includes(o.id)) {
+      const pi = o.payment_intent ? await stripe('payment_intents/' + o.payment_intent) : null;
+      feePaid(u, o.amount_total || 0);
+      u.fees.sessions = [o.id, ...(u.fees.sessions || [])].slice(0, 20); u.fees.customer = o.customer || u.fees.customer; u.fees.pm = pi?.payment_method || u.fees.pm;
+      await saveUser(u);
     }
   }
   if (ev.type.startsWith('customer.subscription.')) {

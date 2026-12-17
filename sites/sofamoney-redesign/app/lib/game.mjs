@@ -12,7 +12,7 @@ export const MISSIONS = [
 ];
 // AI scans cost the owner money (about 10-20 cents each). Free: 1 scan every FREE_SCAN_EVERY_DAYS days (0 = Gold only).
 // One room photo = one scan. AI listings (text only, much cheaper) have their own daily limit.
-export const LIMITS = { freeEvery: Number(process.env.FREE_SCAN_EVERY_DAYS ?? 2), gold: 30, freePerIp: 3, listFree: 1, listGold: 30 };
+export const LIMITS = { freeEvery: Number(process.env.FREE_SCAN_EVERY_DAYS ?? 2), gold: 100, freePerIp: 3, listFree: 3, listGold: 100 };
 
 // Days run on Irish time (Europe/Dublin), so "today" flips at local midnight.
 const DUB = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Dublin', year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -61,11 +61,11 @@ const when = (ymd, now) => (ymd === addDays(today(now), 1) ? 'tomorrow' : new Da
 export function takeScan(u, ipCount, now = new Date()) {
   roll(u, now);
   if (isGold(u, now.getTime())) {
-    if (u.day.scans >= LIMITS.gold) return 'You have used all 30 Gold scans for today. Back tomorrow.';
+    if (u.day.scans >= LIMITS.gold) return 'You have used today’s fair-use limit of Gold scans. Back tomorrow.';
   } else {
     const next = nextFreeScan(u, now);
     if (!next) return 'AI scans are for Sofa Gold members right now.';
-    if (next !== today(now)) return `Free plan: 1 AI scan every ${LIMITS.freeEvery} days. Your next free scan is ${when(next, now)}. Sofa Gold gives you 30 a day.`;
+    if (next !== today(now)) return `Free plan: 1 AI scan every ${LIMITS.freeEvery} days. Your next free scan is ${when(next, now)}. Sofa Gold has no limits.`;
     if (ipCount >= LIMITS.freePerIp) return 'Too many free scans from this network today. Try again tomorrow.';
     u.free = { last: today(now), prev: u.free?.last ?? null };
   }
@@ -77,11 +77,11 @@ export const refundScan = (u, now = new Date()) => {
   u.day.scans = Math.max(0, u.day.scans - 1);
   if (u.free?.last === today(now)) u.free = { last: u.free.prev, prev: null };
 };
-// AI listing limit (text only): Free 1 a day, Gold 30 a day
+// AI listing limit: Free 3 a day, Gold 100 a day (shown as no limit: fair use)
 export function takeListing(u, now = new Date()) {
   roll(u, now);
   const max = isGold(u, now.getTime()) ? LIMITS.listGold : LIMITS.listFree;
-  if ((u.day.lists || 0) >= max) return max === LIMITS.listGold ? 'You have used all your AI listings for today. Back tomorrow.' : 'Free plan: 1 AI listing a day. Back tomorrow, or go Gold for 30 a day.';
+  if ((u.day.lists || 0) >= max) return max === LIMITS.listGold ? 'You have used all your AI listings for today. Back tomorrow.' : `Free plan: ${LIMITS.listFree} AI listings a day. Back tomorrow, or go Gold for no limits.`;
   u.day.lists = (u.day.lists || 0) + 1;
   return null;
 }

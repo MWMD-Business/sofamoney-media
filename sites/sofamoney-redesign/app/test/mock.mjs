@@ -1,5 +1,5 @@
 // Fake Claude for tests and local runs: no network, no API key. Looks like a real reply with web search results.
-// Room scans and listings are told apart by their system prompt.
+// Room scans, photo plans and listings are told apart by their system prompt.
 const ROOM_ITEMS = [
   { name: 'Grey fabric 3-seat sofa', cat: 'Furniture', low: 120, typical: 180, high: 260, confidence: 'medium', x: 0.42, y: 0.66 },
   { name: 'Flat-screen TV, about 50 inch', cat: 'Electronics', low: 140, typical: 200, high: 260, confidence: 'medium', x: 0.5, y: 0.3 },
@@ -21,10 +21,12 @@ const DEMO_ITEMS = [
 const text = o => ({ stop_reason: 'end_turn', content: [{ type: 'thinking', thinking: '' }, { type: 'text', text: JSON.stringify(o) }] });
 export const fakeReply = (kind = 'ok', params = {}) => {
   if (params.system?.startsWith('You spot')) return kind === 'empty' ? text({ items: [] }) : kind === 'refusal' ? { stop_reason: 'refusal', content: [] } : text({ items: kind === 'demo' ? DEMO_ITEMS : ROOM_ITEMS });
-  if (params.system?.startsWith('You write')) {
-    const item = /Item: (.*)/.exec(params.messages?.[0]?.content?.[0]?.text || '')?.[1];
-    if (kind === 'demo' && item) return text({ title: `${item}, good condition`, description: `${item} in good working order, with light signs of use. Comes from a smoke-free home. Collection or post.` });
-    return text({ title: 'Games console with controller, works well', description: 'Fully working games console with one controller. Light marks on the top. Cables included.' });
+  if (params.system?.startsWith('You coach')) return kind === 'refusal' ? { stop_reason: 'refusal', content: [] } : text({ shots: [{ title: 'Front, straight on', tip: 'Daylight from a window, plain background.' },
+    { title: 'Model label', tip: 'Get close so the model number is sharp.' }, { title: 'Any marks', tip: 'Show wear honestly. Buyers trust it.' }, { title: '' }] });
+  if (params.system?.startsWith('You turn')) {
+    const item = /Item: (.*)/.exec(params.messages?.[0]?.content?.at(-1)?.text || '')?.[1] || 'Item';
+    return text({ title: `${item}, good condition`, description: `${item} in good working order, with light signs of use. Comes from a smoke-free home.`, condition: 'good',
+      details: { Brand: 'Sony', Colour: 'Black', '': 'x' }, prices: { quick: 90, fair: 120, top: 140 } });
   }
   return scanReply(kind);
 };

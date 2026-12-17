@@ -740,3 +740,21 @@ input[list]::-webkit-calendar-picker-indicator { opacity: 0; }
 /* toasts move to the top while a sheet is open, so they never cover its buttons */
 body.locked #toasts { bottom: auto; top: calc(14px + env(safe-area-inset-top)); flex-direction: column-reverse; }
 .unlock { padding: 10px 14px 10px 10px; } .unlock .medal { width: 42px; height: 42px; }
+
+/* Sell it */
+.center { text-align: center; }
+.pad24 { padding: 24px 0; }
+.spin.lg { width: 32px; height: 32px; border-width: 3px; display: inline-block; color: var(--brand-text); }
+.linkish { background: none; border: 0; padding: 0; color: var(--brand-text); font: inherit; text-decoration: underline; cursor: pointer; }
+.pill.sm { height: 22px; padding: 0 6px; }
+.shots { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.shots li { display: flex; gap: 14px; align-items: center; padding: 10px; border-radius: 16px; background: var(--surface-2); }
+.shots b { display: block; font-weight: 650; }
+.shots span:not(.pill) { font-size: 14px; color: var(--text-2); }
+.shot-ph { width: 64px; height: 64px; flex: none; border-radius: 14px; border: 1.5px dashed var(--border-2); background: var(--surface); color: var(--brand-text); display: grid; place-items: center; overflow: hidden; padding: 0; }
+.shot-ph img, .row .tile-ic img { width: 100%; height: 100%; object-fit: cover; }
+.shot-ph:has(img) { border-style: solid; }
+.choice .money { font-size: 18px; font-variant-numeric: tabular-nums; }
+.choice:disabled { opacity: .55; cursor: not-allowed; }
+.steps li .btn { display: flex; width: fit-content; }
+.steps li span { display: block; }
