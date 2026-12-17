@@ -222,6 +222,7 @@ const FX = (() => {
     success: () => { tone(1047, 0, 0.35, { type: 'triangle', vol: 0.05 }); tone(1319, 0.09, 0.45, { type: 'triangle', vol: 0.045 }); tone(1568, 0.18, 0.6, { vol: 0.035 }); },
     cash: () => { [0, 0.07].forEach(a => { tone(2637, a, 0.25, { vol: 0.035 }); tone(3951, a + 0.01, 0.2, { vol: 0.02 }); }); tone(1319, 0.16, 0.5, { type: 'triangle', vol: 0.04 }); },
     whoosh: () => noise(0, 0.35, 0.05, 500, 3000),
+    blip: i => tone(760 + (i * 7 % 5) * 90, 0, 0.05, { type: 'square', vol: 0.012, to: 980 + (i * 7 % 5) * 90 }),
     shutter: () => { noise(0, 0.06, 0.12, 3000, 1500); noise(0.07, 0.05, 0.08, 2000, 1200); },
     error: () => { tone(330, 0, 0.18, { type: 'triangle', vol: 0.04 }); tone(262, 0.12, 0.25, { type: 'triangle', vol: 0.04 }); },
   };
@@ -244,6 +245,7 @@ function setFeel(k, on) { S.me.prefs[k] = on; store.set('sm_' + k, on ? null : '
 function celebrate(big, sound = 'success') {
   if (sound) FX.play(sound); FX.buzz(big ? [12, 50, 24] : 14);
   if (reduced()) return;
+  if (big && !$('.onb')) eddiePop();
   const b = document.createElement('div'); b.className = 'burst'; b.setAttribute('aria-hidden', 'true');
   const cols = ['#D6B66C', '#123D2D', '#F4E8C9', '#1F6B4F', '#E9D49B'];
   for (let i = 0; i < (big ? 56 : 28); i++) {
@@ -286,16 +288,81 @@ function unlockCard(a) {
   document.addEventListener('focusout', hide); addEventListener('scroll', hide, { passive: true });
 })();
 
+// ---------- King Eddie, the mascot: a gold coin made of stacked discs, spun in CSS 3D ----------
+let eddieN = 0;
+function eddie(mood = 'happy') {
+  const n = ++eddieN, ink = '#3f2708', bv = `filter="url(#bv${n})"`;
+  const defs = `<defs><radialGradient id="ef${n}" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#fff6d2"/><stop offset=".45" stop-color="#f0c964"/><stop offset=".8" stop-color="#c8952e"/><stop offset="1" stop-color="#9c6d1c"/></radialGradient>
+    <linearGradient id="er${n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4c2"/><stop offset=".35" stop-color="#e6b84e"/><stop offset=".7" stop-color="#a87720"/><stop offset="1" stop-color="#6e4b0e"/></linearGradient>
+    <filter id="bv${n}" x="-20%" y="-30%" width="140%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="b"/>
+      <feSpecularLighting in="b" surfaceScale="3" specularConstant="1.1" specularExponent="16" lighting-color="#fff4cf" result="s"><feDistantLight azimuth="225" elevation="38"/></feSpecularLighting>
+      <feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/><feOffset in="SourceAlpha" dx="1.4" dy="2.4" result="o"/><feGaussianBlur in="o" stdDeviation="1.4" result="ob"/>
+      <feFlood flood-color="#4a3005" flood-opacity=".55"/><feComposite in2="ob" operator="in" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="SourceGraphic"/><feMergeNode in="s2"/></feMerge></filter></defs>`;
+  const disk = `${defs}<circle cx="100" cy="100" r="99" fill="url(#er${n})" ${bv}/><circle cx="100" cy="100" r="86" fill="url(#ef${n})"/>
+    <circle cx="100" cy="100" r="85" fill="none" stroke="#5a3c08" stroke-opacity=".35" stroke-width="3"/><circle cx="100" cy="100" r="92.5" fill="none" stroke="#fff3c4" stroke-opacity=".55" stroke-width="2.2" stroke-dasharray=".1 5.2" stroke-linecap="round"/>`;
+  const crown = `<g transform="translate(100 6)" ${bv}><path d="M-34 6l-6-34 20 16 20-26 20 26 20-16-6 34z" fill="url(#er${n})" stroke="#8a5f12" stroke-width="2" stroke-linejoin="round"/><circle cx="-20" cy="-2" r="4.5" fill="#d42a22"/><circle cy="-4" r="5" fill="#1fae74"/><circle cx="20" cy="-2" r="4.5" fill="#d42a22"/></g>`;
+  const face = `<svg viewBox="0 -32 200 232">${disk}<g ${bv}><text x="100" y="64" text-anchor="middle" font-size="26" font-weight="800" fill="#9a6a18" font-family="Inter,system-ui,sans-serif">€</text>
+    <g class="f-happy"><g class="eyes"><circle cx="74" cy="104" r="12" fill="${ink}"/><circle cx="126" cy="104" r="12" fill="${ink}"/><circle cx="70" cy="99" r="4" fill="#fff"/><circle cx="122" cy="99" r="4" fill="#fff"/></g>
+      <g class="mouth"><path d="M74 126h52q-4 32-26 32t-26-32z" fill="${ink}"/><ellipse cx="100" cy="148" rx="13" ry="7" fill="#d8434a"/></g></g>
+    <g class="f-petty"><g class="eyes"><ellipse cx="74" cy="108" rx="12" ry="6" fill="${ink}"/><ellipse cx="126" cy="108" rx="12" ry="6" fill="${ink}"/></g>
+      <path d="M60 98h24M116 92l24 6" stroke="${ink}" stroke-width="6" stroke-linecap="round"/><path class="mouth" d="M78 142q20 8 46-8" fill="none" stroke="${ink}" stroke-width="6" stroke-linecap="round"/></g>
+    <g class="f-wow"><g class="eyes"><circle cx="74" cy="102" r="15" fill="${ink}"/><circle cx="126" cy="102" r="15" fill="${ink}"/><circle cx="69" cy="96" r="5" fill="#fff"/><circle cx="121" cy="96" r="5" fill="#fff"/><circle cx="79" cy="108" r="2.5" fill="#fff"/><circle cx="131" cy="108" r="2.5" fill="#fff"/></g>
+      <g class="mouth"><ellipse cx="100" cy="142" rx="17" ry="19" fill="${ink}"/><ellipse cx="100" cy="152" rx="11" ry="6" fill="#d8434a"/></g></g></g>
+    <ellipse cx="56" cy="128" rx="13" ry="8" fill="#e5766c" opacity=".4"/><ellipse cx="144" cy="128" rx="13" ry="8" fill="#e5766c" opacity=".4"/>${crown}</svg>`;
+  const back = `<svg viewBox="0 -32 200 232">${disk}<circle cx="100" cy="100" r="72" fill="none" stroke="#a87720" stroke-width="2.5" stroke-dasharray="3 6" ${bv}/>
+    <text x="100" y="130" text-anchor="middle" font-size="86" font-weight="800" fill="#b58224" font-family="Inter,system-ui,sans-serif" ${bv}>€</text>${crown}</svg>`;
+  // the coin's ridged edge: 40 strips stood up around the rim, so it has real thickness when it turns
+  const rim = Array.from({ length: 40 }, (_, i) => { const a = i * 9, l = 34 + 30 * (0.5 + 0.5 * Math.cos((a + 40) * Math.PI / 180));
+    return `<i class="rim" style="transform:rotateZ(${a}deg) translateY(calc(var(--s) * -.495)) rotateX(90deg);--l:${l.toFixed(0)}%"></i>`; }).join('');
+  return `<div class="eddie ${mood}" aria-hidden="true"><div class="coin">${rim}<div class="back">${back}</div><div class="face">${face}</div></div></div>`;
+}
+function mood(ed, m, ms) {
+  if (!ed) return; clearTimeout(ed._mt); ed.classList.remove('happy', 'petty', 'wow'); ed.classList.add(m);
+  if (ms) ed._mt = setTimeout(() => mood(ed, 'happy'), ms);
+}
+function whirl(ed) { if (!ed || reduced()) return; ed.classList.remove('whirl'); void ed.offsetWidth; ed.classList.add('whirl'); FX.play('whoosh'); FX.buzz([8, 30, 8]); }
+// types Eddie's line into a speech bubble with squeaky blips; screen readers get the whole line at once
+function say(bub, html, ed) {
+  const run = bub._say = {}, plain = html.replace(/<[^>]+>/g, ''), vis = bub.firstElementChild, sr = bub.lastElementChild;
+  sr.textContent = plain;
+  return new Promise(res => {
+    const done = () => { if (bub._say === run) { vis.innerHTML = html; ed?.classList.remove('talk'); } res(); };
+    if (reduced() || !html) return done();
+    run.skip = done; ed?.classList.add('talk'); bub.classList.remove('pop'); void bub.offsetWidth; bub.classList.add('pop');
+    let i = 0;
+    const step = () => {
+      if (bub._say !== run || !bub.isConnected) return res();
+      vis.textContent = plain.slice(0, ++i);
+      if (i % 3 === 1 && plain[i - 1] !== ' ') FX.play('blip', i);
+      if (i >= plain.length) return done();
+      setTimeout(step, /[.!?]/.test(plain[i - 1]) ? 180 : /,/.test(plain[i - 1]) ? 110 : 22);
+    };
+    step();
+  });
+}
+const bubble = (cls = '') => `<div class="bubble ${cls}"><p aria-hidden="true"></p><span class="sr" aria-live="polite"></span></div>`;
+const EDDIE_TAPS = ['Careful! I’m solid gold.', 'Ow. Gently, I’m royalty.', 'I’ve lived in sofas. Trust me, there’s money down there.', 'Spin me again. I dare you.', 'Wheee! Okay, that was fun.', 'A king never gets dizzy. Mostly.'];
+const tapLine = ed => EDDIE_TAPS[(ed._taps = (ed._taps || 0) + 1) % EDDIE_TAPS.length];
+// a quick King Eddie cameo for big wins (goal reached, Gold, achievements)
+function eddiePop(line) {
+  if (reduced() || $('.eddie-pop')) return;
+  const p = document.createElement('div'); p.className = 'eddie-pop'; p.setAttribute('aria-hidden', 'true');
+  p.innerHTML = eddie('wow') + (line ? `<b>${esc(line)}</b>` : ''); document.body.appendChild(p);
+  setTimeout(() => p.classList.add('out'), 1700); setTimeout(() => p.remove(), 2100);
+}
+
 // ---------- views ----------
 const V = {};
 
 V.welcome = () => {
   let mode = 'new';
+  const hi = { new: 'Hey, I’m <b>King Eddie!</b> There’s money hiding in your home. Make an account below and let’s find it.', old: 'You’re back! I missed you. Well, I missed your money. Sign in below.' };
   app.innerHTML = `<div class="auth">
   <section class="auth-brand">
     <div class="logo"><span class="logo-mark">${ic('sofa')}</span>Sofa Money</div>
-    <h1>There’s money<br>in your <em>sofa.</em></h1>
-    <p>See what your stuff could sell for, and find the subscriptions quietly draining your wallet.</p>
+    <h1 class="sr">Sofa Money</h1>
+    <div class="eddie-sky"><div class="eddie-fly"><button class="eddie-btn" id="ed" aria-label="Tap King Eddie">${eddie()}</button></div><i class="eddie-shadow"></i><i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i></div>
+    ${bubble()}
     <ul class="auth-points">
       <li>${ic('scan')}<span>Scan a room and see what’s worth selling</span></li>
       <li>${ic('credit-card')}<span>Track subscriptions and get reminded before they renew</span></li>
@@ -317,14 +384,17 @@ V.welcome = () => {
     </form>
     <p class="foot">@sofamoney.official · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></p>
   </section></div>`;
-  const err = t => { $('#werr').textContent = t || ''; };
+  const ed = $('#ed .eddie'), bub = $('.auth-brand .bubble'), talk = h => say(bub, h, ed);
+  const err = t => { $('#werr').textContent = t || ''; if (t) mood(ed, 'petty', 2200); };
   const adult = () => $('#adult').checked;
+  $('#ed').onclick = () => { whirl(ed); talk(tapLine(ed)); };
+  bub.onclick = () => bub._say?.skip?.();
   $$('.seg button', app).forEach(b => b.onclick = () => {
     mode = b.dataset.m; $$('.seg button', app).forEach(x => x.setAttribute('aria-selected', x === b)); err();
     const n = mode === 'new';
     $('#ah').textContent = n ? 'Create your account' : 'Welcome back'; $('#asub').textContent = n ? 'Free to start. No bank details, ever.' : 'Sign in to pick up where you left off.';
     $('#pwgo').textContent = n ? 'Create account' : 'Sign in'; $('#pass').autocomplete = n ? 'new-password' : 'current-password';
-    $('#adultrow').hidden = !n; $('#nhint').hidden = !n;
+    $('#adultrow').hidden = !n; $('#nhint').hidden = !n; talk(hi[mode]);
   });
   $('#pw').onsubmit = async e => {
     e.preventDefault(); err();
@@ -345,7 +415,7 @@ V.welcome = () => {
       };
     } catch (x) { err(x.message); busy(btn, false); }
   };
-  if (store.get('sm_had')) $('[data-m=old]', app).click();
+  if (store.get('sm_had')) $('[data-m=old]', app).click(); else setTimeout(() => talk(hi.new), 450);
   if (S.cfg.google) googleButton($('#gbtn'), async cred => { err(); try { signedIn(await api('google', { credential: cred, adult: adult() })); } catch (x) { err(x.message); } });
 };
 function googleButton(el, cb) {
@@ -354,54 +424,107 @@ function googleButton(el, cb) {
   const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = draw; document.head.appendChild(s);
 }
 
-// ---------- onboarding (new accounts, once) ----------
+// ---------- onboarding (new accounts, once): King Eddie asks questions and says how Sofa Money helps ----------
 function onboarding() {
   S.onb = true;
-  const m = S.me, ans = { theme: m.style.theme, focus: m.prefs.focus || 'both', goal: '', target: '', sound: m.prefs.sound !== false, haptics: m.prefs.haptics !== false, missions: m.prefs.missions !== false };
-  let step = 0;
+  const m = S.me, ans = { theme: m.style.theme, focus: m.prefs.focus || 'both', goal: '', target: '', sound: m.prefs.sound !== false, haptics: m.prefs.haptics !== false, missions: m.prefs.missions !== false,
+    spots: [], worth: '', sold: '', where: [], subs: [], addSubs: true, forgot: '' };
+  let step = 0, leaving = false, rt;
   const el = document.createElement('div'); el.className = 'onb'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Welcome to Sofa Money');
   document.body.appendChild(el); document.body.classList.add('locked');
-  const choice = (key, v, icon, t, d) => `<button class="choice ${ans[key] === v ? 'on' : ''}" data-k="${key}" data-v="${v}" aria-pressed="${ans[key] === v}"><span class="tile-ic brand">${ic(icon)}</span><span><b>${t}</b><span>${d}</span></span></button>`;
+  el.innerHTML = `<div class="onb-top"><div class="onb-prog" role="progressbar" aria-label="Questions" aria-valuemin="1"><i></i></div><button class="btn skip-big" data-skip>Skip ${ic('chevron-right')}</button></div>
+    <div class="onb-eddie"><div class="eddie-sky"><div class="eddie-fly"><button class="eddie-btn" aria-label="Tap King Eddie">${eddie()}</button></div><i class="eddie-shadow"></i><i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i></div>${bubble()}</div>
+    <div class="onb-body"></div><div class="onb-foot"></div>`;
+  const ed = $('.eddie', el), bub = $('.bubble', el), talk = h => say(bub, h, ed);
+  $('.eddie-btn', el).onclick = () => { whirl(ed); talk(tapLine(ed)); };
+  bub.onclick = () => bub._say?.skip?.();
+  const choice = (key, v, icon, t, d) => `<button class="choice ${ans[key] === v ? 'on' : ''}" data-k="${key}" data-v="${v}" aria-pressed="${ans[key] === v}"><span class="tile-ic brand">${ic(icon)}</span><span><b>${t}</b>${d ? `<span>${d}</span>` : ''}</span></button>`;
+  const chips = (key, list) => `<div class="row wrap gap8 chips">${list.map(t => `<button class="chip ${ans[key].includes(t) ? 'on' : ''}" data-mk="${key}" data-v="${esc(t)}" aria-pressed="${ans[key].includes(t)}">${esc(t)}</button>`).join('')}</div>`;
+  const yearly = () => ans.subs.reduce((t, n) => { const s = SERVICES.find(x => x[0] === n); return t + s[2] * PER[s[3]]; }, 0);
+  const first = a => esc(a[0].toLowerCase());
   const steps = [
-    () => `<div class="onb-art"><span class="eyebrow" style="color:rgba(255,255,255,.72)">Welcome, ${esc(m.nick)}</span><h1 style="color:#fff">There’s money in your sofa.</h1>
-        <div class="row">${ic('scan')}<span>Scan a room. We spot what’s worth selling.</span></div>
+    { q: () => `Hi ${esc(m.nick)}! I’m <b>King Eddie</b>, ruler of lost coins. Let me ask you a few quick questions, then I’ll set Sofa Money up for you.`,
+      body: () => `<div class="onb-art"><div class="row">${ic('scan')}<span>Scan a room. I spot what’s worth selling.</span></div>
         <div class="row">${ic('credit-card')}<span>Track subscriptions and cut the ones you don’t use.</span></div>
-        <div class="row">${ic('piggy-bank')}<span>Save towards goals and level up as you go.</span></div></div>
-      <p class="muted">Four quick questions and you’re in.</p>`,
-    () => `<div><h1>Light or dark?</h1><p class="muted mt8">You can change this any time in Profile.</p></div>
-      <div class="stack">${choice('theme', 'light', 'sun', 'Light', 'Clean and bright')}${choice('theme', 'dark', 'moon', 'Dark', 'Easy on the eyes at night')}${choice('theme', 'auto', 'smartphone', 'Follow my phone', 'Switches when your phone does')}</div>`,
-    () => `<div><h1>Sounds and feel</h1><p class="muted mt8">Sofa Money makes soft sounds and tiny buzzes when you tap and when you find money. Keep them on?</p></div>
-      <div class="card list" style="padding:4px 18px">${FEEL.map(([k, t, d]) => swRow(k, t, d, ans[k])).join('')}${swRow('missions', 'Daily missions', 'Small tasks on Home that earn XP', ans.missions)}</div>
-      <p class="small muted">You can change these any time in Profile, under Look and feel.</p>`,
-    () => `<div><h1>What do you want to do first?</h1><p class="muted mt8">We’ll put it front and centre.</p></div>
-      <div class="stack">${choice('focus', 'stuff', 'scan', 'Find money in my stuff', 'Scan a room and see what it could sell for')}${choice('focus', 'subs', 'scissors', 'Cut my subscriptions', 'See what you pay every year, and what to drop')}${choice('focus', 'both', 'sparkles', 'Both', 'Show me everything')}</div>`,
-    () => `<div><h1>Saving for something?</h1><p class="muted mt8">Name it and set a target. You can skip this.</p></div>
-      <div><label for="og">Goal</label><input class="field" id="og" maxlength="50" placeholder="e.g. Weekend away" value="${esc(ans.goal)}"></div>
-      <div><label for="ot">Target</label><div class="prefix"><input class="field" id="ot" type="number" inputmode="decimal" min="1" step="1" placeholder="300" value="${esc(ans.target)}"></div></div>
-      <div class="row wrap gap8">${['New phone', 'Weekend away', 'Christmas', 'Rainy day fund'].map(t => `<button class="chip" data-g="${t}">${t}</button>`).join('')}</div>`,
+        <div class="row">${ic('piggy-bank')}<span>Save towards goals and level up as you go.</span></div></div>` },
+    { q: () => 'First things first. Where does stuff pile up in your home?', body: () => `${chips('spots', ['Attic', 'Garage', 'Wardrobe', 'Under the bed', 'Kids’ room', 'Kitchen drawers', 'Shed', 'Spare room'])}<p class="small muted">Pick as many as you like.</p>`,
+      react: () => ans.spots.length ? `The ${first(ans.spots)}? Classic. Snap one photo there and I’ll price everything I can see.` : 'Nowhere? A tidy one. I’ll believe it when I scan it.' },
+    { q: () => 'Guess what all the stuff you don’t use is worth.', body: () => `<div class="stack s8">${[['u100', 'Under €100'], ['u500', '€100 to €500'], ['u1k', '€500 to €1,000'], ['o1k', 'Over €1,000'], ['idk', 'No idea']].map(([v, t]) => choice('worth', v, v === 'idk' ? 'circle-help' : 'coins', t)).join('')}</div>`,
+      react: () => ans.worth === 'idk' ? 'No idea is fine. That’s my job. A room scan puts a price on each thing.' : 'Let’s check for real. A room scan puts a price on every item, so you’ll know.' },
+    { q: () => 'Ever sold anything online?', body: () => `<div class="stack s8">${choice('sold', 'lots', 'trophy', 'Yes, loads', 'I’m a pro')}${choice('sold', 'few', 'tag', 'A few times', 'Now and then')}${choice('sold', 'never', 'sparkles', 'Never', 'Show me how')}</div>`,
+      react: () => ans.sold === 'never' ? 'Easy. I write the listing, suggest a fair price and help you post it.' : 'Then you’ll like this: I write the listing for you, and eBay posts go up in one tap.' },
+    { q: () => 'Where would you sell your stuff?', body: () => `${chips('where', ['eBay', 'Vinted', 'Facebook Marketplace', 'Not sure yet'])}<p class="small muted">Pick as many as you like.</p>`,
+      react: () => !ans.where.length ? '' : ans.where.includes('eBay') ? 'eBay posts go straight from the app. For the others, I copy the text and photos for you.' : ans.where.includes('Not sure yet') ? 'No stress. I’ll show you your options when you sell.' : 'I’ll copy your listing and photos, then open the app for you. One tap.' },
+    { q: () => 'Which of these do you pay for?', body: () => `${chips('subs', SERVICES.map(s => s[0]))}<p class="sub-total" aria-live="polite"></p>
+        <label class="check"><input type="checkbox" id="oadd" ${ans.addSubs ? 'checked' : ''}><span>Add them to my list. I can fix prices and dates later.</span></label>`,
+      react: () => ans.subs.length ? `That’s about <b>${eur(yearly())}</b> a year. I’ll remind you before each one renews.` : 'None? A free spirit. Or you forgot some. I’m watching you.' },
+    { q: () => 'Ever paid for a subscription you forgot about?', body: () => `<div class="stack s8">${choice('forgot', 'yes', 'triangle-alert', 'Yes, oops')}${choice('forgot', 'maybe', 'circle-help', 'Maybe?')}${choice('forgot', 'no', 'shield-check', 'Never')}</div>`,
+      react: () => ({ yes: 'Happens to the best of us. Even kings. I’ll warn you before a renewal so it never sneaks up again.', maybe: 'Let’s find out. Add your subscriptions and I’ll show the yearly total.', no: 'Impressive. I’ll still keep an eye on them for you.' })[ans.forgot] },
+    { q: () => 'Saving for something? Name it and set a target.', body: () => `<div><label for="og">Goal</label><input class="field" id="og" maxlength="50" placeholder="e.g. Weekend away" value="${esc(ans.goal)}"></div>
+        <div><label for="ot">Target</label><div class="prefix"><input class="field" id="ot" type="number" inputmode="decimal" min="1" step="1" placeholder="300" value="${esc(ans.target)}"></div></div>
+        <div class="row wrap gap8">${['New phone', 'Weekend away', 'Christmas', 'Rainy day fund'].map(t => `<button class="chip" data-g="${t}">${t}</button>`).join('')}</div>`,
+      react: () => ans.goal.trim().length >= 2 ? `${esc(ans.goal.trim())}! Love it. Every sale you make can go towards it.` : '' },
+    { q: () => 'What should we do first?', body: () => `<div class="stack s8">${choice('focus', 'stuff', 'scan', 'Find money in my stuff', 'Scan a room and see what it could sell for')}${choice('focus', 'subs', 'scissors', 'Cut my subscriptions', 'See what you pay every year, and what to drop')}${choice('focus', 'both', 'sparkles', 'Both', 'Show me everything')}</div>`,
+      react: () => ({ stuff: 'Scanning first. I’ll take you to the camera at the end.', subs: 'Subscriptions first. Let’s cut the waste.', both: 'Everything? A coin after my own heart.' })[ans.focus] },
+    { q: () => 'Light or dark? Pick my throne room.', body: () => `<div class="stack s8">${choice('theme', 'light', 'sun', 'Light', 'Clean and bright')}${choice('theme', 'dark', 'moon', 'Dark', 'Easy on the eyes at night')}${choice('theme', 'auto', 'smartphone', 'Follow my phone', 'Switches when your phone does')}</div>`,
+      react: () => ({ light: 'Bright! Makes my gold shine.', dark: 'Ooh, moody. I look great in the dark.', auto: 'Fancy. I’ll follow your phone.' })[ans.theme] },
+    { q: () => 'Sounds and buzzes? I make soft clicks, and a chime when you find money.', body: () => `<div class="card list" style="padding:4px 18px">${FEEL.map(([k, t, d]) => swRow(k, t, d, ans[k])).join('')}${swRow('missions', 'Daily missions', 'Small tasks on Home that earn XP', ans.missions)}</div>
+        <p class="small muted">You can change these any time in Profile, under Look and feel.</p>`,
+      react: () => ans.sound ? 'Hear that? That’s the sound of money.' : 'Silent mode. Very sneaky.' },
+    { q: () => `You’re all set, ${esc(m.nick)}! Here’s your plan. Let’s go find some money.`, mood: 'wow',
+      body: () => `<div class="card list plan" style="padding:4px 18px">
+        <div class="li">${ic('scan')}<div class="grow"><div class="t">Scan ${ans.spots.length ? `the ${first(ans.spots)}` : 'a room'}</div><div class="s">One photo, a price for every thing</div></div></div>
+        <div class="li">${ic('credit-card')}<div class="grow"><div class="t">${ans.subs.length ? `${ans.subs.length} subscription${ans.subs.length > 1 ? 's' : ''}, about ${eur(yearly())} a year` : 'Track your subscriptions'}</div><div class="s">Reminders before each renewal</div></div></div>
+        <div class="li">${ic('piggy-bank')}<div class="grow"><div class="t">${ans.goal.trim().length >= 2 && +ans.target >= 1 ? `${esc(ans.goal.trim())}: ${eur(+ans.target)}` : 'Set a goal when you’re ready'}</div><div class="s">Your sales can go towards it</div></div></div></div>` },
   ];
   const close = () => { el.remove(); if (!$('.sheet-bg')) document.body.classList.remove('locked'); };
+  const nextDate = c => { const d = new Date(); if (c === 'year') d.setFullYear(d.getFullYear() + 1); else if (c === 'week') d.setDate(d.getDate() + 7); else d.setMonth(d.getMonth() + 1); return d.toISOString().slice(0, 10); };
   const save = async (finish) => {
     try {
       if (finish && ans.theme !== S.me.style.theme) await api('style', { style: { ...S.me.style, theme: ans.theme } });
       if (finish && ans.goal.trim().length >= 2 && +ans.target >= 1) await api('goal-save', { goal: { name: ans.goal, target: +ans.target } });
+      if (finish && ans.addSubs) for (const n of ans.subs) {
+        const [name, cat, amount, cycle] = SERVICES.find(x => x[0] === n);
+        try { await api('sub-save', { sub: { name, cat, amount, cycle, next: nextDate(cycle), remind: 3 } }); } catch { break; }   // stops at the free-plan limit
+      }
       await api('prefs', { prefs: { onboarded: true, focus: ans.focus, sound: ans.sound, haptics: ans.haptics, missions: ans.missions } });
     } catch (x) { toast(x.message, 'err'); }
     close(); applyTheme();
     if (finish) { toast(`You’re all set, ${S.me.nick}`); go(ans.focus === 'subs' ? 'subs' : ans.focus === 'stuff' ? 'scan' : 'home'); } else rerender();
   };
+  const react = (now) => { clearTimeout(rt); const f = () => { const r = steps[step].react?.(); if (r) talk(r); }; if (now) f(); else rt = setTimeout(f, 450); };
+  const total = () => { const t = $('.sub-total', el); if (t) t.innerHTML = ans.subs.length ? `About <b>${eur(yearly())}</b> a year` : ''; };
   const draw = () => {
-    el.innerHTML = `<div class="onb-top"><div class="dots" aria-label="Step ${step + 1} of ${steps.length}">${steps.map((_, i) => `<i class="${i === step ? 'on' : ''}"></i>`).join('')}</div><button class="btn btn-ghost sm" data-skip>Skip</button></div>
-      <div class="onb-body">${steps[step]()}</div>
-      <div class="onb-foot">${step ? `<button class="btn btn-secondary" data-back>${ic('chevron-left')}Back</button>` : ''}<button class="btn btn-primary" data-next>${step === steps.length - 1 ? 'Start finding money' : 'Continue'}</button></div>`;
-    $$('[data-k]', el).forEach(b => b.onclick = () => { ans[b.dataset.k] = b.dataset.v; if (b.dataset.k === 'theme') applyTheme(b.dataset.v, false); draw(); });
-    $$('[data-o]', el).forEach(i => i.onchange = () => { ans[i.dataset.o] = i.checked; if (i.dataset.o !== 'missions') setFeel(i.dataset.o, i.checked); });
-    $$('[data-g]', el).forEach(b => b.onclick = () => { $('#og', el).value = b.dataset.g; ans.goal = b.dataset.g; $('#ot', el).focus(); });
+    const s = steps[step], last = step === steps.length - 1;
+    $('.onb-prog', el).style.setProperty('--p', (step + 1) / steps.length); $('.onb-prog', el).setAttribute('aria-valuemax', steps.length); $('.onb-prog', el).setAttribute('aria-valuenow', step + 1);
+    $('.onb-body', el).innerHTML = s.body(); total();
+    $('.onb-foot', el).innerHTML = `${step ? `<button class="btn btn-secondary" data-back>${ic('chevron-left')}Back</button>` : ''}<button class="btn btn-primary" data-next>${last ? 'Start finding money' : step ? 'Next' : 'Let’s go'}</button>`;
+    $('[data-skip]', el).hidden = last;
+    mood(ed, s.mood || 'happy'); if (s.mood === 'wow') { whirl(ed); celebrate(true); }
+    talk(s.q());
+    $$('[data-k]', el).forEach(b => b.onclick = () => {
+      ans[b.dataset.k] = b.dataset.v; if (b.dataset.k === 'theme') applyTheme(b.dataset.v, false);
+      $$(`[data-k="${b.dataset.k}"]`, el).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+      FX.play('pop', 2); react(true);
+    });
+    $$('[data-mk]', el).forEach(b => b.onclick = () => {
+      const a = ans[b.dataset.mk], v = b.dataset.v, on = !a.includes(v);
+      if (on) a.push(v); else a.splice(a.indexOf(v), 1);
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); FX.play(on ? 'pop' : 'tick', a.length); total(); react();
+    });
+    if ($('#oadd', el)) $('#oadd', el).onchange = e => { ans.addSubs = e.target.checked; };
+    $$('[data-o]', el).forEach(i => i.onchange = () => { ans[i.dataset.o] = i.checked; if (i.dataset.o !== 'missions') setFeel(i.dataset.o, i.checked); if (i.dataset.o === 'sound') react(true); });
+    $$('[data-g]', el).forEach(b => b.onclick = () => { $('#og', el).value = b.dataset.g; ans.goal = b.dataset.g; $('#ot', el).focus(); react(true); });
+    if ($('#og', el)) $('#og', el).oninput = () => { ans.goal = $('#og', el).value; react(); };
     const keep = () => { if ($('#og', el)) { ans.goal = $('#og', el).value; ans.target = $('#ot', el).value; } };
-    $('[data-skip]', el).onclick = e => { busy(e.currentTarget, true); applyTheme(S.me.style.theme, false); save(false); };
     if ($('[data-back]', el)) $('[data-back]', el).onclick = () => { keep(); step--; draw(); };
-    $('[data-next]', el).onclick = e => { keep(); if (step < steps.length - 1) { step++; draw(); } else { busy(e.currentTarget, true); save(true); } };
+    $('[data-next]', el).onclick = e => { keep(); if (!last) { step++; draw(); } else { busy(e.currentTarget, true); save(true); } };
     $('[data-next]', el).focus({ preventScroll: true });
+  };
+  $('[data-skip]', el).onclick = async e => {
+    if (leaving) return; leaving = true; busy(e.currentTarget, true); clearTimeout(rt); applyTheme(S.me.style.theme, false);
+    mood(ed, 'petty'); await talk('Fine. Skip me. I’m only royalty.'); if (!reduced()) await new Promise(r => setTimeout(r, 700));
+    save(false);
   };
   draw();
 }
@@ -412,7 +535,7 @@ V.home = () => {
   const found = s.found, pct = g ? g.saved / g.target : 0;
   app.innerHTML = `
   <header class="ph home-head"><div><p class="muted small">${greeting()}</p><h1>${esc(m.nick)}</h1></div>
-    <div class="row gap8"><a class="chip" href="#level" aria-label="${m.streak.count}-day streak">${ic('flame')}${m.streak.count}</a><a class="avatar" href="#me" aria-label="Profile">${esc(initial(m.nick))}</a></div></header>
+    <div class="row gap8"><button class="eddie-btn mini" id="hed" aria-label="King Eddie says hi">${eddie()}</button><a class="chip" href="#level" aria-label="${m.streak.count}-day streak">${ic('flame')}${m.streak.count}</a><a class="avatar" href="#me" aria-label="Profile">${esc(initial(m.nick))}</a></div></header>
   ${soon.length ? `<div class="banner" style="margin-bottom:16px">${ic('bell-ring')}<div class="grow"><b>${esc(soon[0].name)} renews ${inDays(daysTo(soon[0].due))}</b><div class="small muted">${eurc(soon[0].amount)} ${CYCLE[soon[0].cycle]}. Still using it?</div></div><button class="btn btn-secondary sm" data-sub="${soon[0].id}">Review</button></div>` : ''}
   <div class="dash">
     <div class="stack s16">
@@ -479,6 +602,7 @@ function wireCommon() {
     subSheet(null);
   });
   $$('[data-sub]', app).forEach(b => b.onclick = () => subSheet(S.me.subs.find(s => s.id === b.dataset.sub)));
+  if ($('#hed', app)) $('#hed', app).onclick = e => { const d = $('.eddie', e.currentTarget); whirl(d); toast(tapLine(d), 'info'); };
   $$('[data-dep]', app).forEach(b => b.onclick = () => depositSheet(S.me.goals.find(g => g.id === b.dataset.dep), false));
   $$('[data-wd]', app).forEach(b => b.onclick = () => depositSheet(S.me.goals.find(g => g.id === b.dataset.wd), true));
   $$('[data-newgoal]', app).forEach(b => b.onclick = () => goalSheet(null));

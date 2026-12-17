@@ -758,3 +758,120 @@ body.locked #toasts { bottom: auto; top: calc(14px + env(safe-area-inset-top)); 
 .choice:disabled { opacity: .55; cursor: not-allowed; }
 .steps li .btn { display: flex; width: fit-content; }
 .steps li span { display: block; }
+
+/* ---------- King Eddie: a real 3D coin that flies around ---------- */
+.eddie { --s: 150px; --t: 18px; width: var(--s); height: var(--s); position: relative; transform-style: preserve-3d; animation: ewobble 4.4s ease-in-out infinite; }
+.eddie .coin { position: absolute; inset: 0; transform-style: preserve-3d; animation: espin 7s cubic-bezier(.6, 0, .3, 1) infinite; }
+.eddie .face, .eddie .back { position: absolute; inset: 0; border-radius: 50%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.eddie .face { transform: translateZ(calc(var(--t) / 2)); }
+.eddie .back { transform: rotateY(180deg) translateZ(calc(var(--t) / 2)); }
+.eddie .face::after { content: ""; position: absolute; inset: 7%; border-radius: 50%; pointer-events: none; mix-blend-mode: soft-light;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .85) 45%, transparent 58%) 0 0 / 300% 100%; animation: esheen 4.4s ease-in-out infinite; }
+.eddie .rim { position: absolute; left: 50%; top: 50%; width: calc(var(--s) * .082); height: var(--t); margin: calc(var(--t) / -2) 0 0 calc(var(--s) * -.041);
+  background: repeating-linear-gradient(90deg, hsl(41 72% var(--l)) 0 2px, hsl(38 68% calc(var(--l) - 16%)) 2px 4px); }
+.eddie svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.eddie .f-petty, .eddie .f-wow { display: none; }
+.eddie.petty .f-happy, .eddie.wow .f-happy { display: none; }
+.eddie.petty .f-petty, .eddie.wow .f-wow { display: inline; }
+.eddie .eyes { animation: eblink 4.2s infinite; transform-box: fill-box; transform-origin: center; }
+.eddie.talk .mouth { animation: etalk .15s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center top; }
+.eddie.whirl .coin { animation: ewhirl 1s cubic-bezier(.2, .8, .2, 1); }
+.eddie.wow .coin { animation-duration: 2.6s; }
+.eddie.petty { animation: ehuff .6s ease-in-out 2; }
+@keyframes ewobble { 0%, 100% { transform: rotateY(-26deg) rotateX(8deg) rotateZ(-4deg); } 50% { transform: rotateY(26deg) rotateX(-6deg) rotateZ(4deg); } }
+@keyframes esheen { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+@keyframes espin { 0%, 64% { transform: rotateY(0); } 82%, 100% { transform: rotateY(360deg); } }
+@keyframes ewhirl { 50% { transform: rotateY(540deg) scale(1.15); } to { transform: rotateY(720deg); } }
+@keyframes eblink { 0%, 46%, 50%, 100% { transform: scaleY(1); } 48% { transform: scaleY(.1); } }
+@keyframes etalk { to { transform: scaleY(.55); } }
+@keyframes ehuff { 25% { transform: rotateY(-35deg) rotateZ(-10deg); } 75% { transform: rotateY(35deg) rotateZ(10deg); } }
+.eddie-btn { display: block; background: none; border: 0; padding: 0; cursor: pointer; border-radius: 50%; -webkit-tap-highlight-color: transparent; }
+.eddie-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 8px; }
+/* the sky he flies around in: --fx is how far he goes left and right */
+.eddie-sky { --fx: min(28vw, 130px); --fy: 26px; position: relative; height: 230px; display: grid; place-items: center; perspective: 800px; margin: 8px auto 0; }
+.eddie-sky::before { content: ""; position: absolute; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(closest-side, rgba(240, 201, 100, .3), transparent); animation: pulse 3s ease-in-out infinite; }
+.eddie-fly { position: relative; z-index: 1; padding-top: 14px; transform-style: preserve-3d; animation: efly 14s ease-in-out infinite; }
+.eddie-fly > .eddie-btn { animation: edrop 1s cubic-bezier(.3, 1.4, .5, 1) both; transform-style: preserve-3d; }
+.eddie-shadow { position: absolute; bottom: 4px; left: 50%; width: 100px; height: 14px; margin-left: -50px; border-radius: 50%; background: rgba(0, 0, 0, .3); filter: blur(5px); animation: eshadow 14s ease-in-out infinite; }
+@keyframes efly {
+  0%, 100% { transform: translate(0, 0) rotate(0) scale(1); }
+  12% { transform: translate(calc(var(--fx) * -.7), calc(var(--fy) * -1)) rotate(-12deg) scale(.86); }
+  25% { transform: translate(calc(var(--fx) * -1), calc(var(--fy) * .3)) rotate(-4deg) scale(.78); }
+  37% { transform: translate(calc(var(--fx) * -.35), var(--fy)) rotate(10deg) scale(1.08); }
+  50% { transform: translate(calc(var(--fx) * .55), calc(var(--fy) * -.9)) rotate(14deg) scale(.88); }
+  62% { transform: translate(var(--fx), calc(var(--fy) * .2)) rotate(4deg) scale(.8); }
+  75% { transform: translate(calc(var(--fx) * .6), var(--fy)) rotate(-10deg) scale(1.06); }
+  88% { transform: translate(calc(var(--fx) * .15), calc(var(--fy) * -.5)) rotate(-6deg) scale(1.1); }
+}
+@keyframes eshadow {
+  0%, 100% { transform: translateX(0) scale(1); opacity: .9; } 12% { transform: translateX(calc(var(--fx) * -.7)) scale(.7); opacity: .5; }
+  25% { transform: translateX(calc(var(--fx) * -1)) scale(.75); opacity: .6; } 37% { transform: translateX(calc(var(--fx) * -.35)) scale(1.1); opacity: 1; }
+  50% { transform: translateX(calc(var(--fx) * .55)) scale(.7); opacity: .5; } 62% { transform: translateX(var(--fx)) scale(.78); opacity: .6; }
+  75% { transform: translateX(calc(var(--fx) * .6)) scale(1.08); opacity: 1; } 88% { transform: translateX(calc(var(--fx) * .15)) scale(.9); opacity: .8; }
+}
+@keyframes edrop { from { opacity: 0; transform: translateY(-160px) scale(.4); } }
+.spark { position: absolute; width: 10px; height: 10px; background: #fff3c4; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: twinkle 2.4s ease-in-out infinite; }
+.spark.s1 { left: 18%; top: 22%; } .spark.s2 { right: 16%; top: 40%; animation-delay: .8s; width: 14px; height: 14px; } .spark.s3 { left: 30%; bottom: 18%; animation-delay: 1.6s; }
+@keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0); } 50% { opacity: 1; transform: scale(1) rotate(90deg); } }
+.bubble { position: relative; background: #fff; color: #1d2a24; border-radius: 20px; padding: 14px 18px; font-size: 16px; line-height: 1.45; min-height: 4.4em; max-width: 440px; width: 100%; margin: 6px auto 0; text-align: left; box-shadow: 0 12px 32px rgba(0, 0, 0, .18); cursor: pointer; }
+.bubble::before { content: ""; position: absolute; top: -9px; left: 50%; margin-left: -10px; border: 10px solid transparent; border-top: 0; border-bottom-color: #fff; }
+.bubble b { color: #8f6418; }
+.bubble.pop { animation: bpop .35s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes bpop { from { transform: scale(.94); } }
+.auth-brand { text-align: center; }
+.auth-brand .logo { justify-content: flex-start; }
+.auth-points { margin: 28px auto 0; width: fit-content; text-align: left; }
+.onb-eddie { padding: 0 20px 4px; max-width: 560px; width: 100%; margin: 0 auto; }
+.onb-eddie .eddie-sky { --fx: min(30vw, 170px); --fy: 18px; height: 168px; margin: 0; }
+.onb-eddie .eddie { --s: 110px; --t: 14px; }
+.onb-eddie .bubble { border: 1px solid var(--border); box-shadow: var(--shadow); font-size: 15.5px; }
+.onb-top { gap: 14px; }
+.onb-prog { flex: 1; height: 8px; border-radius: 99px; background: var(--track); overflow: hidden; }
+.onb-prog i { display: block; height: 100%; width: calc(var(--p, 0) * 100%); border-radius: inherit; background: linear-gradient(90deg, #C8952E, #F2C14E); transition: width .5s cubic-bezier(.3, 1.3, .5, 1); }
+.skip-big { min-height: 48px; padding: 0 20px; font-size: 17px; font-weight: 700; border-radius: 99px; background: var(--brand-soft); color: var(--brand-text); border: 1.5px solid var(--brand-text); }
+.sub-total { font-weight: 650; color: var(--brand-text); min-height: 1.4em; }
+.sub-total b { font-size: 20px; }
+.plan .li > .ic { color: var(--gold); }
+.chips .chip { padding: 10px 16px; font-size: 15px; }
+.eddie-pop { position: fixed; z-index: 97; left: 50%; top: 16%; margin-left: -60px; display: grid; justify-items: center; pointer-events: none; perspective: 800px; animation: epop .7s cubic-bezier(.3, 1.5, .5, 1) both; }
+.eddie-pop .eddie { --s: 120px; --t: 15px; }
+.eddie-pop.out { animation: epout .4s ease both; }
+@keyframes epop { from { opacity: 0; transform: translateY(60px) scale(.3) rotate(-30deg); } }
+@keyframes epout { to { opacity: 0; transform: translateY(-40px) scale(.8); } }
+.eddie-btn.mini { width: 44px; height: 44px; perspective: 400px; }
+.eddie-btn.mini .eddie { --s: 40px; --t: 6px; }
+@media (min-width: 900px) { .eddie-sky { --fx: 190px; --fy: 34px; height: 280px; } }
+
+/* ---------- more motion around the app ---------- */
+.btn-primary { position: relative; overflow: hidden; isolation: isolate; }
+.btn-primary::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .25) 50%, transparent 65%); transform: translateX(-120%); }
+@media (hover: hover) { .btn-primary:hover::after { transform: translateX(120%); transition: transform .7s ease; } }
+main#app.enter .tile-ic { animation: icpop .5s .08s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes icpop { from { opacity: 0; transform: scale(.4) rotate(-20deg); } }
+main#app.enter .grid > * { animation: rowin .45s cubic-bezier(.2, .8, .2, 1) both; }
+.grid > :nth-child(2) { animation-delay: .06s; } .grid > :nth-child(3) { animation-delay: .12s; } .grid > :nth-child(n+4) { animation-delay: .18s; }
+.switch input:checked + i { animation: selpop .35s cubic-bezier(.3, 1.6, .5, 1); }
+.chip.on { box-shadow: 0 4px 14px rgba(31, 107, 79, .18); }
+.bubble p { color: inherit; margin: 0; font-size: inherit; max-width: none; }
+button.chip.on:hover { color: var(--on-brand); border-color: var(--brand); }
+/* start screen: one continuous screen, form floats on the same background */
+.auth { position: relative; overflow: hidden; align-content: start; background: radial-gradient(130% 70% at 80% 0%, #2A7556 0%, #154A36 40%, #0B2C21 80%) fixed; background-size: 140% 140%; animation: authbg 18s ease-in-out infinite alternate; }
+@keyframes authbg { to { background-position: 100% 60%; } }
+.auth::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  background: radial-gradient(2px 2px at 12% 30%, #F2C14E, transparent), radial-gradient(2px 2px at 82% 18%, #FFF3C4, transparent), radial-gradient(3px 3px at 64% 62%, #F2C14E, transparent),
+    radial-gradient(2px 2px at 26% 78%, #FFF3C4, transparent), radial-gradient(2px 2px at 90% 84%, #F2C14E, transparent), radial-gradient(3px 3px at 44% 46%, #FFF3C4, transparent);
+  animation: drift 12s ease-in-out infinite alternate; }
+@keyframes drift { to { transform: translateY(-30px); opacity: .9; } }
+.auth-brand { background: none; padding-bottom: 8px; overflow: visible; }
+.auth-form { position: relative; z-index: 1; background: var(--surface); border-radius: 28px; margin: 4px 16px calc(24px + env(safe-area-inset-bottom)); width: auto; max-width: 440px;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, .35); animation: formup .8s .25s cubic-bezier(.2, .9, .2, 1) both; }
+@media (min-width: 472px) { .auth-form { margin-left: auto; margin-right: auto; width: 100%; } }
+.auth-form > * { animation: enter .5s cubic-bezier(.2, .8, .2, 1) both; }
+.auth-form > :nth-child(2) { animation-delay: .4s; } .auth-form > :nth-child(3) { animation-delay: .48s; } .auth-form > :nth-child(n+4) { animation-delay: .56s; }
+.auth-form > :first-child { animation-delay: .32s; }
+@keyframes formup { from { opacity: 0; transform: translateY(80px) scale(.96); } }
+.auth-form .foot { color: var(--text-3); }
+@media (min-width: 900px) { .auth { align-content: center; min-height: 100dvh; } .auth-form { margin: 48px auto; padding: 40px; } }
+/* face and back reach up above the coin so the crown is never clipped while he turns */
+.eddie .face, .eddie .back { inset: -16% 0 0 0; border-radius: 0; }
+.eddie .face::after { inset: 19.8% 7% 6% 7%; }
