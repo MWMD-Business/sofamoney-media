@@ -980,3 +980,23 @@ button.chip.on:hover { color: var(--on-brand); border-color: var(--brand); }
   .tabs a::before { inset: 0 2px; border-radius: 24px; background: color-mix(in srgb, var(--text) 9%, transparent); }
   .tabs a.on { color: var(--text); }
 }
+
+/* ---------- every screen gets the glowing hero (18 Dec) ---------- */
+.rhero.sm { min-height: 0; padding: 26px 18px 22px; margin-bottom: 16px; }
+.dash .rhero.sm, .stack .rhero.sm { margin-bottom: 0; }
+.rh-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
+.rh-chips span, .rh-tag { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 99px; font-size: 13.5px; font-weight: 600; color: #fff;
+  background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .22); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.rh-chips .ic, .rh-tag .ic { width: 16px; height: 16px; color: #F3E7C4; }
+.me-hero .avatar.lg { margin: 0 auto 10px; width: 76px; height: 76px; font-size: 28px; box-shadow: 0 0 0 3px rgba(233, 196, 106, .9), 0 10px 30px rgba(0, 0, 0, .35); }
+.me-hero h2 { color: #fff; font-size: 24px; margin: 0; }
+.me-hero + .gold-card { margin-bottom: 8px; }
+.input-ic .field[type=search] { border-radius: 99px; height: 46px; }
+.items .item-card, .card { border-radius: 24px; }
+.vf-glow { position: absolute; inset: -20% -30%; pointer-events: none; filter: blur(16px) saturate(1.3); opacity: .75; transform: rotate(-6deg);
+  background: radial-gradient(70% 5% at 50% 78%, rgba(255, 250, 230, .9), transparent 75%), radial-gradient(60% 18% at 22% 80%, rgba(64, 179, 135, .9), transparent 70%),
+    radial-gradient(55% 16% at 80% 76%, rgba(242, 193, 78, .8), transparent 70%); animation: aurora2 16s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .vf-glow { animation: none; } }
+/* text and chips stay readable where the light band passes behind them */
+.rh-sub { text-shadow: 0 1px 8px rgba(4, 21, 15, .7); color: #fff; }
+.rh-chips span, .rh-tag { background: rgba(4, 21, 15, .42); border-color: rgba(255, 255, 255, .2); }

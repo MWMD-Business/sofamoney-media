@@ -73,7 +73,8 @@ const initial = n => (String(n || '?').trim()[0] || '?').toUpperCase();
 const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; };
 const head = (title, sub = '', act = '') => `<header class="ph"><div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${act ? `<div class="ph-act">${act}</div>` : ''}</header>`;
 const back = (href, label) => `<a class="back" href="${href}">${ic('chevron-left', 'sm')}${label}</a>`;
-const stat = (icon, label, value, sub = '', cls = '') => `<div class="stat"><span class="l">${ic(icon)}${label}</span><span class="n ${cls}">${value}</span>${sub ? `<span class="d">${sub}</span>` : ''}</div>`;
+const glow = (label, big, sub = '', chips = []) => `<section class="rhero sm"><p class="rh-label">${label}</p>${big}${sub ? `<p class="rh-sub">${sub}</p>` : ''}${chips.length ? `<div class="rh-chips">${chips.map(([i, t]) => `<span>${ic(i)}${t}</span>`).join('')}</div>` : ''}</section>`;
+const bigNum = (key, to, fmt = 'big') => `<div class="rh-num" data-count="${key}" data-fmt="${fmt}" data-to="${to}">${fmt === 'big' ? bigEur(to) : num(to)}</div>`;
 const confHtml = c => (c ? `<span class="conf c${{ low: 1, medium: 2, high: 3 }[c]}" title="${c} confidence" role="img" aria-label="${c} confidence"><i></i><i></i><i></i></span>` : '');
 const confWord = c => ({ low: 'Low confidence', medium: 'Medium confidence', high: 'High confidence' }[c] || '');
 const srcText = it => (it.scanId ? 'Checked against real sold listings' : it.src === 'room' ? 'Rough guess from a room photo' : 'Your own estimate');
@@ -707,7 +708,7 @@ V.scan = () => {
     <button role="tab" aria-selected="${room}" data-mode="room">${ic('armchair', 'sm')}Whole room</button><button role="tab" aria-selected="${!room}" data-mode="item">${ic('tag', 'sm')}One item</button></div>
   ${!aiOn() ? `<div class="banner info" style="margin-bottom:16px">${ic('info')}<div class="grow"><b>AI scanning isn’t switched on yet</b><div class="small muted">You can still add things by hand${room ? ', or see what a room scan looks like' : ''}.</div></div></div>` : ''}
   <div class="scan-layout">
-    <div class="viewfinder"><div class="vf-in"><span class="vf-ic">${ic(room ? 'scan' : 'camera')}</span>
+    <div class="viewfinder"><i class="vf-glow" aria-hidden="true"></i><div class="vf-in"><span class="vf-ic">${ic(room ? 'scan' : 'camera')}</span>
       <h2>${room ? 'Photograph your room' : 'Photograph the item'}</h2>
       <p>${room ? 'Stand in a corner and fit as much of the room in as you can, in good light.' : 'Fill the frame with the item. Get the brand or label in if you can.'}</p>
       <div class="row wrap mt8" style="justify-content:center"><button class="btn btn-gold" id="cam" ${can ? '' : 'disabled'}>${ic('camera')}Take a photo</button><button class="btn btn-glass" id="lib" ${can ? '' : 'disabled'}>${ic('image')}Choose a photo</button></div>
@@ -884,10 +885,8 @@ V.stuff = () => {
   const showCats = m.items.length >= 8;   // fewer choices until there's enough to filter
   if (!showCats || !cats.includes(S.stuff.cat)) S.stuff.cat = 'All';
   app.innerHTML = `${head('My Stuff', m.items.length ? `${s.count} thing${s.count === 1 ? '' : 's'} you could sell` : 'Everything you could sell, in one place.', `<button class="btn btn-primary sm" data-additem>${ic('plus')}Add</button>`)}
-  ${m.items.length ? `<div class="grid g3f" style="margin-bottom:16px">
-      ${stat('coins', 'Worth about', `<span data-count="stuff" data-to="${s.typical}">${eur(s.typical)}</span>`, s.count ? (s.low === s.high ? `${s.count} thing${s.count === 1 ? '' : 's'}` : `${eur(s.low)}–${eur(s.high)}`) : 'Nothing unsold')}
-      ${stat('tag', 'Selling', s.selling, s.selling ? 'marked as for sale' : 'Mark things you list')}
-      ${stat('banknote', 'Sold', eurc(s.sold), `${s.soldCount} thing${s.soldCount === 1 ? '' : 's'}`, s.sold ? 'pos' : '')}</div>
+  ${m.items.length ? `${glow('Your stuff is worth · EUR', bigNum('stuff', s.typical), s.count ? (s.low === s.high ? `${s.count} thing${s.count === 1 ? '' : 's'} to sell` : `Somewhere between ${eur(s.low)} and ${eur(s.high)}`) : 'Nothing unsold',
+      [['tag', `${s.selling} selling`], ['banknote', `${eurc(s.sold)} sold`]])}
     <div class="toolbar"><div class="input-ic">${ic('search')}<input class="field" id="q" type="search" placeholder="Search your stuff" value="${esc(S.stuff.q)}" aria-label="Search your stuff"></div>
       <div class="seg" role="tablist" aria-label="Status">${[['all', 'All'], ['keep', 'Keeping'], ['selling', 'Selling'], ['sold', 'Sold']].map(([v, t]) => `<button role="tab" aria-selected="${S.stuff.status === v}" data-st="${v}">${t}</button>`).join('')}</div></div>
     ${showCats ? `<div class="chips" style="margin-bottom:20px" aria-label="Category">${cats.map(c => `<button class="chip ${S.stuff.cat === c ? 'on' : ''}" data-cat="${esc(c)}" aria-pressed="${S.stuff.cat === c}">${c === 'All' ? '' : ic(CAT_IC[c] || 'package')}${esc(c)}</button>`).join('')}</div>` : ''}
@@ -1158,10 +1157,9 @@ V.subs = () => {
   const cap = m.gold ? 0 : S.cfg.caps?.subsFree ?? 5;
   app.innerHTML = `${head('Subscriptions', 'Stop paying for things you don’t use.', `<button class="btn btn-primary sm" data-newsub>${ic('plus')}Add</button>`)}
   ${m.subs.length ? `<div class="dash"><div class="stack s16">
-    <section class="card"><p class="muted small">You spend each month</p><div class="hero-num" style="color:var(--text)" data-count="subm" data-fmt="c" data-to="${s.monthly}">${eurc(s.monthly)}</div>
-      <p class="muted mt8">That’s <b class="tnum" style="color:var(--text)">${eur(s.yearly)} a year</b> on ${s.count} subscription${s.count === 1 ? '' : 's'}.</p>
-      <div class="grid g2f mt16">${stat('scissors', 'Saved a year', eur(s.saved), `${s.cancelled} cancelled`, s.saved ? 'pos' : '')}${stat('trending-up', 'Could save', eur(s.potential), s.potential ? 'a year, if you cancel the ones you’re reviewing' : 'Mark subs you might cancel')}</div>
-      ${cap ? `<p class="small muted mt12">Free plan: ${live.length} of ${cap} subscriptions tracked. <a href="#" data-plan>Gold tracks unlimited.</a></p>` : ''}</section>
+    ${glow('You spend each month · EUR', bigNum('subm', s.monthly), `That’s ${eur(s.yearly)} a year on ${s.count} subscription${s.count === 1 ? '' : 's'}.`,
+      [['scissors', `${eur(s.saved)} saved a year`], ['trending-up', `${eur(s.potential)} could save`]])}
+    ${cap ? `<p class="small muted">Free plan: ${live.length} of ${cap} subscriptions tracked. <a href="#" data-plan>Gold tracks unlimited.</a></p>` : ''}
     ${live.length ? catBars(live) : ''}
   </div><div class="stack s16">
     <section class="card"><div class="card-h"><h3>Renewing soon</h3><span class="muted small">next 30 days</span></div>${next30.length ? `<div class="list">${next30.map(subRow).join('')}</div>` : '<p class="muted small">Nothing renews in the next 30 days.</p>'}</section>
@@ -1250,7 +1248,8 @@ const goalCard = g => `<section class="card"><div class="row" style="align-items
 V.goals = () => {
   const m = S.me, open = m.goals.filter(g => !g.done), done = m.goals.filter(g => g.done);
   app.innerHTML = `${head('Savings goals', 'Put money aside for the things you want.', `<button class="btn btn-primary sm" data-newgoal>${ic('plus')}New goal</button>`)}
-  ${m.goals.length ? `${open.length ? `<div class="grid g2">${open.map(goalCard).join('')}</div>` : '<p class="muted">All your goals are reached. Time for a new one?</p>'}
+  ${m.goals.length ? `${glow('Saved towards your goals · EUR', bigNum('goals', m.money.goals.saved), `${m.goals.length} goal${m.goals.length === 1 ? '' : 's'}${m.money.goals.done ? ` · ${m.money.goals.done} reached` : ''}`)}
+    ${open.length ? `<div class="grid g2">${open.map(goalCard).join('')}</div>` : '<p class="muted">All your goals are reached. Time for a new one?</p>'}
     ${done.length ? `<h3 class="menu-title">Reached</h3><div class="grid g2">${done.map(goalCard).join('')}</div>` : ''}`
   : `<section class="card empty"><span class="tile-ic gold">${ic('piggy-bank')}</span><h2>What are you saving for?</h2><p>A trip, a new phone, a rainy-day fund. Set a target and add to it as you sell and save.</p><div class="row"><button class="btn btn-primary" data-newgoal>${ic('plus')}Set a goal</button></div></section>`}
   <p class="note mt16">${ic('info')}<span>Sofa Money doesn’t hold or move money. Goals are a tracker: add what you’ve put aside yourself.</span></p>`;
@@ -1296,10 +1295,10 @@ V.level = () => {
   const m = S.me, r = m.rank, span = r.next ? r.next.at - r.min : 1, pct = r.next ? Math.min(100, (m.xp - r.min) / span * 100) : 100, c = m.checkin;
   const got = m.achievements.filter(a => a.done).length;
   app.innerHTML = `${head('Level Up', 'Earn XP for real progress. Checked sales count the most.')}
+  ${glow(`${esc(r.name)} · Your XP`, bigNum('xp', m.xp, 'n'), r.next ? `${num(r.next.at - m.xp)} XP to ${esc(r.next.name)}` : 'Top rank reached.', [['flame', `${m.streak.count}-day streak`], ['award', `${got} of ${m.achievements.length} achievements`]])}
   <div class="dash"><div class="stack s16">
     <section class="card"><div class="rank-card"><span class="rank-medal">${ic('trophy')}</span><div class="grow"><p class="muted small">Your rank</p><h2>${esc(r.name)}</h2>
       <p class="muted small mt4">${r.next ? `${num(r.next.at - m.xp)} XP to ${esc(r.next.name)}` : 'Top rank reached.'}</p></div></div>
-      <div class="row gap8 mt16" style="align-items:baseline"><span class="hero-num" style="color:var(--text);margin:0" data-count="xp" data-fmt="n" data-to="${m.xp}">${num(m.xp)}</span><span class="muted" style="font-weight:600">XP</span></div>
       <div class="meter gold lg mt12" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100" aria-label="Progress to next rank"><i data-w="${pct}"></i></div>
       <div class="ladder" aria-hidden="true">${m.ranks.map(([n], i) => `<span class="${i < r.index ? 'past' : i === r.index ? 'on' : ''}" title="${esc(n)}"></span>`).join('')}</div>
       <p class="small muted mt12">Sales XP <b>${num(m.saleXp)}</b> counts on the leaderboard (1 XP for every €1 of checked sales). Bonus XP <b>${num(m.missionXp)}</b> from missions and check-ins counts for your rank only.${m.gold ? ' Sofa Gold doubles your bonus XP.' : ''}</p></section>
@@ -1328,6 +1327,7 @@ V.board = async () => {
     const list = S.boardTab === 'week' ? d.week : d.all;
     const row = r => `<li class="${r.me ? 'me' : ''} ${r.pos <= 3 ? 'top' : ''}"><span class="pos">${r.pos}</span><span class="ellipsis">${r.crown ? `<span class="${r.s?.fx ? 'wobble' : ''}" title="#${r.crown} this week">${ic('crown', 'sm')}</span> ` : ''}${nickHtml(r.nick, r.s)}${r.gold ? ' <span class="gold-badge">Gold</span>' : ''}</span><span class="xp">${num(S.boardTab === 'week' ? r.wxp : r.xp)} XP</span></li>`;
     app.innerHTML = `${back('#level', 'Level Up')}${head('Leaderboard', 'Ranked by XP from real, checked sales. Top 3 this week get a crown.', '<span class="live">LIVE</span>')}
+    ${d.mine ? glow(S.boardTab === 'week' ? 'Your place this week' : 'Your place of all time', `<div class="rh-num">#${num(d.mine.pos)}</div>`, `out of ${num(d.total)} · ${num(S.boardTab === 'week' ? d.mine.wxp : d.mine.xp)} XP`, [['crown', 'Top 3 this week get a crown']]) : ''}
     <div class="seg" role="tablist" style="max-width:360px;margin-bottom:16px"><button role="tab" data-t="week" aria-selected="${S.boardTab === 'week'}">This week</button><button role="tab" data-t="all" aria-selected="${S.boardTab === 'all'}">All time</button></div>
     <div class="grid g2"><section class="card" style="padding:8px 14px">${list.length ? `<ol class="lb">${list.map(row).join('')}</ol>` : '<p class="muted" style="padding:14px 4px">No checked sales yet this week. Sell something and take the crown.</p>'}</section>
     ${d.mine ? `<section class="card" style="padding:8px 14px;align-self:start"><p class="muted small" style="margin:10px 6px">You, out of ${d.total}</p><ol class="lb">${row(d.mine)}</ol></section>` : ''}</div>`;
@@ -1344,9 +1344,10 @@ const menuBtn = (key, icon, t, s) => `<button class="li" data-menu="${key}"><spa
 V.me = () => {
   const m = S.me;
   app.innerHTML = `${head('Profile')}
-  <section class="card"><div class="profile-card"><span class="avatar lg">${esc(initial(m.nick))}</span><div class="grow" style="min-width:0"><h2 class="ellipsis">${nickHtml(m.nick, m.everGold ? m.style : null)}</h2>
-    <div class="row gap8 mt8 wrap">${m.gold ? '<span class="gold-badge">Sofa Gold</span>' : '<span class="pill">Free plan</span>'}<span class="pill brand">${ic('trophy')}${esc(m.rank.name)}</span></div></div></div>
-    <div class="grid g3f mt16">${stat('sparkles', 'XP', num(m.xp))}${stat('banknote', 'Checked sales', eurc(m.sold))}${stat('flame', 'Best streak', `${m.streak.best} day${m.streak.best === 1 ? '' : 's'}`)}</div></section>
+  <section class="rhero sm me-hero"><span class="avatar lg">${esc(initial(m.nick))}</span><h2 class="ellipsis">${nickHtml(m.nick, m.everGold ? m.style : null)}</h2>
+    <div class="row gap8 mt8 wrap" style="justify-content:center">${m.gold ? '<span class="gold-badge">Sofa Gold</span>' : '<span class="rh-tag">Free plan</span>'}<span class="rh-tag">${ic('trophy')}${esc(m.rank.name)}</span></div>
+    <div class="rh-chips"><span>${ic('sparkles')}${num(m.xp)} XP</span><span>${ic('banknote')}${eurc(m.sold)} sold</span><span>${ic('flame')}Best ${m.streak.best} day${m.streak.best === 1 ? '' : 's'}</span></div></section>
+  ${goldCard(m)}
   <div class="grid g2 mt8"><div><h3 class="menu-title">Your progress</h3>
     <div class="card menu">${menuRow('#level', 'trophy', 'Level Up', 'Missions, streaks and achievements')}${menuRow('#goals', 'piggy-bank', 'Savings goals', m.goals.length ? `${m.goals.length} goal${m.goals.length === 1 ? '' : 's'}` : 'Set your first goal')}${menuRow('#board', 'users', 'Leaderboard', 'Ranked by checked sales')}</div></div>
   <div><h3 class="menu-title">Settings</h3>
