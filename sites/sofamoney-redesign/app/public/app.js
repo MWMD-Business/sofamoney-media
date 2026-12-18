@@ -84,12 +84,13 @@ const dueSoon = () => (S.me.prefs.renewals ? liveSubs().filter(s => s.remind && 
 function download(text, name, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 
 // number count-ups, meters and rings animate in after each render (only when the value changed)
+const bigEur = n => { const c = Math.round((+n || 0) * 100), i = Math.trunc(c / 100); return `€ ${i.toLocaleString('en-IE')}<small>.${String(c % 100).padStart(2, '0')}</small>`; };
 function countUp(el, to, key, fmt, dur = 900) {
   const from = S.shown[key] ?? 0; S.shown[key] = to;
-  const run = el._cu = {};   // a newer count on the same number stops this one
-  if (reduced() || from === to) { el.textContent = fmt(to); return; }
+  const run = el._cu = {}, put = v => { if (fmt === bigEur) el.innerHTML = v; else el.textContent = v; };   // a newer count on the same number stops this one
+  if (reduced() || from === to) { put(fmt(to)); return; }
   const t0 = performance.now();
-  const step = t => { if (el._cu !== run) return; const k = Math.min(1, (t - t0) / dur), e = 1 - (1 - k) ** 3; el.textContent = fmt(from + (to - from) * e); if (k < 1 && el.isConnected) requestAnimationFrame(step); };
+  const step = t => { if (el._cu !== run) return; const k = Math.min(1, (t - t0) / dur), e = 1 - (1 - k) ** 3; put(fmt(from + (to - from) * e)); if (k < 1 && el.isConnected) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
 // segmented controls get one pill that slides to the chosen option
@@ -99,7 +100,7 @@ function segs(root = document) {
 document.addEventListener('click', e => { if (e.target.closest('.seg')) requestAnimationFrame(() => segs()); });
 function after() {
   segs(app);
-  $$('[data-count]', app).forEach(el => countUp(el, +el.dataset.to, el.dataset.count, el.dataset.fmt === 'n' ? num : el.dataset.fmt === 'c' ? eurc : eur));
+  $$('[data-count]', app).forEach(el => countUp(el, +el.dataset.to, el.dataset.count, el.dataset.fmt === 'n' ? num : el.dataset.fmt === 'c' ? eurc : el.dataset.fmt === 'big' ? bigEur : eur));
   void app.offsetWidth;
   $$('.meter > i[data-w]').forEach(i => { i.style.width = Math.max(0, Math.min(100, +i.dataset.w)) + '%'; });
   $$('.ring .fl[data-off]').forEach(c => { c.style.strokeDashoffset = c.dataset.off; });
@@ -577,28 +578,58 @@ function onboarding() {
 }
 
 // ---------- Home ----------
+const ACT_ROW = a => `<span class="tile-ic sm">${ic(ACT_IC[a.type] || 'sparkles')}</span><div class="grow" style="min-width:0"><div class="t ellipsis" style="font-weight:550">${esc(a.text)}</div><div class="s">${ago(a.at)}</div></div>${a.amount != null ? `<div class="v ${GAIN.includes(a.type) ? 'pos' : ''}">${a.type === 'withdraw' ? '−' + eurc(-a.amount) : eurc(a.amount)}${a.type === 'sub' || a.type === 'cancel' ? '<small>a year</small>' : ''}</div>` : ''}`;
+// Sofa Gold as a bank-card style tile; tapping it opens the Gold sheet
+const goldCard = m => `<button class="gold-card" data-plan aria-label="Sofa Gold"><span class="gc-top"><span class="gc-logo">${ic('crown')}SOFA GOLD</span><i class="gc-chip"></i></span>
+  <span class="gc-mid">${m.gold ? `${m.aiLeft} of ${m.aiMax} AI uses left` : m.trialUsed ? 'AI scans and listings, €4.99 a month' : 'Try it free for a day'}</span>
+  <span class="gc-bot"><span>${esc(m.nick)}</span><span>${m.gold ? (m.goldTrial ? 'FREE DAY' : 'MEMBER') : 'TAP TO JOIN'}</span></span></button>`;
+// search My Stuff and subscriptions by name
+function findSheet() {
+  const el = sheet(`${sheetHead('Search')}<input class="field" id="fq" type="search" placeholder="Search your stuff and subscriptions" aria-label="Search" autocomplete="off"><div class="list mt12" id="fr"></div>`);
+  const q = $('#fq', el), out = $('#fr', el);
+  const draw = () => {
+    const t = q.value.trim().toLowerCase();
+    if (!t) { out.innerHTML = '<p class="muted small">Type a name, like “guitar” or “Netflix”.</p>'; return; }
+    const items = S.me.items.filter(x => x.name.toLowerCase().includes(t)).slice(0, 8), subs = S.me.subs.filter(x => x.name.toLowerCase().includes(t)).slice(0, 8);
+    out.innerHTML = items.map(x => `<button class="li" data-fi="${x.id}"><span class="tile-ic sm">${ic('package')}</span><div class="grow t ellipsis">${esc(x.name)}</div><div class="v">${eur(x.status === 'sold' ? x.soldFor : x.typical)}</div></button>`).join('')
+      + subs.map(x => `<button class="li" data-fs="${x.id}"><span class="tile-ic sm">${ic('credit-card')}</span><div class="grow t ellipsis">${esc(x.name)}</div><div class="v">${eurc(x.amount)}</div></button>`).join('')
+      || '<p class="muted small">Nothing found.</p>';
+    $$('[data-fi]', out).forEach(b => b.onclick = () => { el.close(true); itemSheet(b.dataset.fi); });
+    $$('[data-fs]', out).forEach(b => b.onclick = () => { el.close(true); subSheet(S.me.subs.find(x => x.id === b.dataset.fs)); });
+  };
+  q.oninput = draw; draw(); setTimeout(() => q.focus(), 50);
+}
 V.home = () => {
-  const m = S.me, s = m.money, g = m.goals.find(x => !x.done), soon = dueSoon(), up = liveSubs().slice(0, 2), acts = m.activity.slice(0, 5), room = m.rooms[0];
+  const m = S.me, s = m.money, g = m.goals.find(x => !x.done), soon = dueSoon(), up = liveSubs().slice(0, 2), acts = m.activity.slice(0, 10), room = m.rooms[0];
   const found = s.found, pct = g ? g.saved / g.target : 0;
   app.innerHTML = `
-  <header class="ph home-head"><div><p class="muted small">${greeting()}</p><h1>${esc(m.nick)}</h1></div>
-    <div class="row gap8"><button class="eddie-btn mini" id="hed" aria-label="King Eddie says hi">${eddie()}</button><a class="chip" href="#board" aria-label="Leaderboard">${ic('trophy')}</a><a class="chip" href="#level" aria-label="${m.streak.count}-day streak">${ic('flame')}${m.streak.count}</a><a class="avatar" href="#me" aria-label="Profile">${esc(initial(m.nick))}</a></div></header>
+  <header class="topbar"><a class="avatar" href="#me" aria-label="Profile">${esc(initial(m.nick))}</a>
+    <button class="search-pill" id="find">${ic('search')}<span>Search your stuff</span></button>
+    <a class="round-btn" href="#board" aria-label="Leaderboard">${ic('trophy')}</a>
+    <a class="round-btn" href="#level" aria-label="${m.streak.count}-day streak">${ic('flame')}<small class="tnum">${m.streak.count}</small></a></header>
   ${soon.length ? `<div class="banner" style="margin-bottom:16px">${ic('bell-ring')}<div class="grow"><b>${esc(soon[0].name)} renews ${inDays(daysTo(soon[0].due))}</b><div class="small muted">${eurc(soon[0].amount)} ${CYCLE[soon[0].cycle]}. Still using it?</div></div><button class="btn btn-secondary sm" data-sub="${soon[0].id}">Review</button></div>` : ''}
   <div class="dash">
     <div class="stack s16">
-      <section class="hero-card" aria-label="Money found">
-        <p class="eyebrow">Money found</p>
-        <div class="hero-num" data-count="found" data-to="${found}">${eur(found)}</div>
-        <p class="hero-sub">${found ? 'What your stuff is worth, what you’ve sold, and what you save a year on subscriptions.' : 'Nothing yet. Scan a room or add a subscription to start.'}</p>
-        <div class="hero-rows">
+      <section class="rhero" aria-label="Money found">
+        <button class="eddie-btn mini rh-eddie" id="hed" aria-label="King Eddie says hi">${eddie()}</button>
+        <p class="rh-label">Money found · EUR</p>
+        <div class="rh-num" data-count="found" data-fmt="big" data-to="${found}">${bigEur(found)}</div>
+        <button class="rh-pill" id="rhmore" aria-expanded="false">Breakdown</button>
+        <div class="hero-rows" id="rhrows" hidden>
           <div><span>${ic('package')}Your stuff</span><b>${eur(s.stuff.typical)}</b></div>
           <div><span>${ic('tag')}Sold</span><b>${eur(s.stuff.sold)}</b></div>
           <div><span>${ic('scissors')}Saved a year</span><b>${eur(s.subs.saved)}</b></div>
         </div>
-        <div class="hero-act"><a class="btn btn-gold" href="#scan">${ic('scan')}Scan a room</a><button class="btn btn-glass" data-newsub>${ic('plus')}Add a subscription</button></div>
+        ${found ? '' : '<p class="rh-sub">Nothing yet. Scan a room or add a subscription to start.</p>'}
       </section>
+      <nav class="qacts" aria-label="Quick actions">
+        <a href="#scan"><span>${ic('scan')}</span>Scan</a><a href="#stuff"><span>${ic('tag')}</span>Sell</a>
+        <button data-newsub><span>${ic('plus')}</span>Add sub</button><a href="#goals"><span>${ic('piggy-bank')}</span>Goals</a></nav>
+      <section class="card acts-card">
+        ${acts.length ? `<div class="list">${acts.map((a, i) => `<div class="li${i > 2 ? ' more' : ''}"${i > 2 ? ' hidden' : ''}>${ACT_ROW(a)}</div>`).join('')}</div>${acts.length > 3 ? '<button class="show-all" id="allacts">Show all</button>' : ''}`
+          : '<p class="muted small">Your scans, saves and sales will show up here.</p>'}</section>
       ${starterCard()}
-      ${m.gold ? '' : `<section class="card gold-promo"><div class="row"><span class="tile-ic gold">${ic('crown')}</span><div class="grow"><b>Sofa Gold</b><p class="small muted">AI scans that price your stuff, AI listings written for you, double XP and every theme.</p></div></div><button class="btn btn-gold block mt12" data-plan>${ic('crown')}${m.trialUsed ? 'See Sofa Gold' : 'Try Gold free for a day'}</button></section>`}
+      ${goldCard(m)}
       <a class="card li" href="#board" style="border:1px solid var(--border);padding:16px 18px"><span class="tile-ic gold">${ic('trophy')}</span><div class="grow"><div class="t">Leaderboard</div><div class="s">${num(m.weekXp)} XP this week${m.crown ? ` · #${m.crown}` : ' · Top 3 get a crown'}</div></div>${ic('chevron-right', 'chev')}</a>
       ${g ? `<section class="card"><div class="card-h"><h3>Current goal</h3><a href="#goals">All goals${ic('chevron-right', 'sm')}</a></div>
         <div class="row">${ring(pct, false)}<div class="grow"><b>${esc(g.name)}</b><p class="small muted mt4"><b class="tnum" style="color:var(--text)">${eurc(g.saved)}</b> of ${eurc(g.target)} · ${eurc(g.target - g.saved)} to go</p></div>
@@ -610,11 +641,11 @@ V.home = () => {
     <div class="stack s16">
       ${m.prefs.missions ? `<section class="card"><div class="card-h"><h3>Today’s missions</h3><a href="#level">Level Up${ic('chevron-right', 'sm')}</a></div>${missionsHtml(3)}${checkinRow()}</section>` : ''}
       ${room ? `<a class="card li" href="#stuff" style="border:1px solid var(--border);padding:16px 18px"><span class="tile-ic brand">${ic('armchair')}</span><div class="grow"><div class="t">Last room scan</div><div class="s">${room.count} thing${room.count === 1 ? '' : 's'} · about ${eur(room.typical)} · ${ago(room.at)}</div></div>${ic('chevron-right', 'chev')}</a>` : ''}
-      <section class="card"><div class="card-h"><h3>Recent activity</h3></div>
-        ${acts.length ? `<div class="list">${acts.map(a => `<div class="li"><span class="tile-ic sm">${ic(ACT_IC[a.type] || 'sparkles')}</span><div class="grow" style="min-width:0"><div class="t ellipsis" style="font-weight:550">${esc(a.text)}</div><div class="s">${ago(a.at)}</div></div>${a.amount != null ? `<div class="v ${GAIN.includes(a.type) ? 'pos' : ''}">${a.type === 'withdraw' ? '−' + eurc(-a.amount) : eurc(a.amount)}${a.type === 'sub' || a.type === 'cancel' ? '<small>a year</small>' : ''}</div>` : ''}</div>`).join('')}</div>`
-          : '<p class="muted small">Your scans, saves and sales will show up here.</p>'}</section>
     </div>
   </div>`;
+  $('#find').onclick = findSheet;
+  $('#rhmore').onclick = e => { const r = $('#rhrows'), open = r.hidden; r.hidden = !open; e.currentTarget.setAttribute('aria-expanded', open); e.currentTarget.textContent = open ? 'Hide' : 'Breakdown'; };
+  if ($('#allacts')) $('#allacts').onclick = e => { const more = $$('.acts-card .more', app), open = more[0].hidden; more.forEach(x => { x.hidden = !open; }); e.currentTarget.textContent = open ? 'Show less' : 'Show all'; };
   wireCommon();
 };
 // the "get set up" list: creating the account already counts, so it never starts at zero
