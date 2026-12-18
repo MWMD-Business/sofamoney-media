@@ -6,7 +6,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const COUNTRY_LIST = [['IE', 'Ireland', '🇮🇪', 'EUR'], ['GB', 'United Kingdom', '🇬🇧', 'GBP'], ['US', 'United States', '🇺🇸', 'USD'], ['CA', 'Canada', '🇨🇦', 'CAD'], ['SA', 'Saudi Arabia', '🇸🇦', 'SAR'],
   ['DE', 'Germany', '🇩🇪', 'EUR'], ['FR', 'France', '🇫🇷', 'EUR'], ['ES', 'Spain', '🇪🇸', 'EUR'], ['IT', 'Italy', '🇮🇹', 'EUR'], ['NL', 'Netherlands', '🇳🇱', 'EUR'],
   ['BE', 'Belgium', '🇧🇪', 'EUR'], ['AT', 'Austria', '🇦🇹', 'EUR'], ['PT', 'Portugal', '🇵🇹', 'EUR'], ['FI', 'Finland', '🇫🇮', 'EUR'], ['EU', 'Another euro country', '🇪🇺', 'EUR']];
-const country = () => COUNTRY_LIST.find(c => c[0] === (S.me?.prefs?.country || guessCountry())) || COUNTRY_LIST[0];
+const country = () => COUNTRY_LIST.find(c => c[0] === S.me?.prefs?.country) || COUNTRY_LIST[0];
 // each currency has its own coin mascot: [name, symbol on his face]
 const MASCOTS = { EUR: ['King Eddie', '€'], GBP: ['Pound Percy', '£'], USD: ['Dollar Danny', '$'], CAD: ['Captain Loonie', '$'], SAR: ['Riyal Rayan', 'ر.س'] };
 const mascot = () => MASCOTS[CUR()] || MASCOTS.EUR;
@@ -433,14 +433,14 @@ function say(bub, html, ed, keep = '') {
 }
 const bubble = (cls = '') => `<div class="bubble ${cls}"><p aria-hidden="true"></p><span class="sr" aria-live="polite"></span></div>`;
 // drag Eddie anywhere in his sky; a tap (or Enter) makes him spin and hop to a new spot
-function movable(btn, ed) {
+function movable(btn, ed, onTap) {
   let x = 0, y = 0, sx = null, sy, ox, oy, moved = false;
   const sky = () => btn.closest('.eddie-sky').getBoundingClientRect();
   const put = () => { const r = sky(); x = Math.max(-r.width / 2, Math.min(r.width / 2, x)); y = Math.max(-r.height / 2, Math.min(r.height / 2, y)); btn.style.translate = `${x}px ${y}px`; };
   btn.onpointerdown = e => { sx = e.clientX; sy = e.clientY; ox = x; oy = y; moved = false; btn.setPointerCapture?.(e.pointerId); btn.classList.add('held'); };
   btn.onpointermove = e => { if (sx == null) return; const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.abs(dx) + Math.abs(dy) > 6) moved = true; if (moved) { x = ox + dx; y = oy + dy; put(); } };
   btn.onpointerup = btn.onpointercancel = () => { sx = null; btn.classList.remove('held'); };
-  btn.onclick = () => { if (moved) { moved = false; return; } const r = sky(); x = (Math.random() - 0.5) * r.width * 0.7; y = (Math.random() - 0.5) * r.height * 0.5; put(); whirl(ed); };
+  btn.onclick = () => { if (moved) { moved = false; return; } const r = sky(); x = (Math.random() - 0.5) * r.width * 0.7; y = (Math.random() - 0.5) * r.height * 0.5; put(); onTap?.(); whirl($('.eddie', btn) || ed); };
 }
 // a quick King Eddie cameo for big wins (goal reached, Gold, achievements)
 function eddiePop(line) {
@@ -484,10 +484,16 @@ V.welcome = () => {
     </form>
     <p class="foot">@sofamoney.official · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></p>
   </section></div>`;
-  const ed = $('#ed .eddie'), bub = $('.auth-brand .bubble'), talk = h => say(bub, h, ed);
+  const ed = $('#ed .eddie'), bub = $('.auth-brand .bubble'), talk = h => say(bub, h, $('#ed .eddie'));
   const err = t => { $('#werr').textContent = t || ''; if (t) mood(ed, 'petty', 2200); };
   const adult = () => $('#adult').checked;
-  movable($('#ed'), ed);
+  const MEET = { EUR: 'Ruler of lost coins in Europe.', GBP: 'At your service. Jolly good to meet you!', USD: 'Howdy, partner!', CAD: 'Reporting for duty. Headphones on, eh!', SAR: 'Ahlan wa sahlan! Welcome!' };
+  const order = Object.keys(MASCOTS); let mi = 0;
+  movable($('#ed'), ed, () => {
+    mi = (mi + 1) % order.length; const c = order[mi];
+    $('#ed').innerHTML = eddie('happy', c); $('#ed').setAttribute('aria-label', `Move ${MASCOTS[c][0]}`);
+    talk(`I’m <b>${MASCOTS[c][0]}</b>! ${MEET[c]} Tap me again to meet the others.`);
+  });
   bub.onclick = () => bub._say?.skip?.();
   $$('.seg button', app).forEach(b => b.onclick = () => {
     mode = b.dataset.m; $$('.seg button', app).forEach(x => x.setAttribute('aria-selected', x === b)); err();
@@ -567,7 +573,6 @@ function onboarding() {
   S.onb = true;
   const m = S.me, ans = { theme: m.style.theme, focus: m.prefs.focus || 'both', goal: '', target: '', sound: m.prefs.sound !== false, haptics: m.prefs.haptics !== false, missions: m.prefs.missions !== false,
     plans: {}, spots: [], ownSpots: [], worth: '', sold: '', where: [], subs: [], addSubs: true, forgot: '', gold: '', last: '', country: m.prefs.country || guessCountry() };
-  m.prefs.country = ans.country;   // money on the next steps uses it straight away
   let step = 0, leaving = false, rt;
   const el = document.createElement('div'); el.className = 'onb'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Welcome to Sofa Money');
   document.body.appendChild(el); document.body.classList.add('locked');
@@ -646,6 +651,13 @@ function onboarding() {
     close(); applyTheme();
     if (finish) { toast(`You’re all set, ${S.me.nick}`); go(ans.focus === 'subs' ? 'subs' : ans.focus === 'stuff' || ans.focus === 'sell' ? 'scan' : ans.focus === 'board' ? 'board' : 'home'); if (ans.gold === 'yes' && !S.me.gold) setTimeout(planSheet, 600); } else rerender();
   };
+  // money and the mascot follow the chosen country straight away
+  const setCountry = c => {
+    const was = mascot()[0];
+    ans.country = m.prefs.country = c; curVars();
+    $$('[data-country]', el).forEach(x => { x.classList.toggle('on', x.dataset.country === c); x.setAttribute('aria-pressed', x.dataset.country === c); });
+    if (mascot()[0] !== was) { const eb = $('.eddie-btn', el); eb.innerHTML = eddie(); eb.setAttribute('aria-label', `Move ${mascot()[0]}`); ed = $('.eddie', el); whirl(ed); }
+  };
   const react = (now) => { clearTimeout(rt); const f = () => { const r = steps[step].react?.(); if (r) reply(r); }; if (now) f(); else rt = setTimeout(f, 450); };
   const CYC = { week: 'wk', month: 'mo', year: 'yr' };
   const picks = () => {
@@ -676,12 +688,9 @@ function onboarding() {
       b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); FX.play(on ? 'pop' : 'tick', a.length); if (b.dataset.mk === 'subs') picks(); total(); react();
     });
     if ($('#oadd', el)) $('#oadd', el).onchange = e => { ans.addSubs = e.target.checked; };
+    if ($('[data-country]', el) && m.prefs.country !== ans.country) setCountry(ans.country);   // reaching the question applies the guess
     $$('[data-country]', el).forEach(b => b.onclick = () => {
-      const was = mascot()[0];
-      ans.country = m.prefs.country = b.dataset.country; curVars();
-      $$('[data-country]', el).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
-      if (mascot()[0] !== was) { const eb = $('.eddie-btn', el); eb.innerHTML = eddie(); eb.setAttribute('aria-label', `Move ${mascot()[0]}`); ed = $('.eddie', el); whirl(ed); }
-      FX.play('pop', 2); react(true);
+      setCountry(b.dataset.country); FX.play('pop', 2); react(true);
     });
     const addSpot = () => {
       const v = $('#ospot', el).value.trim().replace(/\s+/g, ' ');
@@ -743,7 +752,7 @@ V.home = () => {
     <div class="stack s16">
       <section class="rhero" aria-label="Money found">
         <button class="eddie-btn mini rh-eddie" id="hed" aria-label="${mascot()[0]} says hi">${eddie()}</button>
-        <p class="rh-label">Money found · EUR</p>
+        <p class="rh-label">Money found · ${CUR()}</p>
         <div class="rh-num" data-count="found" data-fmt="big" data-to="${found}">${bigEur(found)}</div>
         <button class="rh-pill" id="rhmore" aria-expanded="false">Breakdown</button>
         <div class="hero-rows" id="rhrows" hidden>
@@ -1015,7 +1024,7 @@ V.stuff = () => {
   const showCats = m.items.length >= 8;   // fewer choices until there's enough to filter
   if (!showCats || !cats.includes(S.stuff.cat)) S.stuff.cat = 'All';
   app.innerHTML = `${head('My Stuff', m.items.length ? `${s.count} thing${s.count === 1 ? '' : 's'} you could sell` : 'Everything you could sell, in one place.', `<button class="btn btn-primary sm" data-additem>${ic('plus')}Add</button>`)}
-  ${m.items.length ? `${glow('Your stuff is worth · EUR', bigNum('stuff', s.typical), s.count ? (s.low === s.high ? `${s.count} thing${s.count === 1 ? '' : 's'} to sell` : `Somewhere between ${eur(s.low)} and ${eur(s.high)}`) : 'Nothing unsold',
+  ${m.items.length ? `${glow(`Your stuff is worth · ${CUR()}`, bigNum('stuff', s.typical), s.count ? (s.low === s.high ? `${s.count} thing${s.count === 1 ? '' : 's'} to sell` : `Somewhere between ${eur(s.low)} and ${eur(s.high)}`) : 'Nothing unsold',
       [['tag', `${s.selling} selling`], ['banknote', `${eurc(s.sold)} sold`]])}
     <div class="toolbar"><div class="input-ic">${ic('search')}<input class="field" id="q" type="search" placeholder="Search your stuff" value="${esc(S.stuff.q)}" aria-label="Search your stuff"></div>
       <div class="seg" role="tablist" aria-label="Status">${[['all', 'All'], ['keep', 'Keeping'], ['selling', 'Selling'], ['sold', 'Sold']].map(([v, t]) => `<button role="tab" aria-selected="${S.stuff.status === v}" data-st="${v}">${t}</button>`).join('')}</div></div>
@@ -1288,7 +1297,7 @@ V.subs = () => {
   const cap = m.gold ? 0 : S.cfg.caps?.subsFree ?? 5;
   app.innerHTML = `${head('Subscriptions', 'Stop paying for things you don’t use.', `<button class="btn btn-primary sm" data-newsub>${ic('plus')}Add</button>`)}
   ${m.subs.length ? `<div class="dash"><div class="stack s16">
-    ${glow('You spend each month · EUR', bigNum('subm', s.monthly), `That’s ${eur(s.yearly)} a year on ${s.count} subscription${s.count === 1 ? '' : 's'}.`,
+    ${glow(`You spend each month · ${CUR()}`, bigNum('subm', s.monthly), `That’s ${eur(s.yearly)} a year on ${s.count} subscription${s.count === 1 ? '' : 's'}.`,
       [['scissors', `${eur(s.saved)} saved a year`], ['trending-up', `${eur(s.potential)} could save`]])}
     ${cap ? `<p class="small muted">Free plan: ${live.length} of ${cap} subscriptions tracked. <a href="#" data-plan>Gold tracks unlimited.</a></p>` : ''}
     ${live.length ? catBars(live) : ''}
@@ -1380,7 +1389,7 @@ const goalCard = g => `<section class="card"><div class="row" style="align-items
 V.goals = () => {
   const m = S.me, open = m.goals.filter(g => !g.done), done = m.goals.filter(g => g.done);
   app.innerHTML = `${head('Savings goals', 'Put money aside for the things you want.', `<button class="btn btn-primary sm" data-newgoal>${ic('plus')}New goal</button>`)}
-  ${m.goals.length ? `${glow('Saved towards your goals · EUR', bigNum('goals', m.money.goals.saved), `${m.goals.length} goal${m.goals.length === 1 ? '' : 's'}${m.money.goals.done ? ` · ${m.money.goals.done} reached` : ''}`)}
+  ${m.goals.length ? `${glow(`Saved towards your goals · ${CUR()}`, bigNum('goals', m.money.goals.saved), `${m.goals.length} goal${m.goals.length === 1 ? '' : 's'}${m.money.goals.done ? ` · ${m.money.goals.done} reached` : ''}`)}
     ${open.length ? `<div class="grid g2">${open.map(goalCard).join('')}</div>` : '<p class="muted">All your goals are reached. Time for a new one?</p>'}
     ${done.length ? `<h3 class="menu-title">Reached</h3><div class="grid g2">${done.map(goalCard).join('')}</div>` : ''}`
   : `<section class="card empty"><span class="tile-ic gold">${ic('piggy-bank')}</span><h2>What are you saving for?</h2><p>A trip, a new phone, a rainy-day fund. Set a target and add to it as you sell and save.</p><div class="row"><button class="btn btn-primary" data-newgoal>${ic('plus')}Set a goal</button></div></section>`}

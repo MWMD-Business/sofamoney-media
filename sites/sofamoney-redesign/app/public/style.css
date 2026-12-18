@@ -1027,7 +1027,7 @@ html::after { content: ""; position: fixed; left: 0; right: 0; top: 0; height: 2
 :is([data-theme=dark], [data-theme=midnight], [data-theme=velvet], [data-theme=neon]) body::before { opacity: .65; }
 @media (prefers-reduced-motion: reduce) { html::after { animation: none; } }
 /* stronger in light mode so the movement is easy to see */
-:root:not(:is([data-theme=dark], [data-theme=midnight], [data-theme=velvet], [data-theme=neon])) body::before { opacity: 1; filter: blur(30px) saturate(1.3); }
+:root:not(:is([data-theme=dark], [data-theme=midnight], [data-theme=velvet], [data-theme=neon])) body::before { opacity: 1; }
 :root:not(:is([data-theme=dark], [data-theme=midnight], [data-theme=velvet], [data-theme=neon])) body::after { opacity: .7; }
 @keyframes pagedrift { 33% { transform: translate(8%, -6%) scale(1.12); } 66% { transform: translate(-6%, 5%) scale(1.05) rotate(6deg); } to { transform: translate(5%, 8%) scale(1.1) rotate(-4deg); } }
 body::before { animation-duration: 18s; }
@@ -1062,3 +1062,15 @@ body::after { animation-duration: 22s; }
 /* setup answers never get squashed; the page scrolls instead */
 .onb-body > * { flex-shrink: 0; }
 .plan-pick { grid-template-columns: minmax(0, .8fr) minmax(0, 2fr); }
+
+/* ---------- speed (18 Dec): phones choke on blurred, animating full-screen layers and on frosted glass over a moving background ----------
+   The moving glows keep their look from soft gradients, with no blur filter, and move by transform only (done by the graphics chip).
+   Frosted glass stays only on the bottom bar; everything else gets a solid colour. */
+body::before, body::after { filter: none; inset: -12%; will-change: transform; }
+html::after { will-change: transform; }
+.rhero::before, .vf-glow, .auth::after { filter: none; will-change: transform; }
+.search-pill, .round-btn { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--surface); }
+.rh-pill, .rh-chips span, .rh-tag, .rhero .hero-rows > div, .btn-glass, .toast { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.rh-pill { background: rgba(255, 255, 255, .2); }
+.toast { background: #0B2C21; }
+@media (max-width: 899px) { .tabs { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); background: color-mix(in srgb, var(--surface) 86%, transparent); } }
