@@ -59,7 +59,7 @@ async function profile(u) {
   const d = u.day.id === day ? u.day : { scans: 0, done: [] };
   // shortcut: the whole inventory (max 300 items) rides along with every reply; split it into its own call if replies get slow
   return {
-    nick: u.nick, gold, everGold: !!u.everGold, style: { ...ST.DEFAULT_STYLE, ...(u.style || {}) }, goldUntil: u.gold?.until || null, goldTrial: gold && !!u.gold?.trial, trialUsed: !!u.trialUsed, saleXp: u.saleXp, missionXp: u.missionXp, xp: G.totalXp(u),
+    nick: u.nick, gold, everGold: !!u.everGold, style: { ...ST.DEFAULT_STYLE, ...(u.style || {}) }, goldUntil: u.gold?.until || null, avatar: u.avatar ? 'data:image/jpeg;base64,' + u.avatar : null, goldTrial: gold && !!u.gold?.trial, trialUsed: !!u.trialUsed, saleXp: u.saleXp, missionXp: u.missionXp, xp: G.totalXp(u),
     rank: G.rankOf(G.totalXp(u)), ranks: G.RANKS, sold: u.sold, sales: u.sales, weekXp: u.week.id === wk ? u.week.xp : 0, crown: crown > 0 && crown <= 3 ? crown : 0,
     streak: u.streak, checkin: { ...track, xp: [1, 2, 3, 4, 5, 6, 7].map(G.CHECKIN_XP), canStart: verified(u) || G.today(new Date(u.created)) !== day },
     missions: G.MISSIONS.map(m => ({ ...m, xp: gold ? m.xp * 2 : m.xp, done: d.done.includes(m.id) })),
@@ -518,6 +518,17 @@ export async function stripe(path, form, headers = {}) {
   if (!r.ok) throw new Error(d?.error?.message || 'stripe ' + r.status);
   return d;
 }
+// profile picture: a small square JPEG, only shown to its owner (never on the leaderboard)
+A_.avatar = needUser(async ({ body, user }) => {
+  if (body.remove) delete user.avatar;
+  else {
+    const b64 = String(body.image || '');
+    if (!/^[A-Za-z0-9+/]+=*$/.test(b64) || !decodeImage(b64, 'image/jpeg', 80_000)) return bad('Send a JPEG photo under 80 KB.');
+    user.avatar = b64;
+  }
+  await saveUser(user);
+  return json({ me: await profile(user) });
+});
 // one free Gold day, once per Google account (the Google id is indexed so a new nickname can't get another one)
 A_.trial = needUser(async ({ user }) => {
   if (G.isGold(user)) return bad('You already have Sofa Gold.');

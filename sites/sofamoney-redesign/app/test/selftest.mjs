@@ -478,5 +478,15 @@ await t('AI spending cap: real cost added up per month, AI pauses past the budge
   } finally { await lim.set(key, String(before)); delete process.env.TRIALS_PER_DAY; }
 });
 
+await t('profile picture: small JPEG only, shown in profile, can be removed', async () => {
+  const tk = (await A({ action: 'signup', nick: 'Photo Fan', password: 'longenough', adult: true })).body.token;
+  const r = await A({ action: 'avatar', token: tk, image: jpg(5) });
+  assert.equal(r.status, 200); assert.match(r.body.me.avatar, /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/);
+  assert.equal((await A({ action: 'avatar', token: tk, image: jpg(5) + '"><script>' })).status, 400);   // no breaking out of the image tag
+  assert.equal((await A({ action: 'avatar', token: tk, image: Buffer.from('hello there, not a photo at all').toString('base64') })).status, 400);
+  assert.equal((await A({ action: 'avatar', token: tk, remove: true })).body.me.avatar, null);
+  assert.equal((await A({ action: 'avatar', image: jpg(5) })).status, 401);
+});
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

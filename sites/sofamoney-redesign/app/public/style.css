@@ -1032,3 +1032,11 @@ html::after { content: ""; position: fixed; left: 0; right: 0; top: 0; height: 2
 @keyframes pagedrift { 33% { transform: translate(8%, -6%) scale(1.12); } 66% { transform: translate(-6%, 5%) scale(1.05) rotate(6deg); } to { transform: translate(5%, 8%) scale(1.1) rotate(-4deg); } }
 body::before { animation-duration: 18s; }
 body::after { animation-duration: 22s; }
+
+/* profile pictures */
+.avatar { overflow: hidden; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+.av-edit { position: relative; overflow: visible; border: 0; padding: 0; cursor: pointer; font: inherit; }
+.av-edit img { border-radius: 50%; }
+.av-cam { position: absolute; right: -2px; bottom: -2px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #F2C14E, #C99A3B); color: #3A2A06; box-shadow: 0 0 0 2px #0F3D2D; }
+.av-cam .ic { width: 15px; height: 15px; }

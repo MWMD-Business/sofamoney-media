@@ -73,6 +73,32 @@ const initial = n => (String(n || '?').trim()[0] || '?').toUpperCase();
 const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; };
 const head = (title, sub = '', act = '') => `<header class="ph"><div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${act ? `<div class="ph-act">${act}</div>` : ''}</header>`;
 const back = (href, label) => `<a class="back" href="${href}">${ic('chevron-left', 'sm')}${label}</a>`;
+const avatarIn = m => m.avatar ? `<img src="${esc(m.avatar)}" alt="">` : esc(initial(m.nick));
+// a centred square crop, small enough to store with the account
+function squareShot(file, size = 256) {
+  return new Promise((ok, no) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const side = Math.min(img.width, img.height), c = document.createElement('canvas'); c.width = c.height = size;
+      c.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size); URL.revokeObjectURL(url);
+      ok(c.toDataURL('image/jpeg', 0.82).split(',')[1]);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); no(new Error('That photo could not be opened. Try another one.')); };
+    img.src = url;
+  });
+}
+function avatarSheet() {
+  const el = sheet(`${sheetHead('Profile picture', 'Only you can see it. It never shows on the leaderboard.')}
+    <div class="stack s8"><button class="btn btn-primary" data-av="lib">${ic('image')}Choose a photo</button><button class="btn btn-secondary" data-av="cam">${ic('camera')}Take a photo</button>
+    ${S.me.avatar ? `<button class="btn btn-ghost" data-av="del">${ic('x')}Remove photo</button>` : ''}</div>`);
+  $$('[data-av]', el).forEach(b => b.onclick = async () => {
+    try {
+      if (b.dataset.av === 'del') { S.me = (await api('avatar', { remove: true })).me; el.close(true); toast('Photo removed'); return rerender(); }
+      const f = await pickImage(b.dataset.av === 'cam'); if (!f) return;
+      busy(b, true); S.me = (await api('avatar', { image: await squareShot(f) })).me; el.close(true); toast('Looking good!'); FX.play('success'); rerender();
+    } catch (x) { busy(b, false); toast(x.message, 'err'); }
+  });
+}
 const glow = (label, big, sub = '', chips = []) => `<section class="rhero sm"><p class="rh-label">${label}</p>${big}${sub ? `<p class="rh-sub">${sub}</p>` : ''}${chips.length ? `<div class="rh-chips">${chips.map(([i, t]) => `<span>${ic(i)}${t}</span>`).join('')}</div>` : ''}</section>`;
 const bigNum = (key, to, fmt = 'big') => `<div class="rh-num" data-count="${key}" data-fmt="${fmt}" data-to="${to}">${fmt === 'big' ? bigEur(to) : num(to)}</div>`;
 const confHtml = c => (c ? `<span class="conf c${{ low: 1, medium: 2, high: 3 }[c]}" title="${c} confidence" role="img" aria-label="${c} confidence"><i></i><i></i><i></i></span>` : '');
@@ -604,7 +630,7 @@ V.home = () => {
   const m = S.me, s = m.money, g = m.goals.find(x => !x.done), soon = dueSoon(), up = liveSubs().slice(0, 2), acts = m.activity.slice(0, 10), room = m.rooms[0];
   const found = s.found, pct = g ? g.saved / g.target : 0;
   app.innerHTML = `
-  <header class="topbar"><a class="avatar" href="#me" aria-label="Profile">${esc(initial(m.nick))}</a>
+  <header class="topbar"><a class="avatar" href="#me" aria-label="Profile">${avatarIn(m)}</a>
     <button class="search-pill" id="find">${ic('search')}<span>Search your stuff</span></button>
     <a class="round-btn" href="#board" aria-label="Leaderboard">${ic('trophy')}</a>
     <a class="round-btn" href="#level" aria-label="${m.streak.count}-day streak">${ic('flame')}<small class="tnum">${m.streak.count}</small></a></header>
@@ -1344,7 +1370,7 @@ const menuBtn = (key, icon, t, s) => `<button class="li" data-menu="${key}"><spa
 V.me = () => {
   const m = S.me;
   app.innerHTML = `${head('Profile')}
-  <section class="rhero sm me-hero"><span class="avatar lg">${esc(initial(m.nick))}</span><h2 class="ellipsis">${nickHtml(m.nick, m.everGold ? m.style : null)}</h2>
+  <section class="rhero sm me-hero"><button class="avatar lg av-edit" id="avatar" aria-label="Change profile picture">${avatarIn(m)}<span class="av-cam">${ic('camera')}</span></button><h2 class="ellipsis">${nickHtml(m.nick, m.everGold ? m.style : null)}</h2>
     <div class="row gap8 mt8 wrap" style="justify-content:center">${m.gold ? '<span class="gold-badge">Sofa Gold</span>' : '<span class="rh-tag">Free plan</span>'}<span class="rh-tag">${ic('trophy')}${esc(m.rank.name)}</span></div>
     <div class="rh-chips"><span>${ic('sparkles')}${num(m.xp)} XP</span><span>${ic('banknote')}${eurc(m.sold)} sold</span><span>${ic('flame')}Best ${m.streak.best} day${m.streak.best === 1 ? '' : 's'}</span></div></section>
   ${goldCard(m)}
@@ -1356,6 +1382,7 @@ V.me = () => {
   <p class="foot"><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · Sofa Money ${VERSION}<br>Part of Project 307 · Navan, Ireland</p>`;
   const M = { account: accountSheet, notify: notifySheet, look: lookSheet, plan: planSheet, privacy: privacySheet, help: helpSheet };
   $$('[data-menu]', app).forEach(b => b.onclick = () => M[b.dataset.menu]());
+  $('#avatar').onclick = avatarSheet;
   $('#out').onclick = async () => { if (await confirmBox('Sign out?', 'You can sign back in any time with your nickname and password, Google or email.', 'Sign out')) signOut(); };
 };
 async function salesSheet() {
