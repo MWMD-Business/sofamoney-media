@@ -113,12 +113,14 @@ export function summary(u, today) {
   return { stuff, subs: sb, found: r2(stuff.typical + stuff.sold + sb.saved), goals: { count: goals.length, done: goals.filter(g => g.done).length, saved: sum(goals, g => g.saved) }, today };
 }
 
-// ---- sale fees: a sale of something listed through Sofa Money costs Free users 50c, once per item. Gold pays none. Amounts in cents. ----
-export const FEE = 50, FEE_BATCH = 250;   // charged together once 5 sales are owed, so card fees don't eat the 50c
+// ---- sale fees: Free users pay 5% of what a thing sold for, if it was listed through Sofa Money, once per item. Gold pays none. Amounts in cents. ----
+export const FEE_RATE = 0.05, FEE_BATCH = 250, FEE_MIN_PAY = 50;   // taken together once €2.50 is owed, so card fees don't eat small fees
+export const feeFor = soldFor => Math.round((+soldFor || 0) * 100 * FEE_RATE);
 export function saleFee(u, it, gold, now = new Date()) {
   if (gold || !it.sellVia?.length || it.feeAt) return 0;
-  it.feeAt = now.toISOString(); u.fees = { owed: 0, paid: 0, ...u.fees }; u.fees.owed += FEE;
-  return FEE;
+  const fee = feeFor(it.soldFor);
+  it.feeAt = now.toISOString(); it.fee = fee / 100; u.fees = { owed: 0, paid: 0, ...u.fees }; u.fees.owed += fee;
+  return fee;
 }
 export const feeDue = u => (u.fees?.owed || 0) >= FEE_BATCH;
 export function feePaid(u, cents) {

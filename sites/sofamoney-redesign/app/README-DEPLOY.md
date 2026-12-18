@@ -27,7 +27,7 @@ Checked 14 Dec 2026 on each company's own pages where marked.
 | Anthropic Console (AI key + billing) | AI scan | 18+ (checked: Anthropic terms) | now |
 | Bank account / card for the bills and payouts | paying Netlify/Anthropic, getting Stripe money | 18+ | now |
 | Contact email for the privacy page | web launch | done: the shared business email (on `public/privacy.html`) | done |
-| Stripe (Sofa Gold + 50c sale fees) | Gold payments, sale fees | 18+ owner (checked: Stripe says under-18s need a guardian as owner) | when Gold or fees go on |
+| Stripe (Sofa Gold + 5% sale fees) | Gold payments, sale fees | 18+ owner (checked: Stripe says under-18s need a guardian as owner) | when Gold or fees go on |
 | eBay developer account + eBay seller account | posting listings to eBay for users | 18+ (eBay accounts are for adults) | before launch, for eBay posting |
 | Domain name (e.g. sofamoney.app, ~€10-15 a year) | email codes, nicer web address | 18+ (registrars' terms) | later |
 | Resend (email codes) | email sign-in | treat as 18+ (business account, not checked) | later |
@@ -79,7 +79,7 @@ Free plan: 3,000 emails a month, 100 a day.
 Developers → Webhooks → add endpoint `https://<your-site>/api/stripe-webhook` with events `checkout.session.completed`,
 `customer.subscription.updated`, `customer.subscription.deleted` → copy its signing secret into `STRIPE_WEBHOOK_SECRET` →
 Settings → Billing → Customer portal → turn it on (so people can cancel). Test first with Stripe's test keys.
-The same `STRIPE_SECRET_KEY` also switches on the **50c sale fee** (free plan only). The same webhook handles it, so nothing else to add.
+The same `STRIPE_SECRET_KEY` also switches on the **5% sale fee** (free plan only). The same webhook handles it, so nothing else to add.
 
 **eBay (automatic posting):** developer.ebay.com → join the Developers Program (mom's details) → Application Keys →
 create a **Production** keyset (eBay first asks about "marketplace account deletion" notifications: the app keeps only
@@ -120,9 +120,9 @@ also needs Google's native sign-in plugin (Google blocks its web button inside a
   to the AI for that listing and the ones uploaded to eBay. eBay: posted for the user through eBay's API (eBay Ireland,
   euro). Vinted and Facebook Marketplace have no listing API, so the app saves the photos, copies the text and opens
   their sell page in one tap.
-- **Sale fees:** free plan, 50c for each item listed through Sofa Money that the user marks as sold (once per item).
-  Gold pays none. Fees add up and are taken together at €2.50 (5 sales), because Stripe's own fee (about 25c) would eat
-  most of a single 50c charge. The first time, the user pays by card through Stripe Checkout and the card is saved; after
+- **Sale fees:** free plan, 5% of the sold price for each item listed through Sofa Money that the user marks as sold
+  (once per item). Gold pays none. Fees add up and are taken together at €2.50, because Stripe's own fee (about 25c)
+  would eat most of a small charge. The first time, the user pays by card through Stripe Checkout and the card is saved; after
   that fees are taken by themselves. Until owed fees are paid, the user can't list new things. Honest limit: a sale only
   counts when the user marks it sold in the app.
 - **Sales and XP:** a user sends item, price, where, the day and a screenshot. Screenshots go to a private store that only

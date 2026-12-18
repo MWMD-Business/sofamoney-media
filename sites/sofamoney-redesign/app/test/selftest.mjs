@@ -377,7 +377,7 @@ await t('Google sign-in: token must be for our client id', async () => {
     assert.equal((await A({ action: 'google', credential: 'good' })).body.token ? 1 : 0, 1);   // same Google account signs back in
   } finally { globalThis.fetch = realFetch; delete process.env.GOOGLE_CLIENT_ID; }
 });
-await t('sale fees: 50c once per item listed through Sofa Money, Gold free, 5 owed blocks listing until paid, then the saved card pays', async () => {
+await t('sale fees: 5% of the sold price, once per item listed through Sofa Money, Gold free, €2.50 owed blocks listing until paid, then the saved card pays', async () => {
   process.env.STRIPE_SECRET_KEY = 'sk_test'; const realFetch = globalThis.fetch, sent = [];
   globalThis.fetch = async (url, o = {}) => {
     const u = String(url); if (!u.startsWith('https://api.stripe.com/')) return realFetch(url, o); sent.push([u, String(o.body || '')]);
@@ -473,6 +473,15 @@ await t('trial: one free Gold day per Google account, needs Google', async () =>
   assert.ok(r.body.me.goldUntil - Date.now() <= 864e5 && r.body.me.goldUntil - Date.now() > 864e5 - 6e4);
   assert.equal((await A({ action: 'trial', token: t1 })).status, 400);   // already Gold
   assert.equal((await A({ action: 'trial', token: t2 })).status, 400);   // same Google account on a new nickname
+});
+
+await t('sale fees: 5% of each sold price, rounded to the cent', () => {
+  assert.equal(M.feeFor(10), 50); assert.equal(M.feeFor(40), 200); assert.equal(M.feeFor(12.99), 65); assert.equal(M.feeFor(0), 0); assert.equal(M.feeFor(null), 0);
+  const u = {}, it = { sellVia: ['vinted'], soldFor: 120 };
+  assert.equal(M.saleFee(u, it, false), 600); assert.equal(u.fees.owed, 600); assert.equal(it.fee, 6);
+  assert.equal(M.saleFee(u, it, false), 0);   // once per item
+  assert.equal(M.saleFee({}, { sellVia: ['vinted'], soldFor: 120 }, true), 0);   // Gold pays none
+  assert.equal(M.saleFee({}, { sellVia: [], soldFor: 120 }, false), 0);   // not listed through us
 });
 
 console.log(`\n${pass} passed, ${fail} failed`);

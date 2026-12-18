@@ -927,7 +927,7 @@ function itemSheet(id) {
 function soldSheet(it) {
   const el = sheet(`${sheetHead('Nice one. What did it sell for?', esc(it.name))}
     <form class="stack" id="sf"><div><label for="sp">Sold for</label><div class="prefix"><input class="field" id="sp" type="number" min="0" step="0.01" inputmode="decimal" value="${it.ask ?? it.typical}" required></div></div>
-    ${it.sellVia?.length && !it.feeAt && S.me.fees?.on && !S.me.gold ? `<p class="small muted">Sold through Sofa Money, so a ${eurc(S.me.fees.each)} fee applies. Gold members pay no fees.</p>` : ''}
+    ${it.sellVia?.length && !it.feeAt && S.me.fees?.on && !S.me.gold ? `<p class="small muted">Sold through Sofa Money, so a ${S.me.fees.rate}% sale fee applies${it.soldFor ? ` (${eurc(Math.round(it.soldFor * S.me.fees.rate) / 100)})` : ''}. Gold members pay no fees.</p>` : ''}
     <p class="err" id="serr"></p><div class="sh-foot"><button type="button" class="btn btn-secondary" data-close>Cancel</button><button class="btn btn-primary">Mark as sold</button></div></form>`);
   $('#sf', el).onsubmit = async e => {
     e.preventDefault(); const b = e.submitter, price = +$('#sp', el).value; busy(b, true);
@@ -994,8 +994,8 @@ const CONDS = ['new', 'like new', 'good', 'fair', 'for parts'];
 const asFile = (p, name, i) => fetch(p.url).then(r => r.blob()).then(b => new File([b], `${name}-${i + 1}.jpg`, { type: 'image/jpeg' }));
 function feeSheet() {
   const f = S.me.fees;
-  const el = sheet(`${sheetHead('Sale fees to pay', `${eurc(f.owed)} for ${Math.round(f.owed / f.each)} sales`)}
-    <p class="muted">On the free plan, Sofa Money takes ${eurc(f.each)} for each thing you sell through the app. We add them up and take them together, so card fees don’t eat them. Your card is saved for next time, so you won’t need to do this again.</p>
+  const el = sheet(`${sheetHead('Sale fees to pay', `${eurc(f.owed)} owed`)}
+    <p class="muted">On the free plan, Sofa Money takes ${f.rate}% of what each thing sells for, when you sell it through the app. We add them up and take them together, so card fees don’t eat them. Your card is saved for next time, so you won’t need to do this again.</p>
     <p class="small muted mt8">Sofa Gold members pay no sale fees.</p>
     <div class="stack s8 mt16"><button class="btn btn-primary" id="fpay">${ic('credit-card')}Pay ${eurc(f.owed)}</button>${S.me.gold ? '' : `<button class="btn btn-secondary" id="fgold">${ic('crown')}See Sofa Gold</button>`}</div>`);
   $('#fpay', el).onclick = async e => { busy(e.currentTarget, true); try { location.href = (await api('fee-pay')).url; } catch (x) { toast(x.message, 'err'); busy(e.currentTarget, false); } };
@@ -1053,7 +1053,7 @@ async function sellFlow(it) {
       <div class="stack s8 mt12">${PRICE_OPTS.map(([k, t, d]) => `<button class="choice ${st.pick === k ? 'on' : ''}" data-p="${k}" aria-pressed="${st.pick === k}"><span class="tile-ic brand">${ic(k === 'quick' ? 'zap' : k === 'fair' ? 'tag' : 'crown')}</span><span class="grow"><b>${t}</b><span>${d}</span></span><b class="money">${eur(p[k])}</b></button>`).join('')}
       <button class="choice ${st.pick === 'own' ? 'on' : ''}" data-p="own" aria-pressed="${st.pick === 'own'}"><span class="tile-ic brand">${ic('pencil')}</span><span class="grow"><b>My own price</b><span>Type it in</span></span></button>
       <div class="prefix" ${st.pick === 'own' ? '' : 'hidden'}><input class="field" id="op" type="number" min="1" max="100000" step="1" inputmode="numeric" value="${st.price ?? p.fair}" aria-label="Your price in euro"></div></div>
-      ${f?.on && !S.me.gold ? `<p class="small muted mt12">When it sells, Sofa Money takes ${eurc(f.each)}. Gold members pay no fees.</p>` : ''}
+      ${f?.on && !S.me.gold ? `<p class="small muted mt12">When it sells, Sofa Money takes ${f.rate}% of the price${st.price ?? p.fair ? ` (about ${eurc(Math.round((st.price ?? p.fair) * f.rate) / 100)} at ${eur(st.price ?? p.fair)})` : ''}. Gold members keep 100%.</p>` : ''}
       <div class="sh-foot"><button class="btn btn-secondary" data-back>Back</button><button class="btn btn-primary" data-next>Next</button></div>`;
     $$('[data-p]', box).forEach(b => b.onclick = () => { st.pick = b.dataset.p; FX.play('tick'); price(); if (st.pick === 'own') $('#op', box).focus(); });
     $('[data-back]', box).onclick = review;
@@ -1425,7 +1425,7 @@ function lookSheet() {
 const THEME_SW = { auto: 'linear-gradient(135deg,#fff 50%,#111C17 50%)', light: '#FFFFFF', dark: '#111C17', gold: 'linear-gradient(135deg,#FAF7F0,#E9D49B)', midnight: '#111827', velvet: 'linear-gradient(135deg,#0C2018,#D6B66C)', neon: '#17181B' };
 function planSheet() {
   const m = S.me; if (!m) return;
-  const rows = [['Sale fee', m.fees?.on ? `${eurc(m.fees.each)} per item sold` : 'None yet', 'None, keep 100%'], ['AI scans (room or item)', `1 every ${m.scanEvery || 2} days`, 'No limit'],
+  const rows = [['Sale fee', m.fees?.on ? `${m.fees.rate}% of each sale` : 'None yet', 'None, keep 100%'], ['AI scans (room or item)', `1 every ${m.scanEvery || 2} days`, 'No limit'],
     ['AI selling (photos, listing, price)', `${S.cfg.limits?.listFree || 3} items a day`, 'No limit'], ['Subscriptions tracked', '5', 'Unlimited'],
     ['Savings goals', 'Yes', 'Yes'], ['Renewal reminders', '1, 3 or 7 days before', 'Also 2 weeks before'], ['Bonus XP', 'Normal', 'Double'], ['Themes and nickname styles', 'Light and dark', 'All, yours for good']];
   const paid = m.gold && !m.goldTrial, canTry = !m.gold && !m.trialUsed && !native && S.cfg.gold;
@@ -1471,7 +1471,7 @@ function helpSheet() {
     ['Do you connect to my bank?', 'No. You add subscriptions yourself. We never see your bank and we never cancel anything for you.'],
     ['Do you keep my photos?', 'No. A photo is used for the scan and then dropped. We keep a fingerprint so the same photo can’t earn XP twice. Thumbnails stay on your device.'],
     ['How do I earn XP?', 'Checked sales give 1 XP for every €1 and count on the leaderboard. Missions and check-ins give a little bonus XP for your rank.'],
-    ['What does selling cost?', 'Listing is free. On the free plan, when something you listed through Sofa Money sells, we take 50c. We add the fees up and take them together. Sofa Gold members pay no sale fees.'],
+    ['What does selling cost?', 'Listing is free. On the free plan, when something you listed through Sofa Money sells, we take 5% of the price it sold for. We add the fees up and take them together. Sofa Gold members pay no sale fees.'],
     ['How does posting to eBay work?', 'Connect your eBay account once. Then we upload your photos and post the listing for you. For Vinted and Facebook Marketplace we get everything ready: you save the photos, tap once to copy the text and open their sell page, then paste.'],
     ['What does Sofa Gold add?', 'No sale fees, no limits on AI scans and AI selling (fair use), unlimited subscriptions, a 2-week reminder, double bonus XP and exclusive themes.'],
     ['Is this financial advice?', 'No. Sofa Money helps you see where your money is. You need to be 18 or over to use it.']];

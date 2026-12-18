@@ -67,7 +67,7 @@ async function profile(u) {
     listsLeft: Math.max(0, (gold ? G.LIMITS.listGold : G.LIMITS.listFree) - (d.lists || 0)),
     achievements: G.achievements(u, money), money, prefs: { renewals: true, missions: true, sound: true, haptics: true, focus: 'both', onboarded: false, ...(u.prefs || {}) },
     login: { password: !!u.auth.pw, email: !!u.auth.ek, google: !!u.auth.google },
-    fees: { on: feesOn(), owed: (u.fees?.owed || 0) / 100, due: feesOn() && M.feeDue(u), card: !!u.fees?.pm, each: M.FEE / 100 },
+    fees: { on: feesOn(), owed: (u.fees?.owed || 0) / 100, due: feesOn() && M.feeDue(u), card: !!u.fees?.pm, rate: M.FEE_RATE * 100 },
     ebay: { on: E.ebayOn(), connected: !!u.ebay?.refresh, postcode: u.ebay?.postcode || '' },
     scans: u.scans.map(s => ({ id: s.id, at: s.at, item: s.item, price: s.price, confidence: s.confidence })),
     items: u.items, subs: u.subs.map(s => ({ ...s, due: M.nextRenewal(s, day) })), goals: u.goals.map(g => ({ ...g, deposits: g.deposits.slice(0, 10) })), activity: u.activity,
@@ -384,11 +384,11 @@ async function chargeFees(u) {
 }
 A_['fee-pay'] = needUser(async ({ user, origin }) => {
   const owed = user.fees?.owed || 0;
-  if (!feesOn() || owed < M.FEE) return bad('Nothing to pay right now.');
+  if (!feesOn() || owed < M.FEE_MIN_PAY) return bad('Nothing to pay right now.');
   const who = user.fees.customer || user.gold?.customer;
   const s = await stripe('checkout/sessions', {
     mode: 'payment', 'line_items[0][quantity]': '1', 'line_items[0][price_data][currency]': 'eur', 'line_items[0][price_data][unit_amount]': String(owed),
-    'line_items[0][price_data][product_data][name]': `Sofa Money sale fees (${owed / M.FEE} sale${owed > M.FEE ? 's' : ''})`,
+    'line_items[0][price_data][product_data][name]': `Sofa Money sale fees (${M.FEE_RATE * 100}% of your sales)`,
     'payment_intent_data[setup_future_usage]': 'off_session', ...(who ? { customer: who } : { customer_creation: 'always' }),
     client_reference_id: user.id, 'metadata[kind]': 'fees', 'metadata[uid]': user.id,
     success_url: origin + '/?fees=paid', cancel_url: origin + '/?fees=cancel',
