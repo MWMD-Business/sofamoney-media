@@ -75,7 +75,7 @@ export default async (req, context) => {
       return json({ ok: true });
     }
     const xp = Number(body.xp);
-    const check = G.checkAward({ level: me.l, xp, price: sale.price, locked });
+    const check = G.checkAward({ level: me.l, xp, price: sale.eur ?? sale.price, locked });   // the XP rule is in euro, whatever currency the sale was in
     if (!check.ok) {
       if (check.lock) await (await team()).setJSON(lockKey(me.n), { name: me.n, level: me.l, at: new Date().toISOString(), sale: sale.id, xp, price: sale.price });
       await log({ type: check.lock ? 'award-refused-locked' : 'award-refused', by: me.n, level: me.l, sale: sale.id, nick: sale.nick, xp, price: sale.price });

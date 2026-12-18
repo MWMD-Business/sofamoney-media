@@ -1,7 +1,7 @@
 // AI scan: Claude looks at the photo, names the item, then searches the web for real sold / resale prices.
 // We only show a price if it is backed by web pages the search actually returned. Otherwise we say we are not sure.
 // Room scan: one photo of a room, up to 8 sellable things with rough ranges from the photo alone (no web search), clearly labelled as rough.
-import { ITEM_CATS, range } from './money.mjs';
+import { ITEM_CATS, COUNTRIES, range } from './money.mjs';
 export const MODEL = 'claude-sonnet-5-5';   // the one place the model is set
 
 let call = null, onSpend = null;   // tests swap in a fake with setClaude(); the server counts spend with setSpend()
@@ -29,7 +29,7 @@ const SYSTEM = `You value second-hand items for Sofa Money, an app that helps pe
 Steps:
 1. Look at the photo (and the user's note). Identify the item: type, maker/brand, model, era or age, and visible condition (scratches, wear, missing parts).
 2. If you cannot tell what it is well enough to price it (blurry, several items, too generic), stop and ask for one more photo or detail.
-3. Otherwise use web search to find what this item (or the closest match) has really SOLD or is listed for second-hand right now. Prefer sold listings and second-hand marketplaces in Ireland, the UK and the EU (eBay sold listings, DoneDeal, Adverts, Vinted, Facebook Marketplace pages, CeX, Back Market). Convert to euro.
+3. Otherwise use web search to find what this item (or the closest match) has really SOLD or is listed for second-hand right now. Prefer sold listings and second-hand marketplaces in the user's country, given in the message (eBay sold listings, Vinted, Facebook Marketplace, CeX, Back Market and local sites). Give every price in the user's currency, given in the message.
 4. Never invent a price. Every price must come from pages you found. If the search finds nothing useful, say so.
 5. Write a short, honest selling listing (title max 70 characters, description 2-4 short sentences, plain English, no emojis, mention condition honestly). Suggested price = the typical price.
 Reply with ONLY one JSON object, no other text:
@@ -55,13 +55,15 @@ function collectUrls(node, found) {
   }
 }
 const unsure = q => ({ status: 'unsure', question: q });
+// one line telling the AI where the user lives and which currency to use
+const market = c => { const [where, cur] = COUNTRIES[c] || COUNTRIES.IE; return `\nThe user lives in ${where}. Give every price in ${cur}.`; };
 const num = v => (Number.isFinite(+v) && +v > 0 ? Math.round(+v) : 0);
 const str = (v, n) => String(v ?? '').slice(0, n);
 
-export async function runScan({ image, mediaType, note }, debug) {
+export async function runScan({ image, mediaType, note, country }, debug) {
   const messages = [{ role: 'user', content: [
     { type: 'image', source: { type: 'base64', media_type: mediaType, data: image } },
-    { type: 'text', text: 'What is this and what could it sell for second-hand?' + (note ? `\nOwner's note: ${str(note, 300)}` : '') },
+    { type: 'text', text: 'What is this and what could it sell for second-hand?' + (note ? `\nOwner's note: ${str(note, 300)}` : '') + market(country) },
   ] }];
   const params = {
     model: MODEL, max_tokens: 16000, system: SYSTEM, messages,
@@ -111,17 +113,17 @@ async function ask(system, content, effort) {
 
 const ROOM = `You spot things worth selling in a photo of a room, for Sofa Money, an app that helps people sell stuff from their home.
 List up to 8 separate things in the photo that someone could realistically sell second-hand: electronics, furniture, decor, instruments, collectibles and so on.
-Skip things that are part of the building (walls, radiators, fitted kitchens), rubbish, people, pets, and anything worth under about 5 euro.
-For each thing: a short specific name: the exact brand and model when you can clearly see or recognise it (e.g. "Fender Stratocaster", "PS5 Slim"), otherwise a plain description, a category, a rough second-hand value in euro (low, typical, high) based on what similar used items usually sell for in Ireland, the UK and the EU, your confidence, and where its centre is in the photo as x (0 = left edge, 1 = right edge) and y (0 = top, 1 = bottom).
+Skip things that are part of the building (walls, radiators, fitted kitchens), rubbish, people, pets, and anything worth under about 5 euro (or the same in the user's currency).
+For each thing: a short specific name: the exact brand and model when you can clearly see or recognise it (e.g. "Fender Stratocaster", "PS5 Slim"), otherwise a plain description, a category, a rough second-hand value in the user's currency (low, typical, high) based on what similar used items usually sell for in the user's country, your confidence, and where its centre is in the photo as x (0 = left edge, 1 = right edge) and y (0 = top, 1 = bottom).
 These are rough estimates from the photo only. Be honest and a little cautious with values.
 Categories: ${ITEM_CATS.join(', ')}.
 Reply with ONLY one JSON object, no other text:
 {"items":[{"name":"","cat":"","low":0,"typical":0,"high":0,"confidence":"low"|"medium"|"high","x":0.5,"y":0.5}]}`;
 
-export async function runRoomScan({ image, mediaType }) {
+export async function runRoomScan({ image, mediaType, country }) {
   const out = await ask(ROOM, [
     { type: 'image', source: { type: 'base64', media_type: mediaType, data: image } },
-    { type: 'text', text: 'What in this room could I sell, and roughly for how much?' },
+    { type: 'text', text: 'What in this room could I sell, and roughly for how much?' + market(country) },
   ], 'medium');
   if (!out || !Array.isArray(out.items)) return null;
   const at = v => Math.min(1, Math.max(0, Number(v) || 0.5));
@@ -141,19 +143,19 @@ export async function runShots({ name, cat, note }) {
 }
 
 export const CONDITIONS = ['new', 'like new', 'good', 'fair', 'for parts'];
-const SELL = `You turn a seller's photos and notes into a second-hand listing, for Sofa Money sellers in Ireland, the UK and the EU.
+const SELL = `You turn a seller's photos and notes into a second-hand listing, for Sofa Money sellers. The seller's country and currency are given in the message.
 Look at the photos honestly. Use only what you can see or were told. Never invent a brand, model, size or feature; leave out what you cannot tell.
 title: max 80 characters, the words buyers search for (brand, model, key spec, condition).
 description: 3 to 6 short sentences in plain English, no emojis, no hype: what it is, its condition including any flaws you can see, what is included. Do not mention price, postage or payment.
 condition: one of ${CONDITIONS.map(c => `"${c}"`).join(', ')}.
 details: up to 8 item specifics buyers filter by, e.g. {"Brand":"Sony","Model":"PS5 Slim","Colour":"White"}, only ones you are sure of.
-prices: euro asking prices for this item in this condition: quick (sells within days), fair (what it usually goes for), top (for a patient seller). Start from the value range given and adjust for the condition you see.
+prices: asking prices in the seller's currency for this item in this condition: quick (sells within days), fair (what it usually goes for), top (for a patient seller). Start from the value range given and adjust for the condition you see.
 Reply with ONLY one JSON object, no other text: {"title":"","description":"","condition":"","details":{},"prices":{"quick":0,"fair":0,"top":0}}`;
 
 // photos: [{data: base64 jpeg}]
-export async function runSellListing({ name, cat, note, low, typical, high, photos }) {
+export async function runSellListing({ name, cat, note, low, typical, high, photos, country }) {
   const out = await ask(SELL, [...photos.slice(0, 4).map(p => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: p.data } })),
-    { type: 'text', text: `Item: ${str(name, 80)}\nCategory: ${str(cat, 40)}\nOwner's notes: ${str(note, 300) || 'none'}\nValue range: €${low} to €${high}, typically €${typical}` }], 'medium');
+    { type: 'text', text: `Item: ${str(name, 80)}\nCategory: ${str(cat, 40)}\nOwner's notes: ${str(note, 300) || 'none'}\nValue range: ${low} to ${high}, typically ${typical}` + market(country) }], 'medium');
   if (!out || str(out.title, 80).length < 2) return null;
   const p = range({ low: out.prices?.quick, typical: out.prices?.fair, high: out.prices?.top }) || { low, typical, high };
   const details = Object.fromEntries(Object.entries(out.details && typeof out.details === 'object' ? out.details : {}).slice(0, 8).map(([k, v]) => [str(k, 40), str(v, 60)]).filter(([k, v]) => k && v));

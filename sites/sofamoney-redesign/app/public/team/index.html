@@ -45,7 +45,7 @@ async function load() {
   ${d.locked ? '<div class="flag">You are locked out of giving XP. Ask Mohammed to unlock you.</div>' : ''}
   <h2>${d.queue.length} waiting</h2>
   ${d.queue.map(s => `<div class="card sale" data-id="${s.id}">
-    <div class="row between wrap"><h3>${esc(s.item)}</h3><span class="chip gold">€${s.price}</span></div>
+    <div class="row between wrap"><h3>${esc(s.item)}</h3><span class="chip gold">€${s.eur ?? s.price}${s.cur && s.cur !== 'EUR' ? ` (${s.cur} ${s.price})` : ''}</span></div>
     <p class="dim">${esc(s.nick)} · sold on ${esc(s.where)} · ${esc(s.date)} · sent ${new Date(s.at).toLocaleString('en-IE')}</p>
     ${s.flags.map(f => `<div class="flag">⚠ Possible duplicate: ${esc(f)}</div>`).join('')}
     <img alt="Sale screenshot" data-proof="${s.id}">

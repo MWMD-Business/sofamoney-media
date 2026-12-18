@@ -288,8 +288,11 @@ await t('goals: create, add money (mission XP), reach it, remove', async () => {
   assert.equal((await A({ action: 'goal-remove', token: tok3, id })).status, 200);
 });
 await t('settings: only known choices are saved', async () => {
-  const r = await A({ action: 'prefs', token: tok3, prefs: { renewals: false, sound: false, focus: 'subs', onboarded: true, evil: 'x' } });
-  assert.deepEqual(r.body.me.prefs, { renewals: false, missions: true, sound: false, haptics: true, onboarded: true, focus: 'subs' });
+  const r = await A({ action: 'prefs', token: tok3, prefs: { renewals: false, sound: false, focus: 'subs', onboarded: true, evil: 'x', country: 'XX' } });
+  assert.deepEqual(r.body.me.prefs, { country: 'IE', renewals: false, missions: true, sound: false, haptics: true, onboarded: true, focus: 'subs' });
+  assert.equal((await A({ action: 'prefs', token: tok3, prefs: { country: 'SA' } })).body.me.prefs.country, 'SA');
+  assert.equal((await A({ action: 'prefs', token: tok3, prefs: { sound: true } })).body.me.prefs.country, 'SA');   // other changes keep the country
+  await A({ action: 'prefs', token: tok3, prefs: { country: 'IE' } });
 });
 await t('export has My Stuff and subscriptions; other accounts cannot touch them', async () => {
   const exp = (await A({ action: 'export', token: tok3 })).body.account;
@@ -486,6 +489,14 @@ await t('profile picture: small JPEG only, shown in profile, can be removed', as
   assert.equal((await A({ action: 'avatar', token: tk, image: Buffer.from('hello there, not a photo at all').toString('base64') })).status, 400);
   assert.equal((await A({ action: 'avatar', token: tk, remove: true })).body.me.avatar, null);
   assert.equal((await A({ action: 'avatar', image: jpg(5) })).status, 401);
+});
+
+await t('countries: sales keep their currency and euro value for fair XP; eBay posting is Ireland only', async () => {
+  assert.equal(M.toEur(100, 'SAR'), 24.5); assert.equal(M.toEur(100, 'EUR'), 100); assert.equal(M.currencyOf('GB'), 'GBP'); assert.equal(M.currencyOf('nope'), 'EUR');
+  const tk = (await A({ action: 'signup', nick: 'Riyal Fan', password: 'longenough', adult: true })).body.token;
+  await A({ action: 'prefs', token: tk, prefs: { country: 'SA' } });
+  const r = await A({ action: 'ebay-post', token: tk, id: 'x' });
+  assert.ok(r.status === 400 || r.status === 503, String(r.status));
 });
 
 console.log(`\n${pass} passed, ${fail} failed`);

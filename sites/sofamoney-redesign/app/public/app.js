@@ -2,7 +2,19 @@
 'use strict';
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const eur = (n, dp = 0) => '€' + Number(n || 0).toLocaleString('en-IE', { minimumFractionDigits: dp, maximumFractionDigits: dp });
+// countries people can pick: [code, name, flag, currency]; most common for Sofa Money first
+const COUNTRY_LIST = [['IE', 'Ireland', '🇮🇪', 'EUR'], ['GB', 'United Kingdom', '🇬🇧', 'GBP'], ['US', 'United States', '🇺🇸', 'USD'], ['CA', 'Canada', '🇨🇦', 'CAD'], ['SA', 'Saudi Arabia', '🇸🇦', 'SAR'],
+  ['DE', 'Germany', '🇩🇪', 'EUR'], ['FR', 'France', '🇫🇷', 'EUR'], ['ES', 'Spain', '🇪🇸', 'EUR'], ['IT', 'Italy', '🇮🇹', 'EUR'], ['NL', 'Netherlands', '🇳🇱', 'EUR'],
+  ['BE', 'Belgium', '🇧🇪', 'EUR'], ['AT', 'Austria', '🇦🇹', 'EUR'], ['PT', 'Portugal', '🇵🇹', 'EUR'], ['FI', 'Finland', '🇫🇮', 'EUR'], ['EU', 'Another euro country', '🇪🇺', 'EUR']];
+const country = () => COUNTRY_LIST.find(c => c[0] === (S.me?.prefs?.country || guessCountry())) || COUNTRY_LIST[0];
+// each currency has its own coin mascot: [name, symbol on his face]
+const MASCOTS = { EUR: ['King Eddie', '€'], GBP: ['Pound Percy', '£'], USD: ['Dollar Danny', '$'], CAD: ['Captain Loonie', '$'], SAR: ['Riyal Rayan', 'ر.س'] };
+const mascot = () => MASCOTS[CUR()] || MASCOTS.EUR;
+const CUR = () => country()[3];
+const fmtCache = {};
+const moneyFmt = dp => (fmtCache[CUR() + dp] ||= new Intl.NumberFormat('en-IE', { style: 'currency', currency: CUR(), currencyDisplay: 'narrowSymbol', minimumFractionDigits: dp, maximumFractionDigits: dp }));
+const curSym = () => moneyFmt(0).formatToParts(0).find(x => x.type === 'currency').value;
+const eur = (n, dp = 0) => moneyFmt(dp).format(+n || 0);
 const eurc = n => eur(n, Math.round(+n * 100) % 100 ? 2 : 0);   // cents only when there are some
 const num = n => Math.round(n).toLocaleString('en-IE');
 const ic = (n, c = '') => `<svg class="ic ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -24,7 +36,10 @@ const GAIN = ['cancel', 'sold', 'goal-done'];   // activity amounts shown in gre
 const MIS_IC = { scan: 'scan', list: 'sparkles', sell: 'tag', subs: 'credit-card', goal: 'piggy-bank' };
 const CYCLE = { week: 'a week', month: 'a month', year: 'a year' };
 const PER = { week: 52, month: 12, year: 1 };
-const SELL_AT = { vinted: ['Vinted', 'https://www.vinted.ie/items/new'], facebook: ['Facebook Marketplace', 'https://www.facebook.com/marketplace/create/item'] };
+const SELL_AT = { vinted: ['Vinted', 'https://www.vinted.ie/items/new'], facebook: ['Facebook Marketplace', 'https://www.facebook.com/marketplace/create/item'], ebaycopy: ['eBay', 'https://www.ebay.com/sl/sell'] };
+// each country's own eBay and Vinted sites (no Vinted in the US, Canada or Saudi Arabia)
+const EBAY_SITE = { GB: 'ebay.co.uk', US: 'ebay.com', CA: 'ebay.ca', DE: 'ebay.de', FR: 'ebay.fr', ES: 'ebay.es', IT: 'ebay.it', NL: 'ebay.nl', BE: 'befr.ebay.be', AT: 'ebay.at' };
+const VINTED_SITE = { IE: 'vinted.ie', GB: 'vinted.co.uk', DE: 'vinted.de', FR: 'vinted.fr', ES: 'vinted.es', IT: 'vinted.it', NL: 'vinted.nl', BE: 'vinted.be', AT: 'vinted.at', PT: 'vinted.pt', FI: 'vinted.fi', EU: 'vinted.ie' };
 // [name, category, typical price, cycle]: a starting guess the person can change, never shown as their real price
 const SERVICES = [['Netflix', 'Streaming', 13.99, 'month'], ['Disney+', 'Streaming', 10.99, 'month'], ['YouTube Premium', 'Streaming', 13.99, 'month'], ['Amazon Prime', 'Shopping', 8.99, 'month'],
   ['Spotify', 'Music', 11.99, 'month'], ['Apple Music', 'Music', 10.99, 'month'], ['iCloud+', 'Software & apps', 2.99, 'month'], ['Google One', 'Software & apps', 1.99, 'month'],
@@ -87,6 +102,13 @@ function squareShot(file, size = 256) {
     img.src = url;
   });
 }
+function countrySheet() {
+  const el = sheet(`${sheetHead('Country and money', 'Prices and money in the app use your country’s currency.')}<div class="flags">${COUNTRY_LIST.map(([c, n, f]) => `<button class="flag-chip ${country()[0] === c ? 'on' : ''}" data-country="${c}" aria-pressed="${country()[0] === c}"><span class="flag" aria-hidden="true">${f}</span>${n}</button>`).join('')}</div>
+    <p class="small muted mt12">Amounts you already saved keep their numbers. Change them by hand if needed.</p>`);
+  $$('[data-country]', el).forEach(b => b.onclick = async () => {
+    try { S.me = (await api('prefs', { prefs: { country: b.dataset.country } })).me; el.close(true); toast(`Money now shows in ${CUR()}`); rerender(); } catch (x) { toast(x.message, 'err'); }
+  });
+}
 function avatarSheet() {
   const el = sheet(`${sheetHead('Profile picture', 'Only you can see it. It never shows on the leaderboard.')}
     <div class="stack s8"><button class="btn btn-primary" data-av="lib">${ic('image')}Choose a photo</button><button class="btn btn-secondary" data-av="cam">${ic('camera')}Take a photo</button>
@@ -111,7 +133,7 @@ const dueSoon = () => (S.me.prefs.renewals ? liveSubs().filter(s => s.remind && 
 function download(text, name, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 
 // number count-ups, meters and rings animate in after each render (only when the value changed)
-const bigEur = n => { const c = Math.round((+n || 0) * 100), i = Math.trunc(c / 100); return `€ ${i.toLocaleString('en-IE')}<small>.${String(c % 100).padStart(2, '0')}</small>`; };
+const bigEur = n => { const c = Math.round((+n || 0) * 100), i = Math.trunc(c / 100); return `${curSym()} ${i.toLocaleString('en-IE')}<small>.${String(c % 100).padStart(2, '0')}</small>`; };
 function countUp(el, to, key, fmt, dur = 900) {
   const from = S.shown[key] ?? 0; S.shown[key] = to;
   const run = el._cu = {}, put = v => { if (fmt === bigEur) el.innerHTML = v; else el.textContent = v; };   // a newer count on the same number stops this one
@@ -125,7 +147,9 @@ function segs(root = document) {
   $$('.seg', root).forEach(g => { const b = $$(':scope > button', g), i = b.findIndex(x => x.getAttribute('aria-selected') === 'true'); g.style.setProperty('--n', b.length); g.style.setProperty('--i', Math.max(0, i)); if (i >= 0) g.classList.add('slide'); });
 }
 document.addEventListener('click', e => { if (e.target.closest('.seg')) requestAnimationFrame(() => segs()); });
+const curVars = () => { const sym = curSym(), root = document.documentElement.style; root.setProperty('--cur-sym', JSON.stringify(sym)); root.setProperty('--cur-pad', sym.length > 1 ? '54px' : '30px'); };
 function after() {
+  curVars();
   segs(app);
   $$('[data-count]', app).forEach(el => countUp(el, +el.dataset.to, el.dataset.count, el.dataset.fmt === 'n' ? num : el.dataset.fmt === 'c' ? eurc : el.dataset.fmt === 'big' ? bigEur : eur));
   void app.offsetWidth;
@@ -329,7 +353,7 @@ function eddie(mood = 'happy') {
   const disk = `${defs}<circle cx="100" cy="100" r="99" fill="url(#er${n})" ${bv}/><circle cx="100" cy="100" r="86" fill="url(#ef${n})"/>
     <circle cx="100" cy="100" r="85" fill="none" stroke="#5a3c08" stroke-opacity=".35" stroke-width="3"/><circle cx="100" cy="100" r="92.5" fill="none" stroke="#fff3c4" stroke-opacity=".55" stroke-width="2.2" stroke-dasharray=".1 5.2" stroke-linecap="round"/>`;
   const crown = `<g transform="translate(100 6)" ${bv}><path d="M-34 6l-6-34 20 16 20-26 20 26 20-16-6 34z" fill="url(#er${n})" stroke="#8a5f12" stroke-width="2" stroke-linejoin="round"/><circle cx="-20" cy="-2" r="4.5" fill="#d42a22"/><circle cy="-4" r="5" fill="#1fae74"/><circle cx="20" cy="-2" r="4.5" fill="#d42a22"/></g>`;
-  const face = `<svg viewBox="0 -32 200 232">${disk}<g ${bv}><text x="100" y="64" text-anchor="middle" font-size="26" font-weight="800" fill="#9a6a18" font-family="Inter,system-ui,sans-serif">€</text>
+  const face = `<svg viewBox="0 -32 200 232">${disk}<g ${bv}><text x="100" y="64" text-anchor="middle" font-size="26" font-weight="800" fill="#9a6a18" font-family="Inter,system-ui,sans-serif">${mascot()[1]}</text>
     <g class="f-happy"><g class="eyes"><circle cx="74" cy="104" r="12" fill="${ink}"/><circle cx="126" cy="104" r="12" fill="${ink}"/><circle cx="70" cy="99" r="4" fill="#fff"/><circle cx="122" cy="99" r="4" fill="#fff"/></g>
       <g class="mouth"><path d="M74 126h52q-4 32-26 32t-26-32z" fill="${ink}"/><ellipse cx="100" cy="148" rx="13" ry="7" fill="#d8434a"/></g></g>
     <g class="f-petty"><g class="eyes"><ellipse cx="74" cy="108" rx="12" ry="6" fill="${ink}"/><ellipse cx="126" cy="108" rx="12" ry="6" fill="${ink}"/></g>
@@ -338,7 +362,7 @@ function eddie(mood = 'happy') {
       <g class="mouth"><ellipse cx="100" cy="142" rx="17" ry="19" fill="${ink}"/><ellipse cx="100" cy="152" rx="11" ry="6" fill="#d8434a"/></g></g></g>
     <ellipse cx="56" cy="128" rx="13" ry="8" fill="#e5766c" opacity=".4"/><ellipse cx="144" cy="128" rx="13" ry="8" fill="#e5766c" opacity=".4"/>${crown}</svg>`;
   const back = `<svg viewBox="0 -32 200 232">${disk}<circle cx="100" cy="100" r="72" fill="none" stroke="#a87720" stroke-width="2.5" stroke-dasharray="3 6" ${bv}/>
-    <text x="100" y="130" text-anchor="middle" font-size="86" font-weight="800" fill="#b58224" font-family="Inter,system-ui,sans-serif" ${bv}>€</text>${crown}</svg>`;
+    <text x="100" y="130" text-anchor="middle" font-size="${mascot()[1].length > 1 ? 60 : 86}" font-weight="800" fill="#b58224" font-family="Inter,system-ui,sans-serif" ${bv}>${mascot()[1]}</text>${crown}</svg>`;
   // the coin's ridged edge: 40 strips stood up around the rim, so it has real thickness when it turns
   const rim = Array.from({ length: 40 }, (_, i) => { const a = i * 9, l = 34 + 30 * (0.5 + 0.5 * Math.cos((a + 40) * Math.PI / 180));
     return `<i class="rim" style="transform:rotateZ(${a}deg) translateY(calc(var(--s) * -.495)) rotateX(90deg);--l:${l.toFixed(0)}%"></i>`; }).join('');
@@ -352,7 +376,8 @@ function whirl(ed) { if (!ed || reduced()) return; ed.classList.remove('whirl');
 // types Eddie's line into a speech bubble with squeaky blips; screen readers get the whole line at once
 // keep: HTML shown at once above the typed text (onboarding keeps the question there while Eddie reacts)
 function say(bub, html, ed, keep = '') {
-  const run = bub._say = {}, plain = html.replace(/<[^>]+>/g, ''), vis = bub.firstElementChild, sr = bub.lastElementChild;
+  const tpl = document.createElement('template'); tpl.innerHTML = html;   // inert: turns &#39; back into ' without running anything
+  const run = bub._say = {}, plain = tpl.content.textContent, vis = bub.firstElementChild, sr = bub.lastElementChild;
   sr.textContent = plain;
   return new Promise(res => {
     const done = () => { if (bub._say === run) { vis.innerHTML = keep + html; ed?.classList.remove('talk'); } res(); };
@@ -362,6 +387,7 @@ function say(bub, html, ed, keep = '') {
     const step = () => {
       if (bub._say !== run || !bub.isConnected) return res();
       if (keep) vis.innerHTML = keep + esc(plain.slice(0, ++i)); else vis.textContent = plain.slice(0, ++i);
+      bub.scrollTop = bub.scrollHeight;
       if (i % 3 === 1 && plain[i - 1] !== ' ') FX.play('blip', i);
       if (i >= plain.length) return done();
       setTimeout(step, /[.!?]/.test(plain[i - 1]) ? 180 : /,/.test(plain[i - 1]) ? 110 : 22);
@@ -393,12 +419,12 @@ const V = {};
 
 V.welcome = () => {
   let mode = 'new';
-  const hi = { new: 'Hey, I’m <b>King Eddie!</b> There’s money hiding in your home. Make an account below and let’s find it.', old: 'You’re back! I missed you. Well, I missed your money. Sign in below.' };
+  const hi = { new: `Hey, I’m <b>${mascot()[0]}!</b> There’s money hiding in your home. Make an account below and let’s find it.`, old: 'You’re back! I missed you. Well, I missed your money. Sign in below.' };
   app.innerHTML = `<div class="auth">
   <section class="auth-brand">
     <div class="logo"><span class="logo-mark">${ic('sofa')}</span>Sofa Money</div>
     <h1 class="sr">Sofa Money</h1>
-    <div class="eddie-sky"><div class="eddie-fly"><button class="eddie-btn" id="ed" aria-label="Move King Eddie">${eddie()}</button></div><i class="eddie-shadow"></i><i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i></div>
+    <div class="eddie-sky"><div class="eddie-fly"><button class="eddie-btn" id="ed" aria-label="Move ${mascot()[0]}">${eddie()}</button></div><i class="eddie-shadow"></i><i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i></div>
     ${bubble()}
     <ul class="auth-points">
       <li>${ic('scan')}<span>Scan a room and see what’s worth selling</span></li>
@@ -464,27 +490,38 @@ function googleButton(el, cb) {
 }
 
 const SPOT_LINES = {
-  Attic: 'The attic? That’s where the treasure sleeps. Old toys, records, games. I’ll price it all.',
-  Garage: 'The garage! Tools and bikes sell fast. One photo and I’ll tell you what they’re worth.',
   Wardrobe: 'The wardrobe. Clothes you never wear could be cash on Vinted. Let’s check.',
+  Garage: 'The garage! Tools and bikes sell fast. One photo and I’ll tell you what they’re worth.',
+  Attic: 'The attic? That’s where the treasure sleeps. Old toys, records, games. I’ll price it all.',
   'Under the bed': 'Under the bed? Brave. Who knows what’s hiding down there. Let’s find out.',
   'Kids’ room': 'The kids’ room! Outgrown toys, games and Lego sell really well.',
   'Kitchen drawers': 'The kitchen drawers. Old phones and chargers hide there. Some are worth more than you think.',
-  Shed: 'The shed! Garden tools and old bikes. Someone out there wants them.',
-  'Spare room': 'The spare room, also known as the room of everything. Perfect for one big scan.',
-  Bathroom: 'The bathroom? Unused gadgets like hair dryers and shavers sell too.',
   'Living room': 'The living room. Old consoles, DVDs and decor. Let’s see what’s worth money.',
-  Office: 'The office. Old laptops, monitors and keyboards are worth more than you think.',
+  'Spare room': 'The spare room, also known as the room of everything. Perfect for one big scan.',
+  'Junk drawer': 'The junk drawer! Old phones, cables, watches. Tiny things, real money.',
+  'Under the stairs': 'Under the stairs? A classic hiding spot. Hoovers, games, boxes of who knows what.',
+  Shed: 'The shed! Garden tools and old bikes. Someone out there wants them.',
+  Basement: 'The basement. Boxes nobody has opened in years. My favourite kind.',
   'Hall cupboard': 'The hall cupboard! Coats, bags and boots. Some brands sell fast.',
+  Bookshelf: 'The bookshelf. Old books, games and DVDs add up quickly.',
+  Office: 'The office. Old laptops, monitors and keyboards are worth more than you think.',
+  'Toy box': 'The toy box! Old toys can be collectors’ items. Let’s check.',
+  Bathroom: 'The bathroom? Unused gadgets like hair dryers and shavers sell too.',
+  'Utility room': 'The utility room. Old appliances and gadgets hide in there.',
+  Car: 'The car? Chargers, sat navs, car seats. It all sells.',
+  'Storage unit': 'A storage unit! You’re paying to keep stuff. Let’s turn it into money instead.',
 };
-const WORTH = [
-  ['u100', 'Under €100', 'Under €100? I bet it’s more. People always guess low. Let’s scan and see.'],
-  ['u500', '€100 to €500', '€100 to €500. A nice weekend away! A room scan will tell you for real.'],
-  ['u1k', '€500 to €1,000', 'Up to €1,000? That’s a new phone sitting in your cupboards. Let’s find it.'],
-  ['u5k', '€1,000 to €5,000', 'Thousands? Now we’re talking royal money. I’ll price every single thing.'],
-  ['o5k', 'Over €5,000', 'Over €5,000?! You might be richer than me. And I’m made of gold.'],
+// guess amounts scale with the currency so they mean the same everywhere
+const WORTH = () => { const k = CUR() === 'SAR' ? 4 : 1, e = v => eur(v * k); return [
+  ['u100', `Under ${e(100)}`, `Under ${e(100)}? I bet it’s more. People always guess low. Let’s scan and see.`],
+  ['u500', `${e(100)} to ${e(500)}`, `${e(100)} to ${e(500)}. A nice weekend away! A room scan will tell you for real.`],
+  ['u1k', `${e(500)} to ${e(1000)}`, `Up to ${e(1000)}? That’s a new phone sitting in your cupboards. Let’s find it.`],
+  ['u5k', `${e(1000)} to ${e(5000)}`, 'Thousands? Now we’re talking royal money. I’ll price every single thing.'],
+  ['o5k', `Over ${e(5000)}`, `Over ${e(5000)}?! You might be richer than me. And I’m made of gold.`],
   ['idk', 'No idea', 'No idea is fine. That’s my job. A room scan puts a price on each thing.'],
-];
+]; };
+// a first guess from the phone's language settings (en-GB -> GB); people can change it
+const guessCountry = () => { const r = (navigator.language || '').split('-')[1]?.toUpperCase(); return COUNTRY_LIST.some(c => c[0] === r) ? r : 'IE'; };
 const GOLD_PERKS = [['scan', 'AI scans', 'Point at a room or an item and see what it’s worth'], ['tag', 'AI listings', 'Photos, the ad and a fair price, written for you'],
   ['sparkles', 'Plenty each month', 'Scans and listings share one monthly allowance'], ['credit-card', 'Unlimited subscriptions', 'Free plan tracks 5'],
   ['zap', 'Double XP', 'Climb the leaderboard twice as fast'], ['palette', 'All themes and name styles', 'Yours for good']];
@@ -493,14 +530,15 @@ const GOLD_PERKS = [['scan', 'AI scans', 'Point at a room or an item and see wha
 function onboarding() {
   S.onb = true;
   const m = S.me, ans = { theme: m.style.theme, focus: m.prefs.focus || 'both', goal: '', target: '', sound: m.prefs.sound !== false, haptics: m.prefs.haptics !== false, missions: m.prefs.missions !== false,
-    spots: [], worth: '', sold: '', where: [], subs: [], addSubs: true, forgot: '', gold: '', last: '' };
+    spots: [], ownSpots: [], worth: '', sold: '', where: [], subs: [], addSubs: true, forgot: '', gold: '', last: '', country: m.prefs.country || guessCountry() };
+  m.prefs.country = ans.country;   // money on the next steps uses it straight away
   let step = 0, leaving = false, rt;
   const el = document.createElement('div'); el.className = 'onb'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Welcome to Sofa Money');
   document.body.appendChild(el); document.body.classList.add('locked');
   el.innerHTML = `<div class="onb-top"><div class="onb-prog" role="progressbar" aria-label="Questions" aria-valuemin="1"><i></i></div><button class="btn skip-big" data-skip>Skip ${ic('chevron-right')}</button></div>
-    <div class="onb-eddie"><div class="eddie-sky"><div class="eddie-fly"><button class="eddie-btn" aria-label="Move King Eddie">${eddie()}</button></div><i class="eddie-shadow"></i><i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i></div>${bubble()}</div>
+    <div class="onb-eddie"><div class="eddie-sky"><div class="eddie-fly"><button class="eddie-btn" aria-label="Move ${mascot()[0]}">${eddie()}</button></div><i class="eddie-shadow"></i><i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i></div>${bubble()}</div>
     <div class="onb-body"></div><div class="onb-foot"></div>`;
-  const ed = $('.eddie', el), bub = $('.bubble', el), talk = h => say(bub, h, ed), reply = h => say(bub, h, ed, `<span class="bq">${steps[step].q()}</span>`);
+  let ed = $('.eddie', el); const bub = $('.bubble', el), talk = h => say(bub, h, ed), reply = h => say(bub, h, ed, `<span class="bq">${steps[step].q()}</span>`);
   movable($('.eddie-btn', el), ed);
   bub.onclick = () => bub._say?.skip?.();
   const choice = (key, v, icon, t, d) => `<button class="choice ${ans[key] === v ? 'on' : ''}" data-k="${key}" data-v="${v}" aria-pressed="${ans[key] === v}"><span class="tile-ic brand">${ic(icon)}</span><span><b>${t}</b>${d ? `<span>${d}</span>` : ''}</span></button>`;
@@ -508,14 +546,18 @@ function onboarding() {
   const yearly = () => ans.subs.reduce((t, n) => { const s = SERVICES.find(x => x[0] === n); return t + s[2] * PER[s[3]]; }, 0);
   const first = a => esc(a[0].toLowerCase());
   const steps = [
-    { q: () => `Hi ${esc(m.nick)}! I’m <b>King Eddie</b>, ruler of lost coins. Let me ask you a few quick questions, then I’ll set Sofa Money up for you.`,
+    { q: () => `Hi ${esc(m.nick)}! I’m <b>${mascot()[0]}</b>, ruler of lost coins. Let me ask you a few quick questions, then I’ll set Sofa Money up for you.`,
       body: () => `<div class="onb-art"><div class="row">${ic('scan')}<span>Scan a room. I spot what’s worth selling.</span></div>
         <div class="row">${ic('credit-card')}<span>Track subscriptions and cut the ones you don’t use.</span></div>
         <div class="row">${ic('piggy-bank')}<span>Save towards goals and level up as you go.</span></div></div>` },
-    { q: () => 'First things first. Where does stuff pile up in your home?', body: () => `${chips('spots', Object.keys(SPOT_LINES))}<p class="small muted">Pick as many as you like.</p>`,
-      react: () => !ans.spots.length ? 'Nowhere? A tidy one. I’ll believe it when I scan it.' : ans.spots.includes(ans.last) ? SPOT_LINES[ans.last] : `${ans.spots.length} spot${ans.spots.length > 1 ? 's' : ''} to check. One photo each and I’ll price what I see.` },
-    { q: () => 'Guess what all the stuff you don’t use is worth.', body: () => `<div class="stack s8">${WORTH.map(([v, t]) => choice('worth', v, v === 'idk' ? 'circle-help' : 'coins', t)).join('')}</div>`,
-      react: () => WORTH.find(x => x[0] === ans.worth)?.[2] },
+    { q: () => 'First things first. Where does stuff pile up in your home?', body: () => `${chips('spots', [...Object.keys(SPOT_LINES), ...ans.ownSpots])}
+        <div class="row gap8 own-spot"><input class="field" id="ospot" maxlength="30" placeholder="Somewhere else? Type it here" aria-label="Another place stuff hides"><button class="btn btn-secondary" id="ospotadd">${ic('plus')}Add</button></div>
+        <p class="small muted">Pick as many as you like.</p>`,
+      react: () => !ans.spots.length ? 'Nowhere? A tidy one. I’ll believe it when I scan it.' : ans.spots.includes(ans.last) ? SPOT_LINES[ans.last] || `The ${esc(ans.last.toLowerCase())}? Nobody ever checks there. One photo and I’ll price it all.` : `${ans.spots.length} spot${ans.spots.length > 1 ? 's' : ''} to check. One photo each and I’ll price what I see.` },
+    { q: () => 'Where do you live? I’ll use your money and your prices.', body: () => `<div class="flags">${COUNTRY_LIST.map(([c, n, f]) => `<button class="flag-chip ${ans.country === c ? 'on' : ''}" data-country="${c}" aria-pressed="${ans.country === c}"><span class="flag" aria-hidden="true">${f}</span>${n}</button>`).join('')}</div>`,
+      react: () => { const c = COUNTRY_LIST.find(x => x[0] === ans.country); return c ? `${c[2]} ${c[1]}! Here I’m <b>${mascot()[0]}</b>. I’ll show everything in ${curSym()} and use prices from there.` : ''; } },
+    { q: () => 'Guess what all the stuff you don’t use is worth.', body: () => `<div class="stack s8">${WORTH().map(([v, t]) => choice('worth', v, v === 'idk' ? 'circle-help' : 'coins', t)).join('')}</div>`,
+      react: () => WORTH().find(x => x[0] === ans.worth)?.[2] },
     { q: () => 'Ever sold anything online?', body: () => `<div class="stack s8">${choice('sold', 'lots', 'trophy', 'Yes, loads', 'I’m a pro')}${choice('sold', 'few', 'tag', 'A few times', 'Now and then')}${choice('sold', 'once', 'star', 'Once', 'It went OK')}${choice('sold', 'friends', 'users', 'Only to friends or family', 'Never online')}${choice('sold', 'never', 'sparkles', 'Never', 'Show me how')}</div>`,
       react: () => ({ lots: 'A pro! Then you know the boring part is writing listings. I do that for you, and eBay posts go up in one tap.', few: 'Nice. I’ll make the next one faster: I write the listing and suggest a fair price.', once: 'One down! The second one is easier with me. I write the ad, you take the photo.', friends: 'Selling online reaches way more buyers. I’ll write the ad and you post it.', never: 'Easy. I write the listing, suggest a fair price and help you post it.' })[ans.sold] },
     { q: () => 'Where would you sell your stuff?', body: () => `${chips('where', ['eBay', 'Vinted', 'Facebook Marketplace', 'Depop', 'DoneDeal', 'Adverts', 'Car boot sale', 'Not sure yet'])}<p class="small muted">Pick as many as you like.</p>`,
@@ -561,7 +603,7 @@ function onboarding() {
         const [name, cat, amount, cycle] = SERVICES.find(x => x[0] === n);
         try { await api('sub-save', { sub: { name, cat, amount, cycle, next: nextDate(cycle), remind: 3 } }); } catch { break; }   // stops at the free-plan limit
       }
-      await api('prefs', { prefs: { onboarded: true, focus: ans.focus, sound: ans.sound, haptics: ans.haptics, missions: ans.missions } });
+      await api('prefs', { prefs: { onboarded: true, country: ans.country, focus: ans.focus, sound: ans.sound, haptics: ans.haptics, missions: ans.missions } });
     } catch (x) { toast(x.message, 'err'); }
     close(); applyTheme();
     if (finish) { toast(`You’re all set, ${S.me.nick}`); go(ans.focus === 'subs' ? 'subs' : ans.focus === 'stuff' || ans.focus === 'sell' ? 'scan' : ans.focus === 'board' ? 'board' : 'home'); if (ans.gold === 'yes' && !S.me.gold) setTimeout(planSheet, 600); } else rerender();
@@ -588,6 +630,22 @@ function onboarding() {
       b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); FX.play(on ? 'pop' : 'tick', a.length); total(); react();
     });
     if ($('#oadd', el)) $('#oadd', el).onchange = e => { ans.addSubs = e.target.checked; };
+    $$('[data-country]', el).forEach(b => b.onclick = () => {
+      const was = mascot()[0];
+      ans.country = m.prefs.country = b.dataset.country; curVars();
+      $$('[data-country]', el).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+      if (mascot()[0] !== was) { const eb = $('.eddie-btn', el); eb.innerHTML = eddie(); eb.setAttribute('aria-label', `Move ${mascot()[0]}`); ed = $('.eddie', el); whirl(ed); }
+      FX.play('pop', 2); react(true);
+    });
+    const addSpot = () => {
+      const v = $('#ospot', el).value.trim().replace(/\s+/g, ' ');
+      if (v.length < 2) return;
+      const name = v[0].toUpperCase() + v.slice(1);
+      if (!ans.ownSpots.includes(name) && !SPOT_LINES[name]) ans.ownSpots.push(name);
+      if (!ans.spots.includes(name)) ans.spots.push(name);
+      ans.last = name; draw(); react(true);
+    };
+    if ($('#ospotadd', el)) { $('#ospotadd', el).onclick = addSpot; $('#ospot', el).onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addSpot(); } }; }
     $$('[data-o]', el).forEach(i => i.onchange = () => { ans[i.dataset.o] = i.checked; if (i.dataset.o !== 'missions') setFeel(i.dataset.o, i.checked); if (i.dataset.o === 'sound') react(true); });
     $$('[data-g]', el).forEach(b => b.onclick = () => { $('#og', el).value = b.dataset.g; ans.goal = b.dataset.g; $('#ot', el).focus(); react(true); });
     if ($('#og', el)) $('#og', el).oninput = () => { ans.goal = $('#og', el).value; react(); };
@@ -638,7 +696,7 @@ V.home = () => {
   <div class="dash">
     <div class="stack s16">
       <section class="rhero" aria-label="Money found">
-        <button class="eddie-btn mini rh-eddie" id="hed" aria-label="King Eddie says hi">${eddie()}</button>
+        <button class="eddie-btn mini rh-eddie" id="hed" aria-label="${mascot()[0]} says hi">${eddie()}</button>
         <p class="rh-label">Money found · EUR</p>
         <div class="rh-num" data-count="found" data-fmt="big" data-to="${found}">${bigEur(found)}</div>
         <button class="rh-pill" id="rhmore" aria-expanded="false">Breakdown</button>
@@ -1108,19 +1166,20 @@ async function sellFlow(it) {
     $('[data-back]', box).onclick = review;
     $('[data-next]', box).onclick = () => {
       const v = st.pick === 'own' ? Math.round(+$('#op', box).value) : p[st.pick];
-      if (!(v >= 1 && v <= 100000)) return toast('Enter a price from €1.', 'err');
+      if (!(v >= 1 && v <= 100000)) return toast(`Enter a price from ${eur(1)}.`, 'err');
       st.price = v; where();
     };
   };
 
   const where = () => {
-    step(4, 'Where'); const e = S.me.ebay || {};
+    step(4, 'Where'); const e = S.me.ebay || {}, cc = country()[0], ie = cc === 'IE', vinted = VINTED_SITE[cc];
+    SELL_AT.ebaycopy[1] = `https://www.${EBAY_SITE[cc] || 'ebay.com'}/sl/sell`; if (vinted) SELL_AT.vinted[1] = `https://www.${vinted}/items/new`;
     const opt = (k, icon, t, d, dis) => `<button class="choice ${st.where.has(k) ? 'on' : ''}" data-w="${k}" aria-pressed="${st.where.has(k)}" ${dis ? 'disabled' : ''}><span class="tile-ic brand">${ic(icon)}</span><span class="grow"><b>${t}</b><span>${d}</span></span>${st.where.has(k) ? ic('check') : ''}</button>`;
     box.innerHTML = `<p class="muted">Pick one or more. Selling for <b>${eur(st.price)}</b>.</p>
-      <div class="stack s8 mt12">${opt('ebay', 'shopping-bag', 'eBay', !e.on ? 'Coming soon' : e.connected ? 'We post it for you' : 'Connect your eBay account once', !e.on)}
-      ${e.on && st.where.has('ebay') ? (e.connected ? `<div><label for="pc">Item location (Eircode or postcode)</label><input class="field" id="pc" maxlength="10" autocomplete="postal-code" value="${esc(e.postcode)}" placeholder="e.g. C15 AB12"><p class="small muted mt4">eBay shows buyers the town, not your address. <button class="linkish" data-dis>Disconnect eBay</button></p></div>`
+      <div class="stack s8 mt12">${ie ? opt('ebay', 'shopping-bag', 'eBay', !e.on ? 'Coming soon' : e.connected ? 'We post it for you' : 'Connect your eBay account once', !e.on) : opt('ebaycopy', 'shopping-bag', 'eBay', 'Ready in 1 tap: we copy it and open eBay')}
+      ${ie && e.on && st.where.has('ebay') ? (e.connected ? `<div><label for="pc">Item location (Eircode or postcode)</label><input class="field" id="pc" maxlength="10" autocomplete="postal-code" value="${esc(e.postcode)}" placeholder="e.g. C15 AB12"><p class="small muted mt4">eBay shows buyers the town, not your address. <button class="linkish" data-dis>Disconnect eBay</button></p></div>`
         : `<button class="btn btn-secondary" data-con>${ic('external-link')}Connect eBay</button>`) : ''}
-      ${opt('vinted', 'shirt', 'Vinted', 'Ready in 1 tap: we copy it and open Vinted')}${opt('facebook', 'users', 'Facebook Marketplace', 'Ready in 1 tap: we copy it and open Facebook')}</div>
+      ${vinted ? opt('vinted', 'shirt', 'Vinted', 'Ready in 1 tap: we copy it and open Vinted') : ''}${opt('facebook', 'users', 'Facebook Marketplace', 'Ready in 1 tap: we copy it and open Facebook')}</div>
       <div class="sh-foot"><button class="btn btn-secondary" data-back>Back</button><button class="btn btn-primary" data-go ${st.where.size && !(st.where.has('ebay') && !e.connected) ? '' : 'disabled'}>${st.where.has('ebay') ? 'Post listing' : 'Next'}</button></div>`;
     $$('[data-w]', box).forEach(b => b.onclick = () => { const k = b.dataset.w; st.where.has(k) ? st.where.delete(k) : st.where.add(k); FX.play('tick'); where(); });
     $('[data-back]', box).onclick = price;
@@ -1303,7 +1362,7 @@ function depositSheet(g, out) {
   if (!g) return;
   const el = sheet(`${sheetHead(out ? 'Take money out' : 'Add money', `${esc(g.name)} · ${eurc(g.saved)} of ${eurc(g.target)}`)}
   <form class="stack" id="df"><div><label for="da">Amount</label><div class="prefix"><input class="field" id="da" type="number" min="0.01" ${out ? `max="${g.saved}"` : ''} step="0.01" inputmode="decimal" required></div></div>
-    ${out ? '' : `<div class="row wrap gap8">${[5, 10, 20, 50].map(v => `<button type="button" class="chip" data-v="${v}">+€${v}</button>`).join('')}${g.target - g.saved > 0 ? `<button type="button" class="chip" data-v="${Math.round((g.target - g.saved) * 100) / 100}">The rest (${eurc(g.target - g.saved)})</button>` : ''}</div>`}
+    ${out ? '' : `<div class="row wrap gap8">${[5, 10, 20, 50].map(v => `<button type="button" class="chip" data-v="${v}">+${eur(v)}</button>`).join('')}${g.target - g.saved > 0 ? `<button type="button" class="chip" data-v="${Math.round((g.target - g.saved) * 100) / 100}">The rest (${eurc(g.target - g.saved)})</button>` : ''}</div>`}
     <p class="err" id="derr"></p><button class="btn btn-primary block">${out ? 'Take out' : 'Add to goal'}</button></form>`);
   $$('[data-v]', el).forEach(b => b.onclick = () => { $('#da', el).value = b.dataset.v; });
   $('#df', el).onsubmit = async e => {
@@ -1377,10 +1436,10 @@ V.me = () => {
   <div class="grid g2 mt8"><div><h3 class="menu-title">Your progress</h3>
     <div class="card menu">${menuRow('#level', 'trophy', 'Level Up', 'Missions, streaks and achievements')}${menuRow('#goals', 'piggy-bank', 'Savings goals', m.goals.length ? `${m.goals.length} goal${m.goals.length === 1 ? '' : 's'}` : 'Set your first goal')}${menuRow('#board', 'users', 'Leaderboard', 'Ranked by checked sales')}</div></div>
   <div><h3 class="menu-title">Settings</h3>
-    <div class="card menu">${menuBtn('account', 'circle-user-round', 'Account', 'Nickname and ways to sign in')}${menuBtn('look', 'palette', 'Look and feel', 'Theme, sounds and vibration')}${menuBtn('notify', 'bell', 'Reminders', 'Renewals and daily missions')}${menuBtn('plan', 'crown', 'Membership', m.gold ? 'Sofa Gold' : 'Free plan · see Gold')}${menuBtn('privacy', 'shield-check', 'Privacy and data', 'Download or delete your data')}${menuBtn('help', 'circle-help', 'Help', 'Questions and contact')}</div></div></div>
+    <div class="card menu">${menuBtn('account', 'circle-user-round', 'Account', 'Nickname and ways to sign in')}${menuBtn('country', 'map-pin', 'Country and money', `${country()[2]} ${country()[1]} · ${CUR()}`)}${menuBtn('look', 'palette', 'Look and feel', 'Theme, sounds and vibration')}${menuBtn('notify', 'bell', 'Reminders', 'Renewals and daily missions')}${menuBtn('plan', 'crown', 'Membership', m.gold ? 'Sofa Gold' : 'Free plan · see Gold')}${menuBtn('privacy', 'shield-check', 'Privacy and data', 'Download or delete your data')}${menuBtn('help', 'circle-help', 'Help', 'Questions and contact')}</div></div></div>
   <div class="row mt24" style="justify-content:center"><button class="btn btn-ghost" id="out">${ic('log-out')}Sign out</button></div>
   <p class="foot"><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · Sofa Money ${VERSION}<br>Part of Project 307 · Navan, Ireland</p>`;
-  const M = { account: accountSheet, notify: notifySheet, look: lookSheet, plan: planSheet, privacy: privacySheet, help: helpSheet };
+  const M = { country: countrySheet, account: accountSheet, notify: notifySheet, look: lookSheet, plan: planSheet, privacy: privacySheet, help: helpSheet };
   $$('[data-menu]', app).forEach(b => b.onclick = () => M[b.dataset.menu]());
   $('#avatar').onclick = avatarSheet;
   $('#out').onclick = async () => { if (await confirmBox('Sign out?', 'You can sign back in any time with your nickname and password, Google or email.', 'Sign out')) signOut(); };

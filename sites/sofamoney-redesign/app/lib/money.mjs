@@ -1,6 +1,14 @@
 // My Stuff, subscriptions and savings goals: checks and sums, kept pure so they can be tested without a server.
 // Everything here is the owner's own estimate or record. None of it earns leaderboard XP (only checked sales do).
 
+// Countries a user can pick: [name, currency]. Money is stored and shown in the user's own currency.
+export const COUNTRIES = { IE: ['Ireland', 'EUR'], GB: ['the United Kingdom', 'GBP'], US: ['the United States', 'USD'], CA: ['Canada', 'CAD'], SA: ['Saudi Arabia', 'SAR'],
+  DE: ['Germany', 'EUR'], FR: ['France', 'EUR'], ES: ['Spain', 'EUR'], IT: ['Italy', 'EUR'], NL: ['the Netherlands', 'EUR'], BE: ['Belgium', 'EUR'], AT: ['Austria', 'EUR'],
+  PT: ['Portugal', 'EUR'], FI: ['Finland', 'EUR'], EU: ['another euro country', 'EUR'] };
+export const currencyOf = c => (COUNTRIES[c] || COUNTRIES.IE)[1];
+// shortcut: fixed rates, only used so leaderboard XP (1 XP per €1) is fair across currencies; update them now and then
+export const TO_EUR = { EUR: 1, GBP: 1.17, USD: 0.92, CAD: 0.66, SAR: 0.245 };
+export const toEur = (amount, cur) => Math.round((+amount || 0) * (TO_EUR[cur] || 1) * 100) / 100;
 export const ITEM_CATS = ['Electronics', 'Gaming', 'Furniture', 'Home & decor', 'Kitchen', 'Fashion', 'Books & media', 'Toys & collectibles', 'Sports & outdoors', 'Tools & DIY', 'Music', 'Other'];
 export const SUB_CATS = ['Streaming', 'Music', 'Gaming', 'Software & apps', 'Fitness', 'News & magazines', 'Food & delivery', 'Shopping', 'Phone & internet', 'Insurance', 'Other'];
 export const CYCLES = { week: 52, month: 12, year: 1 };

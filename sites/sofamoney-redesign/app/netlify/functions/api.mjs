@@ -213,7 +213,7 @@ A_.scan = needUser(async ({ body, user, ip }) => {
   if (!img) return bad('Send a JPEG, PNG or WebP photo under 4 MB.');
   const stop = await scanGate(user, ip); if (stop) return stop;
   let r;
-  try { r = await runScan({ image: body.image, mediaType: body.mediaType, note: body.note }); }
+  try { r = await runScan({ image: body.image, mediaType: body.mediaType, note: body.note, country: user.prefs?.country }); }
   catch (e) { console.error('scan failed', e?.status || '', e?.message); await refund(user); return bad(notCounted, 502); }
   const u = await getUser(user.id);   // re-read: other requests may have changed it
   if (r.status !== 'ok') return json({ result: r, me: await profile(u) });
@@ -233,7 +233,7 @@ A_['room-scan'] = needUser(async ({ body, user, ip }) => {
   if (!img) return bad('Send a JPEG, PNG or WebP photo under 4 MB.');
   const stop = await scanGate(user, ip); if (stop) return stop;
   let items;
-  try { items = await runRoomScan({ image: body.image, mediaType: body.mediaType }); }
+  try { items = await runRoomScan({ image: body.image, mediaType: body.mediaType, country: user.prefs?.country }); }
   catch (e) { console.error('room scan failed', e?.status || '', e?.message); await refund(user); return bad(notCounted, 502); }
   if (!items) { await refund(user); return bad('We could not read that photo. Try a brighter photo of the room. It was not counted.', 422); }
   const u = await getUser(user.id);
@@ -294,7 +294,7 @@ A_['item-remove'] = needUser(async ({ body, user }) => {
 
 // ---- selling: AI photo coach -> AI listing from the photos -> price -> eBay (automatic) or Vinted / Facebook (prepared, 1 tap) ----
 const gone = 'That is not in My Stuff any more.';
-const WHERE = { ebay: 'eBay', vinted: 'Vinted', facebook: 'Facebook Marketplace' };
+const WHERE = { ebay: 'eBay', ebaycopy: 'eBay', vinted: 'Vinted', facebook: 'Facebook Marketplace' };
 function listed(u, it, where, price) {
   it.status = 'selling'; it.ask = price; it.sellVia = [...new Set([...(it.sellVia || []), where])];
   const xp = it.listed ? 0 : G.completeMission(u, 'list'); it.listed = true;
@@ -324,7 +324,7 @@ A_['sell-write'] = needUser(async ({ body, user }) => {
   if (!photos.length) return bad('Add at least one photo.');
   if (await aiPaused()) return bad(AI_PAUSED, 503);
   it.sell.writes++; await saveUser(user);
-  let out; try { out = await runSellListing({ ...it, photos }); } catch (e) { console.error('sell listing failed', e?.status || '', e?.message); }
+  let out; try { out = await runSellListing({ ...it, photos, country: user.prefs?.country }); } catch (e) { console.error('sell listing failed', e?.status || '', e?.message); }
   const u = await getUser(user.id); it = u.items[findItem(u, body.id)];
   if (!out || !it?.sell) { if (it?.sell) { it.sell.writes = Math.max(0, it.sell.writes - 1); await saveUser(u); } return bad('We could not write that listing. It was not counted. Try again.', 502); }
   it.sell.listing = out; await saveUser(u);
@@ -339,8 +339,11 @@ A_['sell-mark'] = needUser(async ({ body, user }) => {
   return json({ xp, me: await profile(user) });
 });
 
+// eBay posting for users goes to eBay Ireland only; elsewhere the app copies the listing for their own eBay site
+const notIE = u => (u.prefs?.country || 'IE') !== 'IE', EBAY_IE_ONLY = 'Posting for you works on eBay Ireland. Copy the listing and post it on your own eBay site.';
 A_['ebay-connect'] = needUser(async ({ user }) => {
   if (!E.ebayOn()) return bad('eBay posting is coming soon.', 503);
+  if (notIE(user)) return bad(EBAY_IE_ONLY, 400);
   const state = newId(); await setIndex('es', state, JSON.stringify({ uid: user.id, at: Date.now() }));
   return json({ url: E.authUrl(state) });
 });
@@ -355,6 +358,7 @@ export async function ebayCallback(code, state) {
 }
 A_['ebay-post'] = needUser(async ({ body, user }) => {
   if (!E.ebayOn()) return bad('eBay posting is coming soon.', 503);
+  if (notIE(user)) return bad(EBAY_IE_ONLY, 400);
   if (!user.ebay?.refresh) return bad('Connect your eBay account first.', 409);
   const it = user.items[findItem(user, body.id)]; if (!it) return bad(gone, 404);
   const title = String(body.title ?? '').trim().slice(0, 80), description = String(body.description ?? '').trim().slice(0, 4000), price = M.euro(body.price);
@@ -435,7 +439,8 @@ A_['goal-remove'] = needUser(async ({ body, user }) => {
 A_.prefs = needUser(async ({ body, user }) => {
   const p = body.prefs || {}, cur = { renewals: true, missions: true, sound: true, haptics: true, focus: 'both', onboarded: false, ...(user.prefs || {}) };
   const bool = k => (typeof p[k] === 'boolean' ? p[k] : cur[k]);
-  user.prefs = { renewals: bool('renewals'), missions: bool('missions'), sound: bool('sound'), haptics: bool('haptics'), onboarded: bool('onboarded'), focus: ['stuff', 'subs', 'both'].includes(p.focus) ? p.focus : cur.focus };
+  const country = M.COUNTRIES[p.country] ? p.country : cur.country || 'IE';
+  user.prefs = { country, renewals: bool('renewals'), missions: bool('missions'), sound: bool('sound'), haptics: bool('haptics'), onboarded: bool('onboarded'), focus: ['stuff', 'subs', 'both', 'sell', 'board'].includes(p.focus) ? p.focus : cur.focus };
   await saveUser(user);
   return json({ me: await profile(user) });
 });
@@ -444,7 +449,7 @@ A_.sale = needUser(async ({ body, user }) => {
   const item = String(body.item || '').trim().slice(0, 80), where = String(body.where || '').trim().slice(0, 60);
   const price = Math.round(Number(body.price) * 100) / 100, date = String(body.date || '');
   if (item.length < 2) return bad('Say what you sold.');
-  if (!(price >= 1 && price <= 50000)) return bad('Enter the price it sold for, in euro.');
+  if (!(price >= 1 && price <= 200000)) return bad('Enter the price it sold for.');
   if (where.length < 2) return bad('Say where you sold it.');
   const d = Date.parse(date + 'T12:00:00Z');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !(d <= Date.now() + 864e5 && d >= Date.now() - 31 * 864e5)) return bad('Pick the day it sold (in the last 30 days).');
@@ -456,7 +461,7 @@ A_.sale = needUser(async ({ body, user }) => {
   if (await st.get(dupKey)) return bad('You already sent in this sale.', 409);
   const mine = (await st.list({ prefix: 'p/' })).blobs.length;   // cheap overall cap on the review queue
   if (mine > 5000) return bad('The review queue is full right now. Try tomorrow.', 503);
-  const sale = { id: newId(), uid: user.id, nick: user.nick, item, price, where, date, at: new Date().toISOString(), status: 'pending', hash, ikey: nickKey(item) };
+  const cur = M.currencyOf(user.prefs?.country), sale = { id: newId(), uid: user.id, nick: user.nick, item, price, cur, eur: M.toEur(price, cur), where, date, at: new Date().toISOString(), status: 'pending', hash, ikey: nickKey(item) };
   await (await store('proofs')).set(sale.id, proof, { metadata: { type: body.proofType } });
   await st.setJSON('p/' + sale.id, sale);
   await st.set('h/' + hash, sale.id);
