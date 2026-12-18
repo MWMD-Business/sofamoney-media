@@ -10,9 +10,11 @@ export const MISSIONS = [
   { id: 'subs', xp: 1, title: 'Check a subscription', how: 'Add or update a subscription you pay for.' },
   { id: 'goal', xp: 1, title: 'Feed a goal', how: 'Add money to one of your savings goals.' },
 ];
-// AI scans cost the owner money (about 10-20 cents each). Free: 1 scan every FREE_SCAN_EVERY_DAYS days (0 = Gold only).
-// One room photo = one scan. AI listings (text only, much cheaper) have their own daily limit.
-export const LIMITS = { freeEvery: Number(process.env.FREE_SCAN_EVERY_DAYS ?? 2), gold: 100, freePerIp: 3, listFree: 3, listGold: 100 };
+// AI costs the owner money (estimated 5-15 cents per scan or listing, to be measured with test/ai-check.mjs).
+// AI is a Gold thing: Gold gets `goldMonth` AI uses a calendar month (scans and AI listings share it), the free day gets `trialAi`.
+// Worst case at 15c each, 15 uses cost about €2.25 against about €3.74 kept from €4.99 after VAT and card fees.
+// Free plan: no AI unless FREE_SCAN_EVERY_DAYS / listFree are set above 0.
+export const LIMITS = { freeEvery: Number(process.env.FREE_SCAN_EVERY_DAYS ?? 0), freePerIp: 3, listFree: 0, goldMonth: Number(process.env.GOLD_AI_PER_MONTH ?? 15), trialAi: 3 };
 
 // Days run on Irish time (Europe/Dublin), so "today" flips at local midnight.
 const DUB = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Dublin', year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -46,7 +48,15 @@ function roll(u, now) {
   if (u.day.id !== d) u.day = { id: d, scans: 0, done: [] };
   const w = isoWeek(now);
   if (u.week.id !== w) u.week = { id: w, xp: 0 };
+  const mo = d.slice(0, 7);
+  if (u.month?.id !== mo) u.month = { id: mo, ai: 0 };
 }
+// Gold AI uses left this month (scans and AI listings together); 0 for the free plan
+export function aiMax(u, now = new Date()) { return isGold(u, now.getTime()) ? (u.gold.trial ? LIMITS.trialAi : LIMITS.goldMonth) : 0; }
+export function aiLeft(u, now = new Date()) { roll(u, now); return Math.max(0, aiMax(u, now) - u.month.ai); }
+const outOfAi = u => u.gold?.trial ? `Your free Gold day includes ${LIMITS.trialAi} AI scans or listings, and you have used them. Go Gold for ${LIMITS.goldMonth} a month.`
+  : `You have used your ${LIMITS.goldMonth} AI scans and listings for this month. More on the 1st.`;
+const NEED_GOLD = 'AI scans and AI listings come with Sofa Gold. Try it free for a day, or go Gold.';
 
 // The day the next free scan is ready (today, or later), or null if free scans are switched off.
 export function nextFreeScan(u, now = new Date()) {
@@ -61,10 +71,11 @@ const when = (ymd, now) => (ymd === addDays(today(now), 1) ? 'tomorrow' : new Da
 export function takeScan(u, ipCount, now = new Date()) {
   roll(u, now);
   if (isGold(u, now.getTime())) {
-    if (u.day.scans >= LIMITS.gold) return 'You have used today’s fair-use limit of Gold scans. Back tomorrow.';
+    if (!aiLeft(u, now)) return outOfAi(u);
+    u.month.ai++;
   } else {
     const next = nextFreeScan(u, now);
-    if (!next) return 'AI scans are for Sofa Gold members right now.';
+    if (!next) return NEED_GOLD;
     if (next !== today(now)) return `Free plan: 1 AI scan every ${LIMITS.freeEvery} days. Your next free scan is ${when(next, now)}. Sofa Gold has no limits.`;
     if (ipCount >= LIMITS.freePerIp) return 'Too many free scans from this network today. Try again tomorrow.';
     u.free = { last: today(now), prev: u.free?.last ?? null };
@@ -75,13 +86,19 @@ export function takeScan(u, ipCount, now = new Date()) {
 // the AI call failed: give the scan back
 export const refundScan = (u, now = new Date()) => {
   u.day.scans = Math.max(0, u.day.scans - 1);
+  if (isGold(u, now.getTime()) && u.month?.ai) u.month.ai--;
   if (u.free?.last === today(now)) u.free = { last: u.free.prev, prev: null };
 };
-// AI listing limit: Free 3 a day, Gold 100 a day (shown as no limit: fair use)
+// AI listing: Gold uses the monthly AI allowance; the free plan gets listFree a day (0 = Gold only)
 export function takeListing(u, now = new Date()) {
   roll(u, now);
-  const max = isGold(u, now.getTime()) ? LIMITS.listGold : LIMITS.listFree;
-  if ((u.day.lists || 0) >= max) return max === LIMITS.listGold ? 'You have used all your AI listings for today. Back tomorrow.' : `Free plan: ${LIMITS.listFree} AI listings a day. Back tomorrow, or go Gold for no limits.`;
+  if (isGold(u, now.getTime())) {
+    if (!aiLeft(u, now)) return outOfAi(u);
+    u.month.ai++;
+  } else {
+    if (!LIMITS.listFree) return NEED_GOLD;
+    if ((u.day.lists || 0) >= LIMITS.listFree) return `Free plan: ${LIMITS.listFree} AI listings a day. Back tomorrow, or go Gold.`;
+  }
   u.day.lists = (u.day.lists || 0) + 1;
   return null;
 }

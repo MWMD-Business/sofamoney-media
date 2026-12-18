@@ -63,11 +63,10 @@ async function profile(u) {
     rank: G.rankOf(G.totalXp(u)), ranks: G.RANKS, sold: u.sold, sales: u.sales, weekXp: u.week.id === wk ? u.week.xp : 0, crown: crown > 0 && crown <= 3 ? crown : 0,
     streak: u.streak, checkin: { ...track, xp: [1, 2, 3, 4, 5, 6, 7].map(G.CHECKIN_XP), canStart: verified(u) || G.today(new Date(u.created)) !== day },
     missions: G.MISSIONS.map(m => ({ ...m, xp: gold ? m.xp * 2 : m.xp, done: d.done.includes(m.id) })),
-    scansLeft: gold ? Math.max(0, G.LIMITS.gold - d.scans) : next === day ? 1 : 0, scanLimit: gold ? G.LIMITS.gold : 1, nextFreeScan: gold ? null : next, scanEvery: G.LIMITS.freeEvery,
-    listsLeft: Math.max(0, (gold ? G.LIMITS.listGold : G.LIMITS.listFree) - (d.lists || 0)),
+    scansLeft: gold ? G.aiLeft(u) : next === day ? 1 : 0, scanLimit: gold ? G.aiMax(u) : next ? 1 : 0, nextFreeScan: gold ? null : next, scanEvery: G.LIMITS.freeEvery,
+    listsLeft: gold ? G.aiLeft(u) : Math.max(0, G.LIMITS.listFree - (d.lists || 0)), aiLeft: G.aiLeft(u), aiMax: G.aiMax(u), aiMonth: G.LIMITS.goldMonth,
     achievements: G.achievements(u, money), money, prefs: { renewals: true, missions: true, sound: true, haptics: true, focus: 'both', onboarded: false, ...(u.prefs || {}) },
     login: { password: !!u.auth.pw, email: !!u.auth.ek, google: !!u.auth.google },
-    fees: { on: feesOn(), owed: (u.fees?.owed || 0) / 100, due: feesOn() && M.feeDue(u), card: !!u.fees?.pm, rate: M.FEE_RATE * 100 },
     ebay: { on: E.ebayOn(), connected: !!u.ebay?.refresh, postcode: u.ebay?.postcode || '' },
     scans: u.scans.map(s => ({ id: s.id, at: s.at, item: s.item, price: s.price, confidence: s.confidence })),
     items: u.items, subs: u.subs.map(s => ({ ...s, due: M.nextRenewal(s, day) })), goals: u.goals.map(g => ({ ...g, deposits: g.deposits.slice(0, 10) })), activity: u.activity,
@@ -269,7 +268,6 @@ A_['item-update'] = needUser(async ({ body, user }) => {
   user.items[i] = r.item;
   if (r.item.status === 'sold' && old.status !== 'sold') {
     M.log(user, 'sold', `Sold ${r.item.name}`, r.item.soldFor);
-    if (feesOn() && M.saleFee(user, r.item, G.isGold(user))) await chargeFees(user);
   }
   await saveUser(user);
   return json({ item: r.item, me: await profile(user) });
@@ -284,8 +282,6 @@ A_['item-remove'] = needUser(async ({ body, user }) => {
 
 // ---- selling: AI photo coach -> AI listing from the photos -> price -> eBay (automatic) or Vinted / Facebook (prepared, 1 tap) ----
 const gone = 'That is not in My Stuff any more.';
-const feesOn = () => !!env('STRIPE_SECRET_KEY');
-const feeStop = u => feesOn() && M.feeDue(u) ? bad(`You owe ${(u.fees.owed / 100).toFixed(2)} euro in sale fees. Pay them to keep listing.`, 402) : null;
 const WHERE = { ebay: 'eBay', vinted: 'Vinted', facebook: 'Facebook Marketplace' };
 function listed(u, it, where, price) {
   it.status = 'selling'; it.ask = price; it.sellVia = [...new Set([...(it.sellVia || []), where])];
@@ -297,7 +293,6 @@ function listed(u, it, where, price) {
 A_['sell-start'] = needUser(async ({ body, user }) => {
   let it = user.items[findItem(user, body.id)]; if (!it) return bad(gone, 404);
   if (it.status === 'sold') return bad('That one is already sold.');
-  const stop = feeStop(user); if (stop) return stop;
   if (it.sell?.shots) return json({ sell: it.sell, me: await profile(user) });
   if (aiOff()) return bad('AI selling is not switched on yet.', 503);
   const why = G.takeListing(user); if (why) return bad(why, 429);
@@ -326,7 +321,6 @@ A_['sell-mark'] = needUser(async ({ body, user }) => {
   const it = user.items[findItem(user, body.id)]; if (!it) return bad(gone, 404);
   if (!['vinted', 'facebook'].includes(body.where)) return bad('Pick where you are selling it.');
   const price = M.euro(body.price); if (!price) return bad('Enter a price in euro.');
-  const stop = feeStop(user); if (stop) return stop;
   const xp = listed(user, it, body.where, price); await saveUser(user);
   return json({ xp, me: await profile(user) });
 });
@@ -349,7 +343,6 @@ A_['ebay-post'] = needUser(async ({ body, user }) => {
   if (!E.ebayOn()) return bad('eBay posting is coming soon.', 503);
   if (!user.ebay?.refresh) return bad('Connect your eBay account first.', 409);
   const it = user.items[findItem(user, body.id)]; if (!it) return bad(gone, 404);
-  const stop = feeStop(user); if (stop) return stop;
   const title = String(body.title ?? '').trim().slice(0, 80), description = String(body.description ?? '').trim().slice(0, 4000), price = M.euro(body.price);
   const postcode = String(body.postcode ?? '').trim().toUpperCase();
   const photos = (Array.isArray(body.photos) ? body.photos : []).slice(0, 8).map(p => decodeImage(p, 'image/jpeg', 1_500_000)).filter(Boolean);
@@ -370,30 +363,6 @@ A_['ebay-post'] = needUser(async ({ body, user }) => {
   u.ebay.postcode = postcode; i.ebay = { id: r.listingId, url: r.url };
   const xp = listed(u, i, 'ebay', price); await saveUser(u);
   return json({ url: r.url, xp, me: await profile(u) });
-});
-
-// sale fees: paid by card through Stripe Checkout; the card is saved so later fees are taken by themselves
-async function chargeFees(u) {
-  if (!M.feeDue(u) || !u.fees.pm) return;
-  const amount = u.fees.owed;
-  try {
-    const pi = await stripe('payment_intents', { amount: String(amount), currency: 'eur', customer: u.fees.customer, payment_method: u.fees.pm, off_session: 'true', confirm: 'true',
-      description: 'Sofa Money sale fees', 'metadata[uid]': u.id, 'metadata[kind]': 'fees' }, { 'idempotency-key': `fees-${u.id}-${u.fees.paid}-${amount}` });
-    if (pi.status === 'succeeded') M.feePaid(u, amount); else u.fees.failed = true;
-  } catch (e) { console.error('fee charge failed', e?.message); u.fees.failed = true; }
-}
-A_['fee-pay'] = needUser(async ({ user, origin }) => {
-  const owed = user.fees?.owed || 0;
-  if (!feesOn() || owed < M.FEE_MIN_PAY) return bad('Nothing to pay right now.');
-  const who = user.fees.customer || user.gold?.customer;
-  const s = await stripe('checkout/sessions', {
-    mode: 'payment', 'line_items[0][quantity]': '1', 'line_items[0][price_data][currency]': 'eur', 'line_items[0][price_data][unit_amount]': String(owed),
-    'line_items[0][price_data][product_data][name]': `Sofa Money sale fees (${M.FEE_RATE * 100}% of your sales)`,
-    'payment_intent_data[setup_future_usage]': 'off_session', ...(who ? { customer: who } : { customer_creation: 'always' }),
-    client_reference_id: user.id, 'metadata[kind]': 'fees', 'metadata[uid]': user.id,
-    success_url: origin + '/?fees=paid', cancel_url: origin + '/?fees=cancel',
-  });
-  return json({ url: s.url });
 });
 
 // ---- subscriptions (entered by hand: no bank connection, nothing is cancelled for you) ----
@@ -541,7 +510,7 @@ A_.trial = needUser(async ({ user }) => {
   const gid = user.auth.google;
   if (!gid) return bad('Sign in with Google first. The free Gold day is one per Google account.');
   if (user.trialUsed || await index('t', gid)) return bad('This Google account already had its free Gold day.');
-  user.gold = { until: Date.now() + 864e5, trial: true }; user.trialUsed = true;
+  user.gold = { until: Date.now() + 864e5, trial: true }; user.trialUsed = true; user.month = { id: G.today().slice(0, 7), ai: 0 };
   await setIndex('t', gid, user.id); M.log(user, 'gold', 'Started a free Sofa Gold day'); await saveUser(user);
   return json({ me: await profile(user) });
 });

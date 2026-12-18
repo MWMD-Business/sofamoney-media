@@ -2,7 +2,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { store } from '../../lib/store.mjs';
 import { getUser, saveUser, json, stripe } from './api.mjs';
-import { feePaid } from '../../lib/money.mjs';
 
 export function verifyStripe(raw, header, secret, now = Date.now()) {
   const parts = Object.fromEntries(String(header || '').split(',').map(p => p.split('=')).filter(p => p.length === 2 && p[0] !== 'v1'));
@@ -22,18 +21,9 @@ export default async req => {
   if (ev.type === 'checkout.session.completed' && o.client_reference_id && o.subscription) {
     const u = await getUser(o.client_reference_id);
     if (u) {
+      if (u.gold?.trial) delete u.month;   // the free day's AI uses don't count against the first paid month
       u.gold = { until: Date.now() + 35 * 864e5, sub: o.subscription, customer: o.customer }; u.everGold = true;   // cosmetics stay unlocked for good
       await idx.set('s/' + o.subscription, u.id); await saveUser(u);
-    }
-  }
-  // sale fees paid: count them off and keep the card for the next fees (once per session, Stripe can send an event twice)
-  if (ev.type === 'checkout.session.completed' && o.metadata?.kind === 'fees' && o.payment_status === 'paid') {
-    const u = await getUser(o.metadata.uid);
-    if (u && !(u.fees?.sessions || []).includes(o.id)) {
-      const pi = o.payment_intent ? await stripe('payment_intents/' + o.payment_intent) : null;
-      feePaid(u, o.amount_total || 0);
-      u.fees.sessions = [o.id, ...(u.fees.sessions || [])].slice(0, 20); u.fees.customer = o.customer || u.fees.customer; u.fees.pm = pi?.payment_method || u.fees.pm;
-      await saveUser(u);
     }
   }
   if (ev.type.startsWith('customer.subscription.')) {
@@ -41,6 +31,7 @@ export default async req => {
     if (u) {
       const end = (o.current_period_end || o.items?.data?.[0]?.current_period_end || 0) * 1000;
       const live = ev.type !== 'customer.subscription.deleted' && ['active', 'trialing', 'past_due'].includes(o.status);
+      if (live && u.gold?.trial) delete u.month;   // the free day's AI uses don't count against the first paid month
       u.gold = { until: live ? end + 864e5 : Date.now(), sub: o.id, customer: o.customer }; if (live) u.everGold = true;
       await idx.set('s/' + o.id, u.id); await saveUser(u);
     }

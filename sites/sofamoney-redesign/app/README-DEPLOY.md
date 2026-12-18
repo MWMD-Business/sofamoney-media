@@ -27,7 +27,7 @@ Checked 14 Dec 2026 on each company's own pages where marked.
 | Anthropic Console (AI key + billing) | AI scan | 18+ (checked: Anthropic terms) | now |
 | Bank account / card for the bills and payouts | paying Netlify/Anthropic, getting Stripe money | 18+ | now |
 | Contact email for the privacy page | web launch | done: the shared business email (on `public/privacy.html`) | done |
-| Stripe (Sofa Gold + 5% sale fees) | Gold payments, sale fees | 18+ owner (checked: Stripe says under-18s need a guardian as owner) | when Gold or fees go on |
+| Stripe (Sofa Gold) | Gold payments | 18+ owner (checked: Stripe says under-18s need a guardian as owner) | when Gold or fees go on |
 | eBay developer account + eBay seller account | posting listings to eBay for users | 18+ (eBay accounts are for adults) | before launch, for eBay posting |
 | Domain name (e.g. sofamoney.app, ~€10-15 a year) | email codes, nicer web address | 18+ (registrars' terms) | later |
 | Resend (email codes) | email sign-in | treat as 18+ (business account, not checked) | later |
@@ -59,7 +59,8 @@ Also: Sofa Gold stays "coming soon" until a price is picked and Stripe is set up
 | `GOOGLE_CLIENT_ID` | "Continue with Google" |
 | `RESEND_API_KEY` and `RESEND_FROM` (for example `Sofa Money <codes@yourdomain.com>`) | Email 6-digit codes |
 | `STRIPE_SECRET_KEY`, `STRIPE_GOLD_PRICE_ID`, `STRIPE_WEBHOOK_SECRET`, `GOLD_PRICE_LABEL` (for example `€4.99 a month`, must match Stripe) | Sofa Gold payments |
-| `FREE_SCAN_EVERY_DAYS` | Days between free AI scans (default 2 = 1 scan every 2 days; `0` = scans for Gold only). A room photo or a single item each count as 1 scan. Gold: no limit (fair use 100 a day). |
+| `FREE_SCAN_EVERY_DAYS` | Days between free AI scans for the free plan (default `0` = AI scans are Gold only). |
+| `GOLD_AI_PER_MONTH` | AI scans + AI listings each Gold member gets per calendar month (default 15). Raise it once the real AI cost per scan is measured. |
 | `EBAY_CLIENT_ID`, `EBAY_CLIENT_SECRET`, `EBAY_RUNAME`, `EBAY_ENV` (`sandbox` to test) | Post listings to eBay Ireland for users |
 | `SESSION_SECRET` | Optional. If not set, the app makes its own random key and keeps it in Blobs |
 
@@ -79,7 +80,6 @@ Free plan: 3,000 emails a month, 100 a day.
 Developers → Webhooks → add endpoint `https://<your-site>/api/stripe-webhook` with events `checkout.session.completed`,
 `customer.subscription.updated`, `customer.subscription.deleted` → copy its signing secret into `STRIPE_WEBHOOK_SECRET` →
 Settings → Billing → Customer portal → turn it on (so people can cancel). Test first with Stripe's test keys.
-The same `STRIPE_SECRET_KEY` also switches on the **5% sale fee** (free plan only). The same webhook handles it, so nothing else to add.
 
 **eBay (automatic posting):** developer.ebay.com → join the Developers Program (mom's details) → Application Keys →
 create a **Production** keyset (eBay first asks about "marketplace account deletion" notifications: the app keeps only
@@ -115,16 +115,14 @@ also needs Google's native sign-in plugin (Google blocks its web button inside a
   removed by "Delete my account". Free plan: 5 live subscriptions; Gold: unlimited. Renewal reminders are shown in the
   app, plus an "Add to calendar" file with an alarm. Push and email reminders are not built yet.
 - **Selling (Sell it):** the AI lists the photos to take for that item, then writes the title, description, condition,
-  item details and 3 prices (quick, fair, top) from the photos. One item = 1 AI listing (3 a day free, no limit on Gold,
-  fair use 100) and covers up to 3 rewrites. A failed AI step is not counted. Photos stay on the phone, except the ones sent
+  item details and 3 prices (quick, fair, top) from the photos. One item = 1 AI listing (Gold only, counts towards the 15 a month, and covers up to 3 rewrites. A failed AI step is not counted. Photos stay on the phone, except the ones sent
   to the AI for that listing and the ones uploaded to eBay. eBay: posted for the user through eBay's API (eBay Ireland,
   euro). Vinted and Facebook Marketplace have no listing API, so the app saves the photos, copies the text and opens
   their sell page in one tap.
-- **Sale fees:** free plan, 5% of the sold price for each item listed through Sofa Money that the user marks as sold
-  (once per item). Gold pays none. Fees add up and are taken together at €2.50, because Stripe's own fee (about 25c)
-  would eat most of a small charge. The first time, the user pays by card through Stripe Checkout and the card is saved; after
-  that fees are taken by themselves. Until owed fees are paid, the user can't list new things. Honest limit: a sale only
-  counts when the user marks it sold in the app.
+- **Money model (18 Dec):** no sale fees. Marking things sold, My Stuff, subscriptions, goals and the leaderboard are free.
+  AI scans and AI listings are Sofa Gold only (€4.99 a month): 15 a month in total, plus a 1-day free trial (3 AI uses)
+  once per Google account. Worst case at about 15c per AI use, 15 uses cost about €2.25 of the roughly €3.74 kept after
+  VAT and card fees.
 - **Sales and XP:** a user sends item, price, where, the day and a screenshot. Screenshots go to a private store that only
   `/team/` can read, and are deleted once checked. Same screenshot or same item + price + day twice is refused; similar
   sales from other accounts are flagged for the reviewer. The reviewer types the XP (normal: 1 XP per €1).

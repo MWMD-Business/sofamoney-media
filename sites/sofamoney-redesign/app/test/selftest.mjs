@@ -40,21 +40,35 @@ await t('ever-Gold account keeps Gold looks; made-up values refused', () => {
 
 console.log('Scan limits');
 const day = new Date('2026-12-14T10:00:00Z'), plus = n => new Date(day.getTime() + n * 864e5);
+await t('default: AI scans and AI listings are Gold only', () => {
+  assert.equal(G.LIMITS.freeEvery, 0); assert.equal(G.LIMITS.listFree, 0);
+  const u = G.newUser('z', 'Z', day); assert.match(G.takeScan(u, 0, day), /Sofa Gold/); assert.match(G.takeListing(u, day), /Sofa Gold/); assert.equal(G.aiLeft(u, day), 0);
+});
+await t('Gold: one monthly allowance shared by scans and listings, resets on the 1st, refunds count back', () => {
+  const u = G.newUser('y', 'Y', day); u.gold = { until: plus(60).getTime() };
+  for (let i = 0; i < G.LIMITS.goldMonth - 1; i++) assert.equal(G.takeScan(u, 99, day), null);
+  assert.equal(G.takeListing(u, day), null); assert.equal(G.aiLeft(u, day), 0);
+  assert.match(G.takeScan(u, 0, day), /this month/); assert.match(G.takeListing(u, day), /this month/);
+  G.refundScan(u, day); assert.equal(G.aiLeft(u, day), 1);
+  const jan = new Date('2027-01-01T10:00:00Z'); assert.equal(G.aiLeft(u, jan), G.LIMITS.goldMonth); assert.equal(G.takeScan(u, 0, jan), null);
+});
+await t('free Gold day: only a few AI uses', () => {
+  const u = G.newUser('x', 'X', day); u.gold = { until: plus(1).getTime(), trial: true };
+  for (let i = 0; i < G.LIMITS.trialAi; i++) assert.equal(G.takeScan(u, 0, day), null);
+  assert.match(G.takeScan(u, 0, day), /free Gold day/);
+});
+// the rest of these tests use the optional free-plan AI mode (FREE_SCAN_EVERY_DAYS=2, 3 listings a day)
+G.LIMITS.freeEvery = 2; G.LIMITS.listFree = 3;
 await t('free: 1 AI scan every 2 days (single item or room)', () => {
   const u = G.newUser('a', 'A', day);
   assert.equal(G.takeScan(u, 0, day), null); assert.match(G.takeScan(u, 0, day), /every 2 days.*Wednesday/); assert.match(G.takeScan(u, 0, plus(1)), /tomorrow/);
   assert.equal(G.nextFreeScan(u, plus(1)), '2026-12-16'); assert.equal(G.takeScan(u, 0, plus(2)), null);
 });
 await t('free: per-network cap stops throwaway accounts', () => assert.ok(G.takeScan(G.newUser('b', 'B', day), G.LIMITS.freePerIp, day)));
-await t('Gold: fair-use cap a day, no network cap', () => {
-  const u = G.newUser('c', 'C', day); u.gold = { until: day.getTime() + 864e5 };
-  for (let i = 0; i < G.LIMITS.gold; i++) assert.equal(G.takeScan(u, 99, day), null);
-  assert.ok(G.takeScan(u, 0, day));
-});
 await t('failed scan is refunded, free scan comes back', () => { const u = G.newUser('d', 'D', day); G.takeScan(u, 0, day); G.refundScan(u, day); assert.equal(G.takeScan(u, 0, day), null); });
 await t('AI listings: free a few a day, Gold many more', () => {
   const u = G.newUser('e', 'E', day); for (let i = 0; i < G.LIMITS.listFree; i++) assert.equal(G.takeListing(u, day), null); assert.ok(G.takeListing(u, day)); assert.equal(G.takeListing(u, plus(1)), null);
-  u.gold = { until: plus(9).getTime() }; for (let i = 1; i < G.LIMITS.listGold; i++) assert.equal(G.takeListing(u, plus(1)), null); assert.ok(G.takeListing(u, plus(1)));
+  u.gold = { until: plus(9).getTime() }; assert.equal(G.takeListing(u, plus(1)), null); assert.equal(G.aiLeft(u, plus(1)), G.LIMITS.goldMonth - 1);
 });
 
 console.log('My Stuff, subscriptions, goals');
@@ -343,7 +357,7 @@ await t('Gold looks: refused before Gold, kept after Gold ends', async () => {
   const send = async ev => { const raw = JSON.stringify(ev), ts = Math.floor(Date.now() / 1000); const sig = createHmac('sha256', 'whsec_test').update(`${ts}.${raw}`).digest('hex');
     const r = await stripeFn(new Request('http://x/api/stripe-webhook', { method: 'POST', body: raw, headers: { 'stripe-signature': `t=${ts},v1=${sig}` } })); return r.status; };
   assert.equal(await send({ type: 'checkout.session.completed', data: { object: { client_reference_id: id, subscription: 'sub_1', customer: 'cus_1' } } }), 200);
-  assert.equal((await A({ action: 'me', token: tok })).body.me.scanLimit, G.LIMITS.gold);
+  assert.equal((await A({ action: 'me', token: tok })).body.me.scanLimit, G.LIMITS.goldMonth);
   assert.equal(await send({ type: 'customer.subscription.deleted', data: { object: { id: 'sub_1', customer: 'cus_1', status: 'canceled' } } }), 200);
   const after = (await A({ action: 'me', token: tok })).body.me;
   assert.equal(after.gold, false); assert.equal(after.scanLimit, 1); assert.equal(after.everGold, true);
@@ -376,43 +390,6 @@ await t('Google sign-in: token must be for our client id', async () => {
     const r = await A({ action: 'google', credential: 'good', adult: true }); assert.equal(r.status, 200);
     assert.equal((await A({ action: 'google', credential: 'good' })).body.token ? 1 : 0, 1);   // same Google account signs back in
   } finally { globalThis.fetch = realFetch; delete process.env.GOOGLE_CLIENT_ID; }
-});
-await t('sale fees: 5% of the sold price, once per item listed through Sofa Money, Gold free, €2.50 owed blocks listing until paid, then the saved card pays', async () => {
-  process.env.STRIPE_SECRET_KEY = 'sk_test'; const realFetch = globalThis.fetch, sent = [];
-  globalThis.fetch = async (url, o = {}) => {
-    const u = String(url); if (!u.startsWith('https://api.stripe.com/')) return realFetch(url, o); sent.push([u, String(o.body || '')]);
-    if (u.endsWith('checkout/sessions')) return Response.json({ url: 'https://checkout.stripe.test/x' });
-    if (u.endsWith('payment_intents/pi_1')) return Response.json({ payment_method: 'pm_1' });
-    if (u.endsWith('payment_intents')) return Response.json({ status: 'succeeded' });
-    return Response.json({ error: { message: 'nope' } }, { status: 400 });
-  };
-  try {
-    const tk = (await A({ action: 'signup', nick: 'Fee Payer', password: 'longenough', adult: true })).body.token, uid = await (await import('../lib/auth.mjs')).readSession(tk);
-    const add = async n => (await A({ action: 'item-add', token: tk, item: { name: 'Thing ' + n, low: 5, typical: 10, high: 15 } })).body.added[0];
-    const sell = async id => { await A({ action: 'sell-mark', token: tk, id, where: 'vinted', price: 10 }); return A({ action: 'item-update', token: tk, id, item: { status: 'sold', soldFor: 10 } }); };
-    const first = await add(1); assert.equal((await sell(first)).body.me.fees.owed, 0.5);
-    await A({ action: 'item-update', token: tk, id: first, item: { status: 'selling' } });
-    assert.equal((await A({ action: 'item-update', token: tk, id: first, item: { status: 'sold', soldFor: 10 } })).body.me.fees.owed, 0.5);
-    assert.equal((await A({ action: 'item-update', token: tk, id: await add(2), item: { status: 'sold', soldFor: 10 } })).body.me.fees.owed, 0.5);   // not listed through us
-    for (let n = 3; n < 7; n++) await sell(await add(n));
-    const me = (await A({ action: 'me', token: tk })).body.me; assert.deepEqual([me.fees.owed, me.fees.due, me.fees.card], [2.5, true, false]);
-    const next = await add(7);
-    assert.equal((await A({ action: 'sell-mark', token: tk, id: next, where: 'vinted', price: 10 })).status, 402);
-    assert.equal((await A({ action: 'sell-start', token: tk, id: next })).status, 402);
-    const pay = await A({ action: 'fee-pay', token: tk }); assert.equal(pay.body.url, 'https://checkout.stripe.test/x');
-    assert.match(sent.at(-1)[1], /unit_amount%5D=250/); assert.match(sent.at(-1)[1], /setup_future_usage%5D=off_session/);
-    const raw = JSON.stringify({ type: 'checkout.session.completed', data: { object: { id: 'cs_1', metadata: { kind: 'fees', uid }, payment_status: 'paid', amount_total: 250, customer: 'cus_9', payment_intent: 'pi_1' } } });
-    const send = async () => { const ts = Math.floor(Date.now() / 1000), sig = createHmac('sha256', 'whsec_test').update(`${ts}.${raw}`).digest('hex');
-      return (await stripeFn(new Request('http://x/api/stripe-webhook', { method: 'POST', body: raw, headers: { 'stripe-signature': `t=${ts},v1=${sig}` } }))).status; };
-    assert.equal(await send(), 200); assert.equal(await send(), 200);
-    const { getUser, saveUser } = await import('../netlify/functions/api.mjs');
-    let u = await getUser(uid); assert.deepEqual([u.fees.owed, u.fees.paid, u.fees.pm, u.fees.customer], [0, 250, 'pm_1', 'cus_9']);
-    for (let n = 8; n < 13; n++) await sell(await add(n));
-    u = await getUser(uid); assert.deepEqual([u.fees.owed, u.fees.paid], [0, 500]);
-    assert.match(sent.at(-1)[0], /payment_intents$/); assert.match(sent.at(-1)[1], /off_session=true/);
-    u.gold = { until: Date.now() + 864e5 }; await saveUser(u);
-    assert.equal((await sell(await add(13))).body.me.fees.owed, 0);
-  } finally { globalThis.fetch = realFetch; delete process.env.STRIPE_SECRET_KEY; }
 });
 await t('eBay: connect with a one-use state, post through the API (photos, policies, required details), refresh token never exported', async () => {
   assert.equal((await A({ action: 'ebay-connect', token: tok3 })).status, 503);
@@ -475,14 +452,6 @@ await t('trial: one free Gold day per Google account, needs Google', async () =>
   assert.equal((await A({ action: 'trial', token: t2 })).status, 400);   // same Google account on a new nickname
 });
 
-await t('sale fees: 5% of each sold price, rounded to the cent', () => {
-  assert.equal(M.feeFor(10), 50); assert.equal(M.feeFor(40), 200); assert.equal(M.feeFor(12.99), 65); assert.equal(M.feeFor(0), 0); assert.equal(M.feeFor(null), 0);
-  const u = {}, it = { sellVia: ['vinted'], soldFor: 120 };
-  assert.equal(M.saleFee(u, it, false), 600); assert.equal(u.fees.owed, 600); assert.equal(it.fee, 6);
-  assert.equal(M.saleFee(u, it, false), 0);   // once per item
-  assert.equal(M.saleFee({}, { sellVia: ['vinted'], soldFor: 120 }, true), 0);   // Gold pays none
-  assert.equal(M.saleFee({}, { sellVia: [], soldFor: 120 }, false), 0);   // not listed through us
-});
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

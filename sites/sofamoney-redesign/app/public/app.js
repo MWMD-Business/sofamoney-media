@@ -457,8 +457,8 @@ const WORTH = [
   ['o5k', 'Over €5,000', 'Over €5,000?! You might be richer than me. And I’m made of gold.'],
   ['idk', 'No idea', 'No idea is fine. That’s my job. A room scan puts a price on each thing.'],
 ];
-const GOLD_PERKS = [['coins', 'No sale fees', 'Keep 100% of every sale'], ['scan', 'Unlimited AI scans', 'Rooms and items, as many as you like'],
-  ['tag', 'Unlimited AI selling', 'Photos, listing and price for every item'], ['credit-card', 'Unlimited subscriptions', 'Free plan tracks 5'],
+const GOLD_PERKS = [['scan', 'AI scans', 'Point at a room or an item and see what it’s worth'], ['tag', 'AI listings', 'Photos, the ad and a fair price, written for you'],
+  ['sparkles', 'Plenty each month', 'Scans and listings share one monthly allowance'], ['credit-card', 'Unlimited subscriptions', 'Free plan tracks 5'],
   ['zap', 'Double XP', 'Climb the leaderboard twice as fast'], ['palette', 'All themes and name styles', 'Yours for good']];
 
 // ---------- onboarding (new accounts, once): King Eddie asks questions and says how Sofa Money helps ----------
@@ -598,7 +598,7 @@ V.home = () => {
         <div class="hero-act"><a class="btn btn-gold" href="#scan">${ic('scan')}Scan a room</a><button class="btn btn-glass" data-newsub>${ic('plus')}Add a subscription</button></div>
       </section>
       ${starterCard()}
-      ${m.gold ? '' : `<section class="card gold-promo"><div class="row"><span class="tile-ic gold">${ic('crown')}</span><div class="grow"><b>Sofa Gold</b><p class="small muted">No sale fees, unlimited AI scans and selling, double XP and every theme.</p></div></div><button class="btn btn-gold block mt12" data-plan>${ic('crown')}${m.trialUsed ? 'See Sofa Gold' : 'Try Gold free for a day'}</button></section>`}
+      ${m.gold ? '' : `<section class="card gold-promo"><div class="row"><span class="tile-ic gold">${ic('crown')}</span><div class="grow"><b>Sofa Gold</b><p class="small muted">AI scans that price your stuff, AI listings written for you, double XP and every theme.</p></div></div><button class="btn btn-gold block mt12" data-plan>${ic('crown')}${m.trialUsed ? 'See Sofa Gold' : 'Try Gold free for a day'}</button></section>`}
       <a class="card li" href="#board" style="border:1px solid var(--border);padding:16px 18px"><span class="tile-ic gold">${ic('trophy')}</span><div class="grow"><div class="t">Leaderboard</div><div class="s">${num(m.weekXp)} XP this week${m.crown ? ` · #${m.crown}` : ' · Top 3 get a crown'}</div></div>${ic('chevron-right', 'chev')}</a>
       ${g ? `<section class="card"><div class="card-h"><h3>Current goal</h3><a href="#goals">All goals${ic('chevron-right', 'sm')}</a></div>
         <div class="row">${ring(pct, false)}<div class="grow"><b>${esc(g.name)}</b><p class="small muted mt4"><b class="tnum" style="color:var(--text)">${eurc(g.saved)}</b> of ${eurc(g.target)} · ${eurc(g.target - g.saved)} to go</p></div>
@@ -630,7 +630,8 @@ function starterCard() {
 }
 const ring = (pct, done) => { const r = 27, c = 2 * Math.PI * r; return `<div class="ring ${done ? 'done' : ''}" role="img" aria-label="${Math.floor(Math.min(1, pct) * 100)}% saved"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="tr" cx="32" cy="32" r="${r}"/><circle class="fl" cx="32" cy="32" r="${r}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${c.toFixed(1)}" data-off="${(c * (1 - Math.min(1, pct))).toFixed(1)}"/></svg><span class="pc">${done ? ic('check') : Math.floor(Math.min(1, pct) * 100) + '%'}</span></div>`; };
 function missionsHtml(limit) {
-  const list = limit ? [...S.me.missions].sort((a, b) => a.done - b.done).slice(0, limit) : S.me.missions;
+  const ai = S.me.gold || S.me.scanEvery, all = S.me.missions.filter(x => ai || !['scan', 'list'].includes(x.id));   // AI missions only when the user has AI
+  const list = limit ? [...all].sort((a, b) => a.done - b.done).slice(0, limit) : all;
   return `<div>${list.map(x => `<div class="mission ${x.done ? 'done' : ''}"><span class="tile-ic">${ic(x.done ? 'check' : MIS_IC[x.id] || 'sparkles')}</span><div class="grow"><div class="t">${esc(x.title)}</div><div class="small muted">${esc(x.how)}</div></div><span class="pill ${x.done ? 'green' : ''}">${x.xp ? '+' + x.xp + ' XP' : '1 XP / €1'}</span></div>`).join('')}</div>`;
 }
 function checkinRow() {
@@ -664,11 +665,12 @@ document.addEventListener('click', e => { if (e.target.closest('[data-plan]')) {
 function scanQuota() {
   const m = S.me;
   if (!aiOn()) return '<span class="pill">AI off</span>';
-  if (m.gold) return `<span class="pill gold">${m.scansLeft} of ${m.scanLimit} left today</span>`;
+  if (m.gold) return `<span class="pill gold">${m.scansLeft} of ${m.scanLimit} left ${m.goldTrial ? 'on your free day' : 'this month'}</span>`;
+  if (!m.scanEvery) return `<span class="pill gold">${ic('crown')}Sofa Gold</span>`;
   return m.scansLeft ? `<span class="pill green">${ic('check')}Free scan ready</span>` : `<span class="pill">${ic('clock')}Next: ${weekday(m.nextFreeScan || ymdLocal())}</span>`;
 }
 V.scan = () => {
-  const m = S.me, room = S.scanMode === 'room', can = aiOn() && m.scansLeft > 0;
+  const m = S.me, room = S.scanMode === 'room', needGold = aiOn() && !m.gold && !m.scansLeft && !m.scanEvery, can = aiOn() && (m.scansLeft > 0 || needGold);
   app.innerHTML = `${head('Scan', room ? 'Photograph a room. We’ll spot what’s worth selling.' : 'Photograph one thing. We’ll check what it really sells for.')}
   <div class="seg" role="tablist" aria-label="What to scan" style="max-width:420px;margin-bottom:16px">
     <button role="tab" aria-selected="${room}" data-mode="room">${ic('armchair', 'sm')}Whole room</button><button role="tab" aria-selected="${!room}" data-mode="item">${ic('tag', 'sm')}One item</button></div>
@@ -683,19 +685,21 @@ V.scan = () => {
       <div class="row between"><h3>How it works</h3>${scanQuota()}</div>
       <ol class="steps">${(room ? [['Photograph your room', 'One photo of the whole room counts as one scan.'], ['AI spots what’s worth selling', 'Up to 8 things, each with a rough second-hand value.'], ['Save them to My Stuff', 'Then check the exact price of anything you want to sell.']]
         : [['Photograph one item', 'A clear photo of just that thing.'], ['AI checks real sold listings', 'It searches the web for what the same item really sold for.'], ['Get a price and a listing', 'With the sources, and a listing ready to post.']]).map(([b, s]) => `<li><div><b>${b}</b><span>${s}</span></div></li>`).join('')}</ol>
-      ${aiOn() && !m.gold && !m.scansLeft ? `<p class="note">${ic('clock')}<span>Free plan: 1 AI scan every ${m.scanEvery} days. Your next one is ${weekday(m.nextFreeScan || ymdLocal())}. <a href="#" data-plan>Sofa Gold</a> has no limits.</span></p>` : ''}
-      ${aiOn() && !m.gold && m.scansLeft ? `<p class="note">${ic('info')}<span>Free plan: 1 AI scan every ${m.scanEvery} days, for a room or a single item.</span></p>` : ''}
-      <div class="stack s8"><button class="btn btn-secondary" data-additem>${ic('plus')}Add something by hand</button>${room && !aiOn() ? `<button class="btn btn-ghost" id="sample">${ic('sparkles')}See a sample room scan</button>` : ''}</div>
+      ${needGold ? `<div class="card gold-promo tight"><div class="row"><span class="tile-ic gold">${ic('crown')}</span><div class="grow"><b>AI scans come with Sofa Gold</b><p class="small muted">${m.aiMonth} AI scans and listings a month.${m.trialUsed ? '' : ' Try it free for a day.'}</p></div></div><button class="btn btn-gold block mt12" data-plan>${ic('crown')}${m.trialUsed ? 'See Sofa Gold' : 'Try Gold free for a day'}</button></div>` : ''}
+      ${aiOn() && m.gold && !m.scansLeft ? `<p class="note">${ic('clock')}<span>You’ve used this month’s AI scans and listings. More on the 1st.</span></p>` : ''}
+      ${aiOn() && !m.gold && m.scanEvery && !m.scansLeft ? `<p class="note">${ic('clock')}<span>Free plan: 1 AI scan every ${m.scanEvery} days. Your next one is ${weekday(m.nextFreeScan || ymdLocal())}. <a href="#" data-plan>Sofa Gold</a> has no limits.</span></p>` : ''}
+      ${aiOn() && !m.gold && m.scanEvery && m.scansLeft ? `<p class="note">${ic('info')}<span>Free plan: 1 AI scan every ${m.scanEvery} days, for a room or a single item.</span></p>` : ''}
+      <div class="stack s8"><button class="btn btn-secondary" data-additem>${ic('plus')}Add something by hand</button>${room && (!aiOn() || needGold) ? `<button class="btn btn-ghost" id="sample">${ic('sparkles')}See a sample room scan</button>` : ''}</div>
     </aside>
   </div>`;
   $$('[data-mode]', app).forEach(b => b.onclick = () => { S.scanMode = b.dataset.mode; rerender(); });
-  $('#cam').onclick = () => (room ? roomScan(true) : itemScan(true));
-  $('#lib').onclick = () => (room ? roomScan(false) : itemScan(false));
+  $('#cam').onclick = () => (needGold ? planSheet() : room ? roomScan(true) : itemScan(true));
+  $('#lib').onclick = () => (needGold ? planSheet() : room ? roomScan(false) : itemScan(false));
   if ($('#sample')) $('#sample').onclick = () => showRoom(SAMPLE, 0, true);
   wireCommon();
 };
-// a sample result on a demo room, only offered while AI scanning is off (clearly labelled, cannot be saved)
-const SAMPLE = { id: 'sample', url: '/sample-room.jpg', items: [
+// a sample result on a demo room, offered while AI scanning is off or the user has no AI scans (clearly labelled, cannot be saved)
+const SAMPLE = { id: 'sample', url: 'sample-room.jpg', items: [
   { name: 'Electric guitar', cat: 'Music', low: 220, typical: 320, high: 420, conf: 'medium', x: 0.687, y: 0.555 }, { name: 'Vinyl record collection', cat: 'Books & media', low: 140, typical: 210, high: 300, conf: 'low', x: 0.324, y: 0.765 },
   { name: 'Games console with controller', cat: 'Gaming', low: 130, typical: 180, high: 220, conf: 'medium', x: 0.489, y: 0.659 }, { name: 'Over-ear headphones', cat: 'Electronics', low: 80, typical: 130, high: 170, conf: 'medium', x: 0.573, y: 0.492 },
   { name: 'Camera drone', cat: 'Electronics', low: 170, typical: 240, high: 300, conf: 'low', x: 0.634, y: 0.185 }, { name: 'Film camera', cat: 'Electronics', low: 90, typical: 160, high: 220, conf: 'low', x: 0.576, y: 0.165 }] };
@@ -905,7 +909,7 @@ function itemSheet(id) {
     sell: () => { el.close(true); sellFlow(it); },
     exact: () => {
       if (!aiOn()) return toast('AI scanning isn’t switched on yet.', 'info');
-      if (!S.me.scansLeft) return toast(S.me.gold ? 'No Gold scans left today. Back tomorrow.' : `Your next free scan is ${weekday(S.me.nextFreeScan || ymdLocal())}.`, 'info');
+      if (!S.me.scansLeft) return S.me.gold ? toast('You’ve used this month’s AI scans and listings. More on the 1st.', 'info') : S.me.scanEvery ? toast(`Your next free scan is ${weekday(S.me.nextFreeScan || ymdLocal())}.`, 'info') : planSheet();
       el.close(true);
       const p = sheet(`${sheetHead('Get the exact price', `Take a clear photo of the ${esc(it.name.toLowerCase())}. We’ll check real sold listings. Uses 1 scan.`)}
         <div class="stack s8"><button class="btn btn-primary" data-c="1">${ic('camera')}Take a photo</button><button class="btn btn-secondary" data-c="0">${ic('image')}Choose a photo</button></div>`);
@@ -927,7 +931,6 @@ function itemSheet(id) {
 function soldSheet(it) {
   const el = sheet(`${sheetHead('Nice one. What did it sell for?', esc(it.name))}
     <form class="stack" id="sf"><div><label for="sp">Sold for</label><div class="prefix"><input class="field" id="sp" type="number" min="0" step="0.01" inputmode="decimal" value="${it.ask ?? it.typical}" required></div></div>
-    ${it.sellVia?.length && !it.feeAt && S.me.fees?.on && !S.me.gold ? `<p class="small muted">Sold through Sofa Money, so a ${S.me.fees.rate}% sale fee applies${it.soldFor ? ` (${eurc(Math.round(it.soldFor * S.me.fees.rate) / 100)})` : ''}. Gold members pay no fees.</p>` : ''}
     <p class="err" id="serr"></p><div class="sh-foot"><button type="button" class="btn btn-secondary" data-close>Cancel</button><button class="btn btn-primary">Mark as sold</button></div></form>`);
   $('#sf', el).onsubmit = async e => {
     e.preventDefault(); const b = e.submitter, price = +$('#sp', el).value; busy(b, true);
@@ -992,22 +995,13 @@ function editSheet(it) {
 const PRICE_OPTS = [['quick', 'Quick sale', 'Sells within days'], ['fair', 'Fair price', 'What it usually goes for'], ['top', 'Top price', 'If you can wait']];
 const CONDS = ['new', 'like new', 'good', 'fair', 'for parts'];
 const asFile = (p, name, i) => fetch(p.url).then(r => r.blob()).then(b => new File([b], `${name}-${i + 1}.jpg`, { type: 'image/jpeg' }));
-function feeSheet() {
-  const f = S.me.fees;
-  const el = sheet(`${sheetHead('Sale fees to pay', `${eurc(f.owed)} owed`)}
-    <p class="muted">On the free plan, Sofa Money takes ${f.rate}% of what each thing sells for, when you sell it through the app. We add them up and take them together, so card fees don’t eat them. Your card is saved for next time, so you won’t need to do this again.</p>
-    <p class="small muted mt8">Sofa Gold members pay no sale fees.</p>
-    <div class="stack s8 mt16"><button class="btn btn-primary" id="fpay">${ic('credit-card')}Pay ${eurc(f.owed)}</button>${S.me.gold ? '' : `<button class="btn btn-secondary" id="fgold">${ic('crown')}See Sofa Gold</button>`}</div>`);
-  $('#fpay', el).onclick = async e => { busy(e.currentTarget, true); try { location.href = (await api('fee-pay')).url; } catch (x) { toast(x.message, 'err'); busy(e.currentTarget, false); } };
-  if ($('#fgold', el)) $('#fgold', el).onclick = () => { el.close(true); planSheet(); };
-}
 async function sellFlow(it) {
   if (!aiOn()) return toast('AI selling isn’t switched on yet.', 'info');
   const st = { photos: [], listing: null, price: null, pick: 'fair', where: new Set(), done: {} };
   const el = sheet(`${sheetHead('Sell it', esc(it.name))}<div id="sw"><div class="center pad24"><span class="spin lg"></span><p class="muted mt12">Planning your photos…</p></div></div>`, { wide: true, onClose: rerender });
   const box = $('#sw', el), sub = $('.sh-head p', el), step = (n, t) => { sub.textContent = `Step ${n} of 4 · ${t}`; box.scrollIntoView?.({ block: 'start' }); };
   try { const d = await api('sell-start', { id: it.id }); st.shots = d.sell.shots; st.listing = d.sell.listing || null; st.writes = d.sell.writes; }
-  catch (x) { el.close(true); return x.status === 402 ? feeSheet() : toast(x.message, 'err'); }
+  catch (x) { el.close(true); if (x.status === 429 && !S.me.gold) toast(x.message, 'info'); return x.status === 429 && !S.me.gold ? planSheet() : toast(x.message, 'err'); }
   const slug = it.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 30) || 'photo';
 
   const photos = () => {
@@ -1048,12 +1042,11 @@ async function sellFlow(it) {
   };
 
   const price = () => {
-    step(3, 'Price'); const p = st.listing.prices, f = S.me.fees;
+    step(3, 'Price'); const p = st.listing.prices;
     box.innerHTML = `<p class="muted">Pick a price. You can change it later on the site.</p>
       <div class="stack s8 mt12">${PRICE_OPTS.map(([k, t, d]) => `<button class="choice ${st.pick === k ? 'on' : ''}" data-p="${k}" aria-pressed="${st.pick === k}"><span class="tile-ic brand">${ic(k === 'quick' ? 'zap' : k === 'fair' ? 'tag' : 'crown')}</span><span class="grow"><b>${t}</b><span>${d}</span></span><b class="money">${eur(p[k])}</b></button>`).join('')}
       <button class="choice ${st.pick === 'own' ? 'on' : ''}" data-p="own" aria-pressed="${st.pick === 'own'}"><span class="tile-ic brand">${ic('pencil')}</span><span class="grow"><b>My own price</b><span>Type it in</span></span></button>
       <div class="prefix" ${st.pick === 'own' ? '' : 'hidden'}><input class="field" id="op" type="number" min="1" max="100000" step="1" inputmode="numeric" value="${st.price ?? p.fair}" aria-label="Your price in euro"></div></div>
-      ${f?.on && !S.me.gold ? `<p class="small muted mt12">When it sells, Sofa Money takes ${f.rate}% of the price${st.price ?? p.fair ? ` (about ${eurc(Math.round((st.price ?? p.fair) * f.rate) / 100)} at ${eur(st.price ?? p.fair)})` : ''}. Gold members keep 100%.</p>` : ''}
       <div class="sh-foot"><button class="btn btn-secondary" data-back>Back</button><button class="btn btn-primary" data-next>Next</button></div>`;
     $$('[data-p]', box).forEach(b => b.onclick = () => { st.pick = b.dataset.p; FX.play('tick'); price(); if (st.pick === 'own') $('#op', box).focus(); });
     $('[data-back]', box).onclick = review;
@@ -1091,7 +1084,7 @@ async function sellFlow(it) {
         try {
           const d = await api('ebay-post', { id: it.id, title: l.title, description: l.description, condition: l.condition, price: st.price, postcode: $('#pc', box).value, photos: st.photos.filter(Boolean).map(p => p.data) });
           st.done.ebay = d.url; if (d.xp) toast(`Listing mission done: +${d.xp} XP`); FX.play('success'); FX.buzz([10, 40, 18]);
-        } catch (x) { busy(b, false); return x.status === 402 ? (el.close(true), feeSheet()) : toast(x.message, 'err'); }
+        } catch (x) { busy(b, false); return toast(x.message, 'err'); }
       }
       finish();
     };
@@ -1116,7 +1109,7 @@ async function sellFlow(it) {
     $$('[data-open]', box).forEach(b => b.onclick = async () => {
       const k = b.dataset.open; copy(text); window.open(SELL_AT[k][1], '_blank', 'noopener');
       try { const d = await api('sell-mark', { id: it.id, where: k, price: st.price }); if (d.xp) toast(`Listing mission done: +${d.xp} XP`); b.innerHTML = `${ic('check', 'sm')}Copied. Open again`; }
-      catch (x) { x.status === 402 ? (el.close(true), feeSheet()) : toast(x.message, 'err'); }
+      catch (x) { toast(x.message, 'err'); }
     });
   };
   photos();
@@ -1425,8 +1418,9 @@ function lookSheet() {
 const THEME_SW = { auto: 'linear-gradient(135deg,#fff 50%,#111C17 50%)', light: '#FFFFFF', dark: '#111C17', gold: 'linear-gradient(135deg,#FAF7F0,#E9D49B)', midnight: '#111827', velvet: 'linear-gradient(135deg,#0C2018,#D6B66C)', neon: '#17181B' };
 function planSheet() {
   const m = S.me; if (!m) return;
-  const rows = [['Sale fee', m.fees?.on ? `${m.fees.rate}% of each sale` : 'None yet', 'None, keep 100%'], ['AI scans (room or item)', `1 every ${m.scanEvery || 2} days`, 'No limit'],
-    ['AI selling (photos, listing, price)', `${S.cfg.limits?.listFree || 3} items a day`, 'No limit'], ['Subscriptions tracked', '5', 'Unlimited'],
+  const lim = S.cfg.limits || {}, ai = lim.goldMonth || m.aiMonth || 15;
+  const rows = [['AI scans (room or item)', lim.freeEvery ? `1 every ${lim.freeEvery} days` : '—', `${ai} a month`], ['AI listings (photos, text, price)', lim.listFree ? `${lim.listFree} a day` : '—', 'Shared with scans'],
+    ['My Stuff, marking things sold', 'Yes', 'Yes'], ['Sale fees', 'None', 'None'], ['Subscriptions tracked', '5', 'Unlimited'],
     ['Savings goals', 'Yes', 'Yes'], ['Renewal reminders', '1, 3 or 7 days before', 'Also 2 weeks before'], ['Bonus XP', 'Normal', 'Double'], ['Themes and nickname styles', 'Light and dark', 'All, yours for good']];
   const paid = m.gold && !m.goldTrial, canTry = !m.gold && !m.trialUsed && !native && S.cfg.gold;
   const el = sheet(`${sheetHead(m.gold ? 'Sofa Gold' : 'Membership', paid ? `Gold until ${new Date(m.goldUntil).toLocaleDateString('en-IE')}. Renews until you cancel.` : m.gold ? `Free Gold day until ${new Date(m.goldUntil).toLocaleString('en-IE', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}. Keep it by going Gold.` : 'You’re on the free plan.')}
@@ -1471,9 +1465,9 @@ function helpSheet() {
     ['Do you connect to my bank?', 'No. You add subscriptions yourself. We never see your bank and we never cancel anything for you.'],
     ['Do you keep my photos?', 'No. A photo is used for the scan and then dropped. We keep a fingerprint so the same photo can’t earn XP twice. Thumbnails stay on your device.'],
     ['How do I earn XP?', 'Checked sales give 1 XP for every €1 and count on the leaderboard. Missions and check-ins give a little bonus XP for your rank.'],
-    ['What does selling cost?', 'Listing is free. On the free plan, when something you listed through Sofa Money sells, we take 5% of the price it sold for. We add the fees up and take them together. Sofa Gold members pay no sale fees.'],
+    ['What does selling cost?', 'Nothing. There are no sale fees and marking something sold is free. The AI parts (scans, and listings it writes and prices for you) come with Sofa Gold.'],
     ['How does posting to eBay work?', 'Connect your eBay account once. Then we upload your photos and post the listing for you. For Vinted and Facebook Marketplace we get everything ready: you save the photos, tap once to copy the text and open their sell page, then paste.'],
-    ['What does Sofa Gold add?', 'No sale fees, no limits on AI scans and AI selling (fair use), unlimited subscriptions, a 2-week reminder, double bonus XP and exclusive themes.'],
+    ['What does Sofa Gold add?', `AI scans and AI listings (${S.cfg.limits?.goldMonth || 15} a month, shared), unlimited subscriptions, a 2-week reminder, double bonus XP and exclusive themes. You can try it free for a day with Google.`],
     ['Is this financial advice?', 'No. Sofa Money helps you see where your money is. You need to be 18 or over to use it.']];
   sheet(`${sheetHead('Help')}<div class="faq">${qa.map(([q, a]) => `<details><summary>${q}${ic('chevron-down')}</summary><p>${a}</p></details>`).join('')}</div>
   <h4 class="mt24">Still stuck?</h4><div class="stack s8 mt8"><a class="btn btn-secondary" href="mailto:mwmdbusiness@gmail.com">${ic('mail')}mwmdbusiness@gmail.com</a>
@@ -1517,8 +1511,8 @@ function nickHtml(nick, st) {
 const TAB = { goals: 'me', level: 'me', board: 'me' };   // which bottom tab lights up for pages that are not tabs
 function sideFoot() {
   const m = S.me; if (!m) return;
-  $('#sidefoot').innerHTML = m.gold ? `<div class="card tight"><span class="gold-badge">Sofa Gold</span><p class="small muted mt8">${m.scansLeft} of ${m.scanLimit} AI scans left today</p></div>`
-    : `<div class="card tight stack s8"><span class="gold-badge" style="align-self:flex-start">Sofa Gold</span><p class="small">No sale fees, no limits on AI scans and selling, double bonus XP.</p><button class="btn btn-secondary sm" data-plan>See Gold</button></div>`;
+  $('#sidefoot').innerHTML = m.gold ? `<div class="card tight"><span class="gold-badge">Sofa Gold</span><p class="small muted mt8">${m.aiLeft} of ${m.aiMax} AI uses left ${m.goldTrial ? 'on your free day' : 'this month'}</p></div>`
+    : `<div class="card tight stack s8"><span class="gold-badge" style="align-self:flex-start">Sofa Gold</span><p class="small">AI scans and AI listings, double bonus XP and every theme.</p><button class="btn btn-secondary sm" data-plan>See Gold</button></div>`;
 }
 function go(v) { if (location.hash !== '#' + v) location.hash = v; else route(); }
 function rerender() { if (!S.me || !V[S.view] || S.view === 'welcome') return; const y = scrollY; app.classList.remove('enter'); V[S.view](); after(); sideFoot(); scrollTo(0, y); }
@@ -1552,7 +1546,7 @@ window.addEventListener('hashchange', route);
   applyTheme();
   try { S.cfg = await api('config'); } catch {}
   styleSheet();
-  const q = new URLSearchParams(location.search), msg = { 'gold=thanks': 'Welcome to Sofa Gold!', 'fees=paid': 'Thanks! Sale fees paid.', 'ebay=connected': 'eBay connected. Go back to your listing.', 'ebay=failed': 'eBay didn’t connect. Try again.' };
+  const q = new URLSearchParams(location.search), msg = { 'gold=thanks': 'Welcome to Sofa Gold!', 'ebay=connected': 'eBay connected. Go back to your listing.', 'ebay=failed': 'eBay didn’t connect. Try again.' };
   if (location.search) { const m = [...q].map(([k, v]) => msg[k + '=' + v]).find(Boolean), bad = q.get('ebay') === 'failed'; history.replaceState(null, '', location.pathname + location.hash); if (m) setTimeout(() => toast(m, bad ? 'err' : 'ok'), 600); }
   route();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});

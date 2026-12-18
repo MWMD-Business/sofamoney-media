@@ -37,7 +37,7 @@
 <tr><td><b>Sales you send in</b> (item, price, where and when you sold it)</td><td>To check the sale and give XP. Also used to spot the same sale being sent twice.</td><td>Until you delete your account</td></tr>
 <tr><td><b>Sale screenshots</b></td><td>Proof of the sale. Kept in private storage that is never public. Only the review team can open them.</td><td>Deleted as soon as the sale is checked</td></tr>
 <tr><td><b>Game data</b>: XP, rank, missions, check-ins, streaks, badges, look and style choices</td><td>To run the game and the leaderboard.</td><td>Until you delete your account</td></tr>
-<tr><td><b>Sofa Gold and sale fees</b>: Stripe customer, subscription and saved-card numbers, Gold dates, fees owed and paid</td><td>To give you Gold and take the 5% sale fees on the free plan. Card details go straight to Stripe; we never see them.</td><td>Until you delete your account (Stripe keeps payment records as the law requires)</td></tr>
+<tr><td><b>Sofa Gold</b>: Stripe customer and subscription numbers, Gold dates, and whether your Google account used its free Gold day</td><td>To give you Gold and the free day once. Card details go straight to Stripe; we never see them.</td><td>Until you delete your account (Stripe keeps payment records as the law requires)</td></tr>
 <tr><td><b>Your IP address</b></td><td>Turned into a one-way code to stop abuse (too many free scans, sign-ups or wrong passwords from one place).</td><td>Counters reset within a day</td></tr>
 <tr><td><b>Selling</b>: the AI photo plan and listing for an item, where you listed it, your asking price, and if you connect eBay, an eBay connection key and the Eircode or postcode you give as the item location</td><td>To write and post your listings. Photos for a listing are sent to our AI provider to write it and, if you choose eBay, uploaded to eBay; we do not keep them. The eBay key is never shown or downloaded.</td><td>Until you remove the item, disconnect eBay or delete your account</td></tr>
 <tr><td><b>On your phone</b></td><td>Your sign-in token, your chosen theme and small photos of your items (thumbnails) are saved in the app's own storage on your device. Thumbnails never leave your device.</td><td>Until you sign out or clear the app</td></tr>
@@ -48,7 +48,7 @@
 <ul>
 <li><b>Netlify</b>: hosts the app, runs our server code and stores account data (USA).</li>
 <li><b>Anthropic</b> (Claude AI): spots things worth selling in room photos, identifies single items, searches the web for real prices and writes listings. Under its commercial terms it does not train its models on this data (USA).</li>
-<li><b>Stripe</b>: takes Sofa Gold payments and sale fees.</li>
+<li><b>Stripe</b>: takes Sofa Gold payments.</li>
 <li><b>eBay</b>: receives your listing and its photos, only if you connect eBay and post there.</li>
 <li><b>Resend</b>: sends the email codes (only if you sign in by email).</li>
 <li><b>Google</b>: Google sign-in (only if you choose it), and the free fonts the app uses.</li>
