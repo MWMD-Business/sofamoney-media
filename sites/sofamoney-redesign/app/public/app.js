@@ -342,7 +342,8 @@ function unlockCard(a) {
 
 // ---------- King Eddie, the mascot: a gold coin made of stacked discs, spun in CSS 3D ----------
 let eddieN = 0;
-function eddie(mood = 'happy') {
+function eddie(mood = 'happy', cur = CUR()) {
+  const sign = (MASCOTS[cur] || MASCOTS.EUR)[1];
   const n = ++eddieN, ink = '#3f2708', bv = `filter="url(#bv${n})"`;
   const defs = `<defs><radialGradient id="ef${n}" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#fff6d2"/><stop offset=".45" stop-color="#f0c964"/><stop offset=".8" stop-color="#c8952e"/><stop offset="1" stop-color="#9c6d1c"/></radialGradient>
     <linearGradient id="er${n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4c2"/><stop offset=".35" stop-color="#e6b84e"/><stop offset=".7" stop-color="#a87720"/><stop offset="1" stop-color="#6e4b0e"/></linearGradient>
@@ -353,16 +354,35 @@ function eddie(mood = 'happy') {
   const disk = `${defs}<circle cx="100" cy="100" r="99" fill="url(#er${n})" ${bv}/><circle cx="100" cy="100" r="86" fill="url(#ef${n})"/>
     <circle cx="100" cy="100" r="85" fill="none" stroke="#5a3c08" stroke-opacity=".35" stroke-width="3"/><circle cx="100" cy="100" r="92.5" fill="none" stroke="#fff3c4" stroke-opacity=".55" stroke-width="2.2" stroke-dasharray=".1 5.2" stroke-linecap="round"/>`;
   const crown = `<g transform="translate(100 6)" ${bv}><path d="M-34 6l-6-34 20 16 20-26 20 26 20-16-6 34z" fill="url(#er${n})" stroke="#8a5f12" stroke-width="2" stroke-linejoin="round"/><circle cx="-20" cy="-2" r="4.5" fill="#d42a22"/><circle cy="-4" r="5" fill="#1fae74"/><circle cx="20" cy="-2" r="4.5" fill="#d42a22"/></g>`;
-  const face = `<svg viewBox="0 -32 200 232">${disk}<g ${bv}><text x="100" y="64" text-anchor="middle" font-size="26" font-weight="800" fill="#9a6a18" font-family="Inter,system-ui,sans-serif">${mascot()[1]}</text>
+  // Pound Percy: black top hat and a gold monocle
+  const tophat = `<g ${bv}><rect x="58" y="-30" width="84" height="40" rx="5" fill="#1c1c22" stroke="#000" stroke-width="2"/><rect x="58" y="-2" width="84" height="9" fill="#7a1f2b"/>
+    <ellipse cx="100" cy="11" rx="62" ry="9" fill="#26262e" stroke="#000" stroke-width="2"/><rect x="66" y="-26" width="10" height="30" rx="4" fill="#fff" opacity=".12"/></g>`;
+  const monocle = `<g><circle cx="126" cy="104" r="21" fill="#fff" fill-opacity=".18" stroke="#c99a3b" stroke-width="4"/><path d="M146 112q14 22 6 52" fill="none" stroke="#c99a3b" stroke-width="2.5" stroke-dasharray="3 3"/></g>`;
+  // Dollar Danny: brown cowboy hat
+  const cowboy = `<g ${bv}><path d="M18 12q82 26 164 0q-6 16-82 20t-82-20z" fill="#7b4a22" stroke="#4a2a10" stroke-width="2"/>
+    <path d="M56 12q-4-44 26-40q18 8 18 8q0 0 18-8q30-4 26 40q-44 10-88 0z" fill="#8b5a2b" stroke="#4a2a10" stroke-width="2"/><path d="M57 2q43 8 86 0v8q-43 8-86 0z" fill="#3b2412"/></g>`;
+  // Captain Loonie: navy captain's cap with a red maple badge, and big headphones (music always on)
+  const captain = `<g ${bv}><path d="M50 6q50-46 100 0z" fill="#1f2a4d" stroke="#0e1630" stroke-width="2"/><path d="M46 6h108q-4 9-54 11t-54-11z" fill="#11182f"/>
+    <path d="M40 14q60 16 120 0l-6 10q-54 12-108 0z" fill="#0b0f1e"/><circle cx="100" cy="-6" r="10" fill="#f4d27a"/><path d="M100 -13l2.5 5 4-2-1.5 5h4l-5 4 1 3.5-5-2-5 2 1-3.5-5-4h4l-1.5-5 4 2z" fill="#d52b1e"/></g>
+    <g ${bv}><path d="M14 100q0-96 86-96t86 96" fill="none" stroke="#1b1b1f" stroke-width="9" stroke-linecap="round"/>
+    <rect x="-2" y="82" width="26" height="46" rx="12" fill="#d52b1e" stroke="#1b1b1f" stroke-width="3"/><rect x="176" y="82" width="26" height="46" rx="12" fill="#d52b1e" stroke="#1b1b1f" stroke-width="3"/></g>
+    <g class="notes" fill="#1f2a4d" font-family="Inter,system-ui,sans-serif" font-weight="800"><text x="182" y="62" font-size="26">♪</text><text x="2" y="58" font-size="22">♫</text></g>`;
+  // Riyal Rayan: red and white shemagh with a black agal
+  const shemagh = `<defs><pattern id="sm${n}" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="#fbfaf7"/><rect width="6" height="6" fill="#c8202f"/><rect x="6" y="6" width="6" height="6" fill="#c8202f"/><rect x="2" y="2" width="2" height="2" fill="#fbfaf7"/></pattern></defs>
+    <g ${bv}><path d="M-2 176C-8 60 28-20 100-20s108 80 102 196l-24-4c4-86-22-138-78-138S18 86 22 172z" fill="url(#sm${n})" stroke="#9e1622" stroke-width="2"/>
+    <path d="M22 172c-2-40 6-80 26-104l-6 112z" fill="#fbfaf7" opacity=".35"/>
+    <ellipse cx="100" cy="22" rx="70" ry="13" fill="none" stroke="#141414" stroke-width="7"/><ellipse cx="100" cy="32" rx="74" ry="13" fill="none" stroke="#141414" stroke-width="7"/></g>`;
+  const hat = { GBP: tophat, USD: cowboy, CAD: captain, SAR: shemagh }[cur] || crown, extra = cur === 'GBP' ? monocle : '';
+  const face = `<svg viewBox="0 -32 200 232">${disk}<g ${bv}><text x="100" y="64" text-anchor="middle" font-size="26" font-weight="800" fill="#9a6a18" font-family="Inter,system-ui,sans-serif">${sign}</text>
     <g class="f-happy"><g class="eyes"><circle cx="74" cy="104" r="12" fill="${ink}"/><circle cx="126" cy="104" r="12" fill="${ink}"/><circle cx="70" cy="99" r="4" fill="#fff"/><circle cx="122" cy="99" r="4" fill="#fff"/></g>
       <g class="mouth"><path d="M74 126h52q-4 32-26 32t-26-32z" fill="${ink}"/><ellipse cx="100" cy="148" rx="13" ry="7" fill="#d8434a"/></g></g>
     <g class="f-petty"><g class="eyes"><ellipse cx="74" cy="108" rx="12" ry="6" fill="${ink}"/><ellipse cx="126" cy="108" rx="12" ry="6" fill="${ink}"/></g>
       <path d="M60 98h24M116 92l24 6" stroke="${ink}" stroke-width="6" stroke-linecap="round"/><path class="mouth" d="M78 142q20 8 46-8" fill="none" stroke="${ink}" stroke-width="6" stroke-linecap="round"/></g>
     <g class="f-wow"><g class="eyes"><circle cx="74" cy="102" r="15" fill="${ink}"/><circle cx="126" cy="102" r="15" fill="${ink}"/><circle cx="69" cy="96" r="5" fill="#fff"/><circle cx="121" cy="96" r="5" fill="#fff"/><circle cx="79" cy="108" r="2.5" fill="#fff"/><circle cx="131" cy="108" r="2.5" fill="#fff"/></g>
       <g class="mouth"><ellipse cx="100" cy="142" rx="17" ry="19" fill="${ink}"/><ellipse cx="100" cy="152" rx="11" ry="6" fill="#d8434a"/></g></g></g>
-    <ellipse cx="56" cy="128" rx="13" ry="8" fill="#e5766c" opacity=".4"/><ellipse cx="144" cy="128" rx="13" ry="8" fill="#e5766c" opacity=".4"/>${crown}</svg>`;
+    <ellipse cx="56" cy="128" rx="13" ry="8" fill="#e5766c" opacity=".4"/><ellipse cx="144" cy="128" rx="13" ry="8" fill="#e5766c" opacity=".4"/>${extra}${hat}</svg>`;
   const back = `<svg viewBox="0 -32 200 232">${disk}<circle cx="100" cy="100" r="72" fill="none" stroke="#a87720" stroke-width="2.5" stroke-dasharray="3 6" ${bv}/>
-    <text x="100" y="130" text-anchor="middle" font-size="${mascot()[1].length > 1 ? 60 : 86}" font-weight="800" fill="#b58224" font-family="Inter,system-ui,sans-serif" ${bv}>${mascot()[1]}</text>${crown}</svg>`;
+    <text x="100" y="130" text-anchor="middle" font-size="${sign.length > 1 ? 60 : 86}" font-weight="800" fill="#b58224" font-family="Inter,system-ui,sans-serif" ${bv}>${sign}</text>${hat}</svg>`;
   // the coin's ridged edge: 40 strips stood up around the rim, so it has real thickness when it turns
   const rim = Array.from({ length: 40 }, (_, i) => { const a = i * 9, l = 34 + 30 * (0.5 + 0.5 * Math.cos((a + 40) * Math.PI / 180));
     return `<i class="rim" style="transform:rotateZ(${a}deg) translateY(calc(var(--s) * -.495)) rotateX(90deg);--l:${l.toFixed(0)}%"></i>`; }).join('');
