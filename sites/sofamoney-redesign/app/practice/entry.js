@@ -48,6 +48,7 @@ const payPretend = () => new Promise(res => {
   };
   document.body.appendChild(d);
 });
+const here = () => location.href.split('#')[0].split('?')[0];   // the artifact page lives under a path, not at the site root
 const json = o => new Response(JSON.stringify(o), { headers: { 'content-type': 'application/json' } });
 window.fetch = async (u, o) => {
   if (!String(u).includes('/api/app')) return realFetch(u, o);
@@ -56,11 +57,11 @@ window.fetch = async (u, o) => {
     const pay = await payPretend();
     if (!pay) return json({ url: location.href });
     if (pay.save) localStorage.setItem('sm_practice_card', JSON.stringify({ brand: pay.brand, last4: '4242' }));
-    setGold(30); save(); return json({ url: location.origin + '/?gold=thanks' });
+    setGold(30); save(); return json({ url: here() + '?gold=thanks' });
   }
   if (body.action === 'portal') {
     if (!confirm('Practice: pretend to cancel Sofa Gold?')) return json({ url: location.href });
-    setGold(0); save(); return json({ url: location.origin + '/' });
+    setGold(0); save(); return json({ url: here() });
   }
   const r = await api(new Request(new URL('/api/app', location.href), o), { ip: 'practice' });
   save();

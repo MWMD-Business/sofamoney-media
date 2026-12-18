@@ -322,17 +322,18 @@ function mood(ed, m, ms) {
 }
 function whirl(ed) { if (!ed || reduced()) return; ed.classList.remove('whirl'); void ed.offsetWidth; ed.classList.add('whirl'); FX.play('whoosh'); FX.buzz([8, 30, 8]); }
 // types Eddie's line into a speech bubble with squeaky blips; screen readers get the whole line at once
-function say(bub, html, ed) {
+// keep: HTML shown at once above the typed text (onboarding keeps the question there while Eddie reacts)
+function say(bub, html, ed, keep = '') {
   const run = bub._say = {}, plain = html.replace(/<[^>]+>/g, ''), vis = bub.firstElementChild, sr = bub.lastElementChild;
   sr.textContent = plain;
   return new Promise(res => {
-    const done = () => { if (bub._say === run) { vis.innerHTML = html; ed?.classList.remove('talk'); } res(); };
+    const done = () => { if (bub._say === run) { vis.innerHTML = keep + html; ed?.classList.remove('talk'); } res(); };
     if (reduced() || !html) return done();
     run.skip = done; ed?.classList.add('talk'); bub.classList.remove('pop'); void bub.offsetWidth; bub.classList.add('pop');
     let i = 0;
     const step = () => {
       if (bub._say !== run || !bub.isConnected) return res();
-      vis.textContent = plain.slice(0, ++i);
+      if (keep) vis.innerHTML = keep + esc(plain.slice(0, ++i)); else vis.textContent = plain.slice(0, ++i);
       if (i % 3 === 1 && plain[i - 1] !== ' ') FX.play('blip', i);
       if (i >= plain.length) return done();
       setTimeout(step, /[.!?]/.test(plain[i - 1]) ? 180 : /,/.test(plain[i - 1]) ? 110 : 22);
@@ -434,18 +435,44 @@ function googleButton(el, cb) {
   const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = draw; document.head.appendChild(s);
 }
 
+const SPOT_LINES = {
+  Attic: 'The attic? That’s where the treasure sleeps. Old toys, records, games. I’ll price it all.',
+  Garage: 'The garage! Tools and bikes sell fast. One photo and I’ll tell you what they’re worth.',
+  Wardrobe: 'The wardrobe. Clothes you never wear could be cash on Vinted. Let’s check.',
+  'Under the bed': 'Under the bed? Brave. Who knows what’s hiding down there. Let’s find out.',
+  'Kids’ room': 'The kids’ room! Outgrown toys, games and Lego sell really well.',
+  'Kitchen drawers': 'The kitchen drawers. Old phones and chargers hide there. Some are worth more than you think.',
+  Shed: 'The shed! Garden tools and old bikes. Someone out there wants them.',
+  'Spare room': 'The spare room, also known as the room of everything. Perfect for one big scan.',
+  Bathroom: 'The bathroom? Unused gadgets like hair dryers and shavers sell too.',
+  'Living room': 'The living room. Old consoles, DVDs and decor. Let’s see what’s worth money.',
+  Office: 'The office. Old laptops, monitors and keyboards are worth more than you think.',
+  'Hall cupboard': 'The hall cupboard! Coats, bags and boots. Some brands sell fast.',
+};
+const WORTH = [
+  ['u100', 'Under €100', 'Under €100? I bet it’s more. People always guess low. Let’s scan and see.'],
+  ['u500', '€100 to €500', '€100 to €500. A nice weekend away! A room scan will tell you for real.'],
+  ['u1k', '€500 to €1,000', 'Up to €1,000? That’s a new phone sitting in your cupboards. Let’s find it.'],
+  ['u5k', '€1,000 to €5,000', 'Thousands? Now we’re talking royal money. I’ll price every single thing.'],
+  ['o5k', 'Over €5,000', 'Over €5,000?! You might be richer than me. And I’m made of gold.'],
+  ['idk', 'No idea', 'No idea is fine. That’s my job. A room scan puts a price on each thing.'],
+];
+const GOLD_PERKS = [['coins', 'No sale fees', 'Keep 100% of every sale'], ['scan', 'Unlimited AI scans', 'Rooms and items, as many as you like'],
+  ['tag', 'Unlimited AI selling', 'Photos, listing and price for every item'], ['credit-card', 'Unlimited subscriptions', 'Free plan tracks 5'],
+  ['zap', 'Double XP', 'Climb the leaderboard twice as fast'], ['palette', 'All themes and name styles', 'Yours for good']];
+
 // ---------- onboarding (new accounts, once): King Eddie asks questions and says how Sofa Money helps ----------
 function onboarding() {
   S.onb = true;
   const m = S.me, ans = { theme: m.style.theme, focus: m.prefs.focus || 'both', goal: '', target: '', sound: m.prefs.sound !== false, haptics: m.prefs.haptics !== false, missions: m.prefs.missions !== false,
-    spots: [], worth: '', sold: '', where: [], subs: [], addSubs: true, forgot: '' };
+    spots: [], worth: '', sold: '', where: [], subs: [], addSubs: true, forgot: '', gold: '', last: '' };
   let step = 0, leaving = false, rt;
   const el = document.createElement('div'); el.className = 'onb'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Welcome to Sofa Money');
   document.body.appendChild(el); document.body.classList.add('locked');
   el.innerHTML = `<div class="onb-top"><div class="onb-prog" role="progressbar" aria-label="Questions" aria-valuemin="1"><i></i></div><button class="btn skip-big" data-skip>Skip ${ic('chevron-right')}</button></div>
     <div class="onb-eddie"><div class="eddie-sky"><div class="eddie-fly"><button class="eddie-btn" aria-label="Move King Eddie">${eddie()}</button></div><i class="eddie-shadow"></i><i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i></div>${bubble()}</div>
     <div class="onb-body"></div><div class="onb-foot"></div>`;
-  const ed = $('.eddie', el), bub = $('.bubble', el), talk = h => say(bub, h, ed);
+  const ed = $('.eddie', el), bub = $('.bubble', el), talk = h => say(bub, h, ed), reply = h => say(bub, h, ed, `<span class="bq">${steps[step].q()}</span>`);
   movable($('.eddie-btn', el), ed);
   bub.onclick = () => bub._say?.skip?.();
   const choice = (key, v, icon, t, d) => `<button class="choice ${ans[key] === v ? 'on' : ''}" data-k="${key}" data-v="${v}" aria-pressed="${ans[key] === v}"><span class="tile-ic brand">${ic(icon)}</span><span><b>${t}</b>${d ? `<span>${d}</span>` : ''}</span></button>`;
@@ -457,26 +484,35 @@ function onboarding() {
       body: () => `<div class="onb-art"><div class="row">${ic('scan')}<span>Scan a room. I spot what’s worth selling.</span></div>
         <div class="row">${ic('credit-card')}<span>Track subscriptions and cut the ones you don’t use.</span></div>
         <div class="row">${ic('piggy-bank')}<span>Save towards goals and level up as you go.</span></div></div>` },
-    { q: () => 'First things first. Where does stuff pile up in your home?', body: () => `${chips('spots', ['Attic', 'Garage', 'Wardrobe', 'Under the bed', 'Kids’ room', 'Kitchen drawers', 'Shed', 'Spare room'])}<p class="small muted">Pick as many as you like.</p>`,
-      react: () => ans.spots.length ? `The ${first(ans.spots)}? Classic. Snap one photo there and I’ll price everything I can see.` : 'Nowhere? A tidy one. I’ll believe it when I scan it.' },
-    { q: () => 'Guess what all the stuff you don’t use is worth.', body: () => `<div class="stack s8">${[['u100', 'Under €100'], ['u500', '€100 to €500'], ['u1k', '€500 to €1,000'], ['o1k', 'Over €1,000'], ['idk', 'No idea']].map(([v, t]) => choice('worth', v, v === 'idk' ? 'circle-help' : 'coins', t)).join('')}</div>`,
-      react: () => ans.worth === 'idk' ? 'No idea is fine. That’s my job. A room scan puts a price on each thing.' : 'Let’s check for real. A room scan puts a price on every item, so you’ll know.' },
-    { q: () => 'Ever sold anything online?', body: () => `<div class="stack s8">${choice('sold', 'lots', 'trophy', 'Yes, loads', 'I’m a pro')}${choice('sold', 'few', 'tag', 'A few times', 'Now and then')}${choice('sold', 'never', 'sparkles', 'Never', 'Show me how')}</div>`,
-      react: () => ans.sold === 'never' ? 'Easy. I write the listing, suggest a fair price and help you post it.' : 'Then you’ll like this: I write the listing for you, and eBay posts go up in one tap.' },
-    { q: () => 'Where would you sell your stuff?', body: () => `${chips('where', ['eBay', 'Vinted', 'Facebook Marketplace', 'Not sure yet'])}<p class="small muted">Pick as many as you like.</p>`,
-      react: () => !ans.where.length ? '' : ans.where.includes('eBay') ? 'eBay posts go straight from the app. For the others, I copy the text and photos for you.' : ans.where.includes('Not sure yet') ? 'No stress. I’ll show you your options when you sell.' : 'I’ll copy your listing and photos, then open the app for you. One tap.' },
+    { q: () => 'First things first. Where does stuff pile up in your home?', body: () => `${chips('spots', Object.keys(SPOT_LINES))}<p class="small muted">Pick as many as you like.</p>`,
+      react: () => !ans.spots.length ? 'Nowhere? A tidy one. I’ll believe it when I scan it.' : ans.spots.includes(ans.last) ? SPOT_LINES[ans.last] : `${ans.spots.length} spot${ans.spots.length > 1 ? 's' : ''} to check. One photo each and I’ll price what I see.` },
+    { q: () => 'Guess what all the stuff you don’t use is worth.', body: () => `<div class="stack s8">${WORTH.map(([v, t]) => choice('worth', v, v === 'idk' ? 'circle-help' : 'coins', t)).join('')}</div>`,
+      react: () => WORTH.find(x => x[0] === ans.worth)?.[2] },
+    { q: () => 'Ever sold anything online?', body: () => `<div class="stack s8">${choice('sold', 'lots', 'trophy', 'Yes, loads', 'I’m a pro')}${choice('sold', 'few', 'tag', 'A few times', 'Now and then')}${choice('sold', 'once', 'star', 'Once', 'It went OK')}${choice('sold', 'friends', 'users', 'Only to friends or family', 'Never online')}${choice('sold', 'never', 'sparkles', 'Never', 'Show me how')}</div>`,
+      react: () => ({ lots: 'A pro! Then you know the boring part is writing listings. I do that for you, and eBay posts go up in one tap.', few: 'Nice. I’ll make the next one faster: I write the listing and suggest a fair price.', once: 'One down! The second one is easier with me. I write the ad, you take the photo.', friends: 'Selling online reaches way more buyers. I’ll write the ad and you post it.', never: 'Easy. I write the listing, suggest a fair price and help you post it.' })[ans.sold] },
+    { q: () => 'Where would you sell your stuff?', body: () => `${chips('where', ['eBay', 'Vinted', 'Facebook Marketplace', 'Depop', 'DoneDeal', 'Adverts', 'Car boot sale', 'Not sure yet'])}<p class="small muted">Pick as many as you like.</p>`,
+      react: () => !ans.where.length ? '' : ans.last === 'Car boot sale' && ans.where.includes(ans.last) ? 'Old school! I’ll still price everything first, so nobody lowballs you.' : ans.where.includes('eBay') ? 'eBay posts go straight from the app. For the others, I copy the text and photos for you.' : ans.where.includes('Not sure yet') ? 'No stress. I’ll show you your options when you sell.' : 'I’ll copy your listing and photos, then open the app for you. One tap.' },
     { q: () => 'Which of these do you pay for?', body: () => `${chips('subs', SERVICES.map(s => s[0]))}<p class="sub-total" aria-live="polite"></p>
         <label class="check"><input type="checkbox" id="oadd" ${ans.addSubs ? 'checked' : ''}><span>Add them to my list. I can fix prices and dates later.</span></label>`,
       react: () => ans.subs.length ? `That’s about <b>${eur(yearly())}</b> a year. I’ll remind you before each one renews.` : 'None? A free spirit. Or you forgot some. I’m watching you.' },
-    { q: () => 'Ever paid for a subscription you forgot about?', body: () => `<div class="stack s8">${choice('forgot', 'yes', 'triangle-alert', 'Yes, oops')}${choice('forgot', 'maybe', 'circle-help', 'Maybe?')}${choice('forgot', 'no', 'shield-check', 'Never')}</div>`,
-      react: () => ({ yes: 'Happens to the best of us. Even kings. I’ll warn you before a renewal so it never sneaks up again.', maybe: 'Let’s find out. Add your subscriptions and I’ll show the yearly total.', no: 'Impressive. I’ll still keep an eye on them for you.' })[ans.forgot] },
+    { q: () => 'Ever paid for a subscription you forgot about?', body: () => `<div class="stack s8">${choice('forgot', 'yes', 'triangle-alert', 'Yes, oops')}${choice('forgot', 'trial', 'clock', 'A free trial that kept charging')}${choice('forgot', 'lots', 'flame', 'More than once')}${choice('forgot', 'maybe', 'circle-help', 'Maybe?')}${choice('forgot', 'no', 'shield-check', 'Never')}</div>`,
+      react: () => ({ yes: 'Happens to the best of us. Even kings. I’ll warn you before a renewal so it never sneaks up again.', trial: 'The sneaky free trial! Add it and I’ll remind you before it starts charging.', lots: 'Ouch. From now on, I’ll warn you days before every renewal.', maybe: 'Let’s find out. Add your subscriptions and I’ll show the yearly total.', no: 'Impressive. I’ll still keep an eye on them for you.' })[ans.forgot] },
     { q: () => 'Saving for something? Name it and set a target.', body: () => `<div><label for="og">Goal</label><input class="field" id="og" maxlength="50" placeholder="e.g. Weekend away" value="${esc(ans.goal)}"></div>
         <div><label for="ot">Target</label><div class="prefix"><input class="field" id="ot" type="number" inputmode="decimal" min="1" step="1" placeholder="300" value="${esc(ans.target)}"></div></div>
-        <div class="row wrap gap8">${['New phone', 'Weekend away', 'Christmas', 'Rainy day fund'].map(t => `<button class="chip" data-g="${t}">${t}</button>`).join('')}</div>`,
+        <div class="row wrap gap8">${['New phone', 'Weekend away', 'Christmas', 'Rainy day fund', 'Concert tickets', 'New trainers', 'Car', 'Gaming setup', 'Holiday'].map(t => `<button class="chip" data-g="${t}">${t}</button>`).join('')}</div>`,
       react: () => ans.goal.trim().length >= 2 ? `${esc(ans.goal.trim())}! Love it. Every sale you make can go towards it.` : '' },
-    { q: () => 'What should we do first?', body: () => `<div class="stack s8">${choice('focus', 'stuff', 'scan', 'Find money in my stuff', 'Scan a room and see what it could sell for')}${choice('focus', 'subs', 'scissors', 'Cut my subscriptions', 'See what you pay every year, and what to drop')}${choice('focus', 'both', 'sparkles', 'Both', 'Show me everything')}</div>`,
-      react: () => ({ stuff: 'Scanning first. I’ll take you to the camera at the end.', subs: 'Subscriptions first. Let’s cut the waste.', both: 'Everything? A coin after my own heart.' })[ans.focus] },
-    { q: () => 'Light or dark? Pick my throne room.', body: () => `<div class="stack s8">${choice('theme', 'light', 'sun', 'Light', 'Clean and bright')}${choice('theme', 'dark', 'moon', 'Dark', 'Easy on the eyes at night')}${choice('theme', 'auto', 'smartphone', 'Follow my phone', 'Switches when your phone does')}</div>`,
+    { q: () => 'What should we do first?', body: () => `<div class="stack s8">${choice('focus', 'stuff', 'scan', 'Find money in my stuff', 'Scan a room and see what it could sell for')}${choice('focus', 'subs', 'scissors', 'Cut my subscriptions', 'See what you pay every year, and what to drop')}${choice('focus', 'sell', 'tag', 'Sell something now', 'Snap one item and I’ll write the ad')}${choice('focus', 'board', 'trophy', 'Climb the leaderboard', 'Sell, earn XP and chase the crown')}${choice('focus', 'both', 'sparkles', 'All of it', 'Show me everything')}</div>`,
+      react: () => ({ stuff: 'Scanning first. I’ll take you to the camera at the end.', subs: 'Subscriptions first. Let’s cut the waste.', sell: 'Straight to selling! I’ll open the camera for you.', board: 'A competitor! I’ll show you the leaderboard at the end.', both: 'Everything? A coin after my own heart.' })[ans.focus] },
+    { q: () => 'See the leaderboard? Every real sale earns XP. Climb the board and the top 3 each week get my crown.', body: () => `<div class="onb-art"><div class="row">${ic('tag')}<span>Sell something: 1 XP for every €1 of checked sales.</span></div>
+        <div class="row">${ic('target')}<span>Missions and streaks give bonus XP every day.</span></div>
+        <div class="row">${ic('trophy')}<span>Weekly board resets every Monday. Top 3 get a crown.</span></div>
+        <div class="row">${ic('users')}<span>Find it any time: tap the trophy at the top of Home.</span></div></div>` },
+    { q: () => 'Want the royal treatment? That’s <b>Sofa Gold</b>. Here’s what it gets you.', body: () => `<div class="card list plan" style="padding:4px 18px">
+        ${GOLD_PERKS.map(([i, t, d]) => `<div class="li">${ic(i)}<div class="grow"><div class="t">${t}</div><div class="s">${d}</div></div></div>`).join('')}</div>
+        <div class="stack s8 mt12">${choice('gold', 'yes', 'crown', 'Show me Gold at the end', 'See the price, no pressure')}${choice('gold', 'later', 'clock', 'Maybe later', 'Profile, then Membership, any time')}</div>`,
+      react: () => ({ yes: 'Excellent taste. I’ll show you Gold when we’re done.', later: 'No problem. It’s in Profile, under Membership, whenever you want it.' })[ans.gold] },
+    { q: () => 'Light or dark? Pick my throne room.', body: () => `<div class="stack s8">${choice('theme', 'light', 'sun', 'Light', 'Clean and bright')}${choice('theme', 'dark', 'moon', 'Dark', 'Easy on the eyes at night')}${choice('theme', 'auto', 'smartphone', 'Follow my phone', 'Switches when your phone does')}</div>
+        <p class="small muted">Gold members also get Champagne, Midnight and more themes.</p>`,
       react: () => ({ light: 'Bright! Makes my gold shine.', dark: 'Ooh, moody. I look great in the dark.', auto: 'Fancy. I’ll follow your phone.' })[ans.theme] },
     { q: () => 'Sounds and buzzes? I make soft clicks, and a chime when you find money. Turn off silent mode on your phone to hear me!', body: () => `<div class="card list" style="padding:4px 18px">${FEEL.map(([k, t, d]) => swRow(k, t, d, ans[k])).join('')}${swRow('missions', 'Daily missions', 'Small tasks on Home that earn XP', ans.missions)}</div>
         <p class="small muted">You can change these any time in Profile, under Look and feel.</p>`,
@@ -500,9 +536,9 @@ function onboarding() {
       await api('prefs', { prefs: { onboarded: true, focus: ans.focus, sound: ans.sound, haptics: ans.haptics, missions: ans.missions } });
     } catch (x) { toast(x.message, 'err'); }
     close(); applyTheme();
-    if (finish) { toast(`You’re all set, ${S.me.nick}`); go(ans.focus === 'subs' ? 'subs' : ans.focus === 'stuff' ? 'scan' : 'home'); } else rerender();
+    if (finish) { toast(`You’re all set, ${S.me.nick}`); go(ans.focus === 'subs' ? 'subs' : ans.focus === 'stuff' || ans.focus === 'sell' ? 'scan' : ans.focus === 'board' ? 'board' : 'home'); if (ans.gold === 'yes' && !S.me.gold) setTimeout(planSheet, 600); } else rerender();
   };
-  const react = (now) => { clearTimeout(rt); const f = () => { const r = steps[step].react?.(); if (r) talk(r); }; if (now) f(); else rt = setTimeout(f, 450); };
+  const react = (now) => { clearTimeout(rt); const f = () => { const r = steps[step].react?.(); if (r) reply(r); }; if (now) f(); else rt = setTimeout(f, 450); };
   const total = () => { const t = $('.sub-total', el); if (t) t.innerHTML = ans.subs.length ? `About <b>${eur(yearly())}</b> a year` : ''; };
   const draw = () => {
     const s = steps[step], last = step === steps.length - 1;
@@ -520,6 +556,7 @@ function onboarding() {
     $$('[data-mk]', el).forEach(b => b.onclick = () => {
       const a = ans[b.dataset.mk], v = b.dataset.v, on = !a.includes(v);
       if (on) a.push(v); else a.splice(a.indexOf(v), 1);
+      ans.last = on ? v : a[a.length - 1] || '';
       b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); FX.play(on ? 'pop' : 'tick', a.length); total(); react();
     });
     if ($('#oadd', el)) $('#oadd', el).onchange = e => { ans.addSubs = e.target.checked; };
@@ -545,7 +582,7 @@ V.home = () => {
   const found = s.found, pct = g ? g.saved / g.target : 0;
   app.innerHTML = `
   <header class="ph home-head"><div><p class="muted small">${greeting()}</p><h1>${esc(m.nick)}</h1></div>
-    <div class="row gap8"><button class="eddie-btn mini" id="hed" aria-label="King Eddie says hi">${eddie()}</button><a class="chip" href="#level" aria-label="${m.streak.count}-day streak">${ic('flame')}${m.streak.count}</a><a class="avatar" href="#me" aria-label="Profile">${esc(initial(m.nick))}</a></div></header>
+    <div class="row gap8"><button class="eddie-btn mini" id="hed" aria-label="King Eddie says hi">${eddie()}</button><a class="chip" href="#board" aria-label="Leaderboard">${ic('trophy')}</a><a class="chip" href="#level" aria-label="${m.streak.count}-day streak">${ic('flame')}${m.streak.count}</a><a class="avatar" href="#me" aria-label="Profile">${esc(initial(m.nick))}</a></div></header>
   ${soon.length ? `<div class="banner" style="margin-bottom:16px">${ic('bell-ring')}<div class="grow"><b>${esc(soon[0].name)} renews ${inDays(daysTo(soon[0].due))}</b><div class="small muted">${eurc(soon[0].amount)} ${CYCLE[soon[0].cycle]}. Still using it?</div></div><button class="btn btn-secondary sm" data-sub="${soon[0].id}">Review</button></div>` : ''}
   <div class="dash">
     <div class="stack s16">
@@ -569,6 +606,8 @@ V.home = () => {
         ${up.length ? `<div class="list">${up.map(subRow).join('')}</div>` : `<p class="muted small">Add your subscriptions to see what renews next.</p><button class="btn btn-secondary sm mt12" data-newsub>${ic('plus')}Add a subscription</button>`}</section>
     </div>
     <div class="stack s16">
+      ${m.gold ? '' : `<section class="card gold-promo"><div class="row"><span class="tile-ic gold">${ic('crown')}</span><div class="grow"><b>Sofa Gold</b><p class="small muted">No sale fees, unlimited AI scans and selling, double XP and every theme.</p></div></div><button class="btn btn-gold block mt12" data-plan>${ic('crown')}See Sofa Gold</button></section>`}
+      <a class="card li" href="#board" style="border:1px solid var(--border);padding:16px 18px"><span class="tile-ic gold">${ic('trophy')}</span><div class="grow"><div class="t">Leaderboard</div><div class="s">${num(m.weekXp)} XP this week${m.crown ? ` · #${m.crown}` : ' · Top 3 get a crown'}</div></div>${ic('chevron-right', 'chev')}</a>
       ${m.prefs.missions ? `<section class="card"><div class="card-h"><h3>Today’s missions</h3><a href="#level">Level Up${ic('chevron-right', 'sm')}</a></div>${missionsHtml(3)}${checkinRow()}</section>` : ''}
       ${room ? `<a class="card li" href="#stuff" style="border:1px solid var(--border);padding:16px 18px"><span class="tile-ic brand">${ic('armchair')}</span><div class="grow"><div class="t">Last room scan</div><div class="s">${room.count} thing${room.count === 1 ? '' : 's'} · about ${eur(room.typical)} · ${ago(room.at)}</div></div>${ic('chevron-right', 'chev')}</a>` : ''}
       <section class="card"><div class="card-h"><h3>Recent activity</h3></div>
