@@ -453,5 +453,30 @@ await t('trial: one free Gold day per Google account, needs Google', async () =>
 });
 
 
+await t('AI spending cap: real cost added up per month, AI pauses past the budget, free days stop early and per day', async () => {
+  const { costOf } = await import('../lib/scan.mjs'), { store } = await import('../lib/store.mjs'), { getUser, saveUser, aiSpent } = await import('../netlify/functions/api.mjs');
+  const { readSession } = await import('../lib/auth.mjs');
+  assert.equal(+costOf({ input_tokens: 10000, output_tokens: 2000, server_tool_use: { web_search_requests: 3 } }).toFixed(4), 0.07);
+  const lim = await store('limits'), key = 'aispend:' + G.today().slice(0, 7), before = await aiSpent();
+  const tk = (await A({ action: 'signup', nick: 'Budget Test', password: 'longenough', adult: true })).body.token, id = await readSession(tk);
+  try {
+    await lim.set(key, '19');   // 95% of the default $20 budget: AI still on, free days off
+    let u = await getUser(id); u.auth.google = 'g-budget'; await saveUser(u);
+    assert.match((await A({ action: 'trial', token: tk })).body.error, /free Gold days are all taken/);
+    await lim.set(key, '20');   // budget used up
+    const r = await A({ action: 'room-scan', token: tk, image: jpg(77), mediaType: 'image/jpeg' }, '7.7.7.7');
+    assert.equal(r.status, 503); assert.match(r.body.error, /short break/);
+    u = await getUser(id); assert.equal(u.day.scans || 0, 0);   // nothing counted
+    await lim.set(key, '0'); process.env.TRIALS_PER_DAY = '0';
+    assert.match((await A({ action: 'trial', token: tk })).body.error, /free Gold days are all taken/);
+    delete process.env.TRIALS_PER_DAY;
+    assert.equal((await A({ action: 'trial', token: tk })).status, 200);
+    setClaude(async p => ({ ...(await fakeReply('ok', p)), usage: { input_tokens: 10000, output_tokens: 2000 } }));   // a real reply carries its cost
+    assert.equal((await A({ action: 'room-scan', token: tk, image: jpg(78), mediaType: 'image/jpeg' }, '7.7.7.8')).status, 200);
+    assert.ok(Math.abs(await aiSpent() - 0.04) < 1e-9, String(await aiSpent()));
+    setClaude(async p => fakeReply(mockKind, p));
+  } finally { await lim.set(key, String(before)); delete process.env.TRIALS_PER_DAY; }
+});
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

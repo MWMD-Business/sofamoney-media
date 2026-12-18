@@ -4,7 +4,7 @@ import { store } from '../../lib/store.mjs';
 import { checkNickname, nickKey, randomNickname } from '../../lib/names.mjs';
 import * as G from '../../lib/game.mjs';
 import * as A from '../../lib/auth.mjs';
-import { runScan, runRoomScan, runShots, runSellListing, CONDITIONS } from '../../lib/scan.mjs';
+import { runScan, runRoomScan, runShots, runSellListing, setSpend, CONDITIONS } from '../../lib/scan.mjs';
 import * as E from '../../lib/ebay.mjs';
 import * as ST from '../../lib/style.mjs';
 import * as M from '../../lib/money.mjs';
@@ -183,9 +183,21 @@ A_.checkin = needUser(async ({ user }) => {
 });
 
 const aiOff = () => !env('ANTHROPIC_API_KEY') && !globalThis.__sofaTest;
+// ---- AI spending cap: every AI reply's real cost is added up per month; past the budget, AI pauses until the 1st ----
+// AI_BUDGET_USD: the most AI may cost in a calendar month (default 20). Free Gold days stop at 80% of it, and after TRIALS_PER_DAY a day.
+const budget = () => Number(env('AI_BUDGET_USD') || 20), spendKey = () => 'aispend:' + G.today().slice(0, 7);
+export async function aiSpent() { return +((await (await store('limits')).get(spendKey())) || 0); }
+setSpend(async usd => {
+  const lim = await store('limits'), k = spendKey(), was = +((await lim.get(k)) || 0), now = was + usd;
+  await lim.set(k, String(now));
+  if (was < budget() * 0.8 && now >= budget() * 0.8) console.warn(`AI spend is at ${Math.round(now / budget() * 100)}% of this month's $${budget()} budget`);
+});
+const AI_PAUSED = 'Sofa Money’s AI is taking a short break until the 1st of next month. Everything else works as normal. Nothing was counted.';
+const aiPaused = async () => (await aiSpent()) >= budget();
 // count a scan (single item or room) before the slow, paid AI call. Returns a reply if it must stop, else null.
 async function scanGate(user, ip) {
   if (aiOff()) return bad('AI scanning is not switched on yet. You can still add things by hand.', 503);
+  if (await aiPaused()) return bad(AI_PAUSED, 503);
   const ipk = 'scanip:' + G.today() + ':' + await A.ipKey(ip), lim = await store('limits');
   const ipCount = +((await lim.get(ipk)) || 0);
   const why = G.takeScan(user, ipCount); if (why) return bad(why, 429);
@@ -295,11 +307,12 @@ A_['sell-start'] = needUser(async ({ body, user }) => {
   if (it.status === 'sold') return bad('That one is already sold.');
   if (it.sell?.shots) return json({ sell: it.sell, me: await profile(user) });
   if (aiOff()) return bad('AI selling is not switched on yet.', 503);
+  if (await aiPaused()) return bad(AI_PAUSED, 503);
   const why = G.takeListing(user); if (why) return bad(why, 429);
   await saveUser(user);
   let shots; try { shots = await runShots(it); } catch (e) { console.error('shots failed', e?.status || '', e?.message); }
   const u = await getUser(user.id); it = u.items[findItem(u, body.id)];
-  if (!shots || !it) { u.day.lists = Math.max(0, (u.day.lists || 0) - 1); await saveUser(u); return bad('We could not plan the photos. It was not counted. Try again.', 502); }
+  if (!shots || !it) { G.refundListing(u); await saveUser(u); return bad('We could not plan the photos. It was not counted. Try again.', 502); }
   it.sell = { shots, writes: 0 }; await saveUser(u);
   return json({ sell: it.sell, me: await profile(u) });
 });
@@ -309,6 +322,7 @@ A_['sell-write'] = needUser(async ({ body, user }) => {
   if (it.sell.writes >= 3) return bad('That’s 3 AI writes for this item. Edit the text yourself.', 429);
   const photos = (Array.isArray(body.photos) ? body.photos : []).slice(0, 4).filter(p => decodeImage(p, 'image/jpeg', 1_500_000)).map(data => ({ data }));
   if (!photos.length) return bad('Add at least one photo.');
+  if (await aiPaused()) return bad(AI_PAUSED, 503);
   it.sell.writes++; await saveUser(user);
   let out; try { out = await runSellListing({ ...it, photos }); } catch (e) { console.error('sell listing failed', e?.status || '', e?.message); }
   const u = await getUser(user.id); it = u.items[findItem(u, body.id)];
@@ -510,6 +524,9 @@ A_.trial = needUser(async ({ user }) => {
   const gid = user.auth.google;
   if (!gid) return bad('Sign in with Google first. The free Gold day is one per Google account.');
   if (user.trialUsed || await index('t', gid)) return bad('This Google account already had its free Gold day.');
+  const lim = await store('limits'), tk = 'trials:' + G.today(), n = +((await lim.get(tk)) || 0);
+  if (n >= Number(env('TRIALS_PER_DAY') || 20) || (await aiSpent()) >= budget() * 0.8) return bad('Today’s free Gold days are all taken. Try again tomorrow, or go Gold.', 429);
+  await lim.set(tk, String(n + 1));
   user.gold = { until: Date.now() + 864e5, trial: true }; user.trialUsed = true; user.month = { id: G.today().slice(0, 7), ai: 0 };
   await setIndex('t', gid, user.id); M.log(user, 'gold', 'Started a free Sofa Gold day'); await saveUser(user);
   return json({ me: await profile(user) });

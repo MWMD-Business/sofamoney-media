@@ -4,14 +4,25 @@
 import { ITEM_CATS, range } from './money.mjs';
 export const MODEL = 'claude-sonnet-5-5';   // the one place the model is set
 
-let call = null;   // tests swap in a fake with setClaude()
+let call = null, onSpend = null;   // tests swap in a fake with setClaude(); the server counts spend with setSpend()
 export const setClaude = fn => { call = fn; };
+export const setSpend = fn => { onSpend = fn; };
+// what one reply cost in US dollars (Sonnet 5.5: $2 in, $10 out, cache write $2.50, cache read $0.20 per million; web search $10 per 1,000)
+export function costOf(usage = {}) {
+  return (usage.input_tokens || 0) * 2e-6 + (usage.output_tokens || 0) * 10e-6 + (usage.cache_creation_input_tokens || 0) * 2.5e-6
+    + (usage.cache_read_input_tokens || 0) * 0.2e-6 + (usage.server_tool_use?.web_search_requests || 0) * 0.01;
+}
 async function claude(params) {
-  if (call) return call(params);
-  const { default: Anthropic } = await import('@anthropic-ai/sdk');
-  // key comes from ANTHROPIC_API_KEY; keep under Netlify's 60 s function limit
-  const client = new Anthropic({ timeout: 50_000, maxRetries: 0 });
-  return client.beta.messages.create(params);
+  let res;
+  if (call) res = await call(params);
+  else {
+    const { default: Anthropic } = await import('@anthropic-ai/sdk');
+    // key comes from ANTHROPIC_API_KEY; keep under Netlify's 60 s function limit
+    const client = new Anthropic({ timeout: 50_000, maxRetries: 0 });
+    res = await client.beta.messages.create(params);
+  }
+  if (onSpend && res?.usage) await onSpend(costOf(res.usage));
+  return res;
 }
 
 const SYSTEM = `You value second-hand items for Sofa Money, an app that helps people sell stuff from their home.

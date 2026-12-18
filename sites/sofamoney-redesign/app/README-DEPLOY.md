@@ -60,6 +60,8 @@ Also: Sofa Gold stays "coming soon" until a price is picked and Stripe is set up
 | `RESEND_API_KEY` and `RESEND_FROM` (for example `Sofa Money <codes@yourdomain.com>`) | Email 6-digit codes |
 | `STRIPE_SECRET_KEY`, `STRIPE_GOLD_PRICE_ID`, `STRIPE_WEBHOOK_SECRET`, `GOLD_PRICE_LABEL` (for example `€4.99 a month`, must match Stripe) | Sofa Gold payments |
 | `FREE_SCAN_EVERY_DAYS` | Days between free AI scans for the free plan (default `0` = AI scans are Gold only). |
+| `AI_BUDGET_USD` | Spending cap: the most the AI may cost in a calendar month, in US dollars (default 20). The app adds up the real cost of every AI reply; past the cap, AI pauses until the 1st and everything else keeps working. Free Gold days stop at 80% of it. Set it a bit below the Anthropic auto top-up limit. |
+| `TRIALS_PER_DAY` | Most free Gold days that can start per day, across everyone (default 20). |
 | `GOLD_AI_PER_MONTH` | AI scans + AI listings each Gold member gets per calendar month (default 15). Raise it once the real AI cost per scan is measured. |
 | `EBAY_CLIENT_ID`, `EBAY_CLIENT_SECRET`, `EBAY_RUNAME`, `EBAY_ENV` (`sandbox` to test) | Post listings to eBay Ireland for users |
 | `SESSION_SECRET` | Optional. If not set, the app makes its own random key and keeps it in Blobs |

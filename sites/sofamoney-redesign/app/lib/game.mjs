@@ -89,6 +89,11 @@ export const refundScan = (u, now = new Date()) => {
   if (isGold(u, now.getTime()) && u.month?.ai) u.month.ai--;
   if (u.free?.last === today(now)) u.free = { last: u.free.prev, prev: null };
 };
+// the AI listing failed: give it back
+export function refundListing(u, now = new Date()) {
+  u.day.lists = Math.max(0, (u.day.lists || 0) - 1);
+  if (isGold(u, now.getTime()) && u.month?.ai) u.month.ai--;
+}
 // AI listing: Gold uses the monthly AI allowance; the free plan gets listFree a day (0 = Gold only)
 export function takeListing(u, now = new Date()) {
   roll(u, now);
