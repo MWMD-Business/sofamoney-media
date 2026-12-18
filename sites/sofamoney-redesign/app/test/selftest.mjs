@@ -462,5 +462,18 @@ await t('delete account removes it from the leaderboard and frees the name', asy
   assert.equal((await A({ action: 'signup', nick: 'Sofa Slayer', password: 'longenough', adult: true })).status, 200);
 });
 
+await t('trial: one free Gold day per Google account, needs Google', async () => {
+  const { getUser, saveUser } = await import('../netlify/functions/api.mjs'), { readSession } = await import('../lib/auth.mjs');
+  const mk = async n => { const tk = (await A({ action: 'signup', nick: n, password: 'longenough', adult: true })).body.token; return [tk, await readSession(tk)]; };
+  const [t1, u1] = await mk('Trial One'), [t2, u2] = await mk('Trial Two');
+  assert.equal((await A({ action: 'trial', token: t1 })).status, 400);   // no Google yet
+  for (const id of [u1, u2]) { const u = await getUser(id); u.auth.google = 'g-same'; await saveUser(u); }
+  const r = await A({ action: 'trial', token: t1 });
+  assert.equal(r.status, 200); assert.equal(r.body.me.gold, true); assert.equal(r.body.me.goldTrial, true); assert.equal(r.body.me.trialUsed, true);
+  assert.ok(r.body.me.goldUntil - Date.now() <= 864e5 && r.body.me.goldUntil - Date.now() > 864e5 - 6e4);
+  assert.equal((await A({ action: 'trial', token: t1 })).status, 400);   // already Gold
+  assert.equal((await A({ action: 'trial', token: t2 })).status, 400);   // same Google account on a new nickname
+});
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -507,9 +507,9 @@ function onboarding() {
         <div class="row">${ic('target')}<span>Missions and streaks give bonus XP every day.</span></div>
         <div class="row">${ic('trophy')}<span>Weekly board resets every Monday. Top 3 get a crown.</span></div>
         <div class="row">${ic('users')}<span>Find it any time: tap the trophy at the top of Home.</span></div></div>` },
-    { q: () => 'Want the royal treatment? That’s <b>Sofa Gold</b>. Here’s what it gets you.', body: () => `<div class="card list plan" style="padding:4px 18px">
+    { q: () => `Want the royal treatment? That’s <b>Sofa Gold</b>${S.cfg.goldPrice ? `, ${esc(S.cfg.goldPrice)}` : ''}. Try it free for a day first.`, body: () => `<div class="card list plan" style="padding:4px 18px">
         ${GOLD_PERKS.map(([i, t, d]) => `<div class="li">${ic(i)}<div class="grow"><div class="t">${t}</div><div class="s">${d}</div></div></div>`).join('')}</div>
-        <div class="stack s8 mt12">${choice('gold', 'yes', 'crown', 'Show me Gold at the end', 'See the price, no pressure')}${choice('gold', 'later', 'clock', 'Maybe later', 'Profile, then Membership, any time')}</div>`,
+        <div class="stack s8 mt12">${choice('gold', 'yes', 'crown', 'Show me Gold at the end', 'Try it free for 1 day with Google')}${choice('gold', 'later', 'clock', 'Maybe later', 'Profile, then Membership, any time')}</div>`,
       react: () => ({ yes: 'Excellent taste. I’ll show you Gold when we’re done.', later: 'No problem. It’s in Profile, under Membership, whenever you want it.' })[ans.gold] },
     { q: () => 'Light or dark? Pick my throne room.', body: () => `<div class="stack s8">${choice('theme', 'light', 'sun', 'Light', 'Clean and bright')}${choice('theme', 'dark', 'moon', 'Dark', 'Easy on the eyes at night')}${choice('theme', 'auto', 'smartphone', 'Follow my phone', 'Switches when your phone does')}</div>
         <p class="small muted">Gold members also get Champagne, Midnight and more themes.</p>`,
@@ -598,7 +598,7 @@ V.home = () => {
         <div class="hero-act"><a class="btn btn-gold" href="#scan">${ic('scan')}Scan a room</a><button class="btn btn-glass" data-newsub>${ic('plus')}Add a subscription</button></div>
       </section>
       ${starterCard()}
-      ${m.gold ? '' : `<section class="card gold-promo"><div class="row"><span class="tile-ic gold">${ic('crown')}</span><div class="grow"><b>Sofa Gold</b><p class="small muted">No sale fees, unlimited AI scans and selling, double XP and every theme.</p></div></div><button class="btn btn-gold block mt12" data-plan>${ic('crown')}See Sofa Gold</button></section>`}
+      ${m.gold ? '' : `<section class="card gold-promo"><div class="row"><span class="tile-ic gold">${ic('crown')}</span><div class="grow"><b>Sofa Gold</b><p class="small muted">No sale fees, unlimited AI scans and selling, double XP and every theme.</p></div></div><button class="btn btn-gold block mt12" data-plan>${ic('crown')}${m.trialUsed ? 'See Sofa Gold' : 'Try Gold free for a day'}</button></section>`}
       <a class="card li" href="#board" style="border:1px solid var(--border);padding:16px 18px"><span class="tile-ic gold">${ic('trophy')}</span><div class="grow"><div class="t">Leaderboard</div><div class="s">${num(m.weekXp)} XP this week${m.crown ? ` · #${m.crown}` : ' · Top 3 get a crown'}</div></div>${ic('chevron-right', 'chev')}</a>
       ${g ? `<section class="card"><div class="card-h"><h3>Current goal</h3><a href="#goals">All goals${ic('chevron-right', 'sm')}</a></div>
         <div class="row">${ring(pct, false)}<div class="grow"><b>${esc(g.name)}</b><p class="small muted mt4"><b class="tnum" style="color:var(--text)">${eurc(g.saved)}</b> of ${eurc(g.target)} · ${eurc(g.target - g.saved)} to go</p></div>
@@ -1428,14 +1428,21 @@ function planSheet() {
   const rows = [['Sale fee', m.fees?.on ? `${eurc(m.fees.each)} per item sold` : 'None yet', 'None, keep 100%'], ['AI scans (room or item)', `1 every ${m.scanEvery || 2} days`, 'No limit'],
     ['AI selling (photos, listing, price)', `${S.cfg.limits?.listFree || 3} items a day`, 'No limit'], ['Subscriptions tracked', '5', 'Unlimited'],
     ['Savings goals', 'Yes', 'Yes'], ['Renewal reminders', '1, 3 or 7 days before', 'Also 2 weeks before'], ['Bonus XP', 'Normal', 'Double'], ['Themes and nickname styles', 'Light and dark', 'All, yours for good']];
-  const el = sheet(`${sheetHead(m.gold ? 'Sofa Gold' : 'Membership', m.gold ? `Gold until ${new Date(m.goldUntil).toLocaleDateString('en-IE')}. Renews until you cancel.` : 'You’re on the free plan.')}
+  const paid = m.gold && !m.goldTrial, canTry = !m.gold && !m.trialUsed && !native && S.cfg.gold;
+  const el = sheet(`${sheetHead(m.gold ? 'Sofa Gold' : 'Membership', paid ? `Gold until ${new Date(m.goldUntil).toLocaleDateString('en-IE')}. Renews until you cancel.` : m.gold ? `Free Gold day until ${new Date(m.goldUntil).toLocaleString('en-IE', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}. Keep it by going Gold.` : 'You’re on the free plan.')}
   <table class="plan-table"><thead><tr><th scope="col"><span class="sr">Feature</span></th><th scope="col">Free</th><th scope="col">Gold</th></tr></thead>
     <tbody>${rows.map(([f, a, b]) => `<tr><td>${f}</td><td>${a === 'Yes' ? ic('check') : a}</td><td><b>${b === 'Yes' ? ic('check') : b}</b></td></tr>`).join('')}</tbody></table>
-  <div class="mt16">${m.gold ? (native ? '' : `<button class="btn btn-secondary block" id="portal">Manage or cancel Gold</button>`)
+  <div class="mt16">${canTry ? `<button class="btn btn-secondary block" id="trial">${ic('sparkles')}Try Gold free for 1 day</button><p class="small muted center mt8">Sign in with Google to start. One free day per Google account, no card needed.</p><div id="trialg" class="center mt8"></div><div class="or mt12">or</div>` : ''}
+    ${paid ? (native ? '' : `<button class="btn btn-secondary block" id="portal">Manage or cancel Gold</button>`)
     : native ? '<p class="muted small">Sofa Gold is coming to the app soon.</p>'
     : S.cfg.gold ? `<p class="small muted">${S.cfg.goldPrice ? esc(S.cfg.goldPrice) + ', ' : ''}monthly subscription, cancel any time. You see the price before you pay.</p><button class="btn btn-gold block mt12" id="buy">${ic('crown')}Go Gold</button>`
     : `<button class="btn btn-secondary block" disabled>Sofa Gold is coming soon</button>`}</div>`, { wide: true });
   if ($('#buy', el)) $('#buy', el).onclick = async e => { busy(e.currentTarget, true); try { location.href = (await api('checkout')).url; } catch (x) { toast(x.message, 'err'); busy(e.currentTarget, false); } };
+  const startTrial = async () => { try { const d = await api('trial'); S.me = d.me; el.close(true); toast('Your free Sofa Gold day has started. Enjoy!'); celebrate(true); rerender(); } catch (x) { toast(x.message, 'err'); } };
+  if ($('#trial', el)) $('#trial', el).onclick = async e => {
+    if (m.login?.google || !S.cfg.google) return startTrial();
+    e.currentTarget.hidden = true; googleButton($('#trialg', el), async cred => { try { const d = await api('google', { credential: cred }); if (d.me) S.me = d.me; await startTrial(); } catch (x) { toast(x.message, 'err'); } });
+  };
   if ($('#portal', el)) $('#portal', el).onclick = async () => { try { location.href = (await api('portal')).url; } catch (x) { toast(x.message, 'err'); } };
 }
 function privacySheet() {

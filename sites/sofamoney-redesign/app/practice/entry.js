@@ -49,7 +49,15 @@ const payPretend = () => new Promise(res => {
   document.body.appendChild(d);
 });
 const here = () => location.href.split('#')[0].split('?')[0];   // the artifact page lives under a path, not at the site root
-const json = o => new Response(JSON.stringify(o), { headers: { 'content-type': 'application/json' } });
+// Practice only: a pretend Google account, the same one on this phone every time, so the free day works once per "Google account"
+const userEntry = () => { const ents = memEntries(), i = ents.findIndex(([k]) => k.startsWith('users/u/')); return [ents, i]; };
+const googleLinked = () => { const [ents, i] = userEntry(); return i >= 0 && !!JSON.parse(ents[i][1].data).auth?.google; };
+const linkGoogle = () => {
+  const [ents, i] = userEntry(); if (i < 0) return;
+  const u = JSON.parse(ents[i][1].data); u.auth = { ...u.auth, google: 'practice-google' };
+  ents[i] = [ents[i][0], { ...ents[i][1], data: JSON.stringify(u) }]; useMemory(ents); save();
+};
+const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json' } });
 window.fetch = async (u, o) => {
   if (!String(u).includes('/api/app')) return realFetch(u, o);
   const body = JSON.parse(o?.body || '{}');
@@ -59,13 +67,17 @@ window.fetch = async (u, o) => {
     if (pay.save) localStorage.setItem('sm_practice_card', JSON.stringify({ brand: pay.brand, last4: '4242' }));
     setGold(30); save(); return json({ url: here() + '?gold=thanks' });
   }
+  if (body.action === 'trial' && !googleLinked()) {
+    if (!confirm('Practice: pretend to sign in with Google for your free Gold day?')) return json({ error: 'No problem. Try it later.' }, 400);
+    linkGoogle();
+  }
   if (body.action === 'portal') {
     if (!confirm('Practice: pretend to cancel Sofa Gold?')) return json({ url: location.href });
     setGold(0); save(); return json({ url: here() });
   }
   const r = await api(new Request(new URL('/api/app', location.href), o), { ip: 'practice' });
   save();
-  if (body.action === 'config') { const d = await r.clone().json(); return json({ ...d, gold: true, goldPrice: '€4.99 a month (practice)' }); }
+  if (body.action === 'config') { const d = await r.clone().json(); return json({ ...d, gold: true, goldPrice: '€4.99 a month' }); }
   return r;
 };
 window.resetPractice = () => { Object.keys(localStorage).filter(k => k.startsWith('sm_')).forEach(k => localStorage.removeItem(k)); location.reload(); };
