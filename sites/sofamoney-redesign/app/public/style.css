@@ -917,3 +917,4 @@ button.chip.on:hover { color: var(--on-brand); border-color: var(--brand); }
 .onb .choice.on { box-shadow: 0 0 0 1px #E9C46A, 0 6px 18px rgba(143, 100, 24, .14); }
 .onb-art { box-shadow: 0 0 0 1px rgba(233, 212, 155, .45), 0 18px 40px rgba(6, 32, 26, .25); }
 .onb-prog i { background: linear-gradient(90deg, #C99A3B, #F2C14E, #FFF3C4); }
+.card.li { border-radius: 22px; background: var(--surface); border: 1px solid var(--border); }

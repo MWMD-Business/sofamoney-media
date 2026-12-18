@@ -598,6 +598,8 @@ V.home = () => {
         <div class="hero-act"><a class="btn btn-gold" href="#scan">${ic('scan')}Scan a room</a><button class="btn btn-glass" data-newsub>${ic('plus')}Add a subscription</button></div>
       </section>
       ${starterCard()}
+      ${m.gold ? '' : `<section class="card gold-promo"><div class="row"><span class="tile-ic gold">${ic('crown')}</span><div class="grow"><b>Sofa Gold</b><p class="small muted">No sale fees, unlimited AI scans and selling, double XP and every theme.</p></div></div><button class="btn btn-gold block mt12" data-plan>${ic('crown')}See Sofa Gold</button></section>`}
+      <a class="card li" href="#board" style="border:1px solid var(--border);padding:16px 18px"><span class="tile-ic gold">${ic('trophy')}</span><div class="grow"><div class="t">Leaderboard</div><div class="s">${num(m.weekXp)} XP this week${m.crown ? ` · #${m.crown}` : ' · Top 3 get a crown'}</div></div>${ic('chevron-right', 'chev')}</a>
       ${g ? `<section class="card"><div class="card-h"><h3>Current goal</h3><a href="#goals">All goals${ic('chevron-right', 'sm')}</a></div>
         <div class="row">${ring(pct, false)}<div class="grow"><b>${esc(g.name)}</b><p class="small muted mt4"><b class="tnum" style="color:var(--text)">${eurc(g.saved)}</b> of ${eurc(g.target)} · ${eurc(g.target - g.saved)} to go</p></div>
         <button class="btn btn-primary sm" data-dep="${g.id}">${ic('plus')}Add</button></div></section>`
@@ -606,8 +608,6 @@ V.home = () => {
         ${up.length ? `<div class="list">${up.map(subRow).join('')}</div>` : `<p class="muted small">Add your subscriptions to see what renews next.</p><button class="btn btn-secondary sm mt12" data-newsub>${ic('plus')}Add a subscription</button>`}</section>
     </div>
     <div class="stack s16">
-      ${m.gold ? '' : `<section class="card gold-promo"><div class="row"><span class="tile-ic gold">${ic('crown')}</span><div class="grow"><b>Sofa Gold</b><p class="small muted">No sale fees, unlimited AI scans and selling, double XP and every theme.</p></div></div><button class="btn btn-gold block mt12" data-plan>${ic('crown')}See Sofa Gold</button></section>`}
-      <a class="card li" href="#board" style="border:1px solid var(--border);padding:16px 18px"><span class="tile-ic gold">${ic('trophy')}</span><div class="grow"><div class="t">Leaderboard</div><div class="s">${num(m.weekXp)} XP this week${m.crown ? ` · #${m.crown}` : ' · Top 3 get a crown'}</div></div>${ic('chevron-right', 'chev')}</a>
       ${m.prefs.missions ? `<section class="card"><div class="card-h"><h3>Today’s missions</h3><a href="#level">Level Up${ic('chevron-right', 'sm')}</a></div>${missionsHtml(3)}${checkinRow()}</section>` : ''}
       ${room ? `<a class="card li" href="#stuff" style="border:1px solid var(--border);padding:16px 18px"><span class="tile-ic brand">${ic('armchair')}</span><div class="grow"><div class="t">Last room scan</div><div class="s">${room.count} thing${room.count === 1 ? '' : 's'} · about ${eur(room.typical)} · ${ago(room.at)}</div></div>${ic('chevron-right', 'chev')}</a>` : ''}
       <section class="card"><div class="card-h"><h3>Recent activity</h3></div>
@@ -1546,7 +1546,7 @@ window.addEventListener('hashchange', route);
   try { S.cfg = await api('config'); } catch {}
   styleSheet();
   const q = new URLSearchParams(location.search), msg = { 'gold=thanks': 'Welcome to Sofa Gold!', 'fees=paid': 'Thanks! Sale fees paid.', 'ebay=connected': 'eBay connected. Go back to your listing.', 'ebay=failed': 'eBay didn’t connect. Try again.' };
-  if (location.search) { const m = [...q].map(([k, v]) => msg[k + '=' + v]).find(Boolean), bad = q.get('ebay') === 'failed'; history.replaceState(null, '', '/' + location.hash); if (m) setTimeout(() => toast(m, bad ? 'err' : 'ok'), 600); }
+  if (location.search) { const m = [...q].map(([k, v]) => msg[k + '=' + v]).find(Boolean), bad = q.get('ebay') === 'failed'; history.replaceState(null, '', location.pathname + location.hash); if (m) setTimeout(() => toast(m, bad ? 'err' : 'ok'), 600); }
   route();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 })();
