@@ -1054,3 +1054,11 @@ body::after { animation-duration: 22s; }
 .own-spot .field { flex: 1; min-width: 0; }
 .onb-eddie .bubble { height: 9.4em; }
 .onb-eddie .bubble .bq { font-size: 14px; margin-bottom: 6px; padding-bottom: 6px; }
+
+.plan-picks { display: grid; gap: 8px; }
+.plan-picks:empty { display: none; }
+.plan-pick { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; gap: 10px; font-weight: 600; font-size: 14px; }
+.plan-pick .field { height: 42px; font-size: 14px; }
+/* setup answers never get squashed; the page scrolls instead */
+.onb-body > * { flex-shrink: 0; }
+.plan-pick { grid-template-columns: minmax(0, .8fr) minmax(0, 2fr); }
