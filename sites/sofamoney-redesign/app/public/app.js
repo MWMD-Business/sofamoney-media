@@ -345,8 +345,10 @@ let eddieN = 0;
 function eddie(mood = 'happy', cur = CUR()) {
   const sign = (MASCOTS[cur] || MASCOTS.EUR)[1];
   const n = ++eddieN, ink = '#3f2708', bv = `filter="url(#bv${n})"`;
-  const defs = `<defs><radialGradient id="ef${n}" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#fff6d2"/><stop offset=".45" stop-color="#f0c964"/><stop offset=".8" stop-color="#c8952e"/><stop offset="1" stop-color="#9c6d1c"/></radialGradient>
-    <linearGradient id="er${n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4c2"/><stop offset=".35" stop-color="#e6b84e"/><stop offset=".7" stop-color="#a87720"/><stop offset="1" stop-color="#6e4b0e"/></linearGradient>
+  const METAL = { CAD: [['#ffe8cf', '#e59a5a', '#b5622a', '#7a3d16'], ['#ffdcb8', '#cf8445', '#8c4c1f', '#55280c'], '#8a4a1c', 26], SAR: [['#ffffff', '#e3e7ec', '#b4bcc6', '#848d98'], ['#fff4c2', '#e6b84e', '#a87720', '#6e4b0e'], '#5d6672', 41] };
+  const [fc, rc, signInk, hue] = METAL[cur] || [['#fff6d2', '#f0c964', '#c8952e', '#9c6d1c'], ['#fff4c2', '#e6b84e', '#a87720', '#6e4b0e'], '#9a6a18', 41];
+  const defs = `<defs><radialGradient id="ef${n}" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="${fc[0]}"/><stop offset=".45" stop-color="${fc[1]}"/><stop offset=".8" stop-color="${fc[2]}"/><stop offset="1" stop-color="${fc[3]}"/></radialGradient>
+    <linearGradient id="er${n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${rc[0]}"/><stop offset=".35" stop-color="${rc[1]}"/><stop offset=".7" stop-color="${rc[2]}"/><stop offset="1" stop-color="${rc[3]}"/></linearGradient>
     <filter id="bv${n}" x="-20%" y="-30%" width="140%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="b"/>
       <feSpecularLighting in="b" surfaceScale="3" specularConstant="1.1" specularExponent="16" lighting-color="#fff4cf" result="s"><feDistantLight azimuth="225" elevation="38"/></feSpecularLighting>
       <feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/><feOffset in="SourceAlpha" dx="1.4" dy="2.4" result="o"/><feGaussianBlur in="o" stdDeviation="1.4" result="ob"/>
@@ -361,19 +363,25 @@ function eddie(mood = 'happy', cur = CUR()) {
   // Dollar Danny: brown cowboy hat
   const cowboy = `<g ${bv}><path d="M18 12q82 26 164 0q-6 16-82 20t-82-20z" fill="#7b4a22" stroke="#4a2a10" stroke-width="2"/>
     <path d="M56 12q-4-44 26-40q18 8 18 8q0 0 18-8q30-4 26 40q-44 10-88 0z" fill="#8b5a2b" stroke="#4a2a10" stroke-width="2"/><path d="M57 2q43 8 86 0v8q-43 8-86 0z" fill="#3b2412"/></g>`;
-  // Captain Loonie: navy captain's cap with a red maple badge, and big headphones (music always on)
-  const captain = `<g ${bv}><path d="M50 6q50-46 100 0z" fill="#1f2a4d" stroke="#0e1630" stroke-width="2"/><path d="M46 6h108q-4 9-54 11t-54-11z" fill="#11182f"/>
-    <path d="M40 14q60 16 120 0l-6 10q-54 12-108 0z" fill="#0b0f1e"/><circle cx="100" cy="-6" r="10" fill="#f4d27a"/><path d="M100 -13l2.5 5 4-2-1.5 5h4l-5 4 1 3.5-5-2-5 2 1-3.5-5-4h4l-1.5-5 4 2z" fill="#d52b1e"/></g>
-    <g ${bv}><path d="M14 100q0-96 86-96t86 96" fill="none" stroke="#1b1b1f" stroke-width="9" stroke-linecap="round"/>
-    <rect x="-2" y="82" width="26" height="46" rx="12" fill="#d52b1e" stroke="#1b1b1f" stroke-width="3"/><rect x="176" y="82" width="26" height="46" rx="12" fill="#d52b1e" stroke="#1b1b1f" stroke-width="3"/></g>
-    <g class="notes" fill="#1f2a4d" font-family="Inter,system-ui,sans-serif" font-weight="800"><text x="182" y="62" font-size="26">♪</text><text x="2" y="58" font-size="22">♫</text></g>`;
-  // Riyal Rayan: red and white shemagh with a black agal
-  const shemagh = `<defs><pattern id="sm${n}" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="#fbfaf7"/><rect width="6" height="6" fill="#c8202f"/><rect x="6" y="6" width="6" height="6" fill="#c8202f"/><rect x="2" y="2" width="2" height="2" fill="#fbfaf7"/></pattern></defs>
-    <g ${bv}><path d="M-2 176C-8 60 28-20 100-20s108 80 102 196l-24-4c4-86-22-138-78-138S18 86 22 172z" fill="url(#sm${n})" stroke="#9e1622" stroke-width="2"/>
-    <path d="M22 172c-2-40 6-80 26-104l-6 112z" fill="#fbfaf7" opacity=".35"/>
-    <ellipse cx="100" cy="22" rx="70" ry="13" fill="none" stroke="#141414" stroke-width="7"/><ellipse cx="100" cy="32" rx="74" ry="13" fill="none" stroke="#141414" stroke-width="7"/></g>`;
+  // Captain Loonie: big red headphones with white maple leaves, then a navy captain's cap with gold braid on top; red music notes
+  const captain = `<g ${bv}><path d="M18 104q0-92 82-92t82 92" fill="none" stroke="#2a2a30" stroke-width="10" stroke-linecap="round"/>
+    <rect x="-6" y="78" width="30" height="54" rx="14" fill="#d52b1e" stroke="#7d140c" stroke-width="3"/><rect x="176" y="78" width="30" height="54" rx="14" fill="#d52b1e" stroke="#7d140c" stroke-width="3"/>
+    <g fill="#fff"><path transform="translate(9 105)" d="${'M0-9l2.2 4.4 3.6-1.8-1.3 4.4h3.5l-4.4 3.5.9 3.1-4.5-1.8-4.5 1.8.9-3.1-4.4-3.5h3.5l-1.3-4.4 3.6 1.8z'}"/><path transform="translate(191 105)" d="${'M0-9l2.2 4.4 3.6-1.8-1.3 4.4h3.5l-4.4 3.5.9 3.1-4.5-1.8-4.5 1.8.9-3.1-4.4-3.5h3.5l-1.3-4.4 3.6 1.8z'}"/></g></g>
+    <g ${bv}><path d="M44 4q6-40 56-40t56 40z" fill="#1f2b55" stroke="#0e1630" stroke-width="2"/><path d="M40 4h120v9H40z" fill="#121a36"/>
+    <path d="M44 6h112" stroke="#e9c46a" stroke-width="3" stroke-dasharray="6 4"/><path d="M34 14q66 18 132 0l-8 12q-58 12-116 0z" fill="#0b0f1e"/>
+    <circle cx="100" cy="-14" r="12" fill="#f4d27a" stroke="#b8862a" stroke-width="2"/><path transform="translate(100 -13)" d="${'M0-9l2.2 4.4 3.6-1.8-1.3 4.4h3.5l-4.4 3.5.9 3.1-4.5-1.8-4.5 1.8.9-3.1-4.4-3.5h3.5l-1.3-4.4 3.6 1.8z'}" fill="#d52b1e"/></g>
+    <g fill="#d52b1e" font-family="Inter,system-ui,sans-serif" font-weight="800"><text x="186" y="66" font-size="28">♪</text><text x="-6" y="64" font-size="24">♫</text></g>`;
+  // Riyal Rayan: red and white shemagh draped over the head and down both sides, black double agal on top
+  const shemagh = `<defs><pattern id="sm${n}" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="11" height="11" fill="#fdfcf8"/><rect width="5.5" height="5.5" fill="#cf1f2e"/><rect x="5.5" y="5.5" width="5.5" height="5.5" fill="#cf1f2e"/><rect x="2" y="2" width="1.6" height="1.6" fill="#fdfcf8"/></pattern>
+    <linearGradient id="ss${n}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset=".25" stop-color="#000" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient></defs>
+    <g ${bv}><path d="M4 196C-6 120 6 40 40 6Q100-34 160 6c34 34 46 114 36 190l-30 2c6-74 0-120-20-146Q124 26 100 26T54 52C34 78 28 124 34 198z" fill="url(#sm${n})" stroke="#a5131f" stroke-width="2"/>
+    <path d="M4 196C-6 120 6 40 40 6Q100-34 160 6c34 34 46 114 36 190l-30 2c6-74 0-120-20-146Q124 26 100 26T54 52C34 78 28 124 34 198z" fill="url(#ss${n})"/>
+    <path d="M54 52Q100 18 146 52" fill="none" stroke="#fdfcf8" stroke-width="5" stroke-linecap="round"/>
+    <g stroke="#cf1f2e" stroke-width="2.4" stroke-linecap="round">${[6, 12, 18, 24, 30].map(x => `<path d="M${x} 197v9M${x + 162} 197v9"/>`).join('')}</g></g>
+    <g ${bv}><ellipse cx="100" cy="2" rx="58" ry="11" fill="none" stroke="#151515" stroke-width="7"/><ellipse cx="100" cy="12" rx="62" ry="11" fill="none" stroke="#151515" stroke-width="7"/>
+    <ellipse cx="100" cy="0" rx="58" ry="11" fill="none" stroke="#5a5a5a" stroke-width="1.5" opacity=".6"/></g>`;
   const hat = { GBP: tophat, USD: cowboy, CAD: captain, SAR: shemagh }[cur] || crown, extra = cur === 'GBP' ? monocle : '';
-  const face = `<svg viewBox="0 -32 200 232">${disk}<g ${bv}><text x="100" y="64" text-anchor="middle" font-size="26" font-weight="800" fill="#9a6a18" font-family="Inter,system-ui,sans-serif">${sign}</text>
+  const face = `<svg viewBox="0 -32 200 232">${disk}<g ${bv}><text x="100" y="64" text-anchor="middle" font-size="26" font-weight="800" fill="${signInk}" font-family="Inter,system-ui,sans-serif">${sign}</text>
     <g class="f-happy"><g class="eyes"><circle cx="74" cy="104" r="12" fill="${ink}"/><circle cx="126" cy="104" r="12" fill="${ink}"/><circle cx="70" cy="99" r="4" fill="#fff"/><circle cx="122" cy="99" r="4" fill="#fff"/></g>
       <g class="mouth"><path d="M74 126h52q-4 32-26 32t-26-32z" fill="${ink}"/><ellipse cx="100" cy="148" rx="13" ry="7" fill="#d8434a"/></g></g>
     <g class="f-petty"><g class="eyes"><ellipse cx="74" cy="108" rx="12" ry="6" fill="${ink}"/><ellipse cx="126" cy="108" rx="12" ry="6" fill="${ink}"/></g>
@@ -382,11 +390,11 @@ function eddie(mood = 'happy', cur = CUR()) {
       <g class="mouth"><ellipse cx="100" cy="142" rx="17" ry="19" fill="${ink}"/><ellipse cx="100" cy="152" rx="11" ry="6" fill="#d8434a"/></g></g></g>
     <ellipse cx="56" cy="128" rx="13" ry="8" fill="#e5766c" opacity=".4"/><ellipse cx="144" cy="128" rx="13" ry="8" fill="#e5766c" opacity=".4"/>${extra}${hat}</svg>`;
   const back = `<svg viewBox="0 -32 200 232">${disk}<circle cx="100" cy="100" r="72" fill="none" stroke="#a87720" stroke-width="2.5" stroke-dasharray="3 6" ${bv}/>
-    <text x="100" y="130" text-anchor="middle" font-size="${sign.length > 1 ? 60 : 86}" font-weight="800" fill="#b58224" font-family="Inter,system-ui,sans-serif" ${bv}>${sign}</text>${hat}</svg>`;
+    <text x="100" y="130" text-anchor="middle" font-size="${sign.length > 1 ? 60 : 86}" font-weight="800" fill="${signInk}" font-family="Inter,system-ui,sans-serif" ${bv}>${sign}</text>${hat}</svg>`;
   // the coin's ridged edge: 40 strips stood up around the rim, so it has real thickness when it turns
   const rim = Array.from({ length: 40 }, (_, i) => { const a = i * 9, l = 34 + 30 * (0.5 + 0.5 * Math.cos((a + 40) * Math.PI / 180));
     return `<i class="rim" style="transform:rotateZ(${a}deg) translateY(calc(var(--s) * -.495)) rotateX(90deg);--l:${l.toFixed(0)}%"></i>`; }).join('');
-  return `<div class="eddie ${mood}" aria-hidden="true"><div class="coin">${rim}<div class="back">${back}</div><div class="face">${face}</div></div></div>`;
+  return `<div class="eddie ${mood}" style="--rh:${hue};--rs:${cur === 'CAD' ? 62 : 72}%" aria-hidden="true"><div class="coin">${rim}<div class="back">${back}</div><div class="face">${face}</div></div></div>`;
 }
 function mood(ed, m, ms) {
   if (!ed) return; clearTimeout(ed._mt); ed.classList.remove('happy', 'petty', 'wow'); ed.classList.add(m);
